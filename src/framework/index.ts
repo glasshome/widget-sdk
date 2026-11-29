@@ -131,6 +131,37 @@ export {
 } from "./hooks";
 
 // ============================================================================
+// Language
+// ============================================================================
+
+export {
+  asset,
+  formatDate,
+  formatDateParts,
+  type FormattedPart,
+  type FormattedText,
+  type Formatters,
+  formatNumber,
+  formatRelative,
+  formatTemperature,
+  HostI18nContext,
+  type NoFormatted,
+  type NoFormattedFields,
+  type StateEntity,
+  t,
+  type TemperatureOptions,
+  type Translate,
+  type TranslateArgs,
+  translateState,
+  type TranslateState,
+  type TranslationTools,
+  useTranslation,
+  type WidgetI18n,
+  zonedTime,
+  type ZonedTime,
+} from "./i18n";
+
+// ============================================================================
 // Gestures
 // ============================================================================
 

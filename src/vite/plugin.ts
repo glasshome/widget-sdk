@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin, ViteDevServer } from "vite";
 import { buildWidgets } from "./build";
+import { catalogImportPlugin } from "./catalog-import";
 import {
   guestSurfaceGuard,
   isWidgetExternal,
@@ -147,6 +148,7 @@ export function glasshomeWidget(options?: GlasshomeWidgetOptions): Plugin[] {
   return [
     ...buildOnlyTailwind(),
     buildPlugin,
+    catalogImportPlugin(),
     syncLayerImportGuard(),
     uiImportGuard(undefined, readSdkRange(resolve(process.cwd(), "manifest.json"))),
     guestSurfaceGuard(),

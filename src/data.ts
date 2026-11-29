@@ -35,7 +35,6 @@ export {
   useEntityStatistics,
   useForecast,
   useHassConfig,
-  useLocale,
   useStore,
   useTemperatureUnit,
   useUnitSystem,

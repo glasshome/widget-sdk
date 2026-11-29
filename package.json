@@ -1,6 +1,6 @@
 {
   "name": "@glasshome/widget-sdk",
-  "version": "1.34.1",
+  "version": "1.34.2",
   "description": "SDK for building GlassHome dashboard widgets with SolidJS",
   "keywords": [
     "dashboard",
@@ -58,10 +58,25 @@
       "types": "./dist/host/index.d.ts",
       "import": "./dist/host/index.js"
     },
+    "./host/sdk-catalog": {
+      "@glasshome/source": "./src/host/sdk-catalog.ts",
+      "types": "./dist/host/sdk-catalog.d.ts",
+      "import": "./dist/host/sdk-catalog.js"
+    },
     "./vite": {
       "@glasshome/source": "./src/vite/index.ts",
       "types": "./dist/vite/index.d.ts",
       "import": "./dist/vite/index.js"
+    },
+    "./testing": {
+      "@glasshome/source": "./src/testing/index.ts",
+      "types": "./dist/testing/index.d.ts",
+      "import": "./dist/testing/index.js"
+    },
+    "./testing/tools": {
+      "@glasshome/source": "./src/testing/tools.ts",
+      "types": "./dist/testing/tools.d.ts",
+      "import": "./dist/testing/tools.js"
     },
     "./export-history": "./dist/export-history.json",
     "./tailwind-sources": "./tailwind-sources.css",
@@ -72,6 +87,7 @@
   },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && bun scripts/check-host-singleton.ts && bun scripts/emit-export-history.ts",
+    "catalogs": "bun scripts/compile-catalogs.ts",
     "dev": "vite build --watch",
     "test": "bun test --isolate --timeout 30000 src scripts; s=$?; vitest run && exit $s",
     "test:dom": "vitest run",
@@ -83,7 +99,7 @@
     "lint": "oxlint --type-aware . && oxfmt --check ."
   },
   "dependencies": {
-    "@glasshome/widget-contract": "0.9.0",
+    "@glasshome/widget-contract": "0.10.0",
     "@tailwindcss/vite": "^4.1.13",
     "clsx": "^2.1.1",
     "happy-dom": "^20.0.0",

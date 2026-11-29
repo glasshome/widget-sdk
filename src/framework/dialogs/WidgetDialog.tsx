@@ -32,18 +32,23 @@ import {
   createSignal,
   For,
   onCleanup,
-  onSettled,
   Show,
   untrack,
   useContext,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
+import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
+import { formatMessage } from "@glasshome/widget-contract/i18n-format";
 import type { ZodType } from "zod";
 import { widgetRegistry } from "../hooks/widget-registry";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { toFormSchema } from "../to-form-schema";
+import { type SdkKey } from "../../locales/compiled/en";
+import { messageEnv, messageOf } from "../i18n/context";
+import { sdkI18n } from "../i18n/sdk-text";
 import { WidgetDebugTab } from "./debug-view";
 import { validateConfigDraft } from "./validate-config";
+import { createNarrow } from "./narrow";
 import { warmSheets } from "./warm-dialogs";
 
 /** The JSON Schema dialect ui's SchemaForm accepts, sourced from ui itself. */
@@ -150,13 +155,23 @@ export function useSheetDormant(): Accessor<boolean> {
   return useContext(SheetDormant);
 }
 
-const COPY_LABEL: Record<CopyState, string> = {
-  idle: "Copy all",
-  copied: "Copied",
-  failed: "Copy failed",
+const COPY_LABEL: Record<CopyState, SdkKey> = {
+  idle: "sdk.dialog.copy-all",
+  copied: "sdk.dialog.copied",
+  failed: "sdk.dialog.copy-failed",
 };
 
 export function WidgetDialog(props: WidgetDialogProps) {
+  const { text } = sdkI18n();
+  const instanceI18n = useContext(WidgetCtx)?.i18n;
+  const lookup = (key: string): string | undefined => {
+    const current = instanceI18n?.();
+    const message = messageOf(current?.catalog, key);
+    return current && message
+      ? formatMessage(message, {}, messageEnv(current.language, current.formatting))
+      : undefined;
+  };
+
   // Schema-driven config editing: draft lifecycle
   const schemaMode = () =>
     !!props.configSchema && !!props.config && !!props.onConfigSave && !!props.SchemaForm;
@@ -164,9 +179,13 @@ export function WidgetDialog(props: WidgetDialogProps) {
     const config = props.config;
     return config ? untrack(() => ({ ...config })) : (prev ?? {});
   });
-  const formSchema = createMemo(() =>
-    props.configSchema ? asFormSchema(props.configSchema) : null,
-  );
+  const formSchema = createMemo(() => {
+    const schema = props.configSchema;
+    if (!schema) return null;
+    void instanceI18n?.()?.catalog;
+    return localizeManifest({ name: "", schema: asFormSchema(schema) }, lookup)
+      .schema as SchemaFormSchema;
+  });
   const [configErrors, setConfigErrors] = createSignal<string[]>([]);
 
   const schemaDirty = () =>
@@ -221,7 +240,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
     tabs.push({
       id: "edit",
-      label: "Edit",
+      label: text("sdk.dialog.edit"),
       icon: () => (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -243,7 +262,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
           if (!schema || !SchemaFormEdit) {
             return (
               <div class="bg-muted/30 rounded-lg p-2 text-center md:p-6">
-                <p class="text-muted-foreground text-sm">No edit options available</p>
+                <p class="text-muted-foreground text-sm">{text("sdk.dialog.no-edit-options")}</p>
               </div>
             );
           }
@@ -263,7 +282,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
     tabs.push({
       id: "controls",
-      label: "Controls",
+      label: text("sdk.dialog.controls"),
       icon: () => (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -288,8 +307,8 @@ export function WidgetDialog(props: WidgetDialogProps) {
         props.controlsContent ?? (
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>No controls</EmptyTitle>
-              <EmptyDescription>This widget is shown as is.</EmptyDescription>
+              <EmptyTitle>{text("sdk.dialog.no-controls")}</EmptyTitle>
+              <EmptyDescription>{text("sdk.dialog.shown-as-is")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ),
@@ -297,7 +316,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
     tabs.push({
       id: "debug",
-      label: "Debug",
+      label: text("sdk.dialog.debug"),
       icon: () => (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -503,7 +522,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
               <RDFooter>
                 <Show when={tabValue() === "edit" && props.onDelete}>
                   <Btn size="sm" variant="destructive" onClick={() => props.onDelete?.()}>
-                    Delete
+                    {text("sdk.dialog.delete")}
                   </Btn>
                 </Show>
                 <Show when={tabValue() === "edit" && effectiveOnSave()}>
@@ -512,12 +531,12 @@ export function WidgetDialog(props: WidgetDialogProps) {
                     disabled={!effectiveHasChanges()}
                     onClick={() => effectiveOnSave()?.()}
                   >
-                    Save
+                    {text("sdk.dialog.save")}
                   </Btn>
                 </Show>
                 <Show when={tabValue() === "debug" && props.debugData !== undefined}>
                   <Btn size="sm" variant="outline" onClick={handleCopyDebug}>
-                    {COPY_LABEL[debugCopy.state()]}
+                    {text(COPY_LABEL[debugCopy.state()])}
                   </Btn>
                 </Show>
               </RDFooter>
@@ -527,19 +546,4 @@ export function WidgetDialog(props: WidgetDialogProps) {
       </Show>
     </RD>
   );
-}
-
-/** Below Tailwind's `sm` edge a held tile's sheet comes up from the bottom, as ui's dialogs do. */
-function createNarrow() {
-  const query = "(max-width: 639px)";
-  const [narrow, setNarrow] = createSignal(
-    typeof window !== "undefined" && window.matchMedia(query).matches,
-  );
-  onSettled(() => {
-    const mql = window.matchMedia(query);
-    const onChange = () => setNarrow(mql.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  });
-  return narrow;
 }
