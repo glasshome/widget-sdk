@@ -1,6 +1,15 @@
 import { expect, test } from "bun:test";
+import { createRoot } from "solid-js";
 import type { EntityView } from "../types";
-import { calculateLightGroup } from "./entity-aggregation";
+import { calculateLightGroup as calculate } from "./entity-aggregation";
+
+// Its words read the widget's context, and Solid 2 refuses a context read with no owner.
+const calculateLightGroup: typeof calculate = (...args) =>
+  createRoot((dispose) => {
+    const result = calculate(...args);
+    dispose();
+    return result;
+  });
 
 function light(attributes: Record<string, unknown>, state = "on"): EntityView {
   return {

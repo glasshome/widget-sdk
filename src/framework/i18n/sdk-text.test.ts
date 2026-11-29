@@ -8,6 +8,15 @@ import { interpretValue } from "../utils/interpret-value";
 import { HostI18nContext, type WidgetI18n } from "./context";
 import { sdkI18n } from "./sdk-text";
 
+/** Run with an owner and no widget around it, as a component outside any widget does. */
+function outsideWidget<T>(read: () => T): T {
+  return createRoot((dispose) => {
+    const out = read();
+    dispose();
+    return out;
+  });
+}
+
 async function french(): Promise<WidgetI18n> {
   return {
     language: "fr",
@@ -74,10 +83,11 @@ describe("the SDK's words", () => {
   });
 
   test("English with no widget around it", () => {
-    expect(interpretValue(5, "°C")).toBe("Cold");
-    expect(calculateSensorGroup([sensor("a", "1"), sensor("b", "2")], "max").description).toBe(
-      "Maximum of 2",
-    );
+    expect(outsideWidget(() => interpretValue(5, "°C"))).toBe("Cold");
+    expect(
+      outsideWidget(() => calculateSensorGroup([sensor("a", "1"), sensor("b", "2")], "max"))
+        .description,
+    ).toBe("Maximum of 2");
   });
 
   test("a component the host renders outside any widget speaks the language the host lends it", async () => {

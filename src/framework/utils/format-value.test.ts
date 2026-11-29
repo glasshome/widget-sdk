@@ -4,6 +4,15 @@ import type { WidgetI18n } from "../i18n/context";
 import { type ReactiveWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { formatValue } from "./format-value";
 
+/** Run with an owner and no widget around it, as a component outside any widget does. */
+function outsideWidget<T>(read: () => T): T {
+  return createRoot((dispose) => {
+    const out = read();
+    dispose();
+    return out;
+  });
+}
+
 function inWidget(formatting: string, read: () => string): string {
   const i18n: WidgetI18n = {
     language: "en",
@@ -56,6 +65,6 @@ describe("formatValue", () => {
   });
 
   test("outside a widget the numbers are English", () => {
-    expect(formatValue(21.5, "°C")).toBe("21.5°C");
+    expect(outsideWidget(() => formatValue(21.5, "°C"))).toBe("21.5°C");
   });
 });
