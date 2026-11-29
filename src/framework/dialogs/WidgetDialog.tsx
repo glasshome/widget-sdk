@@ -182,7 +182,6 @@ export function WidgetDialog(props: WidgetDialogProps) {
   const formSchema = createMemo(() => {
     const schema = props.configSchema;
     if (!schema) return null;
-    void instanceI18n?.()?.catalog;
     return localizeManifest({ name: "", schema: asFormSchema(schema) }, lookup)
       .schema as SchemaFormSchema;
   });
