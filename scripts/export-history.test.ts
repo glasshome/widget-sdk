@@ -3,14 +3,16 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import { compareSdkVersions } from "@glasshome/widget-contract/sdk-floor";
+import { buildSdkVersion } from "@glasshome/widget-contract/sdk-version";
 import { isRelease } from "./export-names";
 
 const root = join(import.meta.dir, "..");
 const history: Record<string, string[]> = JSON.parse(
   readFileSync(join(root, "export-history.json"), "utf-8"),
 );
-const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf-8"));
-const older = (v: string): boolean => compareSdkVersions(v, version) < 0;
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf-8"));
+const build: string = buildSdkVersion(pkg) ?? pkg.version;
+const older = (v: string): boolean => compareSdkVersions(v, build) < 0;
 
 const releasedBelow = spawnSync("git", ["tag", "--list", "v1.*"], { cwd: root, encoding: "utf-8" })
   .stdout.split("\n")
