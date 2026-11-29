@@ -1,6 +1,7 @@
 import { compileCatalogSource } from "@glasshome/widget-contract/catalog-build";
 import { SchemaForm } from "@glasshome/ui/solid";
 import { render, screen } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -26,9 +27,11 @@ const stubs = {
 const configSchema = z.object({ mode: z.string().meta({ title: "Mode" }) });
 const english = compileCatalogSource("{}", "en.json");
 
-function mount(catalog: ReturnType<typeof compileCatalogSource> | null) {
+type Catalog = ReturnType<typeof compileCatalogSource>;
+
+function mount(catalog: () => Catalog | null) {
   render(() => (
-    <WidgetLanguage language="fr" formatting="fr-FR" catalog={catalog} english={english}>
+    <WidgetLanguage language="fr" formatting="fr-FR" catalog={catalog()} english={english}>
       <WidgetDialog
         {...stubs}
         open
@@ -45,12 +48,27 @@ function mount(catalog: ReturnType<typeof compileCatalogSource> | null) {
 
 describe("the edit tab", () => {
   it("the edit tab shows the French title from the catalog", () => {
-    mount(compileCatalogSource('{ "manifest.config.mode.title": "Mode de chauffe" }', "fr.json"));
+    const french = compileCatalogSource(
+      '{ "manifest.config.mode.title": "Mode de chauffe" }',
+      "fr.json",
+    );
+    mount(() => french);
     expect(screen.getByText("Mode de chauffe")).toBeTruthy();
   });
 
   it("the edit tab shows the schema's English with no catalog", () => {
-    mount(null);
+    mount(() => null);
     expect(screen.getByText("Mode")).toBeTruthy();
+  });
+
+  it("the edit tab turns French when the catalog arrives after it opened", () => {
+    const [catalog, setCatalog] = createSignal<Catalog | null>(null);
+    mount(catalog);
+    expect(screen.getByText("Mode")).toBeTruthy();
+    setCatalog(
+      compileCatalogSource('{ "manifest.config.mode.title": "Mode de chauffe" }', "fr.json"),
+    );
+    flush();
+    expect(screen.getByText("Mode de chauffe")).toBeTruthy();
   });
 });
