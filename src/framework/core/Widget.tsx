@@ -119,6 +119,16 @@ function WidgetBase(props: WidgetProps): JSX.Element {
       },
     );
     onCleanup(() => parentCtx?.onHoldable?.(false));
+    createEffect(
+      () => {
+        const g = gestures();
+        return (!props.emptyState && !props.isEditMode && g?.steps?.() && g.step) || null;
+      },
+      (step) => {
+        parentCtx?.registerStepper?.(step);
+      },
+    );
+    onCleanup(() => parentCtx?.registerStepper?.(null));
   }
   const [frameEl, setFrameEl] = createSignal<HTMLDivElement>();
   // Listens only while shaking: every animation in the tile bubbles here, and each one is guest work.

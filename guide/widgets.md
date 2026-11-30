@@ -65,6 +65,7 @@ Render `<WidgetDialog>` next to `<Widget>`, spreading the dialog parts (`Respons
 - One icon per item, not per line. Icons, fills and pictures before text.
 - Lead with the answer (value + unit, or a verdict); one small line explains it. Never show a value twice. States per device class (Open/Closed, Detected/Clear).
 - Continuous values keep the full-tile slider; buttons beside it. A stepper never stands alone.
+- A `slide` answers the scroll wheel with no code: a notch moves it a twentieth of its range. Set `scrollWheelStep` (slide units) when the value has a natural step, like a setpoint or a fan speed; `0` where a stray turn could do harm (doors, gates, shutters).
 - Dialog content scrolls in `ResponsiveDialogBody`; no own `overflow`/`max-height` in a dialog.
 - Groups: one tap brings all members to one state; locks never unlock in one tap; doors, gates, garage doors never join bulk actions.
 - Readings update text in place; never rebuild DOM. `<For keyed={false}>` for lists of readings. Over 20 s of changing demo data a widget adds and removes no DOM nodes.

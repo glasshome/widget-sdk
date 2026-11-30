@@ -5,6 +5,22 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.35.1](https://github.com/glasshome/widget-sdk/compare/v1.35.0...v1.35.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **guide:** a slide steps with a plain scroll wheel notch ([5aaa277](https://github.com/glasshome/widget-sdk/commit/5aaa27704745cc9fc3e62d5eac0442c49e7e9b27))
+* **guide:** a slide steps with a plain scroll wheel notch ([0d16c0f](https://github.com/glasshome/widget-sdk/commit/0d16c0f0687aea6748650faf308c99f7be929ced))
+
+## [1.35.0](https://github.com/glasshome/widget-sdk/compare/v1.34.2...v1.35.0) (2026-11-29)
+
+
+### Features
+
+* **gestures:** a slide answers the scroll wheel ([5b575f1](https://github.com/glasshome/widget-sdk/commit/5b575f1ef8727b8d8894d880940cc638049fea32))
+* **gestures:** a slide answers the scroll wheel, one notch at a time ([67e680b](https://github.com/glasshome/widget-sdk/commit/67e680b998ca24f584b107fb0cb637d5e9f8de91))
+
 ## [1.34.2](https://github.com/glasshome/widget-sdk/compare/v1.34.1...v1.34.2) (2026-11-27)
 
 
