@@ -6,6 +6,6 @@
     "src/locales/compiled/*.ts",
     "preview/host.tsx"
   ],
-  "ignoreUnresolvedImports": ["/@glasshome/preview"],
+  "ignoreUnresolvedImports": ["/@glasshome/preview", "../dist/**", "../../dist/**"],
   "ignoreDependencies": ["tailwindcss"]
 }
