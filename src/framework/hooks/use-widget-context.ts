@@ -85,6 +85,8 @@ export interface ReactiveWidgetContext {
   anchor?: () => HTMLElement | undefined;
   /** Host hook: whether holding this widget opens anything. Absent on hosts that predate this field. */
   onHoldable?: (holds: boolean) => void;
+  /** Host hook: what moves this widget's slide by whole scroll wheel notches; null when nothing does. Absent on hosts that predate this field. */
+  registerStepper?: (step: ((notches: number) => void) | null) => void;
   /** Host hook: a hold on this widget fired. Absent on hosts that predate this field. */
   onHeld?: () => void;
   /** Host hook: the widget's shell, its tone and its lift (null for the defaults); null when the shell goes. A host that sets it draws the shell's outer glow and shadow, and the widget draws none of its own. Absent on hosts that predate this field. */

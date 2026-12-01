@@ -16,6 +16,8 @@ interface SlideGestureConfig {
   orientation?: "auto" | "horizontal" | "vertical";
   /** Delay before slide activates in ms (prevents scroll conflicts, default: 0) */
   activationDelay?: number;
+  /** How far one scroll wheel notch moves the value, in its own units (default: a twentieth of the range). 0 leaves the scroll wheel alone. */
+  scrollWheelStep?: number;
 }
 
 /**

@@ -7,7 +7,7 @@
  */
 
 import { createHold } from "@glasshome/ui/solid";
-import { createSignal, useContext } from "solid-js";
+import { createMemo, createSignal, useContext } from "solid-js";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { dialogOpeners } from "../hooks/use-widget-dialog";
 import { widgetRegistry } from "../hooks/widget-registry";
@@ -46,7 +46,20 @@ export interface GestureHandlers {
   onKeyDown?: (e: KeyboardEvent) => void;
   /** The `data-claim` for the gesture root: what its keys and hold take, read by a sealed widget's host at the event. */
   claim?: () => string | undefined;
+  /** Moves the slide by whole scroll wheel notches, up positive; the host calls it. */
+  step?: (notches: number) => void;
+  /** True while a slide answers the scroll wheel. */
+  steps?: () => boolean;
 }
+
+// Widgets show the server's value again once their send debounce ends, so a slow notch steps from the last target.
+const STEP_GRACE_MS = 1500;
+const NOTCHES_PER_RANGE = 20;
+
+type SlideConfig = NonNullable<GestureConfig["slide"]>;
+
+const notchSize = (slide: SlideConfig) =>
+  slide.scrollWheelStep ?? ((slide.max ?? 100) - (slide.min ?? 0)) / NOTCHES_PER_RANGE;
 
 const TAP_CLAIM = "self:Enter self:Space";
 const HOLD_CLAIM = "self:ContextMenu press:contextmenu";
@@ -378,7 +391,26 @@ export function useWidgetGestures(
     return tokens.filter(Boolean).join(" ") || undefined;
   };
 
+  const steps = createMemo(() => {
+    const slide = wired().slide;
+    return !!slide && notchSize(slide) > 0;
+  });
+  let lastStep: { target: number; at: number } | undefined;
+  const step = (notches: number) => {
+    const slide = wired().slide;
+    if (!slide || !steps()) return;
+    const now = Date.now();
+    const base = lastStep && now - lastStep.at < STEP_GRACE_MS ? lastStep.target : slide.value;
+    const min = slide.min ?? 0;
+    const max = slide.max ?? 100;
+    const target = Math.max(min, Math.min(max, base + notches * notchSize(slide)));
+    lastStep = { target, at: now };
+    if (target !== slide.value) slide.onChange(target);
+  };
+
   return {
+    step,
+    steps,
     onKeyDown,
     claim,
     onPointerDown,
