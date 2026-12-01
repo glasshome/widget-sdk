@@ -27,6 +27,22 @@ describe("completeHistory", () => {
     });
   });
 
+  test("a release that records itself floors its new names at itself", () => {
+    const history = completeHistory({
+      committed,
+      releases,
+      own: "1.26.0",
+      scan: (v) => published[v] ?? null,
+      ownNames: build,
+    });
+    const code = `import{useOther as a}from"@glasshome/widget-sdk";`;
+    expect(history["1.26.0"]).toEqual(build);
+    expect(deriveFloor({ code, history, buildSdk: "1.26.0", releases })).toEqual({
+      floor: "1.26.0",
+      reason: "derived",
+    });
+  });
+
   test("reads only the releases the committed history skips", () => {
     const asked: string[] = [];
     completeHistory({
