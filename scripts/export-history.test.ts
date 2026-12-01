@@ -40,8 +40,8 @@ describe("export-history.json", () => {
     expect(covered.filter((v) => !(v in history))).toEqual([]);
   });
 
-  test("holds past versions only; the build adds its own", () => {
-    expect(Object.keys(history).filter((v) => !older(v))).toEqual([]);
+  test("holds no version past its own; the release PR records its own", () => {
+    expect(Object.keys(history).filter((v) => compareSdkVersions(v, version) > 0)).toEqual([]);
   });
 
   test("every entry names Widget", () => {
