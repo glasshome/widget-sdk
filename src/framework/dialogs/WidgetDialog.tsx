@@ -83,7 +83,12 @@ export interface WidgetDialogTab {
 }
 
 /** A closed dialog builds none of its tabs: icon and content render only inside the open one. */
-type BuiltTab = { id: string; label: string; icon: () => JSX.Element; content: () => JSX.Element };
+type BuiltTab = {
+  id: string;
+  label: () => string;
+  icon: () => JSX.Element;
+  content: () => JSX.Element;
+};
 
 export interface SheetTile {
   /** Iconify name, the tile's own icon. */
@@ -230,6 +235,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
     if (props.tabs) {
       return props.tabs.map((tab) => ({
         ...tab,
+        label: () => tab.label,
         icon: () => tab.icon,
         content: () => tab.content,
       }));
@@ -239,7 +245,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
     tabs.push({
       id: "edit",
-      label: text("sdk.dialog.edit"),
+      label: () => text("sdk.dialog.edit"),
       icon: () => (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -281,7 +287,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
     tabs.push({
       id: "controls",
-      label: text("sdk.dialog.controls"),
+      label: () => text("sdk.dialog.controls"),
       icon: () => (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -315,7 +321,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
     tabs.push({
       id: "debug",
-      label: text("sdk.dialog.debug"),
+      label: () => text("sdk.dialog.debug"),
       icon: () => (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -495,7 +501,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
                             <span class="inline-flex size-3.5 shrink-0 items-center">
                               {tab.icon()}
                             </span>
-                            {tab.label}
+                            {tab.label()}
                           </TabsTriggerPart>
                         )}
                       </For>

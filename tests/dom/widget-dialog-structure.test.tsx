@@ -19,9 +19,12 @@ import {
   TabsTrigger,
 } from "@glasshome/ui/solid";
 import { render, screen } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { WidgetDialog, type WidgetDialogProps } from "../../src/framework/dialogs/WidgetDialog";
 import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
+import type { WidgetI18n } from "../../src/framework/i18n/context";
+import { loadSdkCatalog } from "../../src/host/sdk-catalog";
 
 const parts = {
   ResponsiveDialog,
@@ -277,5 +280,39 @@ describe("WidgetDialog for a homeowner", () => {
     );
 
     expect(built).toBe(0);
+  });
+});
+
+describe("WidgetDialog's tab names", () => {
+  it("turn French when the SDK's catalog arrives after the dialog opened", async () => {
+    const [i18n, setI18n] = createSignal<WidgetI18n | undefined>(undefined);
+    const ctx = { updateConfig: () => {}, developer: () => true, i18n };
+    render(() => (
+      <WidgetCtx value={ctx}>
+        <WidgetDialog
+          {...parts}
+          open
+          onOpenChange={() => {}}
+          title="Lamp"
+          activeTab="edit"
+          onSave={() => {}}
+          editContent={<p>edit pane</p>}
+        />
+      </WidgetCtx>
+    ));
+    expect(screen.getByRole("tab", { name: "Edit" })).toBeTruthy();
+
+    setI18n({
+      language: "fr",
+      formatting: "fr-FR",
+      catalog: null,
+      sdk: await loadSdkCatalog("fr"),
+      ui: null,
+      states: null,
+    });
+    flush();
+
+    expect(screen.getByRole("tab", { name: "Modifier" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Commandes" })).toBeTruthy();
   });
 });
