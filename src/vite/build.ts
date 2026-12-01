@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { InlineConfig, Plugin } from "vite";
+import { catalogImportPlugin } from "./catalog-import";
 import { discoverWidgets, generateRegistry } from "./discover";
 import { isWidgetExternal, syncLayerImportGuard, uiImportGuard } from "./import-guards";
 import type { IntrospectSession } from "./introspect-session";
@@ -65,6 +66,7 @@ export async function buildWidgets(options?: BuildWidgetsOptions): Promise<void>
       plugins: [
         ...buildOnlyTailwind(),
         ...(options?.plugins ?? []),
+        catalogImportPlugin(),
         syncLayerImportGuard(),
         uiImportGuard(uiImportWarned),
       ],

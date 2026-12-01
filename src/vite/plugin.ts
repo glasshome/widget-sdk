@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin, ViteDevServer } from "vite";
 import { buildWidgets } from "./build";
+import { catalogImportPlugin } from "./catalog-import";
 import { isWidgetExternal, syncLayerImportGuard, uiImportGuard } from "./import-guards";
 import { normalizePath } from "./normalize-path";
 import { checkBuiltWidget } from "./schema-guard";
@@ -137,6 +138,7 @@ export function glasshomeWidget(options?: GlasshomeWidgetOptions): Plugin[] {
   return [
     ...buildOnlyTailwind(),
     buildPlugin,
+    catalogImportPlugin(),
     syncLayerImportGuard(),
     uiImportGuard(),
     schemaPlugin,

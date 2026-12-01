@@ -7,11 +7,14 @@ export default defineConfig({
     lib: {
       entry: {
         index: "src/index.ts",
+        "testing/index": "src/testing/index.ts",
+        "testing/tools": "src/testing/tools.ts",
         schemas: "src/schemas.ts",
         deprecations: "src/deprecations.ts",
         "media/camera-source": "src/media/camera-source.ts",
         "media/camera-stream": "src/media/camera-stream.tsx",
         "host/index": "src/host/index.ts",
+        "host/sdk-catalog": "src/host/sdk-catalog.ts",
         "vite/index": "src/vite/index.ts",
         "vite/introspect": "src/vite/introspect.ts",
         "vite/introspect-worker": "src/vite/introspect-worker.ts",
