@@ -1,6 +1,6 @@
 {
   "name": "@glasshome/widget-sdk",
-  "version": "1.35.1",
+  "version": "1.36.1",
   "description": "SDK for building GlassHome dashboard widgets with SolidJS",
   "keywords": [
     "dashboard",
@@ -111,7 +111,7 @@
     "zod": "^4.1.13"
   },
   "devDependencies": {
-    "@glasshome/ui": "1.37.0",
+    "@glasshome/ui": "1.47.0",
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.3",
@@ -131,7 +131,7 @@
   },
   "peerDependencies": {
     "@glasshome/sync-layer": "0.9.1",
-    "@glasshome/ui": "1.37.0",
+    "@glasshome/ui": "1.47.0",
     "@solidjs/web": "^2.0.3",
     "solid-js": "^2.0.3"
   },

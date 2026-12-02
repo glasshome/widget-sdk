@@ -5,6 +5,26 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.36.1](https://github.com/glasshome/widget-sdk/compare/v1.36.0...v1.36.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* the published export history files 1.36.0's exports under 1.36.0 ([029fa89](https://github.com/glasshome/widget-sdk/commit/029fa8953f1002172a34d336058f6c2f5c6890dd))
+* the published export history files 1.36.0's exports under 1.36.0, so a widget that imports useTranslation floors at ^1.36.0 ([c3b22d2](https://github.com/glasshome/widget-sdk/commit/c3b22d23ee1e94c4196da5cd7497f44abb32623f))
+
+## [1.36.0](https://github.com/glasshome/widget-sdk/compare/v1.35.1...v1.36.0) (2026-12-01)
+
+
+### Features
+
+* widgets speak the member's language ([7e09f2f](https://github.com/glasshome/widget-sdk/commit/7e09f2fc64ef5ce1458f6601c83f94fb9d45ee89))
+
+
+### Bug Fixes
+
+* **deps:** pin ui 1.47.0, whose LocaleProvider takes a catalog in hand ([aca81b7](https://github.com/glasshome/widget-sdk/commit/aca81b7a9e8c9105700206581752418c483bca70))
+
 ## [1.35.1](https://github.com/glasshome/widget-sdk/compare/v1.35.0...v1.35.1) (2026-11-29)
 
 

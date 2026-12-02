@@ -95,14 +95,15 @@ export function uncoveredReleases(
     .sort(compareSdkVersions);
 }
 
-/** The committed history plus every release below `own` that it skips; throws when one cannot be read. */
+/** The committed history plus every release below `own` that it skips, plus `own` itself when its names are given; throws when one cannot be read. */
 export function completeHistory(input: {
   committed: ExportHistory;
   releases: readonly string[];
   own: string;
   scan: (version: string) => string[] | null;
+  ownNames?: string[];
 }): ExportHistory {
-  const { committed, releases, own, scan } = input;
+  const { committed, releases, own, scan, ownNames } = input;
   const added: ExportHistory = {};
   for (const version of uncoveredReleases(committed, releases, own)) {
     let names: string[] | null;
@@ -118,5 +119,6 @@ export function completeHistory(input: {
       throw new Error(`export history lacks ${version} and its exports cannot be scanned`);
     added[version] = names;
   }
+  if (ownNames) added[own] = ownNames;
   return sortHistory({ ...committed, ...added });
 }
