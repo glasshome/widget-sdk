@@ -11,6 +11,7 @@ export {
   GridSizeSchema,
   PublishBodySchema,
   PublishConfirmSchema,
+  PublishFileSchema,
   PublishRequestSchema,
   publishManifestSchema,
   widgetManifestSchema,
