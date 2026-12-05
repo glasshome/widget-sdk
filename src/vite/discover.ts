@@ -30,7 +30,8 @@ function registryEntries(srcDir: string, outDir: string): unknown[] {
     if (!statSync(join(srcDir, dir)).isDirectory()) return [];
     const manifestPath = join(srcDir, dir, "manifest.json");
     if (!existsSync(manifestPath)) return [];
-    const parsed = widgetManifestSchema.safeParse(JSON.parse(readFileSync(manifestPath, "utf-8")));
+    const raw: Record<string, unknown> = JSON.parse(readFileSync(manifestPath, "utf-8"));
+    const parsed = widgetManifestSchema.safeParse(raw);
     if (!parsed.success) {
       throw new Error(
         `[registry] Invalid manifest for "${dir}": ${formatSchemaError(parsed.error)}`,
@@ -39,6 +40,7 @@ function registryEntries(srcDir: string, outDir: string): unknown[] {
     const hasCss = existsSync(join(outDir, `${dir}.css`));
     return [
       {
+        ...raw,
         ...parsed.data,
         bundleUrl: `./${dir}.js`,
         ...(hasCss ? { cssUrl: `./${dir}.css` } : {}),
