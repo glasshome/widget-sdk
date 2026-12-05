@@ -283,11 +283,6 @@
       "what": "WidgetDialog and useWidgetDialog deprecated; removal is a 2.0 owner decision"
     },
     {
-      "id": "L-W-013",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Depth or size ceiling for schema and defaultConfig"
-    },
-    {
       "id": "L-W-019",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Error-path mapping needs a SchemaForm errors prop shape change"
