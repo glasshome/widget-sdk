@@ -308,21 +308,6 @@
       "what": "widget-sdk-2-0.mdx migration page is part of the major's release gate"
     },
     {
-      "id": "L-W-029",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
-      "what": "warn-and-mount outcome goes; \"*\" gets a binary verdict"
-    },
-    {
-      "id": "L-W-030",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
-      "what": "One predicate replaces checkSdkCompat plus satisfiesSdk"
-    },
-    {
-      "id": "L-W-031",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
-      "what": "Unmet floor inside the same major becomes incompatible at every door"
-    },
-    {
       "id": "L-W-032",
       "targets": ["widget-sdk@2.0.0"],
       "what": "sdkVersion leaves the hand-authored surface"
