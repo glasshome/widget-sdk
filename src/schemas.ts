@@ -9,12 +9,10 @@ export {
   capabilityGrantSchema,
   formatSchemaError,
   GridSizeSchema,
-  parseGridSize,
   PublishBodySchema,
   PublishConfirmSchema,
   PublishRequestSchema,
   publishManifestSchema,
-  serializeGridSize,
   widgetManifestSchema,
   widgetManifestSchema as WidgetManifestSchema,
 } from "@glasshome/widget-contract";

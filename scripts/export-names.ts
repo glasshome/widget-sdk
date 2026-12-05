@@ -2,11 +2,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import {
-  buildSdkVersion,
   compareSdkVersions,
   exportNames,
   releasesInChangelog,
 } from "@glasshome/widget-contract/sdk-floor";
+import { buildSdkVersion } from "@glasshome/widget-contract/sdk-version";
 
 export type ExportHistory = Record<string, string[]>;
 
