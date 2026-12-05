@@ -15,6 +15,10 @@ describe("isWidgetExternal — parity with the host import map", () => {
     expect(isWidgetExternal("@solidjs/signals")).toBe(false);
   });
 
+  test("SDK 1-only modules stay external for an SDK 2 build", () => {
+    expect(isWidgetExternal("solid-js/store")).toBe(true);
+  });
+
   test("specifiers the import map does not serve get bundled", () => {
     // Externalizing these shipped builds that 404'd at mount time.
     expect(isWidgetExternal("@glasshome/ui")).toBe(false);
