@@ -22,6 +22,10 @@ jobs:
     outputs:
       pr: ${{ steps.release.outputs.pr }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Refuse a cut while a planned break is open
+        run: bash scripts/refuse-open-majors.sh
+
       - uses: googleapis/release-please-action@v4
         id: release
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
