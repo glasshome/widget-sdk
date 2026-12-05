@@ -18,12 +18,17 @@ describe("formatDeprecation", () => {
 });
 
 describe("registry integrity", () => {
+  test("both entries retire with SDK 1", () => {
+    expect(deprecations.map((d) => d.removeIn)).toEqual(["SDK 1 end", "SDK 1 end"]);
+    expect(deprecations.map(formatDeprecation)[0]).toContain("removed when SDK 1 ends");
+  });
+
   test("every entry has the required fields and a unique id", () => {
     const ids = new Set<string>();
     for (const d of deprecations) {
       expect(d.id.length).toBeGreaterThan(0);
       expect(d.since).toMatch(/^\d+\.\d+\.\d+$/);
-      expect(d.removeIn).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(d.removeIn).toMatch(/^(\d+\.\d+\.\d+|SDK 1 end)$/);
       expect(d.replacement.length).toBeGreaterThan(0);
       expect(d.docsUrl).toStartWith("https://");
       expect(ids.has(d.id)).toBe(false);

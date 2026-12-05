@@ -101,7 +101,7 @@ describe("direct-ui-import registry entry", () => {
 
   test("is registered with a source pattern for the CLI lint", () => {
     expect(entry).toBeDefined();
-    expect(entry?.removeIn).toBe("2.0.0");
+    expect(entry?.removeIn).toBe("SDK 1 end");
     expect(entry?.sourcePattern).toBeDefined();
   });
 

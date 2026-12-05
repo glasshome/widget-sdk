@@ -9,7 +9,7 @@ export interface DeprecationEntry {
   /** Version the symbol/pattern was deprecated in. */
   since: string;
   /** Version that drops it. */
-  removeIn: string; // major-none: field declaration
+  removeIn: `${number}.${number}.${number}` | "SDK 1 end"; // major-none: field declaration
   /** Human-readable replacement. */
   replacement: string;
   /** Public docs URL for the migration. */
@@ -28,7 +28,7 @@ export const deprecations: readonly DeprecationEntry[] = [
     id: "direct-ui-import",
     since: "1.9.0",
     // major: L-C-001
-    removeIn: "2.0.0",
+    removeIn: "SDK 1 end",
     replacement:
       'the same export from "@glasshome/widget-sdk" (keep @glasshome/ui installed: its styles stay in the build)',
     docsUrl: "https://glasshome.app/docs/widget-styling#importing-ui-components",
@@ -41,7 +41,7 @@ export const deprecations: readonly DeprecationEntry[] = [
     id: "iconify-icon",
     since: "1.15.0",
     // major: L-C-002
-    removeIn: "2.0.0",
+    removeIn: "SDK 1 end",
     replacement: '<Icon icon="prefix:name" /> from "@glasshome/widget-sdk"',
     docsUrl: DOCS_URL,
     sourcePattern: "(?:from|import)\\s+[\"']@?iconify-icon(/solid)?[\"']",
@@ -51,5 +51,6 @@ export const deprecations: readonly DeprecationEntry[] = [
 /** Format a registry entry into the one-line notice shared by every channel. */
 export function formatDeprecation(d: DeprecationEntry): string {
   // major: L-C-021
-  return `[@glasshome/widget-sdk] ${d.id} is deprecated since ${d.since}, removed in ${d.removeIn}. Use ${d.replacement}. See ${d.docsUrl}`;
+  const removal = d.removeIn === "SDK 1 end" ? "removed when SDK 1 ends" : `removed in ${d.removeIn}`;
+  return `[@glasshome/widget-sdk] ${d.id} is deprecated since ${d.since}, ${removal}. Use ${d.replacement}. See ${d.docsUrl}`;
 }

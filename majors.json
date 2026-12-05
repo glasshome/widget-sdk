@@ -543,11 +543,6 @@
       "what": "catalog-build emits plain strings for static messages; formatter reads strings"
     },
     {
-      "id": "L-W-184",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Deprecations direct-ui-import and iconify-icon (removeIn 2.0.0) kept for the widget-stack step; direct ui import becomes a ^2 build error"
-    },
-    {
       "id": "L-W-187",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Hub preview and render worker run both guest stages; preview verdict per major"
@@ -651,36 +646,6 @@
       "id": "L-W-230",
       "targets": ["sync-layer@1.0.0", "widget-sdk@2.0.0"],
       "what": "Decide whether null friendly_name, icon, device_class, unit_of_measurement is visible in EntityView resolved fields"
-    },
-    {
-      "id": "X-dep-direct-ui-import",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "direct-ui-import"
-    },
-    {
-      "id": "X-dep-iconify-icon",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "iconify-icon"
-    },
-    {
-      "id": "X-shim-1",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "iconify-icon in HOST_PROVIDED_MODULES"
-    },
-    {
-      "id": "X-shim-2",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "iconify-icon import-map vendor chunk, the iconify-icon dependency and its optimizeDeps entry"
-    },
-    {
-      "id": "X-shim-3",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "provideIconifyApi"
-    },
-    {
-      "id": "X-shim-4",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "iconify Trusted Types policy"
     },
     {
       "id": "X-shim-5",
