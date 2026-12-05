@@ -45,9 +45,9 @@ function createMemoryStore(): WidgetStateStore {
     },
     write(key, value) {
       const json = toJson(value);
-      if (json === undefined) return "value";
+      if (json === undefined) return Object.freeze({ kind: "value" });
       const verdict = memory.write(key, json);
-      if (verdict === "ok") signalFor(key)[1](json ?? undefined);
+      if (verdict.kind === "ok") signalFor(key)[1](json ?? undefined);
       return verdict;
     },
   };
@@ -87,7 +87,7 @@ function readsBack<T>(schema: z.ZodType<T>, value: T): boolean {
 /**
  * A small value this widget keeps across reloads, for this widget on this board and this person.
  * The stored value is read through `schema`; anything it refuses reads as `fallback`.
- * The setter returns the host's verdict: anything but "ok" changed nothing. A value that would not read back
+ * The setter returns the host's verdict, `{ kind }`: anything but `"ok"` changed nothing. A value that would not read back
  * through `schema` after a JSON round trip (a Date, NaN) is refused as "value".
  */
 export function useWidgetState<T>(
@@ -103,7 +103,7 @@ export function useWidgetState<T>(
   const value = createMemo(current);
   const set = (next: T | ((prev: T) => T)): WidgetStateVerdict => {
     const resolved = typeof next === "function" ? (next as (prev: T) => T)(untrack(current)) : next;
-    if (!readsBack(schema, resolved)) return "value";
+    if (!readsBack(schema, resolved)) return Object.freeze({ kind: "value" });
     return store.write(key, resolved);
   };
   return [value, set];

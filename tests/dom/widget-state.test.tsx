@@ -40,8 +40,8 @@ function hostStore(seed: Record<string, string> = {}, verdict?: WidgetStateVerdi
           return text === undefined ? [] : [[k, text]];
         }),
       );
-      const answer = verdict ?? checkWidgetStateWrite(current, key, json);
-      if (answer !== "ok") return answer;
+      const answer = verdict ?? { kind: checkWidgetStateWrite(current, key, json) };
+      if (answer.kind !== "ok") return answer;
       writes.push([key, json]);
       signalFor(key)[1](json ?? undefined);
       return answer;
@@ -56,7 +56,9 @@ const ctxWith = (state?: WidgetStateStore): ReactiveWidgetContext => ({
   state,
 });
 
-let setRecent: (next: Recent | ((prev: Recent) => Recent)) => WidgetStateVerdict = () => "off";
+let setRecent: (next: Recent | ((prev: Recent) => Recent)) => WidgetStateVerdict = () => ({
+  kind: "off",
+});
 
 function Probe(props: { id: string }) {
   const [recent, set] = useWidgetState("recent", RecentSchema, []);
@@ -104,7 +106,7 @@ describe("useWidgetState", () => {
   it("a write reaches the host once and every reader of the key", () => {
     const host = hostStore({ recent: "[[1,2]]" });
     mount(ctxWith(host.store));
-    expect(setRecent((prev) => [[3, 4], ...prev])).toBe("ok");
+    expect(setRecent((prev) => [[3, 4], ...prev])).toEqual({ kind: "ok" });
     expect(host.writes).toEqual([["recent", "[[3,4],[1,2]]"]]);
     flush();
     expect(text("a")).toBe("3,4 1,2");
@@ -115,32 +117,34 @@ describe("useWidgetState", () => {
     const host = hostStore({ recent: "[[1,2]]" });
     mount(ctxWith(host.store));
     const oversize = Array.from({ length: 2000 }, () => [123.456, 78.9] as [number, number]);
-    expect(setRecent(oversize)).toBe("value");
+    expect(setRecent(oversize)).toEqual({ kind: "value" });
     expect(host.writes).toEqual([]);
     expect(text("a")).toBe("1,2");
   });
 
   it("a write the host turns off returns off and changes nothing", () => {
-    const host = hostStore({ recent: "[[1,2]]" }, "off");
+    const host = hostStore({ recent: "[[1,2]]" }, { kind: "off" });
     mount(ctxWith(host.store));
-    expect(setRecent([[5, 6]])).toBe("off");
+    expect(setRecent([[5, 6]])).toEqual({ kind: "off" });
     expect(text("a")).toBe("1,2");
   });
 
   it("without a host store the hook keeps values for the mount", () => {
     mount(ctxWith());
     expect(text("a")).toBe("");
-    expect(setRecent([[7, 8]])).toBe("ok");
+    expect(setRecent([[7, 8]])).toEqual({ kind: "ok" });
     flush();
     expect(text("a")).toBe("7,8");
     expect(text("b")).toBe("7,8");
-    expect(setRecent(Array.from({ length: 2000 }, () => [123.456, 78.9]))).toBe("value");
+    expect(setRecent(Array.from({ length: 2000 }, () => [123.456, 78.9]))).toEqual({
+      kind: "value",
+    });
     expect(text("a")).toBe("7,8");
   });
 
   it("without a host store the body and the parts inside <Widget> share one store, across a remount", () => {
     const [shown, setShown] = signal(true);
-    let setInBody: (next: Recent) => WidgetStateVerdict = () => "off";
+    let setInBody: (next: Recent) => WidgetStateVerdict = () => ({ kind: "off" });
     function Body() {
       const [recent, set] = useWidgetState("recent", RecentSchema, []);
       setInBody = set;
@@ -164,10 +168,10 @@ describe("useWidgetState", () => {
         <Body />
       </WidgetCtx>
     ));
-    expect(setRecent([[1, 2]])).toBe("ok");
+    expect(setRecent([[1, 2]])).toEqual({ kind: "ok" });
     flush();
     expect(text("body")).toBe("1,2");
-    expect(setInBody([[3, 4]])).toBe("ok");
+    expect(setInBody([[3, 4]])).toEqual({ kind: "ok" });
     flush();
     expect(text("part")).toBe("3,4");
     setShown(false);
@@ -179,8 +183,8 @@ describe("useWidgetState", () => {
 
   it("a value that would not read back through the schema is refused", () => {
     const host = hostStore();
-    let setSince: (next: Date) => WidgetStateVerdict = () => "ok";
-    let setCount: (next: number) => WidgetStateVerdict = () => "ok";
+    let setSince: (next: Date) => WidgetStateVerdict = () => ({ kind: "ok" });
+    let setCount: (next: number) => WidgetStateVerdict = () => ({ kind: "ok" });
     function Dates() {
       setSince = useWidgetState("since", z.date(), new Date(0))[1];
       setCount = useWidgetState("count", z.number(), 0)[1];
@@ -191,9 +195,9 @@ describe("useWidgetState", () => {
         <Dates />
       </WidgetCtx>
     ));
-    expect(setSince(new Date(5))).toBe("value");
-    expect(setCount(Number.NaN)).toBe("value");
-    expect(setCount(2)).toBe("ok");
+    expect(setSince(new Date(5))).toEqual({ kind: "value" });
+    expect(setCount(Number.NaN)).toEqual({ kind: "value" });
+    expect(setCount(2)).toEqual({ kind: "ok" });
     expect(host.writes).toEqual([["count", "2"]]);
   });
 
