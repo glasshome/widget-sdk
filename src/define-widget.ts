@@ -10,8 +10,7 @@ const localized = new WeakSet<object>();
  * Define a widget and return its definition for registration with the dashboard.
  *
  * When `configSchema` (Zod) is provided, auto-populates `manifest.schema` (JSON Schema)
- * major: L-C-028
- * and `manifest.defaultConfig` for backward compatibility with existing consumers.
+ * and `manifest.defaultConfig`, which existing consumers still read.
  * When `messages` is provided, the component renders with them as its English.
  *
  * @template C - Widget configuration type
@@ -19,6 +18,7 @@ const localized = new WeakSet<object>();
 export function defineWidget<C = Record<string, unknown>>(
   definition: WidgetDefinition<C>,
 ): WidgetDefinition<C> {
+  // major: L-C-028
   if (definition.configSchema) {
     if (!definition.manifest.schema) {
       definition.manifest.schema = toFormSchema(definition.configSchema);
