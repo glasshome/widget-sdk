@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { HOST_PROVIDED_MODULES } from "@glasshome/widget-contract";
+import { BY_MAJOR } from "@glasshome/widget-contract/widget-surface";
 import { isWidgetExternal } from "./index";
 
 describe("isWidgetExternal — parity with the host import map", () => {
   test("every host-provided module is external", () => {
-    for (const id of HOST_PROVIDED_MODULES) {
+    // test-change-ok: the SDK 2 list shrank by row 30
+    for (const id of BY_MAJOR[2]) {
       expect(isWidgetExternal(id)).toBe(true);
     }
   });

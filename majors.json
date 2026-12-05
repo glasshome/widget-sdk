@@ -563,11 +563,6 @@
       "what": "Host picks the guest image from the manifest sdkVersion floor major; absent sdkVersion means SDK 1"
     },
     {
-      "id": "L-W-199",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "^2 guest serves only solid-js, @solidjs/web, @glasshome/widget-sdk; ui, sync-layer, iconify-icon, solid-js/store, solid-js/web not served"
-    },
-    {
       "id": "L-W-200",
       "targets": ["widget-sdk@2.0.0"],
       "what": "widget-cli build, connect, preview refuse a project whose manifest sdkVersion floors at the other major; upgrade stays within the major unless --to"

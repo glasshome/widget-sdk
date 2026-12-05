@@ -1,6 +1,9 @@
 import { relative } from "node:path";
-import { isHostProvidedModule } from "@glasshome/widget-contract";
-import { surfaceViolations, WIDGET_SURFACE_V2 } from "@glasshome/widget-contract/widget-surface";
+import {
+  isHostProvidedModule,
+  surfaceViolations,
+  WIDGET_SURFACE_V2,
+} from "@glasshome/widget-contract/widget-surface";
 import { intersects, validRange } from "semver";
 import type { Plugin } from "vite";
 import { deprecations, formatDeprecation } from "../deprecations";
@@ -9,13 +12,13 @@ import { normalizePath } from "./normalize-path";
 const GUEST_MODULES: ReadonlySet<string> = new Set(Object.keys(WIDGET_SURFACE_V2.modules));
 
 /**
- * Modules the host serves to widgets; widgets must not bundle these. The SDK 1
- * list stays external so the guest surface guard names a module SDK 2 no longer
- * serves instead of bundling a second copy. Exact match only: a specifier the
+ * Modules the host serves to widgets; widgets must not bundle these. SDK 2 plus the SDK 1
+ * list stay external so the guest surface guard names a module SDK 2 no longer serves
+ * instead of bundling a second copy. Exact match only: a specifier the
  * host does not serve (e.g. "@glasshome/ui/tokens") must be bundled.
  */
 export function isWidgetExternal(id: string): boolean {
-  return isHostProvidedModule(id) || GUEST_MODULES.has(id);
+  return isHostProvidedModule(id, 2) || isHostProvidedModule(id, 1) || GUEST_MODULES.has(id);
 }
 
 /** Fails the build when a bundle imports a module or name the SDK 2 guest does not serve. */
