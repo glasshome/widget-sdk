@@ -10,6 +10,7 @@ const localized = new WeakSet<object>();
  * Define a widget and return its definition for registration with the dashboard.
  *
  * When `configSchema` (Zod) is provided, auto-populates `manifest.schema` (JSON Schema)
+ * major: L-C-028
  * and `manifest.defaultConfig` for backward compatibility with existing consumers.
  * When `messages` is provided, the component renders with them as its English.
  *

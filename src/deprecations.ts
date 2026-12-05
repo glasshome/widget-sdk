@@ -8,8 +8,8 @@ export interface DeprecationEntry {
   id: string;
   /** Version the symbol/pattern was deprecated in. */
   since: string;
-  /** Version it is removed in. */
-  removeIn: string;
+  /** Version that drops it. */
+  removeIn: string; // major-none: field declaration
   /** Human-readable replacement. */
   replacement: string;
   /** Public docs URL for the migration. */
@@ -27,6 +27,7 @@ export const deprecations: readonly DeprecationEntry[] = [
     // auto-update boundary. The SDK re-exports the same primitives behind sdkVersion.
     id: "direct-ui-import",
     since: "1.9.0",
+    // major: L-C-001
     removeIn: "2.0.0",
     replacement:
       'the same export from "@glasshome/widget-sdk" (keep @glasshome/ui installed: its styles stay in the build)',
@@ -39,6 +40,7 @@ export const deprecations: readonly DeprecationEntry[] = [
     // drops the import-map entry, that provider, and the element's CSP policy.
     id: "iconify-icon",
     since: "1.15.0",
+    // major: L-C-002
     removeIn: "2.0.0",
     replacement: '<Icon icon="prefix:name" /> from "@glasshome/widget-sdk"',
     docsUrl: DOCS_URL,
@@ -48,5 +50,6 @@ export const deprecations: readonly DeprecationEntry[] = [
 
 /** Format a registry entry into the one-line notice shared by every channel. */
 export function formatDeprecation(d: DeprecationEntry): string {
+  // major: L-C-021
   return `[@glasshome/widget-sdk] ${d.id} is deprecated since ${d.since}, removed in ${d.removeIn}. Use ${d.replacement}. See ${d.docsUrl}`;
 }

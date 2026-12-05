@@ -35,7 +35,9 @@ export interface WidgetManifest<C = Record<string, unknown>> {
   defaultSize?: GridSize;
   sdkVersion: string;
   icon?: string;
+  // major: L-C-028
   schema?: object; // Backward compat; auto-populated by vite plugin from configSchema
+  // major: L-C-028
   defaultConfig?: Record<string, unknown>; // Backward compat; replaced by Zod .default() values
   configVersion?: number; // Per D-11: integer, bumped on breaking config changes
   capabilities?: CapabilityGrant[]; // HA access the widget requests; enforced by the host
@@ -55,6 +57,7 @@ export interface WidgetDefinition<C = Record<string, unknown>> {
   manifest: WidgetManifest<C>;
   configSchema?: ZodType<C, unknown>; // Per D-10: Zod schema as single source of truth
   migrate?: (config: Record<string, unknown>, fromConfigVersion: number) => Record<string, unknown>; // Per D-13: optional migration function
+  // major: L-C-031
   // oxlint-disable-next-line typescript/no-explicit-any -- public signature; tighten in 2.0
   component: (props: { config: C }) => any;
   /**

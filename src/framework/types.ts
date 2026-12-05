@@ -101,6 +101,7 @@ export interface EntityView {
    * Use those fields instead of reaching into `attributes`.
    */
   attributes: Omit<
+    // major: L-C-032
     // oxlint-disable-next-line typescript/no-explicit-any -- public signature; tighten in 2.0
     Record<string, any>,
     "device_class" | "unit_of_measurement" | "friendly_name" | "icon"
