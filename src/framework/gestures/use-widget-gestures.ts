@@ -7,7 +7,7 @@
  */
 
 import { createHold } from "@glasshome/ui/solid";
-import { createMemo, createSignal, useContext } from "solid-js";
+import { createMemo, createRenderEffect, createSignal, onCleanup, useContext } from "solid-js";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { dialogOpeners } from "../hooks/use-widget-dialog";
 import { widgetRegistry } from "../hooks/widget-registry";
@@ -36,16 +36,14 @@ export interface GestureHandlers {
   bindElement: (el: HTMLElement) => void;
   /** CSS `touch-action` for the gesture root. */
   touchAction: () => string;
-  /** Cancel any pending hold timer. Call on component unmount via onCleanup. */
-  dispose: () => void;
   /** Where a hold is filling from, relative to the element; `fired` once it opened. */
   hold?: () => HoldFlood | null;
   /** True while a hold opens something; the "nothing more here" answer does not count. */
   holds?: () => boolean;
   /** Keyboard door: Enter or Space taps, the context-menu key or Shift+F10 holds. */
-  onKeyDown?: (e: KeyboardEvent) => void;
+  onKeyDown: (e: KeyboardEvent) => void;
   /** The `data-claim` for the gesture root: what its keys and hold take, read by a sealed widget's host at the event. */
-  claim?: () => string | undefined;
+  claim: () => string | undefined;
   /** Moves the slide by whole scroll wheel notches, up positive; the host calls it. */
   step?: (notches: number) => void;
   /** True while a slide answers the scroll wheel. */
@@ -89,7 +87,7 @@ interface GestureState {
   startValue: number | undefined;
 }
 
-export function useWidgetGestures(
+export function useGestureBag(
   wired: () => GestureConfig,
   orientation?: () => GestureOrientation,
 ): GestureHandlers {
@@ -408,6 +406,17 @@ export function useWidgetGestures(
     if (target !== slide.value) slide.onChange(target);
   };
 
+  onCleanup(() => {
+    // Up, not cancel: the hold's own action may unmount the widget, and its release stays spent.
+    press.up();
+    resizeObserver?.disconnect();
+    resizeObserver = null;
+    observedElement = null;
+    cachedRect = null;
+    locator?.disconnect();
+    locator = null;
+  });
+
   return {
     step,
     steps,
@@ -422,17 +431,51 @@ export function useWidgetGestures(
     touchAction,
     hold,
     holds: () => !!wired().hold || !!registry?.hasSheet(),
-    dispose: () => {
-      // Up, not cancel: the hold's own action may unmount the widget, and its release stays spent.
-      press.up();
-      if (resizeObserver) {
-        resizeObserver.disconnect();
-        resizeObserver = null;
-      }
-      observedElement = null;
-      cachedRect = null;
-      locator?.disconnect();
-      locator = null;
-    },
   };
+}
+
+const bags = new WeakMap<object, GestureHandlers>();
+
+/** The handlers behind a ref `useWidgetGestures` returned, for `<Widget>` to read. */
+export const gestureBag = (ref: ((el: HTMLElement) => void) | undefined) =>
+  ref ? bags.get(ref) : undefined;
+
+export function useWidgetGestures(
+  config: () => GestureConfig,
+  orientation?: () => GestureOrientation,
+): (el: HTMLElement) => void {
+  const bag = useGestureBag(config, orientation);
+  const listeners: [string, EventListener][] = [
+    ["pointerenter", bag.onPointerEnter as EventListener],
+    ["pointerdown", bag.onPointerDown as EventListener],
+    ["pointermove", bag.onPointerMove as EventListener],
+    ["pointerup", bag.onPointerUp as EventListener],
+    ["pointercancel", bag.onPointerCancel as EventListener],
+    ["keydown", bag.onKeyDown as EventListener],
+  ];
+  const [root, setRoot] = createSignal<HTMLElement>();
+  const ref = (el: HTMLElement) => {
+    bag.bindElement(el);
+    for (const [type, fn] of listeners) el.addEventListener(type, fn);
+    setRoot(el);
+  };
+  createRenderEffect(
+    () => {
+      const el = root();
+      return el && { el, claim: bag.claim(), touchAction: bag.touchAction() };
+    },
+    (view) => {
+      if (!view) return;
+      view.el.tabIndex = 0;
+      if (view.claim) view.el.dataset.claim = view.claim;
+      else delete view.el.dataset.claim;
+      view.el.style.touchAction = view.touchAction;
+    },
+  );
+  onCleanup(() => {
+    const el = root();
+    if (el) for (const [type, fn] of listeners) el.removeEventListener(type, fn);
+  });
+  bags.set(ref, bag);
+  return ref;
 }

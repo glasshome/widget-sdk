@@ -1,7 +1,7 @@
 import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { HOLD_MS } from "@glasshome/ui";
 import { render, screen } from "@solidjs/testing-library";
-import { flush, onCleanup } from "solid-js";
+import { flush } from "solid-js";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Cell } from "./harness/cell";
@@ -180,7 +180,6 @@ describe("a widget with a sheet", () => {
     function Tile() {
       dialog = useWidgetDialog();
       const gestures = useWidgetGestures(() => ({ tap: () => taps.push("tap") }));
-      onCleanup(gestures.dispose);
       return (
         <Widget gestures={gestures}>
           <Widget.Content>

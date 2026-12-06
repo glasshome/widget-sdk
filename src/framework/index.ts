@@ -109,7 +109,7 @@ export {
 // Gestures
 // ============================================================================
 
-export { type GestureHandlers, useWidgetGestures } from "./gestures/use-widget-gestures";
+export { useWidgetGestures } from "./gestures/use-widget-gestures";
 
 // ============================================================================
 // Theming

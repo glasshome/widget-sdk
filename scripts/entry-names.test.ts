@@ -172,3 +172,8 @@ test("the widget parts are Widget.X only; the flat names leave", () => {
     expect(names.has(gone)).toBe(false);
   expect(names.has("Widget")).toBe(true);
 });
+
+test("useWidgetGestures returns one ref; its handler bag stays internal", () => {
+  expect(names.has("GestureHandlers")).toBe(false);
+  expect(names.has("useWidgetGestures")).toBe(true);
+});

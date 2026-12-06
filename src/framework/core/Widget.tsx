@@ -23,7 +23,7 @@ import { type JSX } from "@solidjs/web";
 import type { WidgetSliderFill as WidgetSliderFillType } from "../backgrounds/WidgetSliderFill";
 import type { WidgetContent as WidgetContentType } from "../components/WidgetContent";
 import { WIDGET_Z } from "../design-system/z-index";
-import { type GestureHandlers, useWidgetGestures } from "../gestures/use-widget-gestures";
+import { gestureBag, useGestureBag } from "../gestures/use-widget-gestures";
 import { dialogOpeners } from "../hooks/use-widget-dialog";
 import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
@@ -50,8 +50,8 @@ interface WidgetProps {
   loading?: boolean;
   class?: string;
   emptyState?: WidgetEmptyStateConfig;
-  /** Gesture handlers from `useWidgetGestures`. */
-  gestures?: GestureHandlers;
+  /** The ref from `useWidgetGestures`. */
+  gestures?: (el: HTMLElement) => void;
   /** A shell inside another widget: draws its own shell, reports nothing to the host. */
   nested?: boolean;
   children?: JSX.Element;
@@ -76,31 +76,29 @@ interface WidgetComponent {
 function WidgetBase(props: WidgetProps): JSX.Element {
   const parentCtx = useContext(WidgetCtx);
   // An empty tile says "Hold to configure": holding it opens the widget's settings, whatever the widget wired.
-  const emptyGestures = useWidgetGestures(() => ({
+  const emptyGestures = useGestureBag(() => ({
     hold: {
       action: () =>
         (dialogOpeners.get(parentCtx ?? {}) ?? dialogOpeners.get(contextValue))?.("edit"),
     },
   }));
-  onCleanup(emptyGestures.dispose);
   const nested = untrack(() => props.nested);
   const registryKey: object | undefined = nested ? {} : (parentCtx ?? undefined);
   const registry = widgetRegistry(registryKey);
   // The outermost <Widget> speaks for the widget; an empty one's hold opens settings, not "see more".
   const reportsHold = !nested && !!parentCtx && !(REGISTRY_KEY in parentCtx);
   // A widget that wires no gestures still holds: to its sheet, or to "nothing more here".
-  const sheetGestures = useWidgetGestures(() => ({
+  const sheetGestures = useGestureBag(() => ({
     hold: registry?.hasSheet()
       ? {
           action: () => (dialogOpeners.get(parentCtx ?? {}) ?? dialogOpeners.get(contextValue))?.(),
         }
       : undefined,
   }));
-  onCleanup(sheetGestures.dispose);
   const gestures = () =>
     props.emptyState && parentCtx
       ? emptyGestures
-      : (props.gestures ?? (reportsHold ? sheetGestures : undefined));
+      : (gestureBag(props.gestures) ?? (reportsHold ? sheetGestures : undefined));
   if (reportsHold) {
     createEffect(
       () => !props.emptyState && !!gestures()?.holds?.(),
@@ -267,7 +265,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
             setShellEl(el);
             // Gesture lib has its own size observer (used for "auto" slide
             // orientation); we just hand it the element.
-            props.gestures?.bindElement(el);
+            gestureBag(props.gestures)?.bindElement(el);
             emptyGestures.bindElement(el);
           }}
           class={cn(
@@ -284,9 +282,9 @@ function WidgetBase(props: WidgetProps): JSX.Element {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerCancel}
           tabindex={gestureEnabled() ? 0 : undefined}
-          data-claim={gestureEnabled() ? gestures()?.claim?.() : undefined}
+          data-claim={gestureEnabled() ? gestures()?.claim() : undefined}
           onKeyDown={(e) => {
-            if (gestureEnabled()) gestures()?.onKeyDown?.(e);
+            if (gestureEnabled()) gestures()?.onKeyDown(e);
           }}
         >
           <Show when={gestures()?.hold}>
