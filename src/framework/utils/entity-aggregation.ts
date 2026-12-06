@@ -85,7 +85,7 @@ const stateWord = (entity: EntityView): string =>
  * Aggregates on/off state, brightness (if applicable), and color.
  */
 export function calculateLightGroup(
-  entities: EntityView[],
+  entities: readonly EntityView[],
   allEntitiesMode = false,
 ): LightGroupResult {
   const { text } = sdkI18n();
@@ -244,7 +244,7 @@ export function calculateLightGroup(
  * Aggregates numeric sensor values using various calculation modes.
  */
 export function calculateSensorGroup(
-  entities: EntityView[],
+  entities: readonly EntityView[],
   groupType: SensorGroupType = "mean",
   ignoreNonNumeric = true,
 ): SensorGroupResult {

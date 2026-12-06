@@ -191,9 +191,6 @@ export { type CopyState, useCopyText } from "@glasshome/ui/solid";
 export {
   calculateLightGroup,
   calculateSensorGroup,
-  countActiveEntities,
-  getEntityAttribute,
-  isEntityActive,
   type LightGroupResult,
   type SensorGroupResult,
   type SensorGroupType,

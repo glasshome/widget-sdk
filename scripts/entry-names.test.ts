@@ -35,3 +35,14 @@ test("the home's facts come through useHome; the hass config and unit hooks leav
     expect(names.has(gone)).toBe(false);
   expect(names.has("useHome")).toBe(true);
 });
+
+test("entity facts are view fields; the entity helpers leave", () => {
+  for (const gone of [
+    "isEntityActive",
+    "getEntityAttribute",
+    "countActiveEntities",
+    "isOn",
+    "isLive",
+  ])
+    expect(names.has(gone)).toBe(false);
+});

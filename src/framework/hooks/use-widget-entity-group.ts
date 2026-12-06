@@ -39,9 +39,9 @@ export type AggregationPreset = "binary-sensor" | "light" | "sensor" | "switch" 
 
 export interface UseWidgetEntityGroupOptions<TData = unknown> {
   /** Reactive entities array accessor */
-  entities: Accessor<EntityView[]>;
+  entities: Accessor<readonly EntityView[]>;
   /** Optional custom data calculation function */
-  calculateGroupData?: (entities: EntityView[]) => TData;
+  calculateGroupData?: (entities: readonly EntityView[]) => TData;
   /** Aggregation mode accessor (optional, alternative to calculateGroupData) */
   aggregationMode?: Accessor<AggregationPreset | undefined>;
   /** Sensor group calculation mode (for "sensor" preset) */
@@ -56,7 +56,7 @@ export interface UseWidgetEntityGroupOptions<TData = unknown> {
 
 export interface UseWidgetEntityGroupResult<TData = unknown> {
   /** All entities accessor */
-  entities: Accessor<EntityView[]>;
+  entities: Accessor<readonly EntityView[]>;
   /** Custom calculated data (null if insufficient entities or no calculateGroupData provided) */
   groupData: Accessor<TData | null>;
   /** Aggregated data from preset (undefined if no aggregation preset used) */

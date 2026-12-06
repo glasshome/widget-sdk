@@ -57,7 +57,7 @@ const DOMAINS: Record<string, DomainRow> = {
   light: {
     icon: "mdi:lightbulb",
     tone: (e) => (e.color ? `hsl(${e.color.h} ${e.color.s}% 50%)` : "var(--tone-warning)"),
-    on: (e) => e.state === "on",
+    on: (e) => e.on,
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state !== "on") return text("sdk.binary.off");
@@ -73,21 +73,21 @@ const DOMAINS: Record<string, DomainRow> = {
   switch: {
     icon: "mdi:toggle-switch-variant",
     tone: "var(--tone-info)",
-    on: (e) => e.state === "on",
+    on: (e) => e.on,
     state: (e) => sdkI18n().text(e.state === "on" ? "sdk.binary.on" : "sdk.binary.off"),
     tap: () => ({ service: "toggle" }),
   },
   input_boolean: {
     icon: "mdi:toggle-switch-variant",
     tone: "var(--tone-info)",
-    on: (e) => e.state === "on",
+    on: (e) => e.on,
     state: (e) => sdkI18n().text(e.state === "on" ? "sdk.binary.on" : "sdk.binary.off"),
     tap: () => ({ service: "toggle" }),
   },
   fan: {
     icon: "mdi:fan",
     tone: "var(--tone-success)",
-    on: (e) => e.state === "on",
+    on: (e) => e.on,
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state !== "on") return text("sdk.binary.off");
@@ -101,7 +101,7 @@ const DOMAINS: Record<string, DomainRow> = {
   cover: {
     icon: "mdi:blinds",
     tone: "var(--tone-info)",
-    on: (e) => e.state !== null && e.state !== "closed",
+    on: (e) => e.on,
     state: (e) => {
       const p = pct(e.position);
       const word = stateWord(e);
@@ -116,7 +116,7 @@ const DOMAINS: Record<string, DomainRow> = {
   valve: {
     icon: "mdi:valve",
     tone: "var(--tone-info)",
-    on: (e) => e.state !== null && e.state !== "closed",
+    on: (e) => e.on,
     state: (e) => {
       const p = pct(e.position);
       const word = stateWord(e);
@@ -131,7 +131,7 @@ const DOMAINS: Record<string, DomainRow> = {
   lock: {
     icon: (e) => (e.state === "locked" ? "mdi:lock" : "mdi:lock-open-variant"),
     tone: "var(--tone-success)",
-    on: (e) => e.state === "locked",
+    on: (e) => e.on,
     state: (e) => stateWord(e),
     tap: (e) => ({ service: e.state === "locked" ? "unlock" : "lock" }),
   },
@@ -139,7 +139,7 @@ const DOMAINS: Record<string, DomainRow> = {
   climate: {
     icon: "mdi:thermostat",
     tone: "var(--tone-danger)",
-    on: (e) => e.state !== null && e.state !== "off",
+    on: (e) => e.on,
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state === "off") return text("sdk.binary.off");
@@ -155,7 +155,7 @@ const DOMAINS: Record<string, DomainRow> = {
   water_heater: {
     icon: "mdi:water-boiler",
     tone: "var(--tone-danger)",
-    on: (e) => e.state !== null && e.state !== "off",
+    on: (e) => e.on,
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state === "off") return text("sdk.binary.off");
@@ -171,7 +171,7 @@ const DOMAINS: Record<string, DomainRow> = {
   humidifier: {
     icon: "mdi:air-humidifier",
     tone: "var(--tone-info)",
-    on: (e) => e.state === "on",
+    on: (e) => e.on,
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state !== "on") return text("sdk.binary.off");
@@ -196,7 +196,7 @@ const DOMAINS: Record<string, DomainRow> = {
   binary_sensor: {
     icon: "mdi:eye",
     tone: "var(--tone-info)",
-    on: (e) => e.state === "on",
+    on: (e) => e.on,
     state: (e) => {
       const words = BINARY_WORDS[e.deviceClass ?? ""] ?? ["sdk.binary.on", "sdk.binary.off"];
       return sdkI18n().text(e.state === "on" ? words[0] : words[1]);

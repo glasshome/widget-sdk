@@ -46,7 +46,7 @@ export interface WidgetDebugData {
 
 export function buildDebugData(
   config: Record<string, unknown>,
-  entities: EntityView[],
+  entities: readonly EntityView[],
   extra?: Record<string, unknown>,
 ): WidgetDebugData {
   return {
