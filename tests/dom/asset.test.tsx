@@ -3,7 +3,7 @@ import { render, screen } from "@solidjs/testing-library";
 import { type JSX } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks";
-import { asset } from "../../src/framework/i18n";
+import { useWidget } from "../../src/framework/hooks/use-widget";
 
 const BASE = "/widget-files/hub/ana/fan/1.2.0/files/";
 
@@ -18,7 +18,7 @@ function inWidget(body: () => JSX.Element, assetBase?: () => string | null) {
 
 const outcome = (name: string) => {
   try {
-    return String(asset(name));
+    return String(useWidget().asset(name));
   } catch (error) {
     return `threw ${error instanceof Error ? error.name : "?"}`;
   }

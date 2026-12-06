@@ -193,11 +193,6 @@
       "what": "injected parts bag; zod `configSchema`, `config`, `onConfigSave`; stale `keep` comment; \"a widget built against the older bag still mounts\""
     },
     {
-      "id": "L-C-036",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "`WidgetCtx` on the entry; `useWidgetContext` throws outside `<Widget>`"
-    },
-    {
       "id": "L-C-041",
       "targets": ["widget-sdk@2.0.0"],
       "what": "duplicates `useCamera`, `useCurrency`, `useUnitSystem`, `useToggle`, `useTurnOff`, `useTurnOn`"

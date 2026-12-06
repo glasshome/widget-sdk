@@ -10,8 +10,8 @@ import type { NoFormattedFields } from "../i18n/format";
  *
  * Visual scale (icon size, text size, padding, layout direction) lives in
  * CSS via container queries on `.glasshome-widget`. This context only
- * carries host RPC (updateConfig, dialog opener, service calls); size reads
- * go through `useWidgetDimensions()`, which only exists inside `<Widget>`.
+ * carries host RPC (updateConfig, dialog opener, service calls); a widget
+ * reads it through `useWidget()`.
  */
 export interface WidgetDimensions {
   width: number;
@@ -72,7 +72,7 @@ export interface HostWidgetContext {
   /** Whether the widget's own grant covers the command. */
   canRun?: (rpc: Omit<EntityCommandRpc, "value">) => boolean;
   /** The dashboard this instance sits on. */
-  dashboard: () => WidgetDashboard;
+  dashboard: () => WidgetDashboard | null;
   /** Who is looking. */
   viewer: () => WidgetViewer;
   /** The material the home wears. */

@@ -88,3 +88,20 @@ test("internal and gone names leave the entry", () => {
   ])
     expect(names.has(gone)).toBe(false);
 });
+
+test("useWidget is the one widget door; the old reads and the theme and asset helpers leave", () => {
+  for (const gone of [
+    "useWidgetContext",
+    "useMaterial",
+    "useWidgetDashboard",
+    "useWidgetViewer",
+    "useWidgetDimensions",
+    "WidgetSizeCtx",
+    "useIntersectionPause",
+    "useReducedMotion",
+    "isDark",
+    "asset",
+  ])
+    expect(names.has(gone)).toBe(false);
+  expect(names.has("useWidget")).toBe(true);
+});

@@ -13,8 +13,8 @@ export { CameraStream, type CameraStreamProps } from "@glasshome/widget-sdk/medi
 export { monotoneCubicPath } from "./shared/spline";
 // Host UI primitives (re-exported from @glasshome/ui/solid, gated by sdkVersion)
 export * from "./ui";
-// Theme utilities (framework-agnostic)
-export { isDark } from "./theme";
+// What a widget material reads
+export type { MaterialTerms } from "@glasshome/ui/tokens";
 export type { BundledCatalog } from "@glasshome/widget-contract/i18n-format";
 // v1.0 Types (original SDK API)
 export type { GridSize, WidgetDefinition, WidgetExample, WidgetManifest } from "./types";

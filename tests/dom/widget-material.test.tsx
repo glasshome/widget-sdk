@@ -1,5 +1,5 @@
 /**
- * The material reaches a widget two ways: useMaterial() for deciding, the public
+ * The material reaches a widget two ways: widget.material() for deciding, the public
  * --material-* variables for painting. The shell marks whether the widget has
  * its own tone, which is what keeps the material's fill off toned widgets.
  */
@@ -8,9 +8,9 @@ import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
-import { materialTerms } from "@glasshome/ui/tokens";
+import { FROSTED, materialTerms } from "@glasshome/ui/tokens";
 import { Widget } from "../../src/framework/core/Widget";
-import { useMaterial } from "../../src/framework/hooks/use-material";
+import { useWidget } from "../../src/framework/hooks/use-widget";
 import {
   type HostWidgetContext,
   type WidgetMaterial,
@@ -18,7 +18,7 @@ import {
 } from "../../src/framework/hooks/use-widget-context";
 
 function Probe() {
-  const material = useMaterial();
+  const material = useWidget().material;
   return (
     <span data-testid="probe">
       {material().id}:{material().terms.face}:{material().terms.glow}
@@ -32,7 +32,7 @@ const host = (material: () => WidgetMaterial): HostWidgetContext => ({
   material,
 });
 
-describe("useMaterial", () => {
+describe("widget.material", () => {
   it("reads the host's material and follows it when the home changes material", () => {
     const neon = { v: 1, preset: "neon", dials: { face: "raised" } } as const;
     const [worn, setWorn] = createSignal<WidgetMaterial>({
@@ -51,7 +51,12 @@ describe("useMaterial", () => {
   });
 
   it("is plain Frosted glass on a host that predates materials", () => {
-    const view = render(() => <Probe />);
+    const { material: _, ...older } = host(() => ({ id: "x", terms: materialTerms(FROSTED) }));
+    const view = render(() => (
+      <WidgetCtx value={older as HostWidgetContext}>
+        <Probe />
+      </WidgetCtx>
+    ));
     expect(view.getByTestId("probe").textContent).toBe("frosted:flat:0");
   });
 });

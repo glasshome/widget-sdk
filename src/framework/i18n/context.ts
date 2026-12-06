@@ -34,7 +34,7 @@ export interface I18nScope {
 }
 
 /** Solid 2 throws on a read with no owner (an effect's apply step, a handler) in development only; this reads the default there, as production does. */
-export function readContext<T>(context: Context<T>): T | undefined {
+function readContext<T>(context: Context<T>): T | undefined {
   return getOwner() ? useContext(context) : context.defaultValue;
 }
 

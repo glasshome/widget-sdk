@@ -42,7 +42,7 @@ describe("hostImportGuard", () => {
         'import { WidgetCtx } from "@glasshome/widget-sdk/host";',
         "/repo/src/light/index.tsx",
       ),
-    ).toThrow(/must not import "@glasshome\/widget-sdk\/host".*useWidgetContext/s);
+    ).toThrow(/must not import "@glasshome\/widget-sdk\/host".*useWidget/s);
     expect(
       transform('import { useEntity } from "@glasshome/widget-sdk";', "/repo/src/light/index.tsx"),
     ).toBeNull();

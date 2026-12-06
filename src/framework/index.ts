@@ -100,15 +100,9 @@ export {
   type UseWidgetEntityGroupResult,
   type EntityCommand,
   useEntityCommand,
-  useIntersectionPause,
-  useReducedMotion,
-  useWidgetContext,
-  useWidgetDashboard,
-  useMaterial,
-  useWidgetViewer,
+  useWidget,
   useWidgetState,
   useWidgetDialog,
-  useWidgetDimensions,
   useWidgetEntityGroup,
   type WidgetDashboard,
   type WidgetMaterial,
@@ -117,7 +111,8 @@ export {
   type WidgetStateVerdict,
   type WidgetDialogReturn,
   type WidgetDimensions,
-  type WidgetDimensionsAccessor,
+  type WidgetHandle,
+  type WidgetMember,
 } from "./hooks";
 
 // ============================================================================
@@ -125,7 +120,6 @@ export {
 // ============================================================================
 
 export {
-  asset,
   formatDate,
   formatDateParts,
   type FormattedPart,

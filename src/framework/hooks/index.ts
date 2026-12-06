@@ -8,7 +8,6 @@
 export {
   type HostWidgetContext,
   type ServiceCallFn,
-  useWidgetContext,
   WidgetCtx,
   type WidgetDashboard,
   type WidgetMaterial,
@@ -18,16 +17,7 @@ export {
 } from "./use-widget-context";
 export { useWidgetState } from "./use-widget-state";
 export type { WidgetStateVerdict } from "@glasshome/widget-contract/state";
-// Dashboard (host-fed; empty fallback outside a host)
-export { useWidgetDashboard } from "./use-widget-dashboard";
-export { useWidgetViewer } from "./use-widget-viewer";
-export { useMaterial } from "./use-material";
-// Dimensions (provided only inside <Widget>)
-export { useWidgetDimensions, type WidgetDimensionsAccessor } from "./use-widget-dimensions";
-// Intersection pause
-export { useIntersectionPause } from "./use-intersection-pause";
-// Reduced motion
-export { useReducedMotion } from "./use-reduced-motion";
+export { useWidget, type WidgetHandle, type WidgetMember } from "./use-widget";
 // Dialog
 export { useWidgetDialog, type WidgetDialogReturn } from "./use-widget-dialog";
 // Entity Group

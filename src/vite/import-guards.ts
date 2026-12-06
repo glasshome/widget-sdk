@@ -79,7 +79,7 @@ export function hostImportGuard(): Plugin {
           `Widgets must not import "@glasshome/widget-sdk/host" ` +
             `(imported by ${normalizePath(relative(process.cwd(), id.split("?")[0] ?? id))}). ` +
             `That subpath belongs to the app that mounts widgets; a widget reads its host through ` +
-            `"@glasshome/widget-sdk" (e.g. useWidgetContext).`,
+            `"@glasshome/widget-sdk" (e.g. useWidget).`,
         );
       }
       return null;
