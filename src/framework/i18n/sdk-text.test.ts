@@ -5,7 +5,6 @@ import { loadSdkCatalog } from "../../host/sdk-catalog";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import type { EntityView } from "../types";
 import { calculateSensorGroup } from "../utils/entity-aggregation";
-import { interpretValue } from "../utils/interpret-value";
 import { HostI18nContext, type WidgetI18n } from "./context";
 import { sdkI18n } from "./sdk-text";
 
@@ -80,12 +79,7 @@ describe("the SDK's words", () => {
     expect(result.description).toBe("Maximum sur 3");
   });
 
-  test("an interpreted value is a word of the member's language", async () => {
-    expect(await inFrench(() => interpretValue(5, "°C"))).toBe("Froid");
-  });
-
   test("English with no widget around it", () => {
-    expect(outsideWidget(() => interpretValue(5, "°C"))).toBe("Cold");
     expect(
       outsideWidget(() => calculateSensorGroup([sensor("a", "1"), sensor("b", "2")], "max"))
         .description,

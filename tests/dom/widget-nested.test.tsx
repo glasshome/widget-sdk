@@ -2,10 +2,11 @@ import { render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
+import { widgetRegistry } from "../../src/framework/hooks/widget-registry";
 import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 
-function setup(inner: { nested: boolean }) {
+function setup(inner: { nested: boolean; withHead?: boolean }) {
   const onShell = vi.fn();
   const onHoldable = vi.fn();
   const host: HostWidgetContext = {
@@ -18,12 +19,12 @@ function setup(inner: { nested: boolean }) {
     <WidgetCtx value={host}>
       <Widget tone="info">
         <Widget nested={inner.nested} tone="warning">
-          <span />
+          {inner.withHead ? <Widget.Head icon="mdi:lamp" name="Lamp" /> : <span />}
         </Widget>
       </Widget>
     </WidgetCtx>
   ));
-  return { onShell, onHoldable, view };
+  return { onShell, onHoldable, view, host };
 }
 
 describe("a nested Widget", () => {
@@ -33,6 +34,30 @@ describe("a nested Widget", () => {
     expect(onShell.mock.lastCall?.[0]).toEqual({ tone: "var(--tone-info)", lift: null });
     expect(view.container.querySelectorAll(".glasshome-widget")).toHaveLength(2);
     expect(view.container.querySelectorAll(".glass-halo")).toHaveLength(1);
+  });
+
+  it("never marks the host's widget holdable", () => {
+    const { onHoldable } = setup({ nested: true });
+    expect(onHoldable).not.toHaveBeenCalledWith(true);
+  });
+
+  it("keeps a nested head's icon out of the outer widget's registry", () => {
+    const { host } = setup({ nested: true, withHead: true });
+    flush();
+    expect(widgetRegistry(host)?.icon()).toBeUndefined();
+  });
+
+  it("a head outside any nested widget does reach the host's registry", () => {
+    const host: HostWidgetContext = { ...STANDALONE_HOST, updateConfig: () => {} };
+    render(() => (
+      <WidgetCtx value={host}>
+        <Widget>
+          <Widget.Head icon="mdi:lamp" name="Lamp" />
+        </Widget>
+      </WidgetCtx>
+    ));
+    flush();
+    expect(widgetRegistry(host)?.icon()).toBe("mdi:lamp");
   });
 
   it("wears the frost as its default backdrop", async () => {
