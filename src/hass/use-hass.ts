@@ -1,8 +1,9 @@
 import { hassMediaUrl } from "@glasshome/sync-layer";
 import { type RawEntityView, rawEntityView } from "@glasshome/sync-layer/guest";
 import { useHassConfig } from "@glasshome/sync-layer/solid";
-import type { Kind } from "@glasshome/widget-contract";
+import { doorFailure, type Kind } from "@glasshome/widget-contract";
 import { type Accessor, createMemo, useContext } from "solid-js";
+import { serviceCallError } from "../framework/commands/service-call-error";
 import { type ServiceCallFn, WidgetCtx } from "../framework/hooks/use-widget-context";
 import type { EntityView } from "../framework/types";
 
@@ -18,28 +19,11 @@ export type ServiceCallFailureKind = "refused" | "unsupported" | "failed";
 
 const FAILURES: ReadonlySet<string> = new Set(["refused", "unsupported", "failed"]);
 
-/** The host's service door names its refusals by code; a sealed realm hands the guest the kind. */
-const DOOR_CODES: Readonly<Record<string, ServiceCallFailureKind>> = {
-  CAPABILITY_DENIED: "refused",
-  UNSUPPORTED: "unsupported",
-  UNBRIDGED: "unsupported",
-};
-
-function serviceCallError(
-  kind: ServiceCallFailureKind,
-  cause?: unknown,
-): Error & { kind: ServiceCallFailureKind } {
-  const error = Object.assign(new Error(kind, { cause }), { kind });
-  error.name = "ServiceCallError";
-  return error;
-}
-
 function kindOf(cause: unknown): ServiceCallFailureKind {
   const { kind, code } = (cause ?? {}) as { kind?: unknown; code?: unknown };
   if (typeof kind === "string" && FAILURES.has(kind)) return kind as ServiceCallFailureKind;
-  if (typeof code === "string" && Object.hasOwn(DOOR_CODES, code))
-    return DOOR_CODES[code] ?? "failed";
-  return "failed";
+  const named = doorFailure(code);
+  return named !== undefined && FAILURES.has(named) ? (named as ServiceCallFailureKind) : "failed";
 }
 
 export interface Hass {

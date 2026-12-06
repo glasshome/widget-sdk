@@ -32,7 +32,6 @@ import { type ReactiveWidgetContext, WidgetCtx } from "../hooks/use-widget-conte
 import { WidgetSizeCtx } from "../hooks/use-widget-dimensions";
 import { REGISTRY_KEY, widgetRegistry } from "../hooks/widget-registry";
 import * as Anatomy from "../components/anatomy";
-import { WidgetConfirmedCtx } from "../components/anatomy";
 import type { Tone } from "../theming/tone";
 import { injectTokens } from "../theming/tokens";
 import type { WidgetStyles, WidgetVariantConfig } from "../types";
@@ -60,8 +59,6 @@ interface WidgetProps {
   emptyState?: WidgetEmptyStateConfig;
   /** Gesture handlers from `useWidgetGestures`. */
   gestures?: GestureHandlers;
-  /** An action that leaves no state just ran: the head icon and glyph turn into a check for a moment. */
-  confirmed?: boolean;
   children?: JSX.Element;
 }
 
@@ -282,80 +279,78 @@ function WidgetBase(props: WidgetProps): JSX.Element {
 
   return (
     <WidgetCtx value={contextValue}>
-      <WidgetConfirmedCtx value={() => props.confirmed === true}>
-        <WidgetSizeCtx value={measured}>
+      <WidgetSizeCtx value={measured}>
+        <div
+          ref={setFrameEl}
+          class="glasshome-widget-frame relative h-full w-full"
+          data-nothing-more={reportsHold && registry?.nothingMore() ? "" : undefined}
+        >
           <div
-            ref={setFrameEl}
-            class="glasshome-widget-frame relative h-full w-full"
-            data-nothing-more={reportsHold && registry?.nothingMore() ? "" : undefined}
+            ref={(el) => {
+              setShellEl(el);
+              // Gesture lib has its own size observer (used for "auto" slide
+              // orientation); we just hand it the element.
+              props.gestures?.bindElement(el);
+              emptyGestures.bindElement(el);
+            }}
+            class={cn(
+              "glasshome-widget glass",
+              "relative h-full w-full overflow-hidden rounded-xl select-none",
+              variantStyles()?.class,
+              props.class,
+            )}
+            style={channelStyle()}
+            data-toned={toned() ? "" : undefined}
+            data-confirmed={registry?.pressed() || undefined}
+            onPointerEnter={onPointerEnter}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerCancel}
+            tabindex={gestureEnabled() ? 0 : undefined}
+            data-claim={gestureEnabled() ? gestures()?.claim?.() : undefined}
+            onKeyDown={(e) => {
+              if (gestureEnabled()) gestures()?.onKeyDown?.(e);
+            }}
           >
-            <div
-              ref={(el) => {
-                setShellEl(el);
-                // Gesture lib has its own size observer (used for "auto" slide
-                // orientation); we just hand it the element.
-                props.gestures?.bindElement(el);
-                emptyGestures.bindElement(el);
-              }}
-              class={cn(
-                "glasshome-widget glass",
-                "relative h-full w-full overflow-hidden rounded-xl select-none",
-                variantStyles()?.class,
-                props.class,
-              )}
-              style={channelStyle()}
-              data-toned={toned() ? "" : undefined}
-              data-confirmed={props.confirmed || undefined}
-              onPointerEnter={onPointerEnter}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerCancel}
-              tabindex={gestureEnabled() ? 0 : undefined}
-              data-claim={gestureEnabled() ? gestures()?.claim?.() : undefined}
-              onKeyDown={(e) => {
-                if (gestureEnabled()) gestures()?.onKeyDown?.(e);
-              }}
-            >
-              <Show when={gestures()?.hold}>
-                <span
-                  class="glasshome-widget-hold-flood"
-                  aria-hidden="true"
-                  data-hold={flood() && !flood()?.fired ? "" : undefined}
-                  data-fired={flood()?.fired ? "" : undefined}
-                  style={holdFloodStyle(flood())}
-                />
-              </Show>
-              <div class="relative h-full w-full" style={{ "z-index": WIDGET_Z.CONTENT }}>
-                {props.emptyState ? (
-                  <WidgetEmptyStateInner
-                    icon={props.emptyState.icon}
-                    title={props.emptyState.title}
-                    message={props.emptyState.message}
-                  />
-                ) : (
-                  props.children
-                )}
-              </div>
-
-              {props.loading && (
-                <div
-                  class="glasshome-widget-loading pointer-events-none absolute inset-0 animate-pulse"
-                  style={{ "z-index": WIDGET_Z.OVERLAY }}
-                />
-              )}
-            </div>
-            <Show when={!hostDrawsHalo}>
-              <div
-                class="glasshome-widget-halo glass-halo rounded-xl"
-                style={toneStyle()}
-                data-toned={toned() ? "" : undefined}
+            <Show when={gestures()?.hold}>
+              <span
+                class="glasshome-widget-hold-flood"
                 aria-hidden="true"
+                data-hold={flood() && !flood()?.fired ? "" : undefined}
+                data-fired={flood()?.fired ? "" : undefined}
+                style={holdFloodStyle(flood())}
               />
             </Show>
+            <div class="relative h-full w-full" style={{ "z-index": WIDGET_Z.CONTENT }}>
+              {props.emptyState ? (
+                <WidgetEmptyStateInner
+                  icon={props.emptyState.icon}
+                  title={props.emptyState.title}
+                  message={props.emptyState.message}
+                />
+              ) : (
+                props.children
+              )}
+            </div>
+
+            {props.loading && (
+              <div
+                class="glasshome-widget-loading pointer-events-none absolute inset-0 animate-pulse"
+                style={{ "z-index": WIDGET_Z.OVERLAY }}
+              />
+            )}
           </div>
-        </WidgetSizeCtx>
-      </WidgetConfirmedCtx>
+          <Show when={!hostDrawsHalo}>
+            <div
+              class="glasshome-widget-halo glass-halo rounded-xl"
+              style={toneStyle()}
+              data-toned={toned() ? "" : undefined}
+              aria-hidden="true"
+            />
+          </Show>
+        </div>
+      </WidgetSizeCtx>
     </WidgetCtx>
   );
 }

@@ -1,218 +1,22 @@
 import { rawEntityView } from "@glasshome/sync-layer/guest";
-import { useEntity, useHome } from "@glasshome/sync-layer/solid";
-import { createMemo, Show, useContext } from "solid-js";
+import { useEntity } from "@glasshome/sync-layer/solid";
+import { type Command, COMMANDS, isKind, type ValueOf } from "@glasshome/widget-contract";
+import { createMemo, Show, untrack, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
-import { useEntityCommand } from "../hooks/use-entity-command";
-import { useService } from "../hooks/use-service";
+import { FALLBACK_ROW, PANEL_ROWS, type PanelRowMeaning } from "../commands/table";
+import { type EntityCommand, holdCommand, useEntityCommand } from "../hooks/use-entity-command";
 import { WidgetCtx } from "../hooks/use-widget-context";
-import { type SdkKey } from "../../locales/compiled/en";
-import { sdkI18n } from "../i18n/sdk-text";
+import type { EntityView } from "../types";
 import { PanelRow } from "./panel";
 
-type Entity = NonNullable<ReturnType<ReturnType<typeof useEntity>>>;
+const WHOLE = { min: 0, max: 100, step: 1 };
 
-/** A service on the entity's own domain, aimed at the entity. */
-interface Call {
-  service: string;
-  data?: Record<string, unknown>;
-}
+/** The home's own domain word, which names the row. */
+const domainOf = (e: EntityView): string => rawEntityView(e)?.domain ?? e.kind;
 
-interface Bounds {
-  min: number;
-  max: number;
-  step?: number;
-}
-
-interface DomainRow {
-  icon: string | ((e: Entity) => string);
-  tone: string | ((e: Entity) => string);
-  state: (e: Entity) => string;
-  level?: (e: Entity) => number | undefined;
-  /** The level's range; unset is 0 to 100 in whole steps. */
-  bounds?: (e: Entity, unit: string) => Bounds;
-  setLevel?: (e: Entity, value: number) => Call;
-  tap?: (e: Entity) => Call;
-}
-
-const pct = (n: unknown) => (typeof n === "number" ? Math.round(n) : undefined);
-const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replaceAll("_", " ");
-
-/** Home Assistant's word for the entity's state in the member's language, else the state title-cased. */
-function stateWord(e: Entity): string {
-  const word = sdkI18n().translateState(e);
-  return e.state !== null && word === e.state ? titleCase(e.state) : word;
-}
-/** The home's own domain word, which names the row and the service a call reaches. */
-const domainOf = (e: Entity): string => rawEntityView(e)?.domain ?? e.kind;
-const fahrenheit = (e: Entity, unit: string) => (e.unitOfMeasurement ?? unit).includes("F");
-
-const setpoint = (e: Entity) =>
-  e.can.setpoint && typeof e.setpoint === "number" ? e.setpoint : undefined;
-const setpointBounds =
-  (fallbackStep: (e: Entity, unit: string) => number) => (e: Entity, unit: string) =>
-    e.range.setpoint ?? { min: 0, max: 100, step: fallbackStep(e, unit) };
-
-const DOMAINS: Record<string, DomainRow> = {
-  light: {
-    icon: "mdi:lightbulb",
-    tone: (e) => (e.color ? `hsl(${e.color.h} ${e.color.s}% 50%)` : "var(--tone-warning)"),
-    state: (e) => {
-      const { text } = sdkI18n();
-      if (e.state !== "on") return text("sdk.binary.off");
-      return e.level === undefined
-        ? text("sdk.binary.on")
-        : text("sdk.panel.percent", { level: e.level });
-    },
-    level: (e) => (e.state === "on" ? (e.level ?? 100) : 0),
-    setLevel: (_e, v) =>
-      v > 0 ? { service: "turn_on", data: { brightness_pct: v } } : { service: "turn_off" },
-    tap: () => ({ service: "toggle" }),
-  },
-  switch: {
-    icon: "mdi:toggle-switch-variant",
-    tone: "var(--tone-info)",
-    state: (e) => sdkI18n().text(e.state === "on" ? "sdk.binary.on" : "sdk.binary.off"),
-    tap: () => ({ service: "toggle" }),
-  },
-  input_boolean: {
-    icon: "mdi:toggle-switch-variant",
-    tone: "var(--tone-info)",
-    state: (e) => sdkI18n().text(e.state === "on" ? "sdk.binary.on" : "sdk.binary.off"),
-    tap: () => ({ service: "toggle" }),
-  },
-  fan: {
-    icon: "mdi:fan",
-    tone: "var(--tone-success)",
-    state: (e) => {
-      const { text } = sdkI18n();
-      if (e.state !== "on") return text("sdk.binary.off");
-      const p = pct(e.level);
-      return p === undefined ? text("sdk.binary.on") : text("sdk.panel.percent", { level: p });
-    },
-    level: (e) => (e.state === "on" ? (pct(e.level) ?? 100) : 0),
-    setLevel: (_e, v) => ({ service: "set_percentage", data: { percentage: v } }),
-    tap: () => ({ service: "toggle" }),
-  },
-  cover: {
-    icon: "mdi:blinds",
-    tone: "var(--tone-info)",
-    state: (e) => {
-      const p = pct(e.position);
-      const word = stateWord(e);
-      return p !== undefined && e.state === "open"
-        ? sdkI18n().text("sdk.panel.state-level", { state: word, level: p })
-        : word;
-    },
-    level: (e) => pct(e.position),
-    setLevel: (_e, v) => ({ service: "set_cover_position", data: { position: v } }),
-    tap: (e) => ({ service: e.state === "closed" ? "open_cover" : "close_cover" }),
-  },
-  valve: {
-    icon: "mdi:valve",
-    tone: "var(--tone-info)",
-    state: (e) => {
-      const p = pct(e.position);
-      const word = stateWord(e);
-      return p !== undefined && e.state === "open"
-        ? sdkI18n().text("sdk.panel.state-level", { state: word, level: p })
-        : word;
-    },
-    level: (e) => (e.can.position ? pct(e.position) : undefined),
-    setLevel: (_e, v) => ({ service: "set_valve_position", data: { position: v } }),
-    tap: (e) => ({ service: e.state === "closed" ? "open_valve" : "close_valve" }),
-  },
-  lock: {
-    icon: (e) => (e.state === "locked" ? "mdi:lock" : "mdi:lock-open-variant"),
-    tone: "var(--tone-success)",
-    state: (e) => stateWord(e),
-    tap: (e) => ({ service: e.state === "locked" ? "unlock" : "lock" }),
-  },
-  // No tap: a tap that turns the heating off is a trap. Power lives in the thermostat's modes.
-  climate: {
-    icon: "mdi:thermostat",
-    tone: "var(--tone-danger)",
-    state: (e) => {
-      const { text } = sdkI18n();
-      if (e.state === "off") return text("sdk.binary.off");
-      const t = e.setpoint;
-      return typeof t === "number"
-        ? text("sdk.panel.state-temperature", { state: stateWord(e), temperature: t })
-        : stateWord(e);
-    },
-    level: setpoint,
-    bounds: setpointBounds((e, unit) => (fahrenheit(e, unit) ? 1 : 0.5)),
-    setLevel: (_e, v) => ({ service: "set_temperature", data: { temperature: v } }),
-  },
-  water_heater: {
-    icon: "mdi:water-boiler",
-    tone: "var(--tone-danger)",
-    state: (e) => {
-      const { text } = sdkI18n();
-      if (e.state === "off") return text("sdk.binary.off");
-      const t = e.setpoint;
-      return typeof t === "number"
-        ? text("sdk.panel.state-temperature", { state: stateWord(e), temperature: t })
-        : stateWord(e);
-    },
-    level: setpoint,
-    bounds: setpointBounds(() => 1),
-    setLevel: (_e, v) => ({ service: "set_temperature", data: { temperature: v } }),
-  },
-  humidifier: {
-    icon: "mdi:air-humidifier",
-    tone: "var(--tone-info)",
-    state: (e) => {
-      const { text } = sdkI18n();
-      if (e.state !== "on") return text("sdk.binary.off");
-      const h = pct(e.setpoint);
-      return h === undefined ? text("sdk.binary.on") : text("sdk.panel.percent", { level: h });
-    },
-    level: (e) => pct(e.setpoint),
-    bounds: (e) => e.range.setpoint ?? WHOLE,
-    setLevel: (_e, v) => ({ service: "set_humidity", data: { humidity: v } }),
-    tap: () => ({ service: "toggle" }),
-  },
-  media_player: {
-    icon: "mdi:speaker",
-    tone: "var(--tone-accent)",
-    state: (e) =>
-      e.media?.title !== undefined && e.state !== "off" ? e.media.title : stateWord(e),
-    level: (e) => e.volume,
-    setLevel: (_e, v) => ({ service: "volume_set", data: { volume_level: v / 100 } }),
-    tap: () => ({ service: "media_play_pause" }),
-  },
-  binary_sensor: {
-    icon: "mdi:eye",
-    tone: "var(--tone-info)",
-    state: (e) => {
-      const words = BINARY_WORDS[e.deviceClass ?? ""] ?? ["sdk.binary.on", "sdk.binary.off"];
-      return sdkI18n().text(e.state === "on" ? words[0] : words[1]);
-    },
-  },
-  button: {
-    icon: "mdi:gesture-tap-button",
-    tone: "var(--tone-accent)",
-    state: (e) => pressedAt(e.state ?? ""),
-    tap: () => ({ service: "press" }),
-  },
-  input_button: {
-    icon: "mdi:gesture-tap-button",
-    tone: "var(--tone-accent)",
-    state: (e) => pressedAt(e.state ?? ""),
-    tap: () => ({ service: "press" }),
-  },
-  scene: {
-    icon: "mdi:palette",
-    tone: "var(--tone-accent)",
-    state: () => sdkI18n().text("sdk.panel.tap-to-run"),
-    tap: () => ({ service: "turn_on" }),
-  },
-  script: {
-    icon: "mdi:script-text",
-    tone: "var(--tone-accent)",
-    state: (e) => sdkI18n().text(e.state === "on" ? "sdk.panel.running" : "sdk.panel.tap-to-run"),
-    tap: () => ({ service: "turn_on" }),
-  },
+const rowOf = (e: EntityView): PanelRowMeaning => {
+  const domain = domainOf(e);
+  return (Object.hasOwn(PANEL_ROWS, domain) && PANEL_ROWS[domain]) || FALLBACK_ROW;
 };
 
 const COVER_ICON: Record<string, string> = {
@@ -224,37 +28,6 @@ const COVER_ICON: Record<string, string> = {
   awning: "mdi:awning",
 };
 
-const BINARY_WORDS: Record<string, [SdkKey, SdkKey]> = {
-  door: ["sdk.binary.open", "sdk.binary.closed"],
-  window: ["sdk.binary.open", "sdk.binary.closed"],
-  garage_door: ["sdk.binary.open", "sdk.binary.closed"],
-  opening: ["sdk.binary.open", "sdk.binary.closed"],
-  motion: ["sdk.binary.detected", "sdk.binary.clear"],
-  occupancy: ["sdk.binary.detected", "sdk.binary.clear"],
-  presence: ["sdk.binary.home", "sdk.binary.away"],
-  moisture: ["sdk.binary.wet", "sdk.binary.dry"],
-  smoke: ["sdk.binary.smoke", "sdk.binary.clear"],
-  lock: ["sdk.binary.unlocked", "sdk.binary.locked"],
-  battery: ["sdk.binary.low", "sdk.binary.normal"],
-  connectivity: ["sdk.binary.connected", "sdk.binary.disconnected"],
-};
-
-/** A button's state is when it was last pressed. */
-function pressedAt(state: string): string {
-  const { formatDate, text } = sdkI18n();
-  const t = Date.parse(state);
-  if (Number.isNaN(t)) return text("sdk.panel.never-pressed");
-  return formatDate(t, { hour: "2-digit", minute: "2-digit" });
-}
-
-const FALLBACK: DomainRow = {
-  icon: "mdi:circle-medium",
-  tone: "var(--tone-neutral)",
-  state: (e) => stateWord(e),
-};
-
-const WHOLE: Bounds = { min: 0, max: 100 };
-
 /** "Living Room Thermostat" in the Living Room reads "Thermostat". */
 function trimPlace(name: string, place: string | undefined): string {
   if (!place || name.length <= place.length) return name;
@@ -265,13 +38,23 @@ function trimPlace(name: string, place: string | undefined): string {
 
 /** Whether a domain has a row with something to press (sensors read as facts instead). */
 export function isPanelControllable(domain: string): boolean {
-  return !!DOMAINS[domain]?.tap || !!DOMAINS[domain]?.setLevel;
+  const row = Object.hasOwn(PANEL_ROWS, domain) ? PANEL_ROWS[domain] : undefined;
+  return row?.tap !== undefined || row?.slide !== undefined;
+}
+
+const ignore = () => {};
+
+/** A boolean word flips what the entity reports; a word with no value presses. */
+function tapRun(command: EntityCommand<ValueOf<Command>>): Promise<void> {
+  return COMMANDS[command.command].value === "boolean"
+    ? command.run(!command.value())
+    : command.run();
 }
 
 /**
  * A row for any entity, drawn and wired from its domain: a light dims, a cover
  * opens, a lock locks. The same row the area panel and every group panel use.
- * A call the widget's grant refuses draws no control; the row still reads.
+ * A command the widget's grant refuses draws no control; the row still reads.
  */
 export function PanelEntityRow(props: {
   entityId: string;
@@ -285,63 +68,54 @@ export function PanelEntityRow(props: {
   onHold?: () => void;
 }): JSX.Element {
   const entity = useEntity(() => props.entityId);
-  const home = useHome();
-  const unit = () => home().units.temperature;
-  const { callService } = useService();
-  const canCall = useContext(WidgetCtx)?.canCall;
-  const command = useEntityCommand<number | undefined>({
-    reported: () => {
-      const e = entity();
-      return e ? (DOMAINS[domainOf(e)] ?? FALLBACK).level?.(e) : undefined;
-    },
-    send: (next) => {
-      const e = entity();
-      const call = e && next !== undefined ? DOMAINS[domainOf(e)]?.setLevel?.(e, next) : undefined;
-      if (!e || !call) return undefined;
-      return callService(domainOf(e), call.service, call.data ?? {}, { entity_id: e.id });
-    },
-    arrived: (now, target) => {
-      const e = entity();
-      const step = e ? DOMAINS[domainOf(e)]?.bounds?.(e, unit()).step : undefined;
-      return now !== undefined && target !== undefined && Math.abs(now - target) <= (step ?? 1) / 2;
-    },
-  });
+  const canRun = useContext(WidgetCtx)?.canRun;
   return (
     <Show when={entity()}>
       {(e) => {
-        const domain = () => domainOf(e());
-        const d = () => DOMAINS[domain()] ?? FALLBACK;
-        const bounds = createMemo(() => d().bounds?.(e(), unit()) ?? WHOLE);
-        const allowed = (call: Call) => canCall?.(domain(), call.service, [e().id]) ?? true;
-        const run = (call: Call) =>
-          callService(domain(), call.service, call.data ?? {}, { entity_id: e().id });
+        const row = untrack(() => rowOf(e()));
+        const id = () => e().id;
+        const tapCommand = row.tap ? useEntityCommand(id, row.tap) : undefined;
+        const slideCommand = row.slide ? useEntityCommand(id, row.slide) : undefined;
         // Asked once per entity change, never per pointer move: in a sealed realm each ask crosses to the host.
-        const tap = createMemo(() => {
-          const t = d().tap?.(e());
-          return t && allowed(t) ? t : undefined;
-        });
-        const setLevel = createMemo(() => {
-          const set = d().setLevel;
-          const b = bounds();
-          return set && allowed(set(e(), b.min)) && allowed(set(e(), b.max)) ? set : undefined;
-        });
-        const isOn = () => e().on;
-        const level = command.value;
+        const allowed = (command: Command) => {
+          const kind = e().kind;
+          return isKind(kind) && (canRun?.({ kind, command, entityIds: [e().id] }) ?? true);
+        };
+        const tap = createMemo(() =>
+          tapCommand && allowed(tapCommand.command) ? tapCommand : undefined,
+        );
+        const slidable = createMemo(
+          () =>
+            slideCommand !== undefined &&
+            (e().can as Partial<Record<Command, boolean>>)[slideCommand.command] === true &&
+            allowed(slideCommand.command),
+        );
+        const bounds = () => {
+          const word = slideCommand?.command;
+          const range = word
+            ? (e().range as Partial<Record<Command, typeof WHOLE>>)[word]
+            : undefined;
+          return range ?? WHOLE;
+        };
+        const level = () => {
+          const v = slideCommand?.value();
+          return typeof v === "number" ? v : undefined;
+        };
+        const isOn = () => (row.active ?? ((v: EntityView) => v.on))(e());
         const slide = createMemo(() => {
-          const set = setLevel();
           const v = level();
-          if (!set || v === undefined) return undefined;
+          if (!slideCommand || !slidable() || v === undefined) return undefined;
           return {
             value: v,
             ...bounds(),
-            onChange: command.hold,
-            onCommit: (next: number) => void command.run(next),
+            onChange: (next: number) => holdCommand(slideCommand, next),
+            onCommit: (next: number) => void slideCommand.run(next).catch(ignore),
           };
         });
         return (
           <PanelRow
             icon={(() => {
-              const own = d().icon;
+              const own = row.icon;
               // A state-drawn icon (an open lock) outranks the entity's resting default.
               if (typeof own === "function") return props.icon ?? own(e());
               return (
@@ -352,23 +126,23 @@ export function PanelEntityRow(props: {
               );
             })()}
             name={props.name ?? trimPlace(e().friendlyName ?? e().id, props.within)}
-            state={d().state(e())}
+            state={row.state(e())}
             tone={(() => {
               if (props.tone) return props.tone;
-              const t = d().tone;
+              const t = row.tone;
               return typeof t === "function" ? t(e()) : t;
             })()}
             on={isOn()}
             slide={slide()}
             fill={(() => {
               const v = level();
-              if (setLevel() || !d().setLevel || v === undefined || !isOn()) return undefined;
+              if (!slideCommand || slidable() || v === undefined || !isOn()) return undefined;
               const b = bounds();
               return ((v - b.min) / (b.max - b.min || 1)) * 100;
             })()}
             onTap={(() => {
               const t = tap();
-              return t ? () => void run(t) : undefined;
+              return t ? () => void tapRun(t).catch(ignore) : undefined;
             })()}
             onHold={props.onHold}
           />

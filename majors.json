@@ -338,11 +338,6 @@
       "what": "\"2.0.0\" conflates SDK, CLI, contract; CLI gate flips belong to widget-cli 1.0"
     },
     {
-      "id": "L-W-054",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "SDK fails closed when the slot has no routed callService"
-    },
-    {
       "id": "L-W-056",
       "targets": ["widget-sdk@2.0.0"],
       "what": "sanitizeConfig keeps only config keys its manifest JSON Schema proves safe; publish and hub re-sanitize against stored manifest schema (README.md:56, plan:543)"
@@ -386,11 +381,6 @@
       "id": "L-W-092",
       "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
       "what": "SDK re-exports full z; zod mini is no drop-in; SDK 2.0 material"
-    },
-    {
-      "id": "L-W-100",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "useService fallback becomes demo and preview only, an error otherwise"
     },
     {
       "id": "L-W-119",

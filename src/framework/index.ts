@@ -52,7 +52,6 @@ export {
   WidgetLayer,
   WidgetStepper,
 } from "./components/anatomy";
-export { type Confirm, useConfirm } from "./hooks/use-confirm";
 
 // ============================================================================
 // Background Components
@@ -103,7 +102,6 @@ export {
   type UseWidgetEntityGroupOptions,
   type UseWidgetEntityGroupResult,
   type EntityCommand,
-  type EntityCommandOptions,
   useEntityCommand,
   useIntersectionPause,
   useReducedMotion,

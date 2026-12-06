@@ -80,7 +80,7 @@ export function syncLayerImportGuard(): Plugin {
           `Widgets must not import "@glasshome/sync-layer" directly ` +
             `(imported by ${normalizePath(relative(process.cwd(), id.split("?")[0] ?? id))}). ` +
             `Import the equivalent hook from "@glasshome/widget-sdk" instead ` +
-            `(e.g. useEntity, useEntities, useService).`,
+            `(e.g. useEntity, useEntities, useEntityCommand).`,
         );
       }
       return null;

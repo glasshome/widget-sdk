@@ -1,13 +1,14 @@
 import { HOLD_MS } from "@glasshome/ui";
 import { render, screen } from "@solidjs/testing-library";
-import { onCleanup } from "solid-js";
+import { flush, onCleanup } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Cell } from "./harness/cell";
+import { commandHost } from "./harness/command-host";
 import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
 import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
-import { useConfirm } from "../../src/framework/hooks/use-confirm";
+import { type EntityCommand, useEntityCommand } from "../../src/framework/hooks/use-entity-command";
 import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { useWidgetDialog } from "../../src/framework/hooks/use-widget-dialog";
 import { widgetRegistry } from "../../src/framework/hooks/widget-registry";
@@ -38,22 +39,38 @@ describe("Widget.Content", () => {
   });
 });
 
-describe("a confirmed widget", () => {
-  it("turns the head icon and the glyph into a check", () => {
+describe("a widget whose press just ran", () => {
+  it("turns the head icon and the glyph into a check for a moment", async () => {
+    useFakeTime();
+    const host = commandHost();
+    let press: EntityCommand<undefined, "press"> | undefined;
+    function Tile() {
+      press = useEntityCommand(() => "scene.evening", "press");
+      return (
+        <Widget>
+          <Widget.Content>
+            <Widget.Glyph icon="mdi:palette" />
+            <Widget.Head icon="mdi:palette" name="Movie Night" />
+          </Widget.Content>
+        </Widget>
+      );
+    }
     render(() => (
-      <Widget confirmed>
-        <Widget.Content>
-          <Widget.Glyph icon="mdi:palette" />
-          <Widget.Head icon="mdi:palette" name="Movie Night" />
-        </Widget.Content>
-      </Widget>
+      <WidgetCtx value={host.ctx}>
+        <Tile />
+      </WidgetCtx>
     ));
-    const icons = [...document.querySelectorAll("[data-icon]")].map((e) =>
-      e.getAttribute("data-icon"),
-    );
+    const icons = () =>
+      [...document.querySelectorAll("[data-icon]")].map((e) => e.getAttribute("data-icon"));
+    expect(icons()).not.toContain("mdi:check");
+    await press?.run();
+    flush();
     expect(document.querySelector(".glasshome-widget")?.hasAttribute("data-confirmed")).toBe(true);
-    expect(icons.filter((i) => i === "mdi:check")).toHaveLength(2);
-    expect(icons).not.toContain("mdi:palette");
+    expect(icons().filter((i) => i === "mdi:check")).toHaveLength(2);
+    expect(icons()).not.toContain("mdi:palette");
+    await vi.advanceTimersByTimeAsync(1_600);
+    flush();
+    expect(icons()).not.toContain("mdi:check");
   });
 });
 
@@ -97,33 +114,6 @@ describe("Widget.Action", () => {
     expect(stop.hasAttribute("data-confirmed")).toBe(true);
     expect(fail.hasAttribute("data-confirmed")).toBe(false);
     expect(calls).toEqual(["stop"]);
-  });
-
-  it("shares one confirm with the tile", async () => {
-    useFakeTime();
-    let confirm: ReturnType<typeof useConfirm> | undefined;
-    function Tile() {
-      confirm = useConfirm();
-      return (
-        <Widget confirmed={confirm.any()}>
-          <Widget.Content>
-            <Widget.Head name="Scenes" />
-            <Widget.Action icon="mdi:play" confirm={confirm} id="movie" run={() => {}}>
-              Movie
-            </Widget.Action>
-          </Widget.Content>
-        </Widget>
-      );
-    }
-    render(() => (
-      <Cell>
-        <Tile />
-      </Cell>
-    ));
-    await userEvent.click(screen.getByText("Movie"));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(document.querySelector(".glasshome-widget")?.hasAttribute("data-confirmed")).toBe(true);
-    expect(confirm?.has("movie")).toBe(true);
   });
 });
 

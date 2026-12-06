@@ -16,6 +16,10 @@ export interface WidgetRegistry {
   /** A hold found no sheet: the shell shakes once to say the widget has nothing more to show. */
   nothingMore: Accessor<boolean>;
   setNothingMore: Setter<boolean>;
+  /** A press command under this widget ran a moment ago: the head and glyph read as a check. */
+  pressed: Accessor<boolean>;
+  /** Adds a press command's `done`; returns its removal. */
+  addPress: (done: () => boolean) => () => void;
 }
 
 const registries = new WeakMap<object, WidgetRegistry>();
@@ -38,6 +42,10 @@ export function widgetRegistry(ctx: object | null | undefined): WidgetRegistry |
     const [accent, setAccent] = createSignal<string>();
     const [icon, setIcon] = createSignal<string>();
     const [nothingMore, setNothingMore] = createSignal(false);
+    // A press command joins as its widget sets up, which is a write inside that owner.
+    const [presses, setPresses] = createSignal<readonly (() => boolean)[]>([], {
+      ownedWrite: true,
+    });
     registry = {
       hasSheet,
       setHasSheet,
@@ -49,6 +57,11 @@ export function widgetRegistry(ctx: object | null | undefined): WidgetRegistry |
       setIcon,
       nothingMore,
       setNothingMore,
+      pressed: () => presses().some((done) => done()),
+      addPress: (done) => {
+        setPresses((all) => [...all, done]);
+        return () => setPresses((all) => all.filter((d) => d !== done));
+      },
     };
     registries.set(key, registry);
   }

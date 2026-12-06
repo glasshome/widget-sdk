@@ -51,3 +51,9 @@ test("a kind query replaces byDomain, and the home's unit replaces useTemperatur
   for (const gone of ["byDomain", "useTemperatureUnit", "byKind"])
     expect(names.has(gone)).toBe(false);
 });
+
+test("useEntityCommand(target, command) is the one command door; the service hooks and confirm leave", () => {
+  for (const gone of ["useService", "useConfirm", "useTurnOn", "useTurnOff", "useToggle"])
+    expect(names.has(gone)).toBe(false);
+  expect(names.has("useEntityCommand")).toBe(true);
+});

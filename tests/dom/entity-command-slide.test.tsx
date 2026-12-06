@@ -1,14 +1,16 @@
 import { useFakeTime } from "@glasshome/ui/testing";
 import { systemClock as clock, type TimerHandle } from "@glasshome/widget-contract/clock";
 import { render, screen } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
+import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Cell } from "./harness/cell";
 import { touchOn } from "./harness/press";
 import { WidgetSliderFill } from "../../src/framework/backgrounds/WidgetSliderFill";
 import { Widget } from "../../src/framework/core/Widget";
 import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
-import { useEntityCommand } from "../../src/framework/hooks/use-entity-command";
+import { holdCommand, useEntityCommand } from "../../src/framework/hooks/use-entity-command";
+import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
+import { commandHost, HARNESS_DEADLINE_MS } from "./harness/command-host";
 
 const DEBOUNCE_MS = 300;
 const PUSH_DELAY_MS = 1_000;
@@ -16,40 +18,48 @@ const SAMPLE_MS = 50;
 
 /** A dimmer wired as the stock light is: a slide holds the value, the debounce sends it, the entity reports later. */
 function mountDimmer(options: { failSend?: boolean } = {}) {
-  const [reported, setReported] = createSignal(30);
-  const sent: number[] = [];
+  const host = commandHost();
+  host.report("light.a", { level: 30 });
+  const sent: unknown[] = [];
+  const ctx = {
+    updateConfig: () => {},
+    runCommand: async (rpc: { value?: unknown }) => {
+      sent.push(rpc.value);
+      if (options.failSend) throw Object.assign(new Error("refused"), { kind: "refused" });
+      const level = rpc.value as number;
+      clock.setTimeout(() => host.report("light.a", { level }), PUSH_DELAY_MS);
+      return { deadlineMs: HARNESS_DEADLINE_MS };
+    },
+  };
   function Dimmer() {
-    const brightness = useEntityCommand<number>({
-      reported,
-      send: async (value) => {
-        sent.push(value);
-        if (options.failSend) throw new Error("refused");
-        clock.setTimeout(() => setReported(value), PUSH_DELAY_MS);
-      },
-      onError: () => {},
-    });
+    const brightness = useEntityCommand(() => "light.a", "level");
     let debounce: TimerHandle | undefined;
     const gestures = useWidgetGestures(() => ({
       slide: {
-        value: brightness.value(),
+        value: brightness.value() ?? 0,
         onChange: (value: number) => {
-          brightness.hold(value);
+          holdCommand(brightness, value);
           clock.clearTimeout(debounce);
-          debounce = clock.setTimeout(() => void brightness.run(value), DEBOUNCE_MS);
+          debounce = clock.setTimeout(
+            () => void brightness.run(value).catch(() => {}),
+            DEBOUNCE_MS,
+          );
         },
         orientation: "horizontal",
       },
     }));
     return (
       <Widget gestures={gestures}>
-        <WidgetSliderFill value={brightness.value()} isDragging={brightness.dragging()} />
+        <WidgetSliderFill value={brightness.value() ?? 0} isDragging={brightness.dragging()} />
         <span data-testid="level">{brightness.value()}</span>
       </Widget>
     );
   }
   render(() => (
     <Cell>
-      <Dimmer />
+      <WidgetCtx value={ctx}>
+        <Dimmer />
+      </WidgetCtx>
     </Cell>
   ));
   const tile = screen.getByTestId("level").closest("[data-slot], div") as HTMLElement;

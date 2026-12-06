@@ -1,3 +1,4 @@
+import type { EntityCommandRpc } from "@glasshome/sync-layer/guest";
 import type { MaterialTerms } from "@glasshome/ui/tokens";
 import type { WidgetStateVerdict } from "@glasshome/widget-contract/state";
 import { createContext, useContext } from "solid-js";
@@ -66,6 +67,10 @@ export interface ReactiveWidgetContext {
   /** Whether the widget's own grant lets it make this call, so a control it cannot run is never drawn.
       Absent on hosts that predate this field: draw the control and let the call answer. */
   canCall?: (domain: string, service: string, entityIds: string[]) => boolean;
+  /** The home's command door: checks the widget's grant, then lowers the command. Answers `{ deadlineMs }`, how long the home takes to report. Absent: every command is refused. */
+  runCommand?: (rpc: EntityCommandRpc) => Promise<unknown>;
+  /** Whether the widget's own grant covers the command. */
+  canRun?: (rpc: Omit<EntityCommandRpc, "value">) => boolean;
   /** The dashboard this instance sits on. Absent on hosts that predate this field. */
   dashboard?: () => WidgetDashboard;
   /** Who is looking. Absent on hosts that predate this field. */

@@ -8,7 +8,6 @@ import {
 } from "@glasshome/ui/solid";
 import {
   children,
-  createContext,
   createEffect,
   createMemo,
   createSignal,
@@ -18,17 +17,15 @@ import {
   useContext,
 } from "solid-js";
 import { type JSX } from "@solidjs/web";
-import { type Confirm, useConfirm } from "../hooks/use-confirm";
+import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { widgetRegistry } from "../hooks/widget-registry";
 import { sdkI18n } from "../i18n/sdk-text";
 import { cn } from "../utils/cn";
 import { WidgetIcon } from "./WidgetIcon";
 
-/** True for a moment after `<Widget confirmed>`: the head icon and glyph read as a check. */
-export const WidgetConfirmedCtx = createContext<() => boolean>(() => false);
-
 const CHECK = "mdi:check";
+const ACTION_DONE_MS = 1_600;
 
 export function WidgetHead(props: {
   /** Iconify name; also the icon the widget's sheet wears. */
@@ -45,8 +42,8 @@ export function WidgetHead(props: {
   /** Entities behind the tile; 2 and 3 stack the icon. */
   count?: number;
 }): JSX.Element {
-  const confirmed = useContext(WidgetConfirmedCtx);
   const registry = widgetRegistry(useContext(WidgetCtx));
+  const confirmed = () => registry?.pressed() ?? false;
   createEffect(
     () => props.icon,
     (icon) => {
@@ -220,25 +217,28 @@ export function WidgetChoice(props: {
   );
 }
 
-/**
- * A control for an action that leaves no state to show (run a scene, press a button, stop a blind):
- * it ticks after the call succeeds. Pass `confirm` to share one with the tile (`<Widget confirmed>`).
- */
+/** A control for an action that leaves no state to show (run a scene, press a button, stop a blind): it ticks after the call succeeds. */
 export function WidgetAction(props: {
   icon: string;
   /** Visible label; without one the action is a square icon control named by `aria-label`. */
   children?: JSX.Element;
   "aria-label"?: string;
   run: () => unknown;
-  confirm?: Confirm;
-  /** Key within a shared `confirm`; defaults to the label or icon. */
-  id?: string;
   class?: string;
 }): JSX.Element {
-  const own = useConfirm();
-  const confirm = () => props.confirm ?? own;
-  const key = () => props.id ?? props["aria-label"] ?? props.icon;
-  const done = () => confirm().has(key());
+  const [done, setDone] = createSignal(false);
+  let timer: TimerHandle | undefined;
+  onCleanup(() => systemClock.clearTimeout(timer));
+  const press = async () => {
+    try {
+      await props.run();
+    } catch {
+      return;
+    }
+    setDone(true);
+    systemClock.clearTimeout(timer);
+    timer = systemClock.setTimeout(() => setDone(false), ACTION_DONE_MS);
+  };
   return (
     <Button
       variant="outline"
@@ -249,7 +249,7 @@ export function WidgetAction(props: {
         props.class,
       )}
       data-confirmed={done() || undefined}
-      onClick={() => void confirm().run([key()], props.run)}
+      onClick={() => void press()}
     >
       <Icon icon={done() ? CHECK : props.icon} />
       {props.children}
@@ -282,7 +282,8 @@ export function WidgetBackdrop(props: { children: JSX.Element }): JSX.Element {
 
 /** The icon large and faint in the corner: all a compact tile shows, and a big tile without art. */
 export function WidgetGlyph(props: { icon: string }): JSX.Element {
-  const confirmed = useContext(WidgetConfirmedCtx);
+  const registry = widgetRegistry(useContext(WidgetCtx));
+  const confirmed = () => registry?.pressed() ?? false;
   return (
     <div class="glasshome-widget-glyph" aria-hidden="true">
       <Icon icon={confirmed() ? CHECK : props.icon} />

@@ -19,7 +19,7 @@ Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory an
 
 - Everything from `@glasshome/widget-sdk`, UI primitives included.
 - Never `@glasshome/ui` (unchecked version, dead tile on mismatch) or `@glasshome/sync-layer` (second store). Keep `@glasshome/ui` installed; the build reads its CSS.
-- Home Assistant only via SDK hooks (`useEntity`, `useEntities`, `useService`, `useToggle`, …). Declare every read/controlled domain in manifest capabilities.
+- Home data and control only via SDK hooks (`useEntity`, `useEntities`, `useEntityCommand(target, command)`, …). Declare every read/controlled domain in manifest capabilities.
 - SDK too old for something in the docs: `bun widget upgrade`.
 - Edit the inline `manifest` in `defineWidget`; build copies it into `manifest.json` (name, icon, sizes, capabilities, examples, schema). `version` and `sdkVersion` live only in `manifest.json`.
 - Config: `defineConfig` + `field.*`. `field.entity(domain)` stores a one-item array: read `config.entityIds[0]`.
@@ -34,7 +34,7 @@ Parts inside `Widget.Content`; they lay out and resize themselves. Never measure
 | Icon, name, eyebrow, chips | `Widget.Head` (`active`, `count`, `aside`) |
 | Big value, unit, art | `Widget.Hero` |
 | Control row | `Widget.Controls` with `Widget.Stepper`, `Widget.Choice`, `Widget.Action` |
-| Stateless action | `Widget.Action`; `useConfirm()` + `<Widget confirmed>` when the whole tile runs it |
+| Stateless action | `Widget.Action`; a `useEntityCommand(target, "press")` that ran marks the head with a check |
 | Small fact | `Widget.Chip` |
 | Photo behind tile | `Widget.Backdrop` |
 | Own full-bleed layer | `Widget.Layer` |
