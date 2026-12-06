@@ -128,6 +128,22 @@ describe("a slide given as a command", () => {
     );
   });
 
+  it("draws no fill when given as a command with fill false", () => {
+    const host = mount("none");
+    function Tile() {
+      const command = useEntityCommand(() => "light.a", "level");
+      return <Widget slide={{ command, fill: false }} />;
+    }
+    render(() => (
+      <WidgetCtx value={host.ctx}>
+        <Cell>
+          <Tile />
+        </Cell>
+      </WidgetCtx>
+    ));
+    expect(document.querySelector(".glasshome-widget-slider-fill")).toBeNull();
+  });
+
   it("fires no gesture while its entity reads nothing", async () => {
     useFakeTime();
     const host = mount("none");

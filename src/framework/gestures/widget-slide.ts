@@ -16,7 +16,9 @@ export type PlainSlide = {
   scrollWheelStep?: number;
 };
 
-export type WidgetSlide = EntityCommand<number> | EntityCommand<number | Band> | PlainSlide;
+type CommandSlide = EntityCommand<number> | EntityCommand<number | Band>;
+
+export type WidgetSlide = CommandSlide | { command: CommandSlide; fill?: boolean } | PlainSlide;
 
 type SlideConfig = NonNullable<BagConfig["slide"]>;
 
@@ -24,13 +26,16 @@ const DEFAULT_RANGE: Required<Range> = { min: 0, max: 100, step: 1 };
 // A stray scroll wheel turn never moves a door or a valve.
 const WHEEL_OFF = new Set<string>(["cover", "valve"]);
 
-type Slide = { plain: PlainSlide } | { command: EntityCommand<number | Band> };
+type Slide = { plain: PlainSlide } | { command: EntityCommand<number | Band>; fill: boolean };
 
 // An EntityCommand<number> takes a narrower value than the union its band form shares; the shell only passes back what it read.
-const split = (slide: WidgetSlide): Slide =>
-  typeof slide.value === "function"
-    ? { command: slide as EntityCommand<number | Band> }
-    : { plain: slide as PlainSlide };
+const split = (slide: WidgetSlide): Slide => {
+  if ("command" in slide && typeof slide.command === "object")
+    return { command: slide.command as EntityCommand<number | Band>, fill: slide.fill !== false };
+  if (typeof slide.value === "function")
+    return { command: slide as EntityCommand<number | Band>, fill: true };
+  return { plain: slide as PlainSlide };
+};
 
 const share = (value: number, { min, max }: Range) =>
   max > min ? ((value - min) / (max - min)) * 100 : 0;
@@ -95,6 +100,7 @@ export function createWidgetSlide(source: () => WidgetSlide | undefined) {
         : { value: share(value, { ...DEFAULT_RANGE, ...range }), dragging: sliding };
     }
     const { command } = slide;
+    if (!slide.fill) return undefined;
     const current = command.value();
     if (current === undefined) return undefined;
     const range = { ...DEFAULT_RANGE, ...commandView(command)?.range[command.command] };

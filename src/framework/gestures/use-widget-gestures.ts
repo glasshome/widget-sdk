@@ -81,8 +81,8 @@ const snap = (slide: SlideConfig, value: number) => {
 };
 
 const notchSize = (slide: SlideConfig) => {
-  const { min, max } = rangeOf(slide);
-  return slide.scrollWheelStep ?? (max - min) / NOTCHES_PER_RANGE;
+  const { min, max, step } = rangeOf(slide);
+  return slide.scrollWheelStep ?? Math.max(step, (max - min) / NOTCHES_PER_RANGE);
 };
 
 const TAP_CLAIM = "self:Enter self:Space";
