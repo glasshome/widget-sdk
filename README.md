@@ -88,11 +88,11 @@ const palette = createMemo(() => (widget.colorScheme() === "dark" ? DARK_COLORS 
 
 ## Escape patterns, when widgets own their visual surface
 
-Most widgets route through the channel API: `<Widget tone>` / `<Widget color colorTo>` / `<Widget.Icon color>`. A small number of widgets intentionally own their entire visual surface and bypass the channel. These are supported escape patterns, not anti-patterns.
+Most widgets route through the channel API: `<Widget tone>` / `<Widget color colorTo>` / `<Widget.Head active>`. A small number of widgets intentionally own their entire visual surface and bypass the channel. These are supported escape patterns, not anti-patterns.
 
 ### Weather, full-background scenes
 
-The `weather` widget renders a `<WeatherBackground condition>` component that replaces the shell gradient entirely with an animated per-condition scene (sunny rays, rain droplets, snow particles). Channel vars do not apply to the shell; `Widget.Icon color` still receives a CSS string per condition for the icon badge.
+The `weather` widget renders a `<WeatherBackground condition>` component that replaces the shell gradient entirely with an animated per-condition scene (sunny rays, rain droplets, snow particles). Channel vars do not apply to the shell; `Widget.Head` still draws the icon badge in the condition's colour.
 
 ### Media-player, vinyl gradient
 

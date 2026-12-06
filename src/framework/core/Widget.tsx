@@ -21,10 +21,6 @@ import {
 import { type JSX } from "@solidjs/web";
 import type { WidgetSliderFill as WidgetSliderFillType } from "../backgrounds/WidgetSliderFill";
 import type { WidgetContent as WidgetContentType } from "../components/WidgetContent";
-import type { WidgetIcon as WidgetIconType } from "../components/WidgetIcon";
-import type { WidgetStatus as WidgetStatusType } from "../components/WidgetStatus";
-import type { WidgetTitle as WidgetTitleType } from "../components/WidgetTitle";
-import type { WidgetValue as WidgetValueType } from "../components/WidgetValue";
 import { WIDGET_Z } from "../design-system/z-index";
 import { type GestureHandlers, useWidgetGestures } from "../gestures/use-widget-gestures";
 import { dialogOpeners } from "../hooks/use-widget-dialog";
@@ -63,10 +59,6 @@ interface WidgetProps {
 interface WidgetComponent {
   (props: WidgetProps): JSX.Element;
   Content: typeof WidgetContentType;
-  Icon: typeof WidgetIconType;
-  Title: typeof WidgetTitleType;
-  Status: typeof WidgetStatusType;
-  Value: typeof WidgetValueType;
   SliderFill: typeof WidgetSliderFillType;
   Head: typeof Anatomy.WidgetHead;
   Hero: typeof Anatomy.WidgetHero;
@@ -354,17 +346,9 @@ function WidgetEmptyStateInner(props: {
 
 import { WidgetSliderFill } from "../backgrounds/WidgetSliderFill";
 import { WidgetContent } from "../components/WidgetContent";
-import { WidgetIcon } from "../components/WidgetIcon";
-import { WidgetStatus } from "../components/WidgetStatus";
-import { WidgetTitle } from "../components/WidgetTitle";
-import { WidgetValue } from "../components/WidgetValue";
 
 export const Widget = WidgetBase as unknown as WidgetComponent;
 Widget.Content = WidgetContent;
-Widget.Icon = WidgetIcon;
-Widget.Title = WidgetTitle;
-Widget.Status = WidgetStatus;
-Widget.Value = WidgetValue;
 Widget.SliderFill = WidgetSliderFill;
 Widget.Head = Anatomy.WidgetHead;
 Widget.Hero = Anatomy.WidgetHero;

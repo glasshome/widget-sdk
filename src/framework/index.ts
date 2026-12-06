@@ -16,9 +16,8 @@
  *
  *   return (
  *     <Widget>
- *       <Widget.Icon icon={<Power />} color="blue" />
- *       <Widget.Title>My Widget</Widget.Title>
- *       <Widget.Status>Active</Widget.Status>
+ *       <Widget.Head icon="mdi:power" name="My Widget" />
+ *       <Widget.Hero value="Active" />
  *     </Widget>
  *   );
  * }
@@ -30,34 +29,6 @@
 // ============================================================================
 
 export { Widget } from "./core/Widget";
-
-// ============================================================================
-// Slot Components (also available via Widget.Icon etc.)
-// ============================================================================
-
-export { WidgetContent } from "./components/WidgetContent";
-export { WidgetIcon } from "./components/WidgetIcon";
-export { WidgetStatus } from "./components/WidgetStatus";
-export { WidgetTitle } from "./components/WidgetTitle";
-export { WidgetValue } from "./components/WidgetValue";
-export {
-  WidgetAction,
-  WidgetBackdrop,
-  WidgetChip,
-  WidgetChoice,
-  WidgetControls,
-  WidgetGlyph,
-  WidgetHead,
-  WidgetHero,
-  WidgetLayer,
-  WidgetStepper,
-} from "./components/anatomy";
-
-// ============================================================================
-// Background Components
-// ============================================================================
-
-export { WidgetSliderFill } from "./backgrounds/WidgetSliderFill";
 
 // ============================================================================
 // Sheet parts (what a held tile opens)

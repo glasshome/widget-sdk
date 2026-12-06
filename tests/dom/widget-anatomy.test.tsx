@@ -2,7 +2,7 @@ import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { HOLD_MS } from "@glasshome/ui";
 import { render, screen } from "@solidjs/testing-library";
 import { flush, onCleanup } from "solid-js";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Cell } from "./harness/cell";
 import { commandHost } from "./harness/command-host";
@@ -20,6 +20,20 @@ const hostCtx = () => ({
   updateConfig: () => {},
 });
 
+describe("the Widget parts", () => {
+  it("are Widget.X only; Icon, Title, Status and Value are gone", () => {
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Icon");
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Title");
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Status");
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Value");
+    expectTypeOf<typeof Widget>().toHaveProperty("SliderFill");
+    expectTypeOf<typeof Widget>().toHaveProperty("Head");
+    expectTypeOf<typeof Widget>().toHaveProperty("Chip");
+    for (const gone of ["Icon", "Title", "Status", "Value"])
+      expect(Object.hasOwn(Widget, gone), gone).toBe(false);
+  });
+});
+
 describe("Widget.Content", () => {
   it("lays anatomy parts out as a tile and keeps the column for the original slots", () => {
     render(() => (
@@ -31,7 +45,7 @@ describe("Widget.Content", () => {
         </Widget>
         <Widget>
           <Widget.Content>
-            <Widget.Title>Lamp</Widget.Title>
+            <span>Lamp</span>
           </Widget.Content>
         </Widget>
       </>

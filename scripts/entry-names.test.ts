@@ -149,3 +149,26 @@ test("the ui re-exports match the SDK 2 surface; one image resolver; the spline 
     expect(names.has(gone)).toBe(false);
   expect(names.has("imageSrc")).toBe(true);
 });
+
+test("the widget parts are Widget.X only; the flat names leave", () => {
+  for (const gone of [
+    "WidgetAction",
+    "WidgetBackdrop",
+    "WidgetChip",
+    "WidgetChoice",
+    "WidgetContent",
+    "WidgetControls",
+    "WidgetGlyph",
+    "WidgetHead",
+    "WidgetHero",
+    "WidgetIcon",
+    "WidgetLayer",
+    "WidgetSliderFill",
+    "WidgetStatus",
+    "WidgetStepper",
+    "WidgetTitle",
+    "WidgetValue",
+  ])
+    expect(names.has(gone)).toBe(false);
+  expect(names.has("Widget")).toBe(true);
+});
