@@ -23,8 +23,6 @@ export {
   CarouselContent,
   CarouselDots,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
   type Color,
   ColorDisc,
   ColorSlider,
