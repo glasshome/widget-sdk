@@ -33,7 +33,6 @@ export {
   imageUrl,
   Input,
   Label,
-  mediaUrl,
   parseColor,
   presetValue,
   Progress,
