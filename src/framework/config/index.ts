@@ -240,7 +240,10 @@ function stringList(o: { title: string; description?: string } & Issues): Field<
   );
 }
 
-function group<S extends SettingsShape>(shape: S, o: { title: string } & Issues): Field<Infer<S>> {
+function group<S extends SettingsShape>(
+  shape: S,
+  o: { title?: string } & Issues = {},
+): Field<Infer<S>> {
   const obj = z.object(zodShape(shape));
   const defaults = obj.safeParse({});
   const base: ZodType = obj;

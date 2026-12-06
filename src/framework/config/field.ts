@@ -32,6 +32,8 @@ export function markField<T, Optional extends boolean = false>(
 }
 
 export function zodOf(f: Field<unknown, boolean>): ZodType {
+  if (!made.has(f))
+    throw new Error("settings: a nested value is not a field; build it with field.*");
   return f as unknown as ZodType;
 }
 
@@ -41,7 +43,7 @@ export function zodShape(shape: SettingsShape): Record<string, ZodType> {
     if (!made.has(value)) {
       throw new Error(`settings: "${key}" is not a field; build settings with field.*`);
     }
-    out[key] = zodOf(value);
+    out[key] = value as unknown as ZodType;
   }
   return out;
 }
