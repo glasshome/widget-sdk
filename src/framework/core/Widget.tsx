@@ -16,6 +16,7 @@ import {
   onCleanup,
   onSettled,
   Show,
+  untrack,
   useContext,
 } from "solid-js";
 import { type JSX } from "@solidjs/web";
@@ -82,10 +83,11 @@ function WidgetBase(props: WidgetProps): JSX.Element {
     },
   }));
   onCleanup(emptyGestures.dispose);
-  const registryKey: object | undefined = props.nested ? {} : (parentCtx ?? undefined);
+  const nested = untrack(() => props.nested);
+  const registryKey: object | undefined = nested ? {} : (parentCtx ?? undefined);
   const registry = widgetRegistry(registryKey);
   // The outermost <Widget> speaks for the widget; an empty one's hold opens settings, not "see more".
-  const reportsHold = !props.nested && !!parentCtx && !(REGISTRY_KEY in parentCtx);
+  const reportsHold = !nested && !!parentCtx && !(REGISTRY_KEY in parentCtx);
   // A widget that wires no gestures still holds: to its sheet, or to "nothing more here".
   const sheetGestures = useWidgetGestures(() => ({
     hold: registry?.hasSheet()
@@ -146,7 +148,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
 
   const slot = () => slotState(parentCtx ?? contextValue);
   // Nested <Widget>s leave the slot's box to the outermost one.
-  const reportsSlot = !props.nested && !(parentCtx && REGISTRY_KEY in parentCtx);
+  const reportsSlot = !nested && !(parentCtx && REGISTRY_KEY in parentCtx);
 
   // Measure the untransformed layout box. getBoundingClientRect (what
   // createElementSize uses) folds in ancestor transforms, so the grid's
