@@ -119,6 +119,21 @@ describe("useEntityCommand(target, command)", () => {
     expect(dim.value()).toBe(40 + COMMANDS.level.tolerance);
   });
 
+  it("waits for a change when the reading before the send was already within tolerance", async () => {
+    useFakeTime();
+    const host = commandHost();
+    const dim = inWidget(host.ctx, () => useEntityCommand(() => "light.a", "level"));
+    const before = dim.value() ?? 0;
+    const nudged = dim.run(before + COMMANDS.level.tolerance);
+    await vi.advanceTimersByTimeAsync(0);
+    host.report("light.a", { level: before });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(dim.busy()).toBe(true);
+    host.report("light.a", { level: before + COMMANDS.level.tolerance });
+    await nudged;
+    expect(dim.busy()).toBe(false);
+  });
+
   it("settles a cover on its way to the value sent", async () => {
     useFakeTime();
     const host = commandHost();

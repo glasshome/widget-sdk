@@ -118,7 +118,10 @@ export const settlesOnAccept = (command: Command): boolean => COMMANDS[command].
 
 /** Whether the entity reports the value sent, within the word's tolerance, or is on its way to it. */
 export function arrived(command: Command, e: EntityView, sent: unknown, before: unknown): boolean {
-  if (near(REPORTED[command](e), sent, COMMANDS[command].tolerance ?? 0)) return true;
+  const reported = REPORTED[command](e);
+  // A reading already within tolerance before the send confirms nothing until it changes.
+  const confirms = !near(reported, before, 0) || near(before, sent, 0);
+  if (confirms && near(reported, sent, COMMANDS[command].tolerance ?? 0)) return true;
   const transit = TRANSIT[command]?.(sent, before);
   return transit !== undefined && e.state === transit;
 }
