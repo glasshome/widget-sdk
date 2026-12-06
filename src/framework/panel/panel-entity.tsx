@@ -1,5 +1,5 @@
 import { rawEntityView } from "@glasshome/sync-layer/guest";
-import { useEntity, useTemperatureUnit } from "@glasshome/sync-layer/solid";
+import { useEntity, useHome } from "@glasshome/sync-layer/solid";
 import { createMemo, Show, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { useEntityCommand } from "../hooks/use-entity-command";
@@ -285,7 +285,8 @@ export function PanelEntityRow(props: {
   onHold?: () => void;
 }): JSX.Element {
   const entity = useEntity(() => props.entityId);
-  const unit = useTemperatureUnit();
+  const home = useHome();
+  const unit = () => home().units.temperature;
   const { callService } = useService();
   const canCall = useContext(WidgetCtx)?.canCall;
   const command = useEntityCommand<number | undefined>({

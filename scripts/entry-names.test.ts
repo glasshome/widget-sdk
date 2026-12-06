@@ -46,3 +46,8 @@ test("entity facts are view fields; the entity helpers leave", () => {
   ])
     expect(names.has(gone)).toBe(false);
 });
+
+test("a kind query replaces byDomain, and the home's unit replaces useTemperatureUnit", () => {
+  for (const gone of ["byDomain", "useTemperatureUnit", "byKind"])
+    expect(names.has(gone)).toBe(false);
+});

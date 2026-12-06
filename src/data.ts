@@ -15,7 +15,6 @@ export type {
 } from "@glasshome/sync-layer";
 export type { Daylight, DaylightPhase, HomeFacts, ZonedTime } from "@glasshome/sync-layer/solid";
 export {
-  byDomain,
   useCalendarEvents,
   useCamera,
   useEntities,
@@ -23,7 +22,6 @@ export {
   useForecast,
   useHistory,
   useHome,
-  useTemperatureUnit,
 } from "@glasshome/sync-layer/solid";
 // Capability-routed inside a host-mounted widget; direct fallback elsewhere.
 export { useService, useToggle, useTurnOff, useTurnOn } from "./framework/hooks/use-service";
