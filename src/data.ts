@@ -7,7 +7,6 @@
 export {
   getForecasts,
   hassMediaUrl,
-  state,
   trackEntityHistory,
   untrackEntityHistory,
 } from "@glasshome/sync-layer";
@@ -33,7 +32,6 @@ export {
   useEntityStatistics,
   useForecast,
   useHassConfig,
-  useStore,
   useTemperatureUnit,
   useUnitSystem,
 } from "@glasshome/sync-layer/solid";
