@@ -398,11 +398,6 @@
       "what": "SDK re-exports full z; zod mini is no drop-in; SDK 2.0 material"
     },
     {
-      "id": "L-W-099",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Realm HA config limited to six keys; location needs a sensitive grant later"
-    },
-    {
       "id": "L-W-100",
       "targets": ["widget-sdk@2.0.0"],
       "what": "useService fallback becomes demo and preview only, an error otherwise"
