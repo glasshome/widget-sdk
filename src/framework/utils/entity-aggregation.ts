@@ -78,6 +78,74 @@ function onBrightness(entity: EntityView): number {
 const stateWord = (entity: EntityView): string =>
   entity.state ?? (entity.reach === "offline" ? "unavailable" : "unknown");
 
+interface GroupTally {
+  onCount: number;
+  offCount: number;
+  unknownCount: number;
+  unavailableCount: number;
+  totalBrightness: number;
+  brightnessCount: number;
+  colors: [number, number, number][];
+}
+
+function tallyGroup(entities: readonly EntityView[]): GroupTally {
+  const tally: GroupTally = {
+    onCount: 0,
+    offCount: 0,
+    unknownCount: 0,
+    unavailableCount: 0,
+    totalBrightness: 0,
+    brightnessCount: 0,
+    colors: [],
+  };
+  for (const entity of entities) {
+    const word = stateWord(entity);
+    if (word === "on") {
+      tally.onCount++;
+      tally.totalBrightness += onBrightness(entity);
+      tally.brightnessCount++;
+      if (entity.color) tally.colors.push(hsColorToRgb(entity.color.h, entity.color.s));
+    } else if (word === "off") tally.offCount++;
+    else if (word === "unknown") tally.unknownCount++;
+    else if (word === "unavailable") tally.unavailableCount++;
+  }
+  return tally;
+}
+
+function groupState(
+  t: GroupTally,
+  total: number,
+  allEntitiesMode: boolean,
+): { state: string; isOn: boolean } {
+  if (t.unavailableCount === total) return { state: "unavailable", isOn: false };
+  if (allEntitiesMode) {
+    if (t.unknownCount > 0 || t.unavailableCount > 0) return { state: "unknown", isOn: false };
+    return t.offCount > 0 ? { state: "off", isOn: false } : { state: "on", isOn: true };
+  }
+  if (t.unknownCount + t.unavailableCount === total) return { state: "unknown", isOn: false };
+  return t.onCount > 0 ? { state: "on", isOn: true } : { state: "off", isOn: false };
+}
+
+function averageColor(colors: [number, number, number][], brightness: number): string {
+  const channel = (i: 0 | 1 | 2) =>
+    Math.round(
+      Math.round(colors.reduce((sum, c) => sum + c[i], 0) / colors.length) * (brightness / 255),
+    );
+  return `rgb(${channel(0)}, ${channel(1)}, ${channel(2)})`;
+}
+
+function groupDescription(
+  text: ReturnType<typeof sdkI18n>["text"],
+  onCount: number,
+  offCount: number,
+  total: number,
+): string {
+  if (onCount === total) return text("sdk.aggregate.all-on");
+  if (offCount === total) return text("sdk.aggregate.all-off");
+  if (onCount > 0) return text("sdk.aggregate.some-on", { on: onCount, total });
+  return text("sdk.binary.off");
+}
+
 /**
  * Calculate light/switch/binary-sensor group state and properties
  *
@@ -127,102 +195,16 @@ export function calculateLightGroup(
     };
   }
 
-  // Group logic
-  let onCount = 0;
-  let offCount = 0;
-  let unknownCount = 0;
-  let unavailableCount = 0;
-  let totalBrightness = 0;
-  let brightnessCount = 0;
-  const colors: [number, number, number][] = [];
-
-  for (const entity of entities) {
-    switch (stateWord(entity)) {
-      case "on":
-        onCount++;
-        totalBrightness += onBrightness(entity);
-        brightnessCount++;
-        if (entity.color) colors.push(hsColorToRgb(entity.color.h, entity.color.s));
-        break;
-      case "off":
-        offCount++;
-        break;
-      case "unknown":
-        unknownCount++;
-        break;
-      case "unavailable":
-        unavailableCount++;
-        break;
-    }
-  }
-
+  const tally = tallyGroup(entities);
   const totalCount = entities.length;
-  const allUnavailable = unavailableCount === totalCount;
-  const allUnknownOrUnavailable = unknownCount + unavailableCount === totalCount;
-  const anyOn = onCount > 0;
-  const allOn = onCount === totalCount;
-  const allOff = offCount === totalCount;
-
-  // Determine state
-  let state: string;
-  let isOn: boolean;
-
-  if (allEntitiesMode) {
-    if (allUnavailable) {
-      state = "unavailable";
-      isOn = false;
-    } else if (unknownCount > 0 || unavailableCount > 0) {
-      state = "unknown";
-      isOn = false;
-    } else if (offCount > 0) {
-      state = "off";
-      isOn = false;
-    } else {
-      state = "on";
-      isOn = true;
-    }
-  } else {
-    if (allUnavailable) {
-      state = "unavailable";
-      isOn = false;
-    } else if (allUnknownOrUnavailable) {
-      state = "unknown";
-      isOn = false;
-    } else if (anyOn) {
-      state = "on";
-      isOn = true;
-    } else {
-      state = "off";
-      isOn = false;
-    }
-  }
-
-  const brightness = brightnessCount > 0 ? Math.round(totalBrightness / brightnessCount) : 0;
+  const { state, isOn } = groupState(tally, totalCount, allEntitiesMode);
+  const brightness =
+    tally.brightnessCount > 0 ? Math.round(tally.totalBrightness / tally.brightnessCount) : 0;
   const brightnessPercent = Math.round((brightness / 255) * 100);
-
-  // Calculate average color
-  let color: string;
-  if (colors.length > 0) {
-    const avgR = Math.round(colors.reduce((sum, c) => sum + c[0], 0) / colors.length);
-    const avgG = Math.round(colors.reduce((sum, c) => sum + c[1], 0) / colors.length);
-    const avgB = Math.round(colors.reduce((sum, c) => sum + c[2], 0) / colors.length);
-    const brightnessMultiplier = brightness / 255;
-    color = `rgb(${Math.round(avgR * brightnessMultiplier)}, ${Math.round(avgG * brightnessMultiplier)}, ${Math.round(avgB * brightnessMultiplier)})`;
-  } else {
-    color = getLightColor(first);
-  }
-
-  // Generate description
-  let description: string;
-  if (allOn) {
-    description = text("sdk.aggregate.all-on");
-  } else if (allOff) {
-    description = text("sdk.aggregate.all-off");
-  } else if (onCount > 0) {
-    description = text("sdk.aggregate.some-on", { on: onCount, total: totalCount });
-  } else {
-    description = text("sdk.binary.off");
-  }
+  const color =
+    tally.colors.length > 0 ? averageColor(tally.colors, brightness) : getLightColor(first);
+  const { onCount } = tally;
+  const description = groupDescription(text, onCount, tally.offCount, totalCount);
 
   return {
     isGroup,
@@ -442,36 +424,32 @@ function hsColorToRgb(h: number, s: number): [number, number, number] {
 /**
  * Get RGB color for a light entity
  */
+/** A colour temperature's white, by Tanner Helland's fit. */
+function kelvinToRgb(kelvin: number): [number, number, number] {
+  const temp = kelvin / 100;
+  const clamp = (v: number) => Math.max(0, Math.min(255, v));
+  if (temp > 66) {
+    return [
+      clamp(329.698727446 * (temp - 60) ** -0.1332047592),
+      clamp(288.1221695283 * (temp - 60) ** -0.0755148492),
+      255,
+    ];
+  }
+  if (temp <= 19) return [255, 0, 0];
+  return [
+    255,
+    clamp(99.4708025861 * Math.log(temp - 10) - 161.1195681661),
+    clamp(138.5177312231 * Math.log(temp - 10) - 305.0447927307),
+  ];
+}
+
 function getLightColor(entity: EntityView): string {
   if (entity.state !== "on") return "rgb(100, 100, 100)";
-
-  const brightnessMultiplier = onBrightness(entity) / 255;
-
-  if (entity.color) {
-    const [r, g, b] = hsColorToRgb(entity.color.h, entity.color.s);
-    return `rgb(${Math.round(r * brightnessMultiplier)}, ${Math.round(g * brightnessMultiplier)}, ${Math.round(b * brightnessMultiplier)})`;
-  }
-
-  if (entity.colorTemp) {
-    const temp = entity.colorTemp / 100;
-    let r, g, b;
-
-    if (temp <= 66) {
-      r = 255;
-      g = temp <= 19 ? 0 : 99.4708025861 * Math.log(temp - 10) - 161.1195681661;
-      b = temp <= 19 ? 0 : temp <= 66 ? 138.5177312231 * Math.log(temp - 10) - 305.0447927307 : 255;
-    } else {
-      r = 329.698727446 * (temp - 60) ** -0.1332047592;
-      g = 288.1221695283 * (temp - 60) ** -0.0755148492;
-      b = 255;
-    }
-
-    r = Math.max(0, Math.min(255, r)) * brightnessMultiplier;
-    g = Math.max(0, Math.min(255, g)) * brightnessMultiplier;
-    b = Math.max(0, Math.min(255, b)) * brightnessMultiplier;
-
-    return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
-  }
-
-  return `rgb(${Math.round(255 * brightnessMultiplier)}, ${Math.round(220 * brightnessMultiplier)}, ${Math.round(180 * brightnessMultiplier)})`;
+  const scale = onBrightness(entity) / 255;
+  const [r, g, b] = entity.color
+    ? hsColorToRgb(entity.color.h, entity.color.s)
+    : entity.colorTemp
+      ? kelvinToRgb(entity.colorTemp)
+      : [255, 220, 180];
+  return `rgb(${Math.round(r * scale)}, ${Math.round(g * scale)}, ${Math.round(b * scale)})`;
 }

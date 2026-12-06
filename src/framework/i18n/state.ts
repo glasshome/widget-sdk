@@ -1,5 +1,5 @@
 import { formatMessage } from "@glasshome/widget-contract/i18n-format";
-import { stateText } from "@glasshome/widget-contract/state-texts";
+import { type StateTexts, stateText } from "@glasshome/widget-contract/state-texts";
 import english from "../../locales/compiled/en";
 import { rawEntityView } from "@glasshome/sync-layer/guest";
 import type { EntityView } from "../types";
@@ -27,29 +27,40 @@ function rawValue(entity: StateEntity, options: { attribute?: string; value?: st
   return typeof value === "number" || typeof value === "boolean" ? String(value) : "";
 }
 
+function sdkStateWord(scope: I18nScope, raw: string): string {
+  const current = scope.i18n();
+  const key = raw === "unknown" ? "sdk.state.unknown" : "sdk.state.unavailable";
+  const own = current ? messageOf(current.sdk, key) : undefined;
+  const language = own && current ? current.language : ENGLISH;
+  return formatMessage(own ?? english[key], {}, messageEnv(language, formattingOf(scope)));
+}
+
+function homeStateWord(
+  states: StateTexts,
+  entity: StateEntity,
+  raw: string,
+  attribute: string | undefined,
+): string {
+  const home = rawOf(entity);
+  return (
+    stateText(states, {
+      domain: home?.domain ?? entity.kind,
+      state: raw,
+      deviceClass: entity.deviceClass ?? undefined,
+      platform: home?.platform ?? "",
+      translationKey: home?.translationKey ?? undefined,
+      attribute,
+    }) ?? raw
+  );
+}
+
 export function stateTranslator(scope: I18nScope): TranslateState {
   return (entity, options = {}) => {
     const raw = rawValue(entity, options);
     if (NUMERIC.test(raw)) return raw;
-    const current = scope.i18n();
-    if (options.attribute === undefined && SDK_STATES.has(raw)) {
-      const key = raw === "unknown" ? "sdk.state.unknown" : "sdk.state.unavailable";
-      const own = current ? messageOf(current.sdk, key) : undefined;
-      const language = own && current ? current.language : ENGLISH;
-      return formatMessage(own ?? english[key], {}, messageEnv(language, formattingOf(scope)));
-    }
-    if (!current?.states) return raw;
-    const home = rawOf(entity);
-    return (
-      stateText(current.states, {
-        domain: home?.domain ?? entity.kind,
-        state: raw,
-        deviceClass: entity.deviceClass ?? undefined,
-        platform: home?.platform ?? "",
-        translationKey: home?.translationKey ?? undefined,
-        attribute: options.attribute,
-      }) ?? raw
-    );
+    if (options.attribute === undefined && SDK_STATES.has(raw)) return sdkStateWord(scope, raw);
+    const states = scope.i18n()?.states;
+    return states ? homeStateWord(states, entity, raw, options.attribute) : raw;
   };
 }
 
