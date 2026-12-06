@@ -27,7 +27,10 @@ describe("useEntityCommand(target, command)", () => {
       entityIds: ["light.a", "light.b"],
       value: 40,
     });
-    await mixed.run(true);
+    const allOn = mixed.run(true);
+    await vi.advanceTimersByTimeAsync(0);
+    host.report("switch.b", { state: "on" });
+    await allOn;
     expect(host.route.mock.calls.slice(-2).map(([rpc]) => rpc)).toEqual([
       { kind: "light", command: "power", entityIds: ["light.a"], value: true },
       { kind: "switch", command: "power", entityIds: ["switch.b", "input_boolean.c"], value: true },
@@ -132,6 +135,43 @@ describe("useEntityCommand(target, command)", () => {
     host.report("light.a", { level: before + COMMANDS.level.tolerance });
     await nudged;
     expect(dim.busy()).toBe(false);
+  });
+
+  it("resolves at the deadline when a device that ignores a nudge still reads within tolerance", async () => {
+    useFakeTime();
+    const host = commandHost();
+    const dim = inWidget(host.ctx, () => useEntityCommand(() => "light.a", "level"));
+    const before = dim.value() ?? 0;
+    const nudged = dim.run(before + COMMANDS.level.tolerance);
+    await vi.advanceTimersByTimeAsync(0);
+    host.report("light.a", { level: before });
+    await vi.advanceTimersByTimeAsync(HARNESS_DEADLINE_MS);
+    await nudged;
+    flush();
+    expect(dim.busy()).toBe(false);
+    expect(dim.value()).toBe(before);
+  });
+
+  it("judges a group on a member that has to move, not one already at the value", async () => {
+    useFakeTime();
+    const host = commandHost();
+    const lights = inWidget(host.ctx, () =>
+      useEntityCommand(() => ["light.b", "light.a"], "power"),
+    );
+    const off = lights.run(false);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(lights.busy()).toBe(true);
+    host.report("light.a", { state: "off" });
+    await off;
+    expect(lights.busy()).toBe(false);
+  });
+
+  it("runs nothing on an empty target", async () => {
+    const host = commandHost();
+    const none = inWidget(host.ctx, () => useEntityCommand(() => [], "press"));
+    await none.run();
+    expect(host.route).not.toHaveBeenCalled();
+    expect(none.done()).toBe(false);
   });
 
   it("settles a cover on its way to the value sent", async () => {

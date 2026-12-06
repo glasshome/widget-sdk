@@ -101,7 +101,7 @@ export function PanelEntityRow(props: {
           const v = slideCommand?.value();
           return typeof v === "number" ? v : undefined;
         };
-        const isOn = () => (row.active ?? ((v: EntityView) => v.on))(e());
+        const isOn = () => e().on;
         const slide = createMemo(() => {
           const v = level();
           if (!slideCommand || !slidable() || v === undefined) return undefined;

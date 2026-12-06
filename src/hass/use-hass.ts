@@ -1,7 +1,12 @@
 import { hassMediaUrl } from "@glasshome/sync-layer";
 import { type RawEntityView, rawEntityView } from "@glasshome/sync-layer/guest";
 import { useHassConfig } from "@glasshome/sync-layer/solid";
-import { doorFailure, type Kind } from "@glasshome/widget-contract";
+import {
+  doorFailure,
+  type Kind,
+  serviceCallFailure,
+  type ServiceCallFailureKind,
+} from "@glasshome/widget-contract";
 import { type Accessor, createMemo, useContext } from "solid-js";
 import { serviceCallError } from "../framework/commands/service-call-error";
 import { type ServiceCallFn, WidgetCtx } from "../framework/hooks/use-widget-context";
@@ -15,15 +20,9 @@ export type HassView = Readonly<
   > & { attributes: Readonly<RawEntityView["attributes"]> }
 >;
 
-export type ServiceCallFailureKind = "refused" | "unsupported" | "failed";
-
-const FAILURES: ReadonlySet<string> = new Set(["refused", "unsupported", "failed"]);
-
 function kindOf(cause: unknown): ServiceCallFailureKind {
   const { kind, code } = (cause ?? {}) as { kind?: unknown; code?: unknown };
-  if (typeof kind === "string" && FAILURES.has(kind)) return kind as ServiceCallFailureKind;
-  const named = doorFailure(code);
-  return named !== undefined && FAILURES.has(named) ? (named as ServiceCallFailureKind) : "failed";
+  return serviceCallFailure(typeof kind === "string" ? kind : doorFailure(code));
 }
 
 export interface Hass {

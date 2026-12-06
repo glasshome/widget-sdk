@@ -7,6 +7,7 @@ import {
   type Kind,
   KIND_ALIASES,
   type KindsOf,
+  serviceCallFailure,
   type ValueOf,
 } from "@glasshome/widget-contract";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
@@ -23,7 +24,7 @@ import {
   untrack,
   useContext,
 } from "solid-js";
-import { arrived, REPORTED, settlesOnAccept } from "../commands/table";
+import { arrived, near, REPORTED, settlesOnAccept, within } from "../commands/table";
 import { serviceCallError } from "../commands/service-call-error";
 import type { EntityView } from "../types";
 import { WidgetCtx } from "./use-widget-context";
@@ -78,6 +79,8 @@ const asArray = (t: CommandTarget): readonly (EntityView | string)[] =>
       ? [t as EntityView | string]
       : t;
 
+const idOf = (item: EntityView | string) => (typeof item === "string" ? item : item.id);
+
 const viewOf = (item: EntityView | string | undefined): EntityView | undefined =>
   typeof item === "string" ? (getEntityView(item) as EntityView | undefined) : item;
 
@@ -97,7 +100,7 @@ function byKind(
   const takes: readonly Kind[] = COMMANDS[command].kinds;
   const groups = new Map<Kind, string[]>();
   for (const item of items) {
-    const id = typeof item === "string" ? item : item.id;
+    const id = idOf(item);
     const kind = kindOf(id, viewOf(item));
     if (kind === undefined || !takes.includes(kind)) return undefined;
     const held = groups.get(kind);
@@ -107,13 +110,31 @@ function byKind(
   return groups;
 }
 
-const RUN_KINDS: ReadonlySet<string> = new Set(["refused", "timeout", "declined"]);
-
+// A command's own refusal of a word is `refused`; the door's unsupported answer is a failed call.
 function failureOf(cause: unknown): string {
   if (cause instanceof TimeoutError) return "timeout";
-  const kind = (cause as { kind?: unknown } | null)?.kind;
-  return typeof kind === "string" && RUN_KINDS.has(kind) ? kind : "failed";
+  const kind = serviceCallFailure((cause as { kind?: unknown } | null)?.kind);
+  return kind === "unsupported" ? "failed" : kind;
 }
+
+/** The target a group's arrival is judged on: the first whose reading differs from the value sent. */
+function judgeOf(
+  command: Command,
+  items: readonly (EntityView | string)[],
+  value: unknown,
+): EntityView | string | undefined {
+  const moves = items.find((item) => {
+    const view = viewOf(item);
+    return view !== undefined && !near(REPORTED[command](view), value, 0);
+  });
+  return moves ?? items[0];
+}
+
+/** The judged target as the home reports it now. */
+const liveView = (item: EntityView | string | undefined): EntityView | undefined =>
+  item === undefined
+    ? undefined
+    : ((getEntityView(idOf(item)) as EntityView | undefined) ?? viewOf(item));
 
 function deadlineOf(answers: readonly unknown[]): number | undefined {
   let deadline: number | undefined;
@@ -150,22 +171,32 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
     door: NonNullable<typeof ctx.runCommand>,
     value: V | undefined,
     groups: Map<Kind, string[]>,
+    judged: EntityView | string | undefined,
   ) {
     setSent(() => value);
     setBusy(true);
-    const before = reported();
+    const judge = () => liveView(judged);
+    const start = judge();
+    const before = start ? REPORTED[command](start) : undefined;
     const answers: unknown[] = yield Promise.all(
       [...groups].map(([kind, entityIds]) => door({ kind, command, entityIds, value })),
     );
     const deadline = deadlineOf(answers);
     if (settlesOnAccept(command) || deadline === undefined) return;
-    yield until(
-      () => {
-        const e = first();
-        return e === undefined || arrived(command, e, value, before);
-      },
-      { timeout: deadline },
-    );
+    try {
+      yield until(
+        () => {
+          const e = judge();
+          return e === undefined || arrived(command, e, value, before);
+        },
+        { timeout: deadline },
+      );
+    } catch (error) {
+      // A device that rounds or ignores a nudge reports no change; within tolerance is an answer.
+      const e = judge();
+      if (error instanceof TimeoutError && e !== undefined && within(command, e, value)) return;
+      throw error;
+    }
   });
 
   const done = (key?: string) => {
@@ -197,6 +228,7 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
       flush();
       const mine = drags;
       const items = asArray(untrack(target));
+      if (items.length === 0) return;
       const groups = byKind(command, items);
       const door = ctx.runCommand;
       if (!groups || !door) {
@@ -204,9 +236,8 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
         throw serviceCallError("refused");
       }
       try {
-        await send(door, value, groups);
-        if (COMMANDS[command].value === "none")
-          markDone(items.map((item) => (typeof item === "string" ? item : item.id)));
+        await send(door, value, groups, judgeOf(command, items, value));
+        if (COMMANDS[command].value === "none") markDone(items.map(idOf));
       } catch (cause) {
         throw serviceCallError(failureOf(cause), cause);
       } finally {

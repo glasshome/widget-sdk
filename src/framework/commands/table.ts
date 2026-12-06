@@ -102,7 +102,7 @@ const TRANSIT: {
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-function near(reported: unknown, sent: unknown, tolerance: number): boolean {
+export function near(reported: unknown, sent: unknown, tolerance: number): boolean {
   if (typeof sent === "number")
     return typeof reported === "number" && Math.abs(reported - sent) <= tolerance;
   if (isRecord(sent))
@@ -116,12 +116,16 @@ function near(reported: unknown, sent: unknown, tolerance: number): boolean {
 /** Whether a word settles once the door accepts it: it has no field to wait on. */
 export const settlesOnAccept = (command: Command): boolean => COMMANDS[command].tolerance === null;
 
+/** Whether the entity reports a value within the word's tolerance of the value sent. */
+export const within = (command: Command, e: EntityView, sent: unknown): boolean =>
+  near(REPORTED[command](e), sent, COMMANDS[command].tolerance ?? 0);
+
 /** Whether the entity reports the value sent, within the word's tolerance, or is on its way to it. */
 export function arrived(command: Command, e: EntityView, sent: unknown, before: unknown): boolean {
   const reported = REPORTED[command](e);
   // A reading already within tolerance before the send confirms nothing until it changes.
   const confirms = !near(reported, before, 0) || near(before, sent, 0);
-  if (confirms && near(reported, sent, COMMANDS[command].tolerance ?? 0)) return true;
+  if (confirms && within(command, e, sent)) return true;
   const transit = TRANSIT[command]?.(sent, before);
   return transit !== undefined && e.state === transit;
 }
@@ -135,8 +139,6 @@ export interface PanelRowMeaning {
   tap?: Command;
   /** A ranged word the row's slide sets, within the entity's own range. */
   slide?: Command;
-  /** Whether the row lights; the entity's `on` unless the row says otherwise. */
-  active?: (e: EntityView) => boolean;
 }
 
 const pct = (n: unknown) => (typeof n === "number" ? Math.round(n) : undefined);
@@ -283,13 +285,11 @@ export const PANEL_ROWS: Readonly<Record<string, PanelRowMeaning>> = {
     state: () => sdkI18n().text("sdk.panel.tap-to-run"),
     tap: "press",
   },
-  // A script reads as a scene, which is never on; it lights while its own state says it runs.
   script: {
     icon: "mdi:script-text",
     tone: "var(--tone-accent)",
     state: (e) => sdkI18n().text(e.state === "on" ? "sdk.panel.running" : "sdk.panel.tap-to-run"),
     tap: "press",
-    active: (e) => e.state === "on",
   },
 };
 
