@@ -213,11 +213,6 @@
       "what": "scaffold takes `@solidjs/vite-plugin` with `^` and the SDK as `SDK_RANGE`"
     },
     {
-      "id": "L-C-054",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "security doc and responsible-disclosure page \"published with the SDK major\""
-    },
-    {
       "id": "L-C-055",
       "targets": ["widget-sdk@2.0.0", "widget-cli@1.0.0"],
       "what": "the installed guide teaches the dialog-part spread, `useMaterial().terms` and a build warning that no longer exists"
