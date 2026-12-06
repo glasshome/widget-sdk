@@ -4,11 +4,10 @@ import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
-import type { GestureConfig } from "../../src/framework/types";
+import type { PlainSlide } from "../../src/framework/gestures/widget-slide";
 
-type Slide = NonNullable<GestureConfig["slide"]>;
+type Slide = Partial<PlainSlide>;
 type Stepper = ((notches: number) => void) | null;
 
 function hostCtx() {
@@ -32,18 +31,18 @@ function mountSlider(slide: Partial<Slide> = {}, start = 50) {
   const [value, setValue] = createSignal(start);
   const sent: number[] = [];
   function Dimmer() {
-    const gestures = useWidgetGestures(() => ({
-      slide: {
-        value: value(),
-        onChange: (v) => {
-          sent.push(v);
-          setValue(v);
-        },
-        ...slide,
-      },
-    }));
     return (
-      <Widget gestures={gestures}>
+      <Widget
+        slide={{
+          value: value(),
+          onChange: (v) => {
+            sent.push(v);
+            setValue(v);
+          },
+          fill: false,
+          ...slide,
+        }}
+      >
         <Widget>Lamp</Widget>
       </Widget>
     );
@@ -77,12 +76,13 @@ describe("the scroll wheel steps a slider widget", () => {
     expect(tile.sent).toEqual([100]);
   });
 
+  // test-change-ok: R-38 a range carries its step, and a notch lands on a step
   it("follows the slider's own range and its scrollWheelStep", () => {
-    const tile = mountSlider({ min: 10, max: 30, scrollWheelStep: 0.5 }, 20);
+    const tile = mountSlider({ range: { min: 10, max: 30, step: 0.5 }, scrollWheelStep: 0.5 }, 20);
     tile.stepper()(1);
     flush();
     expect(tile.value()).toBe(20.5);
-    const wide = mountSlider({ min: -100, max: 100 }, 0);
+    const wide = mountSlider({ range: { min: -100, max: 100 } }, 0);
     wide.stepper()(-1);
     flush();
     expect(wide.value()).toBe(-10);
@@ -127,8 +127,7 @@ describe("widgets the scroll wheel leaves alone", () => {
   it("a widget with no slide reports no stepper", () => {
     const host = hostCtx();
     function Clock() {
-      const gestures = useWidgetGestures(() => ({ tap: () => {} }));
-      return <Widget gestures={gestures}>Clock</Widget>;
+      return <Widget tap={() => {}}>Clock</Widget>;
     }
     render(() => (
       <WidgetCtx value={host.ctx}>
@@ -141,10 +140,9 @@ describe("widgets the scroll wheel leaves alone", () => {
   it("an empty widget reports no stepper, though its slide is wired", () => {
     const host = hostCtx();
     function Unset() {
-      const gestures = useWidgetGestures(() => ({ slide: { value: 0, onChange: () => {} } }));
       return (
         <Widget
-          gestures={gestures}
+          slide={{ value: 0, onChange: () => {} }}
           emptyState={{ title: "No light entity", message: "Hold to configure" }}
         />
       );
@@ -161,10 +159,7 @@ describe("widgets the scroll wheel leaves alone", () => {
     const host = hostCtx();
     const [on, setOn] = createSignal(true);
     function Thermostat() {
-      const gestures = useWidgetGestures(() => ({
-        slide: on() ? { value: 50, onChange: () => {} } : undefined,
-      }));
-      return <Widget gestures={gestures}>Heat</Widget>;
+      return <Widget slide={on() ? { value: 50, onChange: () => {} } : undefined}>Heat</Widget>;
     }
     render(() => (
       <WidgetCtx value={host.ctx}>

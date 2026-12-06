@@ -6,7 +6,6 @@ import { userEvent } from "vitest/browser";
 import { Cell } from "./harness/cell";
 import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { PanelRow } from "../../src/framework/panel/panel";
 import { useFakeTime } from "@glasshome/ui/testing";
@@ -24,10 +23,9 @@ function hostCtx() {
 }
 
 function HoldTile() {
-  const gestures = useWidgetGestures(() => ({ hold: { action: () => {} } }));
   return (
     <Cell>
-      <Widget gestures={gestures}>
+      <Widget hold={() => {}}>
         <Widget>Lamp</Widget>
       </Widget>
     </Cell>
@@ -35,8 +33,7 @@ function HoldTile() {
 }
 
 function TapTile() {
-  const gestures = useWidgetGestures(() => ({ tap: () => {} }));
-  return <Widget gestures={gestures}>Clock</Widget>;
+  return <Widget tap={() => {}}>Clock</Widget>;
 }
 
 const shell = () => {

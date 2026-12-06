@@ -66,11 +66,16 @@ export type EntityCommand<V, C extends Command = Command> = {
 };
 
 const holds = new WeakMap<object, (value: unknown) => void>();
+const views = new WeakMap<object, () => EntityView | undefined>();
 
 /** Shows a value while a finger is still moving; nothing is sent until `run`. */
 export function holdCommand<V>(command: EntityCommand<V>, value: V): void {
   holds.get(command)?.(value);
 }
+
+/** The first target of a command as the home reports it now. */
+export const commandView = <V>(command: EntityCommand<V>): EntityView | undefined =>
+  views.get(command)?.();
 
 const asArray = (t: CommandTarget): readonly (EntityView | string)[] =>
   t === undefined
@@ -245,6 +250,7 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
       }
     },
   };
+  views.set(result, first);
   holds.set(result, (value) => {
     drags++;
     setHeld({ value: value as V });

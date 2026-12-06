@@ -6,16 +6,11 @@
  *
  * @example
  * ```tsx
- * import {
- *   Widget,
- *   useWidgetGestures,
- * } from "@glasshome/widget-sdk";
+ * import { Widget } from "@glasshome/widget-sdk";
  *
  * export function MyWidget(props) {
- *   const gestures = useWidgetGestures(() => ({ tap: handleTap }));
- *
  *   return (
- *     <Widget>
+ *     <Widget tap={handleTap}>
  *       <Widget.Head icon="mdi:power" name="My Widget" />
  *       <Widget.Hero value="Active" />
  *     </Widget>
@@ -29,6 +24,7 @@
 // ============================================================================
 
 export { Widget } from "./core/Widget";
+export type { PlainSlide, WidgetSlide } from "./gestures/widget-slide";
 
 // ============================================================================
 // Sheet parts (what a held tile opens)

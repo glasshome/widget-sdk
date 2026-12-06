@@ -56,4 +56,37 @@ describe("useWidgetGestures", () => {
     expect(hold).toHaveBeenCalledTimes(1);
     await touchOn("touchEnd", root, []);
   });
+
+  it("runs no handler after its owner is gone", () => {
+    const tap = vi.fn();
+    const { unmount } = render(() => {
+      const g = useWidgetGestures(() => ({ tap }));
+      return <div ref={g} data-testid="root" />;
+    });
+    const root = screen.getByTestId("root");
+    root.focus();
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(tap).toHaveBeenCalledTimes(1);
+    unmount();
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(tap).toHaveBeenCalledTimes(1);
+  });
+
+  it("a ref bound to a second element lets the first go", () => {
+    const tap = vi.fn();
+    let ref: ((el: HTMLElement) => void) | undefined;
+    render(() => {
+      ref = useWidgetGestures(() => ({ tap }));
+      return null;
+    });
+    const first = document.createElement("div");
+    const second = document.createElement("div");
+    ref?.(first);
+    ref?.(second);
+    const enter = () => new KeyboardEvent("keydown", { key: "Enter", bubbles: true });
+    first.dispatchEvent(enter());
+    expect(tap).not.toHaveBeenCalled();
+    second.dispatchEvent(enter());
+    expect(tap).toHaveBeenCalledTimes(1);
+  });
 });

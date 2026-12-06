@@ -3,7 +3,6 @@ import { HOLD_MS } from "@glasshome/ui";
 import { render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { Cell } from "./harness/cell";
@@ -36,8 +35,7 @@ describe("every widget answers a hold", () => {
     useFakeTime();
     const host = hostCtx();
     function Tile() {
-      const gestures = useWidgetGestures(() => ({ hold: { action: () => {} } }));
-      return <Widget gestures={gestures}>Lamp</Widget>;
+      return <Widget hold={() => {}}>Lamp</Widget>;
     }
     render(() => (
       <WidgetCtx value={host.ctx}>
@@ -88,12 +86,8 @@ describe("every widget answers a hold", () => {
     useFakeTime();
     const counts = { tap: 0, held: 0, button: 0 };
     function Tile() {
-      const gestures = useWidgetGestures(() => ({
-        tap: () => counts.tap++,
-        hold: { action: () => counts.held++ },
-      }));
       return (
-        <Widget gestures={gestures}>
+        <Widget tap={() => counts.tap++} hold={() => counts.held++}>
           <Widget.Controls>
             <button type="button" onClick={() => counts.button++}>
               Press

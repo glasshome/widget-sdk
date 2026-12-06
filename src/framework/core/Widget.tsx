@@ -20,10 +20,14 @@ import {
   useContext,
 } from "solid-js";
 import { type JSX } from "@solidjs/web";
-import type { WidgetSliderFill as WidgetSliderFillType } from "../backgrounds/WidgetSliderFill";
+import {
+  WidgetSliderFill,
+  type WidgetSliderFill as WidgetSliderFillType,
+} from "../backgrounds/WidgetSliderFill";
 import type { WidgetContent as WidgetContentType } from "../components/WidgetContent";
 import { WIDGET_Z } from "../design-system/z-index";
-import { gestureBag, useGestureBag } from "../gestures/use-widget-gestures";
+import { useGestureBag } from "../gestures/use-widget-gestures";
+import { createWidgetSlide, type WidgetSlide } from "../gestures/widget-slide";
 import { dialogOpeners } from "../hooks/use-widget-dialog";
 import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
@@ -50,8 +54,12 @@ interface WidgetProps {
   loading?: boolean;
   class?: string;
   emptyState?: WidgetEmptyStateConfig;
-  /** The ref from `useWidgetGestures`. */
-  gestures?: (el: HTMLElement) => void;
+  /** Runs on a tap, a click or Enter. */
+  tap?: () => void;
+  /** Runs on a hold, in place of opening the sheet. */
+  hold?: () => void;
+  /** A command (or a plain value) a finger slides; the shell draws its fill and paces its sends. */
+  slide?: WidgetSlide;
   /** A shell inside another widget: draws its own shell, reports nothing to the host. */
   nested?: boolean;
   children?: JSX.Element;
@@ -87,18 +95,18 @@ function WidgetBase(props: WidgetProps): JSX.Element {
   const registry = widgetRegistry(registryKey);
   // The outermost <Widget> speaks for the widget; an empty one's hold opens settings, not "see more".
   const reportsHold = !nested && !!parentCtx && !(REGISTRY_KEY in parentCtx);
+  const slide = createWidgetSlide(() => props.slide);
   // A widget that wires no gestures still holds: to its sheet, or to "nothing more here".
-  const sheetGestures = useGestureBag(() => ({
-    hold: registry?.hasSheet()
-      ? {
-          action: () => (dialogOpeners.get(parentCtx ?? {}) ?? dialogOpeners.get(contextValue))?.(),
-        }
-      : undefined,
+  const wired = useGestureBag(() => ({
+    tap: props.tap,
+    hold: props.hold ? { action: props.hold } : undefined,
+    slide: slide.config(),
   }));
-  const gestures = () =>
-    props.emptyState && parentCtx
-      ? emptyGestures
-      : (gestureBag(props.gestures) ?? (reportsHold ? sheetGestures : undefined));
+  const fillView = createMemo(() => (props.emptyState ? undefined : slide.fill(wired.sliding())));
+  const gestures = () => {
+    if (props.emptyState) return parentCtx ? emptyGestures : undefined;
+    return props.tap || props.hold || props.slide || reportsHold ? wired : undefined;
+  };
   if (reportsHold) {
     createEffect(
       () => !props.emptyState && !!gestures()?.holds?.(),
@@ -265,7 +273,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
             setShellEl(el);
             // Gesture lib has its own size observer (used for "auto" slide
             // orientation); we just hand it the element.
-            gestureBag(props.gestures)?.bindElement(el);
+            wired.bindElement(el);
             emptyGestures.bindElement(el);
           }}
           class={cn(
@@ -295,6 +303,9 @@ function WidgetBase(props: WidgetProps): JSX.Element {
               data-fired={flood()?.fired ? "" : undefined}
               style={holdFloodStyle(flood())}
             />
+          </Show>
+          <Show when={fillView()}>
+            <WidgetSliderFill value={fillView()?.value ?? 0} isDragging={fillView()?.dragging} />
           </Show>
           <div class="relative h-full w-full" style={{ "z-index": WIDGET_Z.CONTENT }}>
             {props.emptyState ? (
@@ -344,7 +355,6 @@ function WidgetEmptyStateInner(props: {
   );
 }
 
-import { WidgetSliderFill } from "../backgrounds/WidgetSliderFill";
 import { WidgetContent } from "../components/WidgetContent";
 
 export const Widget = WidgetBase as unknown as WidgetComponent;

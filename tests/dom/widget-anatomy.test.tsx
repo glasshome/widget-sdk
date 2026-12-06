@@ -8,7 +8,6 @@ import { Cell } from "./harness/cell";
 import { commandHost } from "./harness/command-host";
 import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
 import { type EntityCommand, useEntityCommand } from "../../src/framework/hooks/use-entity-command";
 import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { useWidgetDialog } from "../../src/framework/hooks/use-widget-dialog";
@@ -179,9 +178,8 @@ describe("a widget with a sheet", () => {
     let dialog: ReturnType<typeof useWidgetDialog> | undefined;
     function Tile() {
       dialog = useWidgetDialog();
-      const gestures = useWidgetGestures(() => ({ tap: () => taps.push("tap") }));
       return (
-        <Widget gestures={gestures}>
+        <Widget tap={() => taps.push("tap")}>
           <Widget.Content>
             <Widget.Head name="Lamp" />
           </Widget.Content>
