@@ -1,9 +1,8 @@
 /**
  * Widget Theming
  *
- * Tone schema and token injection.
+ * Tone type and token injection.
  */
 
-export { type SvgColorKey, svgColors } from "./svg-colors";
-export { ToneSchema, type Tone } from "./tone";
+export type Tone = "success" | "warning" | "danger" | "info" | "neutral" | "accent";
 export { injectTokens } from "./tokens";

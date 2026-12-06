@@ -71,3 +71,20 @@ test("host names live on ./host, not the entry", () => {
   ])
     expect(names.has(gone)).toBe(false);
 });
+
+test("internal and gone names leave the entry", () => {
+  for (const gone of [
+    "WidgetDebugTab",
+    "WidgetDebugView",
+    "isPanelControllable",
+    "calculateLightGroup",
+    "calculateSensorGroup",
+    "svgColors",
+    "ToneSchema",
+    "WidgetManifestSchema",
+    "formatSchemaError",
+    "deprecations",
+    "formatDeprecation",
+  ])
+    expect(names.has(gone)).toBe(false);
+});

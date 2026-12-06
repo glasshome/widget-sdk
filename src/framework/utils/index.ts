@@ -6,12 +6,5 @@
  * public re-export surface.
  */
 
-export {
-  calculateLightGroup,
-  calculateSensorGroup,
-  type LightGroupResult,
-  type SensorGroupResult,
-  type SensorGroupType,
-} from "./entity-aggregation";
 export { formatValue } from "./format-value";
 export { interpretValue } from "./interpret-value";

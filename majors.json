@@ -198,11 +198,6 @@
       "what": "`WidgetCtx` on the entry; `useWidgetContext` throws outside `<Widget>`"
     },
     {
-      "id": "L-C-038",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "aliases \"preserve the SDK's historical export names\""
-    },
-    {
       "id": "L-C-041",
       "targets": ["widget-sdk@2.0.0"],
       "what": "duplicates `useCamera`, `useCurrency`, `useUnitSystem`, `useToggle`, `useTurnOff`, `useTurnOn`"
@@ -541,11 +536,6 @@
       "id": "L-W-207",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Check messages get ids; reserved keys `manifest.config.<field>.issues.<id>`"
-    },
-    {
-      "id": "L-W-208",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Guest stops reaching publish schemas through widget-sdk ./schemas and root WidgetManifestSchema"
     },
     {
       "id": "L-W-215",

@@ -34,8 +34,8 @@ const failures: string[] = [];
 // A context created inside this entry is a second instance by definition.
 if (/createContext\s*\(/.test(source)) {
   failures.push(
-    `${HOST_ENTRY} calls createContext(). The host entry must import every context from ` +
-      `"@glasshome/widget-sdk", never create one: a context created here is a second instance no widget can read.`,
+    `${HOST_ENTRY} calls createContext(). The host entry re-exports every context from the ` +
+      `modules the entry shares, never creates one: a context created here is a second instance no widget can read.`,
   );
 }
 

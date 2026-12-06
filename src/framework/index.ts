@@ -72,7 +72,7 @@ export {
   PanelSection,
   type PanelSlide,
 } from "./panel/panel";
-export { isPanelControllable, PanelEntityRow } from "./panel/panel-entity";
+export { PanelEntityRow } from "./panel/panel-entity";
 
 // ============================================================================
 // Dialog Components
@@ -80,10 +80,8 @@ export { isPanelControllable, PanelEntityRow } from "./panel/panel-entity";
 
 export {
   buildDebugData,
-  WidgetDebugTab,
   type WidgetDebugData,
   type WidgetDebugEntity,
-  WidgetDebugView,
   WidgetDialog,
   type SheetTile,
   useSheetDormant,
@@ -160,7 +158,7 @@ export { type GestureHandlers, useWidgetGestures } from "./gestures/use-widget-g
 // Theming
 // ============================================================================
 
-export { type SvgColorKey, svgColors, type Tone, ToneSchema } from "./theming";
+export type { Tone } from "./theming";
 
 // ============================================================================
 // Config Schema Helpers
@@ -182,13 +180,6 @@ export { imageSrc } from "./image-src";
 
 export { copyText } from "@glasshome/ui";
 export { type CopyState, useCopyText } from "@glasshome/ui/solid";
-export {
-  calculateLightGroup,
-  calculateSensorGroup,
-  type LightGroupResult,
-  type SensorGroupResult,
-  type SensorGroupType,
-} from "./utils";
 
 // ============================================================================
 // Types (re-export all)

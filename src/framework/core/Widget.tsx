@@ -33,7 +33,7 @@ import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { WidgetSizeCtx } from "../hooks/use-widget-dimensions";
 import { REGISTRY_KEY, widgetRegistry } from "../hooks/widget-registry";
 import * as Anatomy from "../components/anatomy";
-import type { Tone } from "../theming/tone";
+import type { Tone } from "../theming";
 import { injectTokens } from "../theming/tokens";
 import type { WidgetStyles, WidgetVariantConfig } from "../types";
 import { cn } from "../utils/cn";

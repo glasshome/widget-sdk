@@ -36,12 +36,6 @@ function trimPlace(name: string, place: string | undefined): string {
   return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : name;
 }
 
-/** Whether a domain has a row with something to press (sensors read as facts instead). */
-export function isPanelControllable(domain: string): boolean {
-  const row = Object.hasOwn(PANEL_ROWS, domain) ? PANEL_ROWS[domain] : undefined;
-  return row?.tap !== undefined || row?.slide !== undefined;
-}
-
 const ignore = () => {};
 
 /** A boolean word flips what the entity reports; a word with no value presses. */

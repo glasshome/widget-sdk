@@ -261,7 +261,7 @@ function EntitySection(props: { entity: WidgetDebugEntity }) {
   );
 }
 
-export function WidgetDebugView(props: { data: WidgetDebugData }) {
+function WidgetDebugView(props: { data: WidgetDebugData }) {
   const { text } = sdkI18n();
   const extraKeys = createMemo(() =>
     Object.keys(props.data).filter((key) => key !== "widgetConfig" && key !== "entities"),

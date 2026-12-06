@@ -38,11 +38,6 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./schemas": {
-      "@glasshome/source": "./src/schemas.ts",
-      "types": "./dist/schemas.d.ts",
-      "import": "./dist/schemas.js"
-    },
     "./deprecations": {
       "@glasshome/source": "./src/deprecations.ts",
       "types": "./dist/deprecations.d.ts",
