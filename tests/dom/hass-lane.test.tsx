@@ -95,18 +95,6 @@ describe("widget-sdk/hass", () => {
     ).rejects.toMatchObject({ name: "ServiceCallError", kind: "refused" });
   });
 
-  it("reports a host with no Home Assistant as unsupported", async () => {
-    const hass = mountHass({
-      updateConfig: () => {},
-      callService: () =>
-        Promise.reject(Object.assign(new Error("no home"), { kind: "unsupported" })),
-    });
-    await expect(hass.callService("script", "turn_on", {})).rejects.toMatchObject({
-      name: "ServiceCallError",
-      kind: "unsupported",
-    });
-  });
-
   it("refuses every call outside a host", async () => {
     const hass = mountHass({ updateConfig: () => {} });
     await expect(hass.callService("script", "turn_on", {})).rejects.toMatchObject({

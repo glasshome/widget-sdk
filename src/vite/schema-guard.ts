@@ -182,8 +182,11 @@ function writeGeneratedManifest(
 /** `useHome()` fields that read a fixed entity on the widget's behalf, so the widget must declare that read. */
 export const HOOK_READS: Record<string, string> = { daylight: "sun.sun" };
 
+/** A member read, a quoted key, or a destructured name (`const { daylight } = home()`). */
 const readsField = (code: string, field: string) =>
-  new RegExp(`\\.${field}\\b|\\[["'\`]${field}["'\`]\\]`).test(code);
+  new RegExp(`\\.${field}\\b|\\[["'\`]${field}["'\`]\\]|[{,]\\s*["']?${field}["']?\\s*[,}:]`).test(
+    code,
+  );
 
 export function assertHookReadsDeclared(
   code: string,

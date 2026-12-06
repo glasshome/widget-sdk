@@ -13,6 +13,14 @@ describe("assertHookReadsDeclared", () => {
     );
   });
 
+  test("a destructured daylight is a read too", () => {
+    for (const code of [
+      `import{useHome as u}from"@glasshome/widget-sdk";const{daylight:d}=u()();`,
+      `import { useHome } from "@glasshome/widget-sdk"; const { timeZone, daylight } = useHome()();`,
+    ])
+      expect(() => assertHookReadsDeclared(code, [], "w")).toThrow(/sun\.sun/);
+  });
+
   test("a read of another domain does not cover it", () => {
     expect(() =>
       assertHookReadsDeclared(spaced, [{ domain: "sensor", access: "read" }], "area"),

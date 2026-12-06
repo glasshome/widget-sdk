@@ -26,7 +26,6 @@ interface Bounds {
 interface DomainRow {
   icon: string | ((e: Entity) => string);
   tone: string | ((e: Entity) => string);
-  on: (e: Entity) => boolean;
   state: (e: Entity) => string;
   level?: (e: Entity) => number | undefined;
   /** The level's range; unset is 0 to 100 in whole steps. */
@@ -57,7 +56,6 @@ const DOMAINS: Record<string, DomainRow> = {
   light: {
     icon: "mdi:lightbulb",
     tone: (e) => (e.color ? `hsl(${e.color.h} ${e.color.s}% 50%)` : "var(--tone-warning)"),
-    on: (e) => e.on,
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state !== "on") return text("sdk.binary.off");
@@ -73,21 +71,18 @@ const DOMAINS: Record<string, DomainRow> = {
   switch: {
     icon: "mdi:toggle-switch-variant",
     tone: "var(--tone-info)",
-    on: (e) => e.on,
     state: (e) => sdkI18n().text(e.state === "on" ? "sdk.binary.on" : "sdk.binary.off"),
     tap: () => ({ service: "toggle" }),
   },
   input_boolean: {
     icon: "mdi:toggle-switch-variant",
     tone: "var(--tone-info)",
-    on: (e) => e.on,
     state: (e) => sdkI18n().text(e.state === "on" ? "sdk.binary.on" : "sdk.binary.off"),
     tap: () => ({ service: "toggle" }),
   },
   fan: {
     icon: "mdi:fan",
     tone: "var(--tone-success)",
-    on: (e) => e.on,
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state !== "on") return text("sdk.binary.off");
@@ -101,7 +96,6 @@ const DOMAINS: Record<string, DomainRow> = {
   cover: {
     icon: "mdi:blinds",
     tone: "var(--tone-info)",
-    on: (e) => e.on,
     state: (e) => {
       const p = pct(e.position);
       const word = stateWord(e);
@@ -116,7 +110,6 @@ const DOMAINS: Record<string, DomainRow> = {
   valve: {
     icon: "mdi:valve",
     tone: "var(--tone-info)",
-    on: (e) => e.on,
     state: (e) => {
       const p = pct(e.position);
       const word = stateWord(e);
@@ -131,7 +124,6 @@ const DOMAINS: Record<string, DomainRow> = {
   lock: {
     icon: (e) => (e.state === "locked" ? "mdi:lock" : "mdi:lock-open-variant"),
     tone: "var(--tone-success)",
-    on: (e) => e.on,
     state: (e) => stateWord(e),
     tap: (e) => ({ service: e.state === "locked" ? "unlock" : "lock" }),
   },
@@ -139,7 +131,6 @@ const DOMAINS: Record<string, DomainRow> = {
   climate: {
     icon: "mdi:thermostat",
     tone: "var(--tone-danger)",
-    on: (e) => e.on,
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state === "off") return text("sdk.binary.off");
@@ -155,7 +146,6 @@ const DOMAINS: Record<string, DomainRow> = {
   water_heater: {
     icon: "mdi:water-boiler",
     tone: "var(--tone-danger)",
-    on: (e) => e.on,
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state === "off") return text("sdk.binary.off");
@@ -171,7 +161,6 @@ const DOMAINS: Record<string, DomainRow> = {
   humidifier: {
     icon: "mdi:air-humidifier",
     tone: "var(--tone-info)",
-    on: (e) => e.on,
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state !== "on") return text("sdk.binary.off");
@@ -186,7 +175,6 @@ const DOMAINS: Record<string, DomainRow> = {
   media_player: {
     icon: "mdi:speaker",
     tone: "var(--tone-accent)",
-    on: (e) => e.state === "playing",
     state: (e) =>
       e.media?.title !== undefined && e.state !== "off" ? e.media.title : stateWord(e),
     level: (e) => e.volume,
@@ -196,7 +184,6 @@ const DOMAINS: Record<string, DomainRow> = {
   binary_sensor: {
     icon: "mdi:eye",
     tone: "var(--tone-info)",
-    on: (e) => e.on,
     state: (e) => {
       const words = BINARY_WORDS[e.deviceClass ?? ""] ?? ["sdk.binary.on", "sdk.binary.off"];
       return sdkI18n().text(e.state === "on" ? words[0] : words[1]);
@@ -205,28 +192,24 @@ const DOMAINS: Record<string, DomainRow> = {
   button: {
     icon: "mdi:gesture-tap-button",
     tone: "var(--tone-accent)",
-    on: () => false,
     state: (e) => pressedAt(e.state ?? ""),
     tap: () => ({ service: "press" }),
   },
   input_button: {
     icon: "mdi:gesture-tap-button",
     tone: "var(--tone-accent)",
-    on: () => false,
     state: (e) => pressedAt(e.state ?? ""),
     tap: () => ({ service: "press" }),
   },
   scene: {
     icon: "mdi:palette",
     tone: "var(--tone-accent)",
-    on: () => false,
     state: () => sdkI18n().text("sdk.panel.tap-to-run"),
     tap: () => ({ service: "turn_on" }),
   },
   script: {
     icon: "mdi:script-text",
     tone: "var(--tone-accent)",
-    on: (e) => e.state === "on",
     state: (e) => sdkI18n().text(e.state === "on" ? "sdk.panel.running" : "sdk.panel.tap-to-run"),
     tap: () => ({ service: "turn_on" }),
   },
@@ -267,7 +250,6 @@ function pressedAt(state: string): string {
 const FALLBACK: DomainRow = {
   icon: "mdi:circle-medium",
   tone: "var(--tone-neutral)",
-  on: (e) => e.state === "on",
   state: (e) => stateWord(e),
 };
 
@@ -342,7 +324,7 @@ export function PanelEntityRow(props: {
           const b = bounds();
           return set && allowed(set(e(), b.min)) && allowed(set(e(), b.max)) ? set : undefined;
         });
-        const isOn = () => d().on(e());
+        const isOn = () => e().on;
         const level = command.value;
         const slide = createMemo(() => {
           const set = setLevel();
