@@ -1,9 +1,7 @@
 /**
- * Home Assistant data and service hooks, re-exported from
- * @glasshome/sync-layer. Widgets must import these from the SDK instead of
- * sync-layer directly: the single store instance lives in the host (via the
- * import map), and a direct import would bundle a second, disconnected
- * store. Phase 4 routes these through capability checks.
+ * Home Assistant data and service hooks, re-exported from @glasshome/sync-layer.
+ * The single store instance lives in the host (via the import map), so widgets
+ * import these from the SDK and never from sync-layer directly.
  */
 
 export {
