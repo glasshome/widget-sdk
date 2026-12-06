@@ -1,3 +1,4 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { render, screen } from "@solidjs/testing-library";
 import { NumberField } from "@glasshome/ui/solid";
 import { useFakeTime } from "@glasshome/ui/testing";
@@ -8,7 +9,7 @@ import { type JSX } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { defineWidget } from "../../src/define-widget";
-import { type ReactiveWidgetContext, WidgetCtx } from "../../src/framework/hooks";
+import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks";
 import { t, translateState, useTranslation, type WidgetI18n } from "../../src/framework/i18n";
 
 const messages: BundledCatalog = {
@@ -49,7 +50,8 @@ const i18nFor = (
 type WidgetComponent = (props: { config: Record<string, unknown> }) => JSX.Element;
 
 function mount(component: WidgetComponent, i18n?: Accessor<WidgetI18n | undefined>) {
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     i18n,
   };

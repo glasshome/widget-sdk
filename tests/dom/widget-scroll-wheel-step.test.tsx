@@ -1,13 +1,11 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { Widget } from "../../src/framework/core/Widget";
 import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
-import {
-  type ReactiveWidgetContext,
-  WidgetCtx,
-} from "../../src/framework/hooks/use-widget-context";
+import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import type { GestureConfig } from "../../src/framework/types";
 
 type Slide = NonNullable<GestureConfig["slide"]>;
@@ -15,7 +13,8 @@ type Stepper = ((notches: number) => void) | null;
 
 function hostCtx() {
   const reports: Stepper[] = [];
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     registerStepper: (step) => reports.push(step),
   };

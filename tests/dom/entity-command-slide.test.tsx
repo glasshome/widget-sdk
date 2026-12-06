@@ -1,3 +1,4 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { systemClock as clock, type TimerHandle } from "@glasshome/widget-contract/clock";
 import { render, screen } from "@solidjs/testing-library";
@@ -22,6 +23,7 @@ function mountDimmer(options: { failSend?: boolean } = {}) {
   host.report("light.a", { level: 30 });
   const sent: unknown[] = [];
   const ctx = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     runCommand: async (rpc: { value?: unknown }) => {
       sent.push(rpc.value);

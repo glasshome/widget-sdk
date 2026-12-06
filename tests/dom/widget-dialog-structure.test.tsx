@@ -4,6 +4,7 @@
  * lifecycle is covered separately against stub primitives.
  */
 
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import {
   Button,
   ResponsiveDialog,
@@ -38,6 +39,7 @@ const parts = {
 /** The tab row is Developer Mode's; the shell tests below read it, so they mount as a developer. */
 function mount(extra: Partial<WidgetDialogProps> = {}, developer = true) {
   const ctx = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     developer: () => developer,
   };
@@ -234,6 +236,7 @@ describe("WidgetDialog for a homeowner", () => {
     const tile = document.createElement("div");
     document.body.appendChild(tile);
     const ctx = {
+      ...STANDALONE_HOST,
       updateConfig: () => {},
       anchor: () => tile,
     };
@@ -290,7 +293,7 @@ describe("WidgetDialog for a homeowner", () => {
 describe("WidgetDialog's tab names", () => {
   it("turn French when the SDK's catalog arrives after the dialog opened", async () => {
     const [i18n, setI18n] = createSignal<WidgetI18n | undefined>(undefined);
-    const ctx = { updateConfig: () => {}, developer: () => true, i18n };
+    const ctx = { ...STANDALONE_HOST, updateConfig: () => {}, developer: () => true, i18n };
     render(() => (
       <WidgetCtx value={ctx}>
         <WidgetDialog

@@ -1,3 +1,4 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { ResponsiveDialog as RealResponsiveDialog } from "@glasshome/ui/solid";
 import { render } from "@solidjs/testing-library";
 import { flush, Show } from "solid-js";
@@ -8,14 +9,15 @@ import { describe, expect, it } from "vitest";
 import { useSheetDormant, WidgetDialog } from "../../src/framework/dialogs/WidgetDialog";
 import { warmSheets } from "../../src/framework/dialogs/warm-dialogs";
 import {
-  type ReactiveWidgetContext,
+  type HostWidgetContext,
   useWidgetDialog,
   type WidgetDialogReturn,
   WidgetCtx,
 } from "../../src/framework/hooks";
 
-const newCtx = (): ReactiveWidgetContext & { opener?: (tab?: string) => void } => {
-  const ctx: ReactiveWidgetContext & { opener?: (tab?: string) => void } = {
+const newCtx = (): HostWidgetContext & { opener?: (tab?: string) => void } => {
+  const ctx: HostWidgetContext & { opener?: (tab?: string) => void } = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     registerDialogOpener: (open) => {
       ctx.opener = open ?? undefined;
@@ -38,7 +40,7 @@ const stubs = {
   ),
 };
 
-function mount(ctx: ReactiveWidgetContext) {
+function mount(ctx: HostWidgetContext) {
   let dialog: WidgetDialogReturn | undefined;
   const view = render(() => (
     <WidgetCtx value={ctx}>

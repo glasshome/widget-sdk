@@ -54,7 +54,7 @@ function pointerGestures(opts: {
     onHold: () => {
       setSpent(true);
       opts.onHold?.();
-      ctx?.onHeld?.();
+      ctx?.onHeld();
     },
   });
   let last = 0;

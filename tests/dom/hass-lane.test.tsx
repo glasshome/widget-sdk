@@ -1,13 +1,11 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { setState } from "@glasshome/sync-layer/guest";
 import { type CapabilityGrant, matchesCapability } from "@glasshome/widget-contract";
 import { render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { field } from "../../src/framework/config";
-import {
-  type ReactiveWidgetContext,
-  WidgetCtx,
-} from "../../src/framework/hooks/use-widget-context";
+import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { useEntity } from "../../src/data";
 import { type Hass, hassField, useHass } from "../../src/hass";
 
@@ -31,7 +29,7 @@ function seedKitchen() {
 
 /** The host's routed call: it checks the widget's grants before the spy is reached. */
 function hostCall(grants: readonly CapabilityGrant[], spy: (...args: unknown[]) => unknown) {
-  const call: ReactiveWidgetContext["callService"] = (domain, service, data, target, options) => {
+  const call: HostWidgetContext["callService"] = (domain, service, data, target, options) => {
     const ids = target?.entity_id;
     const entityIds = Array.isArray(ids) ? ids : typeof ids === "string" ? [ids] : [];
     if (!matchesCapability(grants, { domain, service, entityIds })) {
@@ -42,7 +40,7 @@ function hostCall(grants: readonly CapabilityGrant[], spy: (...args: unknown[]) 
   return call;
 }
 
-function mountHass(ctx: ReactiveWidgetContext): Hass {
+function mountHass(ctx: HostWidgetContext): Hass {
   let hass: Hass | undefined;
   function Probe() {
     hass = useHass();
@@ -69,6 +67,7 @@ describe("widget-sdk/hass", () => {
   it("calls a granted service through the host's routed call", async () => {
     const spy = vi.fn();
     const hass = mountHass({
+      ...STANDALONE_HOST,
       updateConfig: () => {},
       callService: hostCall(
         [{ domain: "script", access: "control", entities: ["script.night"] }],
@@ -87,6 +86,7 @@ describe("widget-sdk/hass", () => {
 
   it("refuses a service the grants do not name", async () => {
     const hass = mountHass({
+      ...STANDALONE_HOST,
       updateConfig: () => {},
       callService: hostCall([{ domain: "script", access: "control" }], vi.fn()),
     });
@@ -96,7 +96,7 @@ describe("widget-sdk/hass", () => {
   });
 
   it("refuses every call outside a host", async () => {
-    const hass = mountHass({ updateConfig: () => {} });
+    const hass = mountHass({ ...STANDALONE_HOST, updateConfig: () => {} });
     await expect(hass.callService("script", "turn_on", {})).rejects.toMatchObject({
       name: "ServiceCallError",
       kind: "refused",
@@ -118,7 +118,7 @@ describe("widget-sdk/hass", () => {
       );
     }
     const view = render(() => (
-      <WidgetCtx value={{ updateConfig: () => {} }}>
+      <WidgetCtx value={{ ...STANDALONE_HOST, updateConfig: () => {} }}>
         <Probe />
       </WidgetCtx>
     ));

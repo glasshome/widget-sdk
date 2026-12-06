@@ -7,13 +7,7 @@ export * from "./data";
 // Re-exports framework components, hooks, design tokens, theming, and types
 export * from "./framework";
 // Camera video, rendered by the host in a sealed widget
-export {
-  type CameraSource,
-  CameraSourceContext,
-  provideCameraSource,
-  useCameraSource,
-  type WebRtcSignal,
-} from "./media/camera-source";
+export { type CameraSource, type WebRtcSignal } from "./media/camera-source";
 export { CameraStream, type CameraStreamProps } from "@glasshome/widget-sdk/media/camera-stream";
 // Shared chart helpers
 export { monotoneCubicPath } from "./shared/spline";
@@ -26,8 +20,6 @@ export { isDark } from "./theme";
 export type { BundledCatalog } from "@glasshome/widget-contract/i18n-format";
 // v1.0 Types (original SDK API)
 export type { GridSize, WidgetDefinition, WidgetExample, WidgetManifest } from "./types";
-// Version constant
-export { SDK_VERSION } from "./version";
 // Deprecation registry (source of truth for the CLI lint and docs table)
 export { type DeprecationEntry, deprecations, formatDeprecation } from "./deprecations";
 // Advanced escape hatch: raw zod, deduped via the external SDK vendor chunk.

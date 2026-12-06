@@ -186,7 +186,7 @@ export function useWidgetGestures(
       setHold((h) => (h ? { ...h, fired: true } : h));
       haptics.bump();
       config().hold?.action();
-      ctx?.onHeld?.();
+      ctx?.onHeld();
       state.isDown = false; // prevent tap on release
     },
   });
@@ -381,7 +381,7 @@ export function useWidgetGestures(
     } else if ((e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) && cfg.hold) {
       e.preventDefault();
       cfg.hold.action();
-      ctx?.onHeld?.();
+      ctx?.onHeld();
     }
   };
 

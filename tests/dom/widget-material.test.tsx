@@ -4,6 +4,7 @@
  * its own tone, which is what keeps the material's fill off toned widgets.
  */
 
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
@@ -11,7 +12,7 @@ import { materialTerms } from "@glasshome/ui/tokens";
 import { Widget } from "../../src/framework/core/Widget";
 import { useMaterial } from "../../src/framework/hooks/use-material";
 import {
-  type ReactiveWidgetContext,
+  type HostWidgetContext,
   type WidgetMaterial,
   WidgetCtx,
 } from "../../src/framework/hooks/use-widget-context";
@@ -25,7 +26,8 @@ function Probe() {
   );
 }
 
-const host = (material: () => WidgetMaterial): ReactiveWidgetContext => ({
+const host = (material: () => WidgetMaterial): HostWidgetContext => ({
+  ...STANDALONE_HOST,
   updateConfig: () => {},
   material,
 });

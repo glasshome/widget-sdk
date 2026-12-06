@@ -3,6 +3,7 @@
  * work on the plain-http origins most dashboards are reached on.
  */
 
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import {
   Button,
   ResponsiveDialog,
@@ -98,6 +99,7 @@ describe("WidgetDebugTab", () => {
 });
 
 const developerCtx = {
+  ...STANDALONE_HOST,
   updateConfig: () => {},
   developer: () => true,
 };

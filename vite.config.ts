@@ -15,7 +15,6 @@ export default defineConfig({
         "media/camera-stream": "src/media/camera-stream.tsx",
         "hass/index": "src/hass/index.ts",
         "host/index": "src/host/index.ts",
-        "host/sdk-catalog": "src/host/sdk-catalog.ts",
         "vite/index": "src/vite/index.ts",
         "vite/introspect": "src/vite/introspect.ts",
         "vite/introspect-worker": "src/vite/introspect-worker.ts",

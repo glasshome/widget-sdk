@@ -21,7 +21,7 @@ bun add @glasshome/widget-sdk solid-js
 Core widget API: define widgets, create reactive entity bindings, and use framework components/hooks.
 
 ```tsx
-import { defineWidget, createEntity, SDK_VERSION } from "@glasshome/widget-sdk";
+import { defineWidget, createEntity } from "@glasshome/widget-sdk";
 
 const entity = createEntity("light.living_room");
 
@@ -39,6 +39,10 @@ export default defineWidget({
 ```
 
 Small values a widget keeps across reloads (recent picks, the last tab) go through `useWidgetState(key, schema, fallback)`, kept by the host for this widget and this person. `localStorage` is in memory and empty after a reload.
+
+### `@glasshome/widget-sdk/host` — Host Names
+
+`HostWidgetContext`, `WidgetCtx`, `injectTokens`, `HostI18nContext`, the camera source, `SDK_VERSION` and `loadSdkCatalog`, for the app that mounts widgets. It carries no semver promise: dash and the realm pin the SDK exact. A widget never imports it.
 
 ### `@glasshome/widget-sdk/vite` — Vite Plugin
 

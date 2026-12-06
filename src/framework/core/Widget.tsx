@@ -28,7 +28,8 @@ import type { WidgetValue as WidgetValueType } from "../components/WidgetValue";
 import { WIDGET_Z } from "../design-system/z-index";
 import { type GestureHandlers, useWidgetGestures } from "../gestures/use-widget-gestures";
 import { dialogOpeners } from "../hooks/use-widget-dialog";
-import { type ReactiveWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
+import { STANDALONE_HOST } from "../hooks/standalone-host";
+import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { WidgetSizeCtx } from "../hooks/use-widget-dimensions";
 import { REGISTRY_KEY, widgetRegistry } from "../hooks/widget-registry";
 import * as Anatomy from "../components/anatomy";
@@ -112,10 +113,10 @@ function WidgetBase(props: WidgetProps): JSX.Element {
     createEffect(
       () => !props.emptyState && !!gestures()?.holds?.(),
       (holds) => {
-        parentCtx?.onHoldable?.(holds);
+        parentCtx?.onHoldable(holds);
       },
     );
-    onCleanup(() => parentCtx?.onHoldable?.(false));
+    onCleanup(() => parentCtx?.onHoldable(false));
     createEffect(
       () => {
         const g = gestures();
@@ -178,18 +179,14 @@ function WidgetBase(props: WidgetProps): JSX.Element {
   // inside closed shadow roots, where document-level styles can't reach.
   onSettled(() => {
     const rootNode = shellEl()?.getRootNode();
-    injectTokens(
+    if (
       (typeof ShadowRoot !== "undefined" && rootNode instanceof ShadowRoot) ||
-        (typeof Document !== "undefined" && rootNode instanceof Document)
-        ? rootNode
-        : undefined,
-    );
+      (typeof Document !== "undefined" && rootNode instanceof Document)
+    )
+      injectTokens(rootNode);
   });
 
-  const contextValue: ReactiveWidgetContext = {
-    ...parentCtx,
-    updateConfig: parentCtx?.updateConfig ?? (() => {}),
-  };
+  const contextValue: HostWidgetContext = { ...(parentCtx ?? STANDALONE_HOST) };
   // Parts read the widget's registry through this copy; point it back at the host's context.
   if (parentCtx) Object.defineProperty(contextValue, REGISTRY_KEY, { value: parentCtx });
 

@@ -1,13 +1,15 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { render, screen } from "@solidjs/testing-library";
 import { type JSX } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { type ReactiveWidgetContext, WidgetCtx } from "../../src/framework/hooks";
+import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks";
 import { asset } from "../../src/framework/i18n";
 
 const BASE = "/widget-files/hub/ana/fan/1.2.0/files/";
 
 function inWidget(body: () => JSX.Element, assetBase?: () => string | null) {
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     assetBase,
   };

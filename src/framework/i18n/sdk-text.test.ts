@@ -1,7 +1,8 @@
+import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { describe, expect, test } from "bun:test";
 import { children, createComponent, createRoot } from "solid-js";
 import { loadSdkCatalog } from "../../host/sdk-catalog";
-import { type ReactiveWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
+import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import type { EntityView } from "../types";
 import { calculateSensorGroup } from "../utils/entity-aggregation";
 import { interpretValue } from "../utils/interpret-value";
@@ -47,7 +48,8 @@ function underHost<T>(i18n: WidgetI18n, read: () => T): T {
 
 async function inFrench<T>(read: () => T): Promise<T> {
   const i18n = await french();
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     i18n: () => i18n,
   };

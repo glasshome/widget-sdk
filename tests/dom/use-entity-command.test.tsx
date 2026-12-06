@@ -1,3 +1,4 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
@@ -19,6 +20,7 @@ function mount() {
   const asked = Promise.withResolvers<void>();
   const sent: unknown[] = [];
   const ctx = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     runCommand: async (rpc: { value?: unknown }) => {
       sent.push(rpc.value);
@@ -160,6 +162,7 @@ describe("a toggle command", () => {
     const host = commandHost();
     const accept = Promise.withResolvers<void>();
     const ctx = {
+      ...STANDALONE_HOST,
       updateConfig: () => {},
       runCommand: async () => {
         await accept.promise;
@@ -198,6 +201,7 @@ describe("a toggle command", () => {
     commandHost();
     const accept = Promise.withResolvers<void>();
     const ctx = {
+      ...STANDALONE_HOST,
       updateConfig: () => {},
       runCommand: async () => {
         await accept.promise;

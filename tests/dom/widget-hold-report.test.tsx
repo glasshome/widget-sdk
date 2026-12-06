@@ -1,3 +1,4 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { HOLD_MS } from "@glasshome/ui";
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
@@ -6,17 +7,15 @@ import { Cell } from "./harness/cell";
 import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
 import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
-import {
-  type ReactiveWidgetContext,
-  WidgetCtx,
-} from "../../src/framework/hooks/use-widget-context";
+import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { PanelRow } from "../../src/framework/panel/panel";
 import { useFakeTime } from "@glasshome/ui/testing";
 
 function hostCtx() {
   const reports: boolean[] = [];
   let held = 0;
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     onHoldable: (holds) => reports.push(holds),
     onHeld: () => held++,

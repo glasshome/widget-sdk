@@ -1,9 +1,10 @@
+import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { describe, expect, test } from "bun:test";
 import type { StateTexts } from "@glasshome/widget-contract/state-texts";
 import { getEntityView } from "@glasshome/sync-layer";
 import { setState } from "@glasshome/sync-layer/guest";
 import { children, createComponent, createRoot, flush } from "solid-js";
-import { type ReactiveWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
+import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import type { EntityView } from "../types";
 import type { WidgetI18n } from "./context";
 import { translateState } from "./state";
@@ -40,7 +41,8 @@ const french: WidgetI18n = {
 };
 
 function inWidget<T>(read: () => T, i18n: WidgetI18n | null = french): T {
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     ...(i18n && { i18n: () => i18n }),
   };

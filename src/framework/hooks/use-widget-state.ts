@@ -2,7 +2,7 @@ import { createMemoryWidgetState, type WidgetStateVerdict } from "@glasshome/wid
 import { type Accessor, createMemo, createSignal, type Signal, untrack } from "solid-js";
 import type { z } from "zod";
 import {
-  type ReactiveWidgetContext,
+  type HostWidgetContext,
   useWidgetContext,
   type WidgetStateStore,
 } from "./use-widget-context";
@@ -57,7 +57,7 @@ const memoryStores = new WeakMap<object, WidgetStateStore>();
 
 const parentOf = (ctx: object) => (ctx as { [REGISTRY_KEY]?: object })[REGISTRY_KEY];
 
-function hostContextOf(ctx: ReactiveWidgetContext): object {
+function hostContextOf(ctx: HostWidgetContext): object {
   let host: object = ctx;
   let parent = parentOf(host);
   while (parent) {
@@ -67,7 +67,7 @@ function hostContextOf(ctx: ReactiveWidgetContext): object {
   return host;
 }
 
-function storeFor(ctx: ReactiveWidgetContext): WidgetStateStore {
+function storeFor(ctx: HostWidgetContext): WidgetStateStore {
   if (ctx.state) return ctx.state;
   const host = hostContextOf(ctx);
   let store = memoryStores.get(host);

@@ -1,11 +1,9 @@
+import { STANDALONE_HOST } from "../../../src/framework/hooks/standalone-host";
 import { setState } from "@glasshome/sync-layer/guest";
 import { render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { onTestFinished, vi } from "vitest";
-import {
-  type ReactiveWidgetContext,
-  WidgetCtx,
-} from "../../../src/framework/hooks/use-widget-context";
+import { type HostWidgetContext, WidgetCtx } from "../../../src/framework/hooks/use-widget-context";
 
 const NOW = "2026-12-06T00:00:00.000Z";
 const BRIGHTNESS_FULL = 255;
@@ -52,14 +50,14 @@ export function commandHost() {
     flush();
   });
   let failing = false;
-  const route = vi.fn<NonNullable<ReactiveWidgetContext["runCommand"]>>(async () => {
+  const route = vi.fn<NonNullable<HostWidgetContext["runCommand"]>>(async () => {
     if (failing) {
       failing = false;
       throw Object.assign(new Error("failed"), { kind: "failed" });
     }
     return { deadlineMs: HARNESS_DEADLINE_MS };
   });
-  const ctx: ReactiveWidgetContext = { updateConfig: () => {}, runCommand: route };
+  const ctx: HostWidgetContext = { ...STANDALONE_HOST, updateConfig: () => {}, runCommand: route };
   return {
     ctx,
     route,
@@ -77,7 +75,7 @@ export function commandHost() {
 }
 
 /** Runs `make` in a component under `ctx`, as a widget's setup does, and returns what it made. */
-export function inWidget<T>(ctx: ReactiveWidgetContext | null, make: () => T): T {
+export function inWidget<T>(ctx: HostWidgetContext | null, make: () => T): T {
   let made: { value: T } | undefined;
   function Probe() {
     made = { value: make() };

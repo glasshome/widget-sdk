@@ -1,2 +1,8 @@
-// Host-only surface: event delegation into a closed shadow root, which only a host owns.
+// Host-only surface for dash and the realm; no semver promise, so a host pins the SDK exact.
 export { delegateInside } from "./delegate-inside";
+export { loadSdkCatalog } from "./sdk-catalog";
+export { HostI18nContext } from "../framework/i18n";
+export { type HostWidgetContext, WidgetCtx } from "../framework/hooks/use-widget-context";
+export { injectTokens } from "../framework/theming";
+export { CameraSourceContext, provideCameraSource, useCameraSource } from "../media/camera-source";
+export { SDK_VERSION } from "../version";

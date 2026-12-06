@@ -63,11 +63,6 @@
       "types": "./dist/host/index.d.ts",
       "import": "./dist/host/index.js"
     },
-    "./host/sdk-catalog": {
-      "@glasshome/source": "./src/host/sdk-catalog.ts",
-      "types": "./dist/host/sdk-catalog.d.ts",
-      "import": "./dist/host/sdk-catalog.js"
-    },
     "./vite": {
       "@glasshome/source": "./src/vite/index.ts",
       "types": "./dist/vite/index.d.ts",

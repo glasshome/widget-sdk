@@ -1,3 +1,4 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { HOLD_MS } from "@glasshome/ui";
 import { render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
@@ -22,7 +23,7 @@ function EmptyWidget() {
 describe("an empty tile", () => {
   it("opens the widget's settings when held", async () => {
     useFakeTime();
-    const ctx = { updateConfig: () => {} };
+    const ctx = { ...STANDALONE_HOST, updateConfig: () => {} };
     render(() => (
       <WidgetCtx value={ctx}>
         <Cell>
@@ -41,7 +42,7 @@ describe("an empty tile", () => {
   });
 
   it("opens the widget's settings from the context-menu key", async () => {
-    const ctx = { updateConfig: () => {} };
+    const ctx = { ...STANDALONE_HOST, updateConfig: () => {} };
     render(() => (
       <WidgetCtx value={ctx}>
         <Cell>

@@ -1,3 +1,4 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { COMMANDS } from "@glasshome/widget-contract";
 import { createRoot, flush, onCleanup } from "solid-js";
@@ -193,7 +194,7 @@ describe("useEntityCommand(target, command)", () => {
       name: "ServiceCallError",
       kind: "failed",
     });
-    const doorless = inWidget({ updateConfig: () => {} }, () =>
+    const doorless = inWidget({ ...STANDALONE_HOST, updateConfig: () => {} }, () =>
       useEntityCommand(() => "light.a", "power"),
     );
     await expect(doorless.run(true)).rejects.toMatchObject({

@@ -1,14 +1,13 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
-import {
-  type ReactiveWidgetContext,
-  WidgetCtx,
-} from "../../src/framework/hooks/use-widget-context";
+import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 
 function hostCtx(hearsShell: boolean) {
   const reports: ({ tone: string | null } | null)[] = [];
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     ...(hearsShell ? { onShell: (shell) => reports.push(shell) } : {}),
   };

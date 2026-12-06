@@ -6,7 +6,7 @@
 
 // Context
 export {
-  type ReactiveWidgetContext,
+  type HostWidgetContext,
   type ServiceCallFn,
   useWidgetContext,
   WidgetCtx,
@@ -23,11 +23,7 @@ export { useWidgetDashboard } from "./use-widget-dashboard";
 export { useWidgetViewer } from "./use-widget-viewer";
 export { useMaterial } from "./use-material";
 // Dimensions (provided only inside <Widget>)
-export {
-  useWidgetDimensions,
-  type WidgetDimensionsAccessor,
-  WidgetSizeCtx,
-} from "./use-widget-dimensions";
+export { useWidgetDimensions, type WidgetDimensionsAccessor } from "./use-widget-dimensions";
 // Intersection pause
 export { useIntersectionPause } from "./use-intersection-pause";
 // Reduced motion

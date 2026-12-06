@@ -1,7 +1,8 @@
+import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { describe, expect, test } from "bun:test";
 import { children, createComponent, createRoot } from "solid-js";
 import type { WidgetI18n } from "../i18n/context";
-import { type ReactiveWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
+import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { formatValue } from "./format-value";
 
 /** Run with an owner and no widget around it, as a component outside any widget does. */
@@ -22,7 +23,8 @@ function inWidget(formatting: string, read: () => string): string {
     ui: null,
     states: null,
   };
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
     i18n: () => i18n,
   };

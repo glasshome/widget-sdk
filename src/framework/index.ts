@@ -97,7 +97,6 @@ export {
 
 export {
   type AggregationPreset,
-  type ReactiveWidgetContext,
   type ServiceCallFn,
   type UseWidgetEntityGroupOptions,
   type UseWidgetEntityGroupResult,
@@ -113,7 +112,6 @@ export {
   useWidgetDialog,
   useWidgetDimensions,
   useWidgetEntityGroup,
-  WidgetCtx,
   type WidgetDashboard,
   type WidgetMaterial,
   type WidgetViewer,
@@ -122,7 +120,6 @@ export {
   type WidgetDialogReturn,
   type WidgetDimensions,
   type WidgetDimensionsAccessor,
-  WidgetSizeCtx,
 } from "./hooks";
 
 // ============================================================================
@@ -139,7 +136,6 @@ export {
   formatNumber,
   formatRelative,
   formatTemperature,
-  HostI18nContext,
   type NoFormatted,
   type NoFormattedFields,
   type StateEntity,
@@ -164,7 +160,7 @@ export { type GestureHandlers, useWidgetGestures } from "./gestures/use-widget-g
 // Theming
 // ============================================================================
 
-export { injectTokens, type SvgColorKey, svgColors, type Tone, ToneSchema } from "./theming";
+export { type SvgColorKey, svgColors, type Tone, ToneSchema } from "./theming";
 
 // ============================================================================
 // Config Schema Helpers

@@ -57,3 +57,17 @@ test("useEntityCommand(target, command) is the one command door; the service hoo
     expect(names.has(gone)).toBe(false);
   expect(names.has("useEntityCommand")).toBe(true);
 });
+
+test("host names live on ./host, not the entry", () => {
+  for (const gone of [
+    "WidgetCtx",
+    "WidgetSizeCtx",
+    "injectTokens",
+    "HostI18nContext",
+    "CameraSourceContext",
+    "provideCameraSource",
+    "useCameraSource",
+    "SDK_VERSION",
+  ])
+    expect(names.has(gone)).toBe(false);
+});

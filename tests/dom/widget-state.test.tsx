@@ -1,3 +1,4 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { render, screen } from "@solidjs/testing-library";
 import { checkWidgetStateWrite } from "@glasshome/widget-contract/state";
 import { createSignal, type Signal } from "solid-js";
@@ -6,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
 import { z } from "zod";
 import {
-  type ReactiveWidgetContext,
+  type HostWidgetContext,
   useWidgetState,
   WidgetCtx,
   type WidgetStateStore,
@@ -51,7 +52,8 @@ function hostStore(seed: Record<string, string> = {}, verdict?: WidgetStateVerdi
   return { store, writes, setFromHost };
 }
 
-const ctxWith = (state?: WidgetStateStore): ReactiveWidgetContext => ({
+const ctxWith = (state?: WidgetStateStore): HostWidgetContext => ({
+  ...STANDALONE_HOST,
   updateConfig: () => {},
   state,
 });
@@ -72,7 +74,7 @@ function Probe(props: { id: string }) {
   );
 }
 
-function mount(ctx: ReactiveWidgetContext) {
+function mount(ctx: HostWidgetContext) {
   render(() => (
     <WidgetCtx value={ctx}>
       <Probe id="a" />
