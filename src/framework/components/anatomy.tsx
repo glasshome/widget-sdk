@@ -242,7 +242,7 @@ export function WidgetAction(props: {
   return (
     <Button
       variant="outline"
-      size={props.children ? "default" : "icon"}
+      size={props.children ? "md" : "icon"}
       aria-label={props["aria-label"]}
       class={cn(
         props.children ? "glasshome-widget-control-wide" : "glasshome-widget-control",
