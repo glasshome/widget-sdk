@@ -1,3 +1,4 @@
+import { homeAssistantSource, installDataSource } from "@glasshome/sync-layer/host";
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { describe, expect, it, onTestFinished } from "vitest";
@@ -8,6 +9,8 @@ import {
   type WebRtcSignal,
 } from "../../src/media/camera-source";
 import { CameraStream } from "../../src/media/camera-stream";
+
+installDataSource(homeAssistantSource);
 
 const PICTURE =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
