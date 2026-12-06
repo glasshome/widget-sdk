@@ -85,6 +85,11 @@ describe("useWidget", () => {
     expect(mount(olderHost({ viewer: () => ({ name: null }) })).widget.member()).toBeNull();
   });
 
+  it("returns the same member object while the name is unchanged", () => {
+    const { widget } = mount(olderHost({ viewer: () => ({ name: "Ana" }) }));
+    expect(widget.member()).toBe(widget.member());
+  });
+
   it("reads the size the shell measures and whether the shell is in view", async () => {
     const { widget, resizeShell, scrollShellOut } = mount(olderHost());
     expect(widget.size()).toEqual({ width: 0, height: 0 });

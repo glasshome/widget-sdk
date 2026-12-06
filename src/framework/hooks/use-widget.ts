@@ -87,12 +87,15 @@ function buildHandle(ctx: HostWidgetContext): WidgetHandle {
   const state = slotState(ctx);
   let seenTerms: MaterialTerms | undefined;
   let material: { id: string; terms: Readonly<MaterialTerms> } | undefined;
+  let member: WidgetMember | undefined;
   return Object.freeze({
     updateConfig: (config: object) => ctx.updateConfig(config as Record<string, unknown>),
     dashboard: () => host.dashboard?.() ?? null,
     member: () => {
       const name = host.viewer?.().name;
-      return typeof name === "string" ? { name } : null;
+      if (typeof name !== "string") return null;
+      if (member?.name !== name) member = { name };
+      return member;
     },
     material: () => {
       const worn = host.material?.() ?? PLAIN_GLASS;
