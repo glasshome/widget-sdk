@@ -139,7 +139,7 @@
   --glass-shade: 0;
 }
 /* Ink: the shell's line goes above every widget layer (they stack to 30), or full-bleed media buries it. */
-@container not style(--material-ink-level: 0) {
+@container not style(--_material-ink-level: 0) {
   .glasshome-widget::after {
     z-index: 40;
   }
