@@ -63,11 +63,6 @@
       "what": "WidgetDialog bag, sizes, content props"
     },
     {
-      "id": "D-34",
-      "targets": ["ui@2.0.1", "widget-sdk@2.0.0"],
-      "what": "Served controls"
-    },
-    {
       "id": "D-35",
       "targets": ["sync-layer@1.0.0", "widget-sdk@2.0.0"],
       "what": "Hook semantics"
@@ -266,11 +261,6 @@
       "id": "L-W-003",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Composer reads built manifest.json/registry.json and stored manifest_json for schema, defaultConfig, examples, configVersion; propose schema-checks configs against it (:355)"
-    },
-    {
-      "id": "L-W-006",
-      "targets": ["ui@2.0.1", "widget-sdk@2.0.0"],
-      "what": "ui Switch props become a union requiring aria-label or aria-labelledby; owner-chosen release carries it (restated :41)"
     },
     {
       "id": "L-W-007",
