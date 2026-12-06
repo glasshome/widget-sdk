@@ -413,11 +413,6 @@
       "what": "Reserved key grammar: manifest.name, description, examples, config path keys with `x-oneof-<i>`, x-items-all, base32 escapes"
     },
     {
-      "id": "L-W-148",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "ReactiveWidgetContext gains i18n? and assetBase?, optional for hosts that predate them; WidgetI18n type public"
-    },
-    {
       "id": "L-W-149",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Standalone t, formatNumber, formatDate, formatRelative, formatTemperature, formatDateParts, translateState exported beside useTranslation, scope resolved per call"
@@ -426,11 +421,6 @@
       "id": "L-W-150",
       "targets": ["widget-sdk@2.0.0"],
       "what": "defineWidget takes messages?: BundledCatalog and wraps the component in I18nProvider"
-    },
-    {
-      "id": "L-W-151",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "loadSdkCatalog ships in subpath ./host/sdk-catalog"
     },
     {
       "id": "L-W-154",
