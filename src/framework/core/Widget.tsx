@@ -107,6 +107,19 @@ function WidgetBase(props: WidgetProps): JSX.Element {
   const fillView = createMemo(() =>
     props.emptyState || props.slideFill === false ? undefined : slide.fill(wired.sliding()),
   );
+  const hasFill = createMemo(() => fillView() !== undefined);
+  // One insert point for both: a shell with neither leaves one placeholder, not two.
+  const overlays = () => [
+    hasFill() && (
+      <WidgetSliderFill value={fillView()?.value ?? 0} isDragging={fillView()?.dragging} />
+    ),
+    props.loading && (
+      <div
+        class="glasshome-widget-loading pointer-events-none absolute inset-0 animate-pulse"
+        style={{ "z-index": WIDGET_Z.OVERLAY }}
+      />
+    ),
+  ];
   const gestures = () => {
     if (props.emptyState) return parentCtx ? emptyGestures : undefined;
     return props.tap || props.hold || props.slide || reportsHold ? wired : undefined;
@@ -308,9 +321,6 @@ function WidgetBase(props: WidgetProps): JSX.Element {
               style={holdFloodStyle(flood())}
             />
           </Show>
-          <Show when={fillView()}>
-            <WidgetSliderFill value={fillView()?.value ?? 0} isDragging={fillView()?.dragging} />
-          </Show>
           <div class="relative h-full w-full" style={{ "z-index": WIDGET_Z.CONTENT }}>
             {props.emptyState ? (
               <WidgetEmptyStateInner
@@ -323,12 +333,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
             )}
           </div>
 
-          {props.loading && (
-            <div
-              class="glasshome-widget-loading pointer-events-none absolute inset-0 animate-pulse"
-              style={{ "z-index": WIDGET_Z.OVERLAY }}
-            />
-          )}
+          {overlays()}
         </div>
         <Show when={!hostDrawsHalo}>
           <div
