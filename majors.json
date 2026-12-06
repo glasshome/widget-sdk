@@ -373,11 +373,6 @@
       "what": "WidgetManifest derives from contract widgetManifestSchema"
     },
     {
-      "id": "L-W-079",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "EntityView moves to ha-types"
-    },
-    {
       "id": "L-W-080",
       "targets": ["widget-sdk@2.0.0"],
       "what": "WidgetVariantConfig.layout and layout types kept as deprecated aliases with removeIn 2.0.0"
@@ -436,11 +431,6 @@
       "id": "L-W-140",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Bundled English is versioned wire format { v: 1, messages }; unknown v means no English; v1 fixture formats identically on every later SDK"
-    },
-    {
-      "id": "L-W-141",
-      "targets": ["sync-layer@1.0.0", "widget-sdk@2.0.0"],
-      "what": "EntityView.translationKey (string or null) stays optional so an older host sync-layer falls back to device class"
     },
     {
       "id": "L-W-142",
@@ -616,11 +606,6 @@
       "id": "L-W-228",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Template writes locales/en.json and passes messages: en"
-    },
-    {
-      "id": "L-W-230",
-      "targets": ["sync-layer@1.0.0", "widget-sdk@2.0.0"],
-      "what": "Decide whether null friendly_name, icon, device_class, unit_of_measurement is visible in EntityView resolved fields"
     },
     {
       "id": "X-shim-5",
