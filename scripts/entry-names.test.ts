@@ -20,3 +20,18 @@ test("the history and forecast hooks replace the track pair and the old readers"
     expect(names.has(gone)).toBe(false);
   for (const kept of ["useHistory", "useForecast"]) expect(names.has(kept)).toBe(true);
 });
+
+test("the home's facts come through useHome; the hass config and unit hooks leave", () => {
+  for (const gone of [
+    "useCurrency",
+    "useUnitSystem",
+    "mediaUrl",
+    "useHassConfig",
+    "useConnection",
+    "useDaylight",
+    "zonedTime",
+    "useArea",
+  ])
+    expect(names.has(gone)).toBe(false);
+  expect(names.has("useHome")).toBe(true);
+});

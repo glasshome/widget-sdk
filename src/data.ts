@@ -8,26 +8,24 @@ export { hassMediaUrl } from "@glasshome/sync-layer";
 
 export type {
   AreaView,
+  ConnectionState,
   CalendarEvent,
   CalendarEventsData,
   CalendarWindowOptions,
   ForecastType,
   WeatherForecast,
 } from "@glasshome/sync-layer";
+export type { Daylight, DaylightPhase, HomeFacts, ZonedTime } from "@glasshome/sync-layer/solid";
 export {
   byDomain,
-  useArea,
   useCalendarEvents,
   useCamera,
-  useConnection,
-  useCurrency,
   useEntities,
   useEntity,
   useForecast,
-  useHassConfig,
   useHistory,
+  useHome,
   useTemperatureUnit,
-  useUnitSystem,
 } from "@glasshome/sync-layer/solid";
 // Capability-routed inside a host-mounted widget; direct fallback elsewhere.
 export { useService, useToggle, useTurnOff, useTurnOn } from "./framework/hooks/use-service";

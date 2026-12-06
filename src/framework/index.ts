@@ -102,9 +102,6 @@ export {
   type ServiceCallFn,
   type UseWidgetEntityGroupOptions,
   type UseWidgetEntityGroupResult,
-  type Daylight,
-  type DaylightPhase,
-  useDaylight,
   type EntityCommand,
   type EntityCommandOptions,
   useEntityCommand,
@@ -157,8 +154,6 @@ export {
   type TranslationTools,
   useTranslation,
   type WidgetI18n,
-  zonedTime,
-  type ZonedTime,
 } from "./i18n";
 
 // ============================================================================

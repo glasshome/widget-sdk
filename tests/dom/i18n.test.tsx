@@ -132,11 +132,11 @@ describe("translateState", () => {
     };
     const [i18n, setI18n] = createSignal<WidgetI18n>(i18nFor("fr", {}));
     const entity = {
-      domain: "climate",
+      kind: "climate",
       state: "heat_cool",
-      platform: "generic_thermostat",
-      attributes: {},
-    };
+      reach: "online",
+      deviceClass: null,
+    } as const;
     const widget = probe(() => <p data-testid="state">{translateState(entity)}</p>);
     render(() => mount(widget.component, i18n));
     expect(screen.getByTestId("state").textContent).toBe("heat_cool");

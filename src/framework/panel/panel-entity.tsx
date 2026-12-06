@@ -1,3 +1,4 @@
+import { rawEntityView } from "@glasshome/sync-layer/guest";
 import { useEntity, useTemperatureUnit } from "@glasshome/sync-layer/solid";
 import { createMemo, Show, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
@@ -34,55 +35,37 @@ interface DomainRow {
   tap?: (e: Entity) => Call;
 }
 
-// Climate and water heater share the TARGET_TEMPERATURE bit.
-const TARGET_TEMPERATURE = 1;
-const VALVE_SET_POSITION = 4;
-
-const num = (n: unknown) => (typeof n === "number" ? n : undefined);
 const pct = (n: unknown) => (typeof n === "number" ? Math.round(n) : undefined);
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replaceAll("_", " ");
 
 /** Home Assistant's word for the entity's state in the member's language, else the state title-cased. */
 function stateWord(e: Entity): string {
   const word = sdkI18n().translateState(e);
-  return word === e.state ? titleCase(e.state) : word;
+  return e.state !== null && word === e.state ? titleCase(e.state) : word;
 }
-const supports = (e: Entity, bit: number) =>
-  ((num(e.attributes.supported_features) ?? 0) & bit) > 0;
-const fahrenheit = (e: Entity, unit: string) =>
-  String(e.attributes.temperature_unit ?? unit).includes("F");
+/** The home's own domain word, which names the row and the service a call reaches. */
+const domainOf = (e: Entity): string => rawEntityView(e)?.domain ?? e.kind;
+const fahrenheit = (e: Entity, unit: string) => (e.unitOfMeasurement ?? unit).includes("F");
 
 const setpoint = (e: Entity) =>
-  supports(e, TARGET_TEMPERATURE) ? num(e.attributes.temperature) : undefined;
+  e.can.setpoint && typeof e.setpoint === "number" ? e.setpoint : undefined;
 const setpointBounds =
-  (fallbackStep: (e: Entity, unit: string) => number) => (e: Entity, unit: string) => ({
-    min: num(e.attributes.min_temp) ?? 0,
-    max: num(e.attributes.max_temp) ?? 100,
-    step: num(e.attributes.target_temp_step) ?? fallbackStep(e, unit),
-  });
+  (fallbackStep: (e: Entity, unit: string) => number) => (e: Entity, unit: string) =>
+    e.range.setpoint ?? { min: 0, max: 100, step: fallbackStep(e, unit) };
 
 const DOMAINS: Record<string, DomainRow> = {
   light: {
     icon: "mdi:lightbulb",
-    tone: (e) => {
-      const rgb = e.attributes.rgb_color;
-      return Array.isArray(rgb) && rgb.length === 3
-        ? `rgb(${rgb.join(" ")})`
-        : "var(--tone-warning)";
-    },
+    tone: (e) => (e.color ? `hsl(${e.color.h} ${e.color.s}% 50%)` : "var(--tone-warning)"),
     on: (e) => e.state === "on",
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state !== "on") return text("sdk.binary.off");
-      const b = e.attributes.brightness;
-      return typeof b === "number"
-        ? text("sdk.panel.percent", { level: Math.round((b / 255) * 100) })
-        : text("sdk.binary.on");
+      return e.level === undefined
+        ? text("sdk.binary.on")
+        : text("sdk.panel.percent", { level: e.level });
     },
-    level: (e) => {
-      const b = e.attributes.brightness;
-      return e.state === "on" ? (typeof b === "number" ? Math.round((b / 255) * 100) : 100) : 0;
-    },
+    level: (e) => (e.state === "on" ? (e.level ?? 100) : 0),
     setLevel: (_e, v) =>
       v > 0 ? { service: "turn_on", data: { brightness_pct: v } } : { service: "turn_off" },
     tap: () => ({ service: "toggle" }),
@@ -108,41 +91,40 @@ const DOMAINS: Record<string, DomainRow> = {
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state !== "on") return text("sdk.binary.off");
-      const p = pct(e.attributes.percentage);
+      const p = pct(e.level);
       return p === undefined ? text("sdk.binary.on") : text("sdk.panel.percent", { level: p });
     },
-    level: (e) => (e.state === "on" ? (pct(e.attributes.percentage) ?? 100) : 0),
+    level: (e) => (e.state === "on" ? (pct(e.level) ?? 100) : 0),
     setLevel: (_e, v) => ({ service: "set_percentage", data: { percentage: v } }),
     tap: () => ({ service: "toggle" }),
   },
   cover: {
     icon: "mdi:blinds",
     tone: "var(--tone-info)",
-    on: (e) => e.state !== "closed",
+    on: (e) => e.state !== null && e.state !== "closed",
     state: (e) => {
-      const p = pct(e.attributes.current_position);
+      const p = pct(e.position);
       const word = stateWord(e);
       return p !== undefined && e.state === "open"
         ? sdkI18n().text("sdk.panel.state-level", { state: word, level: p })
         : word;
     },
-    level: (e) => pct(e.attributes.current_position),
+    level: (e) => pct(e.position),
     setLevel: (_e, v) => ({ service: "set_cover_position", data: { position: v } }),
     tap: (e) => ({ service: e.state === "closed" ? "open_cover" : "close_cover" }),
   },
   valve: {
     icon: "mdi:valve",
     tone: "var(--tone-info)",
-    on: (e) => e.state !== "closed",
+    on: (e) => e.state !== null && e.state !== "closed",
     state: (e) => {
-      const p = pct(e.attributes.current_position);
+      const p = pct(e.position);
       const word = stateWord(e);
       return p !== undefined && e.state === "open"
         ? sdkI18n().text("sdk.panel.state-level", { state: word, level: p })
         : word;
     },
-    level: (e) =>
-      supports(e, VALVE_SET_POSITION) ? pct(e.attributes.current_position) : undefined,
+    level: (e) => (e.can.position ? pct(e.position) : undefined),
     setLevel: (_e, v) => ({ service: "set_valve_position", data: { position: v } }),
     tap: (e) => ({ service: e.state === "closed" ? "open_valve" : "close_valve" }),
   },
@@ -157,11 +139,11 @@ const DOMAINS: Record<string, DomainRow> = {
   climate: {
     icon: "mdi:thermostat",
     tone: "var(--tone-danger)",
-    on: (e) => e.state !== "off",
+    on: (e) => e.state !== null && e.state !== "off",
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state === "off") return text("sdk.binary.off");
-      const t = e.attributes.temperature;
+      const t = e.setpoint;
       return typeof t === "number"
         ? text("sdk.panel.state-temperature", { state: stateWord(e), temperature: t })
         : stateWord(e);
@@ -173,11 +155,11 @@ const DOMAINS: Record<string, DomainRow> = {
   water_heater: {
     icon: "mdi:water-boiler",
     tone: "var(--tone-danger)",
-    on: (e) => e.state !== "off",
+    on: (e) => e.state !== null && e.state !== "off",
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state === "off") return text("sdk.binary.off");
-      const t = e.attributes.temperature;
+      const t = e.setpoint;
       return typeof t === "number"
         ? text("sdk.panel.state-temperature", { state: stateWord(e), temperature: t })
         : stateWord(e);
@@ -193,14 +175,11 @@ const DOMAINS: Record<string, DomainRow> = {
     state: (e) => {
       const { text } = sdkI18n();
       if (e.state !== "on") return text("sdk.binary.off");
-      const h = pct(e.attributes.humidity);
+      const h = pct(e.setpoint);
       return h === undefined ? text("sdk.binary.on") : text("sdk.panel.percent", { level: h });
     },
-    level: (e) => pct(e.attributes.humidity),
-    bounds: (e) => ({
-      min: num(e.attributes.min_humidity) ?? 0,
-      max: num(e.attributes.max_humidity) ?? 100,
-    }),
+    level: (e) => pct(e.setpoint),
+    bounds: (e) => e.range.setpoint ?? WHOLE,
     setLevel: (_e, v) => ({ service: "set_humidity", data: { humidity: v } }),
     tap: () => ({ service: "toggle" }),
   },
@@ -209,13 +188,8 @@ const DOMAINS: Record<string, DomainRow> = {
     tone: "var(--tone-accent)",
     on: (e) => e.state === "playing",
     state: (e) =>
-      typeof e.attributes.media_title === "string" && e.state !== "off"
-        ? e.attributes.media_title
-        : stateWord(e),
-    level: (e) =>
-      typeof e.attributes.volume_level === "number"
-        ? Math.round(e.attributes.volume_level * 100)
-        : undefined,
+      e.media?.title !== undefined && e.state !== "off" ? e.media.title : stateWord(e),
+    level: (e) => e.volume,
     setLevel: (_e, v) => ({ service: "volume_set", data: { volume_level: v / 100 } }),
     tap: () => ({ service: "media_play_pause" }),
   },
@@ -232,14 +206,14 @@ const DOMAINS: Record<string, DomainRow> = {
     icon: "mdi:gesture-tap-button",
     tone: "var(--tone-accent)",
     on: () => false,
-    state: (e) => pressedAt(e.state),
+    state: (e) => pressedAt(e.state ?? ""),
     tap: () => ({ service: "press" }),
   },
   input_button: {
     icon: "mdi:gesture-tap-button",
     tone: "var(--tone-accent)",
     on: () => false,
-    state: (e) => pressedAt(e.state),
+    state: (e) => pressedAt(e.state ?? ""),
     tap: () => ({ service: "press" }),
   },
   scene: {
@@ -335,28 +309,29 @@ export function PanelEntityRow(props: {
   const command = useEntityCommand<number | undefined>({
     reported: () => {
       const e = entity();
-      return e ? (DOMAINS[e.domain] ?? FALLBACK).level?.(e) : undefined;
+      return e ? (DOMAINS[domainOf(e)] ?? FALLBACK).level?.(e) : undefined;
     },
     send: (next) => {
       const e = entity();
-      const call = e && next !== undefined ? DOMAINS[e.domain]?.setLevel?.(e, next) : undefined;
+      const call = e && next !== undefined ? DOMAINS[domainOf(e)]?.setLevel?.(e, next) : undefined;
       if (!e || !call) return undefined;
-      return callService(e.domain, call.service, call.data ?? {}, { entity_id: e.id });
+      return callService(domainOf(e), call.service, call.data ?? {}, { entity_id: e.id });
     },
     arrived: (now, target) => {
       const e = entity();
-      const step = e ? DOMAINS[e.domain]?.bounds?.(e, unit()).step : undefined;
+      const step = e ? DOMAINS[domainOf(e)]?.bounds?.(e, unit()).step : undefined;
       return now !== undefined && target !== undefined && Math.abs(now - target) <= (step ?? 1) / 2;
     },
   });
   return (
     <Show when={entity()}>
       {(e) => {
-        const d = () => DOMAINS[e().domain] ?? FALLBACK;
+        const domain = () => domainOf(e());
+        const d = () => DOMAINS[domain()] ?? FALLBACK;
         const bounds = createMemo(() => d().bounds?.(e(), unit()) ?? WHOLE);
-        const allowed = (call: Call) => canCall?.(e().domain, call.service, [e().id]) ?? true;
+        const allowed = (call: Call) => canCall?.(domain(), call.service, [e().id]) ?? true;
         const run = (call: Call) =>
-          callService(e().domain, call.service, call.data ?? {}, { entity_id: e().id });
+          callService(domain(), call.service, call.data ?? {}, { entity_id: e().id });
         // Asked once per entity change, never per pointer move: in a sealed realm each ask crosses to the host.
         const tap = createMemo(() => {
           const t = d().tap?.(e());
@@ -389,7 +364,7 @@ export function PanelEntityRow(props: {
               return (
                 props.icon ??
                 e().icon ??
-                COVER_ICON[e().domain === "cover" ? (e().deviceClass ?? "") : ""] ??
+                COVER_ICON[e().kind === "cover" ? (e().deviceClass ?? "") : ""] ??
                 own
               );
             })()}

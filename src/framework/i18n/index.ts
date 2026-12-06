@@ -12,8 +12,6 @@ export {
   type NoFormatted,
   type NoFormattedFields,
   type TemperatureOptions,
-  zonedTime,
-  type ZonedTime,
 } from "./format";
 export { type StateEntity, translateState, type TranslateState } from "./state";
 export {

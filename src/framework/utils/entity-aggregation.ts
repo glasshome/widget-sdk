@@ -71,9 +71,12 @@ export interface SensorGroupResult {
 
 // On/off-only lights report brightness null while on: full output.
 function onBrightness(entity: EntityView): number {
-  const b = entity.attributes?.brightness;
-  return typeof b === "number" ? b : 255;
+  return entity.level === undefined ? 255 : Math.round((entity.level / 100) * 255);
 }
+
+/** The state word a group counts: the reading, or why there is none. */
+const stateWord = (entity: EntityView): string =>
+  entity.state ?? (entity.reach === "offline" ? "unavailable" : "unknown");
 
 /**
  * Calculate light/switch/binary-sensor group state and properties
@@ -112,9 +115,9 @@ export function calculateLightGroup(
 
     return {
       isGroup: false,
-      state: entity.state,
+      state: stateWord(entity),
       isOn,
-      isUnavailable: entity.state === "unavailable",
+      isUnavailable: stateWord(entity) === "unavailable",
       brightness,
       brightnessPercent,
       color: getLightColor(entity),
@@ -134,17 +137,12 @@ export function calculateLightGroup(
   const colors: [number, number, number][] = [];
 
   for (const entity of entities) {
-    switch (entity.state) {
+    switch (stateWord(entity)) {
       case "on":
         onCount++;
         totalBrightness += onBrightness(entity);
         brightnessCount++;
-        if (entity.attributes?.rgb_color) {
-          colors.push(entity.attributes.rgb_color);
-        } else if (entity.attributes?.hs_color) {
-          const [h, s] = entity.attributes.hs_color;
-          colors.push(hsColorToRgb(h, s));
-        }
+        if (entity.color) colors.push(hsColorToRgb(entity.color.h, entity.color.s));
         break;
       case "off":
         offCount++;
@@ -273,10 +271,10 @@ export function calculateSensorGroup(
 
   if (!isGroup) {
     const entity = first;
-    const numericValue = Number.parseFloat(entity.state);
+    const numericValue = Number.parseFloat(entity.state ?? "");
 
     // Format individual sensor values to prevent overflow
-    let formattedState = entity.state;
+    let formattedState = stateWord(entity);
     if (!Number.isNaN(numericValue)) {
       formattedState = Number.isInteger(numericValue)
         ? numericValue.toString()
@@ -287,7 +285,7 @@ export function calculateSensorGroup(
       isGroup: false,
       state: formattedState,
       numericValue: Number.isNaN(numericValue) ? null : numericValue,
-      isUnavailable: entity.state === "unavailable",
+      isUnavailable: stateWord(entity) === "unavailable",
       unit: entity.unitOfMeasurement ?? undefined,
       description: formattedState,
     };
@@ -305,7 +303,7 @@ export function calculateSensorGroup(
       unit = entity.unitOfMeasurement;
     }
 
-    if (entity.state === "unavailable") {
+    if (stateWord(entity) === "unavailable") {
       unavailableCount++;
       memberValues.push({
         entityId: entity.id,
@@ -315,7 +313,7 @@ export function calculateSensorGroup(
       continue;
     }
 
-    const numValue = Number.parseFloat(entity.state);
+    const numValue = Number.parseFloat(entity.state ?? "");
     if (!isNaN(numValue)) {
       numericValues.push(numValue);
       memberValues.push({
@@ -327,7 +325,7 @@ export function calculateSensorGroup(
       // Non-numeric state when not ignoring
       memberValues.push({
         entityId: entity.id,
-        value: entity.state,
+        value: stateWord(entity),
         friendly_name: entity.friendlyName,
       });
     }
@@ -447,23 +445,15 @@ function hsColorToRgb(h: number, s: number): [number, number, number] {
 function getLightColor(entity: EntityView): string {
   if (entity.state !== "on") return "rgb(100, 100, 100)";
 
-  const brightness = entity.attributes?.brightness ?? 255;
-  const brightnessMultiplier = brightness / 255;
+  const brightnessMultiplier = onBrightness(entity) / 255;
 
-  if (entity.attributes?.rgb_color) {
-    const [r, g, b] = entity.attributes.rgb_color;
+  if (entity.color) {
+    const [r, g, b] = hsColorToRgb(entity.color.h, entity.color.s);
     return `rgb(${Math.round(r * brightnessMultiplier)}, ${Math.round(g * brightnessMultiplier)}, ${Math.round(b * brightnessMultiplier)})`;
   }
 
-  if (entity.attributes?.hs_color) {
-    const [h, s] = entity.attributes.hs_color;
-    const [r, g, b] = hsColorToRgb(h, s);
-    return `rgb(${Math.round(r * brightnessMultiplier)}, ${Math.round(g * brightnessMultiplier)}, ${Math.round(b * brightnessMultiplier)})`;
-  }
-
-  if (entity.attributes?.color_temp) {
-    const kelvin = 1000000 / entity.attributes.color_temp;
-    const temp = kelvin / 100;
+  if (entity.colorTemp) {
+    const temp = entity.colorTemp / 100;
     let r, g, b;
 
     if (temp <= 66) {

@@ -179,8 +179,11 @@ function writeGeneratedManifest(
   if (next !== current) writeFileSync(manifestPath, next);
 }
 
-/** SDK hooks that read a fixed entity on the widget's behalf, so the widget must declare that read. */
-export const HOOK_READS: Record<string, string> = { useDaylight: "sun.sun" };
+/** `useHome()` fields that read a fixed entity on the widget's behalf, so the widget must declare that read. */
+export const HOOK_READS: Record<string, string> = { daylight: "sun.sun" };
+
+const readsField = (code: string, field: string) =>
+  new RegExp(`\\.${field}\\b|\\[["'\`]${field}["'\`]\\]`).test(code);
 
 export function assertHookReadsDeclared(
   code: string,
@@ -188,12 +191,13 @@ export function assertHookReadsDeclared(
   widgetName: string,
 ): void {
   const imports = sdkImportsOf(code);
-  for (const [hook, entityId] of Object.entries(HOOK_READS)) {
-    if (!imports.has(hook) && !imports.has("*")) continue;
+  if (!imports.has("useHome") && !imports.has("*")) return;
+  for (const [field, entityId] of Object.entries(HOOK_READS)) {
+    if (!readsField(code, field)) continue;
     if (matchesRead(capabilities, entityId)) continue;
     const domain = entityId.split(".")[0];
     throw new Error(
-      `[widget-sdk] "${widgetName}" uses ${hook}(), which reads ${entityId}, but its capabilities grant no read of it.\n` +
+      `[widget-sdk] "${widgetName}" reads useHome().${field}, which reads ${entityId}, but its capabilities grant no read of it.\n` +
         `  Add { "domain": "${domain}", "access": "read" } to capabilities, so the homeowner is told before installing.`,
     );
   }

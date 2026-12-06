@@ -11,15 +11,17 @@ const calculateLightGroup: typeof calculate = (...args) =>
     return result;
   });
 
-function light(attributes: Record<string, unknown>, state = "on"): EntityView {
+function light(fields: Partial<EntityView>, state = "on"): EntityView {
   return {
     id: "light.test",
-    domain: "light",
+    kind: "light",
     state,
-    attributes,
+    reach: "online",
+    on: state === "on",
     lastChanged: new Date(0),
     lastUpdated: new Date(0),
-  } as unknown as EntityView;
+    ...fields,
+  } as EntityView;
 }
 
 function parseRgb(color: string): [number, number, number] {
@@ -28,73 +30,57 @@ function parseRgb(color: string): [number, number, number] {
   return [Number(m[1]), Number(m[2]), Number(m[3])];
 }
 
-// Regression: HA reports hs_color for many color lights that never carry
-// rgb_color. getLightColor / calculateLightGroup used to ignore hs_color and
-// fall through to the warm default, so colored lights rendered amber.
-test("hs_color light: violet is blue-dominant, not the warm default", () => {
-  const violet = calculateLightGroup([light({ brightness: 205, hs_color: [265, 66] })]);
+// Regression: a coloured light used to fall through to the warm default, so it rendered amber.
+test("a violet light is blue-dominant, not the warm default", () => {
+  const violet = calculateLightGroup([light({ level: 80, color: { h: 265, s: 66 } })]);
   const [r, g, b] = parseRgb(violet.color);
-  // Violet: blue and red present, green low. The warm default (rgb ~255/220/180)
-  // has green > blue, so b > g proves hs_color was honored.
   expect(b).toBeGreaterThan(g);
   expect(r).toBeGreaterThan(g);
 });
 
-test("hs_color light: teal is green/blue-dominant", () => {
-  const teal = calculateLightGroup([light({ brightness: 200, hs_color: [172, 79] })]);
+test("a teal light is green/blue-dominant", () => {
+  const teal = calculateLightGroup([light({ level: 78, color: { h: 172, s: 79 } })]);
   const [r, g, b] = parseRgb(teal.color);
   expect(g).toBeGreaterThan(r);
   expect(b).toBeGreaterThan(r);
 });
 
-test("rgb_color still takes precedence over hs_color", () => {
-  const c = calculateLightGroup([
-    light({ brightness: 255, rgb_color: [255, 0, 0], hs_color: [120, 100] }),
-  ]);
-  const [r, g, b] = parseRgb(c.color);
-  expect(r).toBe(255);
-  expect(g).toBe(0);
-  expect(b).toBe(0);
+test("a full red light reads red", () => {
+  const c = calculateLightGroup([light({ level: 100, color: { h: 0, s: 100 } })]);
+  expect(parseRgb(c.color)).toEqual([255, 0, 0]);
 });
 
-test("group averages an hs_color light in with an rgb_color light", () => {
+test("group averages a red light in with a blue one", () => {
   const group = calculateLightGroup([
-    light({ brightness: 255, rgb_color: [255, 0, 0] }),
-    light({ brightness: 255, hs_color: [240, 100] }), // pure blue
+    light({ level: 100, color: { h: 0, s: 100 } }),
+    light({ level: 100, color: { h: 240, s: 100 } }),
   ]);
   const [r, g, b] = parseRgb(group.color);
-  // Average of red + blue → purple-ish: r and b present, g near zero.
   expect(r).toBeGreaterThan(0);
   expect(b).toBeGreaterThan(0);
   expect(g).toBeLessThan(r);
 });
 
-// Regression: on/off-only lights report brightness null while on. They are at
-// full output, so they read 100%, never 0%.
-test("on/off light with null brightness reads 100%", () => {
-  const r = calculateLightGroup([light({ brightness: null, color_mode: "onoff" })]);
+// Regression: on/off-only lights have no level while on. They are at full output, so they read 100%, never 0%.
+test("an on/off light with no level reads 100%", () => {
+  const r = calculateLightGroup([light({})]);
   expect(r.isOn).toBe(true);
   expect(r.brightnessPercent).toBe(100);
 });
 
-test("on/off light with no brightness attribute reads 100%", () => {
-  expect(calculateLightGroup([light({})]).brightnessPercent).toBe(100);
-});
-
 test("off light reads 0%", () => {
-  expect(calculateLightGroup([light({ brightness: null }, "off")]).brightnessPercent).toBe(0);
+  expect(calculateLightGroup([light({}, "off")]).brightnessPercent).toBe(0);
 });
 
 test("group of on/off lights reads 100% and keeps its color", () => {
-  const r = calculateLightGroup([
-    light({ brightness: null, rgb_color: [255, 200, 100] }),
-    light({ brightness: null, rgb_color: [255, 200, 100] }),
-  ]);
+  const amber = { h: 39, s: 61 };
+  const one = calculateLightGroup([light({ color: amber })]);
+  const r = calculateLightGroup([light({ color: amber }), light({ color: amber })]);
   expect(r.brightnessPercent).toBe(100);
-  expect(parseRgb(r.color)).toEqual([255, 200, 100]);
+  expect(r.color).toBe(one.color);
 });
 
 test("group averages an on/off light (100%) with a dimmable one", () => {
-  const r = calculateLightGroup([light({ brightness: null }), light({ brightness: 51 })]);
+  const r = calculateLightGroup([light({}), light({ level: 20 })]);
   expect(r.brightnessPercent).toBe(60);
 });

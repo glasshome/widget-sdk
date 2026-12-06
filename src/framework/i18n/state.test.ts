@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import type { StateTexts } from "@glasshome/widget-contract/state-texts";
-import { children, createComponent, createRoot } from "solid-js";
+import { getEntityView } from "@glasshome/sync-layer";
+import { setState } from "@glasshome/sync-layer/guest";
+import { children, createComponent, createRoot, flush } from "solid-js";
 import { type ReactiveWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
+import type { EntityView } from "../types";
 import type { WidgetI18n } from "./context";
 import { translateState } from "./state";
 
@@ -57,41 +60,74 @@ function inWidget<T>(read: () => T, i18n: WidgetI18n | null = french): T {
   return out as T;
 }
 
-const climate = (state: string) => ({
-  domain: "climate",
-  state,
-  platform: "generic_thermostat",
-  attributes: {},
-});
+const NOW = "2026-01-01T00:00:00.000Z";
+
+function view(
+  id: string,
+  state: string,
+  attributes: Record<string, unknown> = {},
+  registry: { platform?: string; translation_key?: string; device_class?: string } = {},
+): EntityView {
+  setState((s) => {
+    s.entities[id] = {
+      entity_id: id,
+      state,
+      attributes,
+      last_changed: NOW,
+      last_updated: NOW,
+      context: { id: "c", parent_id: null, user_id: null },
+    };
+    s.entityRegistry[id] = {
+      entity_id: id,
+      platform: "generic_thermostat",
+      translation_key: null,
+      ...registry,
+    } as never;
+  });
+  flush();
+  const seen = getEntityView(id);
+  if (!seen) throw new Error(`no view of ${id}`);
+  return seen;
+}
+
+const climate = (state: string) => view("climate.hall", state);
 
 describe("translateState", () => {
   test("reads the domain's text for a state", () => {
-    expect(inWidget(() => translateState(climate("heat_cool")))).toBe("Chauffage/climatisation");
+    const hall = climate("heat_cool");
+    expect(inWidget(() => translateState(hall))).toBe("Chauffage/climatisation");
   });
 
   test("reads unavailable from the SDK's own words", () => {
-    expect(inWidget(() => translateState(climate("unavailable")))).toBe("Indisponible");
+    const hall = climate("unavailable");
+    expect(inWidget(() => translateState(hall))).toBe("Indisponible");
   });
 
   test("leaves a number for formatNumber", () => {
-    expect(inWidget(() => translateState(climate("21.5")))).toBe("21.5");
+    const hall = climate("21.5");
+    expect(inWidget(() => translateState(hall))).toBe("21.5");
   });
 
   test("uses the device class when the entity carries no translation key", () => {
-    const door = { domain: "binary_sensor", state: "on", platform: "zha", attributes: {} };
-    expect(inWidget(() => translateState({ ...door, deviceClass: "door" }))).toBe("Ouverte");
+    const door = view("binary_sensor.door", "on", {}, { platform: "zha", device_class: "door" });
+    expect(inWidget(() => translateState(door))).toBe("Ouverte");
   });
 
   test("prefers the entity's own translation key under its platform", () => {
-    const boiler = { ...climate("heat_cool"), platform: "acme", translationKey: "boiler" };
+    const boiler = view(
+      "climate.boiler",
+      "heat_cool",
+      {},
+      {
+        platform: "acme",
+        translation_key: "boiler",
+      },
+    );
     expect(inWidget(() => translateState(boiler))).toBe("Mode mixte");
   });
 
   test("translates a climate attribute for an entity with no translation key", () => {
-    const thermostat = {
-      ...climate("heat"),
-      attributes: { hvac_action: "heating", preset_mode: "eco" },
-    };
+    const thermostat = view("climate.hall", "heat", { hvac_action: "heating", preset_mode: "eco" });
     expect(inWidget(() => translateState(thermostat, { attribute: "hvac_action" }))).toBe(
       "Chauffe",
     );
@@ -100,16 +136,13 @@ describe("translateState", () => {
   });
 
   test("reads an entity key under the entity's own domain", () => {
-    const rule = { state: "keep_lock", platform: "unifi_access", translationKey: "door_lock_rule" };
-    expect(inWidget(() => translateState({ ...rule, domain: "select", attributes: {} }))).toBe(
-      "Verrouillage permanent",
-    );
-    expect(inWidget(() => translateState({ ...rule, domain: "sensor", attributes: {} }))).toBe(
-      "Verrouillé",
-    );
-    expect(inWidget(() => translateState({ ...rule, domain: "lock", attributes: {} }))).toBe(
-      "keep_lock",
-    );
+    const rule = { platform: "unifi_access", translation_key: "door_lock_rule" };
+    const select = view("select.rule", "keep_lock", {}, rule);
+    const sensor = view("sensor.rule", "keep_lock", {}, rule);
+    const lock = view("lock.rule", "keep_lock", {}, rule);
+    expect(inWidget(() => translateState(select))).toBe("Verrouillage permanent");
+    expect(inWidget(() => translateState(sensor))).toBe("Verrouillé");
+    expect(inWidget(() => translateState(lock))).toBe("keep_lock");
   });
 });
 
@@ -117,15 +150,18 @@ describe("translateState with no SDK words from the host", () => {
   const englishMember: WidgetI18n = { ...french, language: "en", formatting: "en-US", sdk: null };
 
   test("an English member reads Unavailable and Unknown", () => {
-    expect(inWidget(() => translateState(climate("unavailable")), englishMember)).toBe(
-      "Unavailable",
-    );
-    expect(inWidget(() => translateState(climate("unknown")), englishMember)).toBe("Unknown");
+    const gone = climate("unavailable");
+    expect(inWidget(() => translateState(gone), englishMember)).toBe("Unavailable");
+    const unread = climate("unknown");
+    expect(inWidget(() => translateState(unread), englishMember)).toBe("Unknown");
   });
 
   test("a host with no language reads the SDK's English and leaves other states raw", () => {
-    expect(inWidget(() => translateState(climate("unavailable")), null)).toBe("Unavailable");
-    expect(inWidget(() => translateState(climate("unknown")), null)).toBe("Unknown");
-    expect(inWidget(() => translateState(climate("heat_cool")), null)).toBe("heat_cool");
+    const gone = climate("unavailable");
+    expect(inWidget(() => translateState(gone), null)).toBe("Unavailable");
+    const unread = climate("unknown");
+    expect(inWidget(() => translateState(unread), null)).toBe("Unknown");
+    const mixed = climate("heat_cool");
+    expect(inWidget(() => translateState(mixed), null)).toBe("heat_cool");
   });
 });

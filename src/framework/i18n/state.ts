@@ -1,13 +1,11 @@
 import { formatMessage } from "@glasshome/widget-contract/i18n-format";
 import { stateText } from "@glasshome/widget-contract/state-texts";
 import english from "../../locales/compiled/en";
+import { rawEntityView } from "@glasshome/sync-layer/guest";
 import type { EntityView } from "../types";
 import { ENGLISH, formattingOf, type I18nScope, i18nScope, messageEnv, messageOf } from "./context";
 
-export type StateEntity = Pick<
-  EntityView,
-  "domain" | "state" | "platform" | "attributes" | "deviceClass"
-> & { translationKey?: string | null };
+export type StateEntity = Pick<EntityView, "kind" | "state" | "reach" | "deviceClass">;
 
 export type TranslateState = (
   entity: StateEntity,
@@ -17,10 +15,14 @@ export type TranslateState = (
 const NUMERIC = /^-?\d+(?:\.\d+)?$/;
 const SDK_STATES = new Set(["unavailable", "unknown"]);
 
+const rawOf = (entity: StateEntity) => rawEntityView(entity as EntityView);
+
 function rawValue(entity: StateEntity, options: { attribute?: string; value?: string }): string {
   if (options.value !== undefined) return options.value;
-  if (options.attribute === undefined) return entity.state;
-  const value: unknown = entity.attributes[options.attribute];
+  if (options.attribute === undefined) {
+    return entity.state ?? (entity.reach === "offline" ? "unavailable" : "unknown");
+  }
+  const value: unknown = rawOf(entity)?.attributes[options.attribute];
   if (typeof value === "string") return value;
   return typeof value === "number" || typeof value === "boolean" ? String(value) : "";
 }
@@ -37,13 +39,14 @@ export function stateTranslator(scope: I18nScope): TranslateState {
       return formatMessage(own ?? english[key], {}, messageEnv(language, formattingOf(scope)));
     }
     if (!current?.states) return raw;
+    const home = rawOf(entity);
     return (
       stateText(current.states, {
-        domain: entity.domain,
+        domain: home?.domain ?? entity.kind,
         state: raw,
         deviceClass: entity.deviceClass ?? undefined,
-        platform: entity.platform,
-        translationKey: entity.translationKey ?? undefined,
+        platform: home?.platform ?? "",
+        translationKey: home?.translationKey ?? undefined,
         attribute: options.attribute,
       }) ?? raw
     );

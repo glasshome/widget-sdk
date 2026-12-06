@@ -8,6 +8,7 @@
  * (calculateLightGroup, calculateSensorGroup).
  */
 
+import { rawEntityView } from "@glasshome/sync-layer/guest";
 import type { EntityView } from "../types";
 
 /**
@@ -21,20 +22,7 @@ import type { EntityView } from "../types";
  * ```
  */
 export function isEntityActive(entity: EntityView | null | undefined): boolean {
-  if (!entity) return false;
-
-  // Binary states
-  if (["on", "open", "locked", "home", "playing", "active"].includes(entity.state)) {
-    return true;
-  }
-
-  // Numeric threshold (for sensors)
-  if (entity.domain === "sensor") {
-    const numValue = Number.parseFloat(entity.state);
-    return !isNaN(numValue) && numValue > 0;
-  }
-
-  return false;
+  return entity?.on ?? false;
 }
 
 /**
@@ -51,8 +39,9 @@ export function getEntityAttribute<T = unknown>(
   attributeName: string,
   fallback?: T,
 ): T | undefined {
-  if (!entity?.attributes) return fallback;
-  return (entity.attributes[attributeName] as T) ?? fallback;
+  const attributes = entity ? rawEntityView(entity)?.attributes : undefined;
+  if (!attributes) return fallback;
+  return (attributes[attributeName] as T) ?? fallback;
 }
 
 /**

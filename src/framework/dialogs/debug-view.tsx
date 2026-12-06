@@ -20,6 +20,7 @@ import {
   type CopyState,
   useCopyText,
 } from "@glasshome/ui/solid";
+import { rawEntityView } from "@glasshome/sync-layer/guest";
 import { createMemo, For, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { type SdkI18n, sdkI18n } from "../i18n/sdk-text";
@@ -50,17 +51,20 @@ export function buildDebugData(
 ): WidgetDebugData {
   return {
     widgetConfig: config,
-    entities: entities.map((entity) => ({
-      entity_id: entity.id,
-      state: entity.state,
-      domain: entity.domain,
-      friendly_name: entity.friendlyName,
-      device_class: entity.deviceClass ?? null,
-      area_id: entity.areaId,
-      last_changed: entity.lastChanged.toISOString(),
-      last_updated: entity.lastUpdated.toISOString(),
-      attributes: entity.attributes,
-    })),
+    entities: entities.map((entity) => {
+      const raw = rawEntityView(entity);
+      return {
+        entity_id: entity.id,
+        state: raw?.state ?? entity.state ?? "",
+        domain: raw?.domain ?? entity.kind,
+        friendly_name: entity.friendlyName,
+        device_class: entity.deviceClass ?? null,
+        area_id: entity.areaId,
+        last_changed: entity.lastChanged.toISOString(),
+        last_updated: entity.lastUpdated.toISOString(),
+        attributes: raw?.attributes ?? {},
+      };
+    }),
     ...extra,
   };
 }
