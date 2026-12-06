@@ -164,4 +164,4 @@ export { imageSrc } from "./image-src";
 // Types (re-export all)
 // ============================================================================
 
-export type { EntityView, WidgetStyles, WidgetVariantConfig } from "./types";
+export type { EntityView } from "./types";

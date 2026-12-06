@@ -41,32 +41,6 @@ describe("the host hears a widget's shell", () => {
     expect(host.reports.at(-1)).toEqual({ tone: null, lift: null });
   });
 
-  it("a variant that sets the shell's lift or tone reports them", () => {
-    const minimal = hostCtx(true);
-    render(() => (
-      <WidgetCtx value={minimal.ctx}>
-        <Widget variant="minimal">Clock</Widget>
-      </WidgetCtx>
-    ));
-    expect(minimal.reports.at(-1)).toEqual({ tone: null, lift: 0 });
-
-    const custom = hostCtx(true);
-    render(() => (
-      <WidgetCtx value={custom.ctx}>
-        <Widget
-          variant={{
-            id: "teal",
-            name: "Teal",
-            styles: { cssVars: { "--glass-tone": "#00aaaa", "--glass-lift": "0.2" } },
-          }}
-        >
-          Clock
-        </Widget>
-      </WidgetCtx>
-    ));
-    expect(custom.reports.at(-1)).toEqual({ tone: "#00aaaa", lift: 0.2 });
-  });
-
   it("a host that hears the shell draws its halo, so the outer widget draws none of its own", () => {
     const host = hostCtx(true);
     render(() => (

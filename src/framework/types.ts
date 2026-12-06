@@ -1,7 +1,5 @@
 /** Core type definitions for the Widget Framework. */
 
-import { type JSX } from "@solidjs/web";
-
 /** Slide gesture configuration */
 interface SlideGestureConfig {
   /** Current value */
@@ -40,21 +38,6 @@ export interface GestureConfig {
   hold?: HoldGestureConfig;
   /** Slide gesture configuration */
   slide?: SlideGestureConfig;
-}
-
-/** Look applied to the widget shell: inline style, utility classes and CSS custom properties. */
-export interface WidgetStyles {
-  container?: JSX.CSSProperties;
-  class?: string;
-  cssVars?: Record<`--widget-${string}` | `--glass-${string}`, string | number>;
-}
-
-/** A custom shell look; only `styles` is applied. */
-export interface WidgetVariantConfig {
-  id: string;
-  name: string;
-  description?: string;
-  styles?: WidgetStyles;
 }
 
 export type { EntityView } from "@glasshome/sync-layer";

@@ -19,26 +19,6 @@ const channel = (container: HTMLElement, name: string) =>
   shell(container).style.getPropertyValue(name);
 
 describe("Widget shell", () => {
-  it("a variant id or object sets the shell's styles", () => {
-    const builtIn = render(() => <Widget variant="minimal" />);
-    expect(channel(builtIn.container, "--widget-padding")).toBe("1rem");
-
-    const custom = render(() => (
-      <Widget
-        variant={{
-          id: "mine",
-          name: "Mine",
-          styles: { cssVars: { "--widget-padding": "2rem" }, class: "mine" },
-        }}
-      />
-    ));
-    expect(channel(custom.container, "--widget-padding")).toBe("2rem");
-    expect(shell(custom.container).classList.contains("mine")).toBe(true);
-
-    const unknown = render(() => <Widget variant="toString" />);
-    expect(channel(unknown.container, "--widget-padding")).toBe("");
-  });
-
   it("renders children inside the shell", () => {
     const view = render(() => (
       <Widget>

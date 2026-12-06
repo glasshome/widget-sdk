@@ -35,9 +35,7 @@ import { REGISTRY_KEY, widgetRegistry } from "../hooks/widget-registry";
 import * as Anatomy from "../components/anatomy";
 import type { Tone } from "../theming";
 import { injectTokens } from "../theming/tokens";
-import type { WidgetStyles, WidgetVariantConfig } from "../types";
 import { cn } from "../utils/cn";
-import { getBuiltInVariantStyles } from "../variants/built-in-variants";
 
 interface WidgetEmptyStateConfig {
   icon?: JSX.Element;
@@ -46,7 +44,6 @@ interface WidgetEmptyStateConfig {
 }
 
 interface WidgetProps {
-  variant?: string | WidgetVariantConfig;
   /** Semantic tone; resolves to `--widget-color: var(--tone-{name})`. */
   tone?: Tone;
   /** CSS color override for `--widget-color`. Overrides `tone`. */
@@ -55,11 +52,11 @@ interface WidgetProps {
   colorTo?: string;
   loading?: boolean;
   class?: string;
-  isEditMode?: boolean;
-  onDelete?: () => void;
   emptyState?: WidgetEmptyStateConfig;
   /** Gesture handlers from `useWidgetGestures`. */
   gestures?: GestureHandlers;
+  /** A shell inside another widget: draws its own shell, reports nothing to the host. */
+  nested?: boolean;
   children?: JSX.Element;
 }
 
@@ -93,9 +90,10 @@ function WidgetBase(props: WidgetProps): JSX.Element {
     },
   }));
   onCleanup(emptyGestures.dispose);
-  const registry = widgetRegistry(parentCtx);
+  const registryKey: object | undefined = props.nested ? {} : (parentCtx ?? undefined);
+  const registry = widgetRegistry(registryKey);
   // The outermost <Widget> speaks for the widget; an empty one's hold opens settings, not "see more".
-  const reportsHold = !!parentCtx && !(REGISTRY_KEY in parentCtx);
+  const reportsHold = !props.nested && !!parentCtx && !(REGISTRY_KEY in parentCtx);
   // A widget that wires no gestures still holds: to its sheet, or to "nothing more here".
   const sheetGestures = useWidgetGestures(() => ({
     hold: registry?.hasSheet()
@@ -120,7 +118,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
     createEffect(
       () => {
         const g = gestures();
-        return (!props.emptyState && !props.isEditMode && g?.steps?.() && g.step) || null;
+        return (!props.emptyState && g?.steps?.() && g.step) || null;
       },
       (step) => {
         parentCtx?.registerStepper?.(step);
@@ -156,7 +154,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
 
   const slot = () => slotState(parentCtx ?? contextValue);
   // Nested <Widget>s leave the slot's box to the outermost one.
-  const reportsSlot = !(parentCtx && REGISTRY_KEY in parentCtx);
+  const reportsSlot = !props.nested && !(parentCtx && REGISTRY_KEY in parentCtx);
 
   // Measure the untransformed layout box. getBoundingClientRect (what
   // createElementSize uses) folds in ancestor transforms, so the grid's
@@ -200,18 +198,11 @@ function WidgetBase(props: WidgetProps): JSX.Element {
 
   const contextValue: HostWidgetContext = { ...(parentCtx ?? STANDALONE_HOST) };
   // Parts read the widget's registry through this copy; point it back at the host's context.
-  if (parentCtx) Object.defineProperty(contextValue, REGISTRY_KEY, { value: parentCtx });
-
-  const variantStyles = createMemo((): WidgetStyles | undefined => {
-    if (!props.variant) return undefined;
-    if (typeof props.variant === "string") return getBuiltInVariantStyles(props.variant);
-    return props.variant.styles;
-  });
+  if (registryKey) Object.defineProperty(contextValue, REGISTRY_KEY, { value: registryKey });
 
   const toned = () => (!!props.tone && props.tone !== "neutral") || !!props.color;
 
   const toneStyle = createMemo((): JSX.CSSProperties => ({
-    ...(variantStyles()?.cssVars || {}),
     ...(props.tone ? { "--widget-color": `var(--tone-${props.tone})` } : {}),
     ...(props.color ? { "--widget-color": props.color } : {}),
     ...(toned() ? { "--glass-tone": "var(--widget-color)" } : {}),
@@ -220,22 +211,8 @@ function WidgetBase(props: WidgetProps): JSX.Element {
   const hostDrawsHalo = reportsHold && !!parentCtx?.onShell;
   if (reportsHold) {
     const shell = createMemo(
-      () => {
-        const vars = variantStyles()?.cssVars;
-        const varTone = vars?.["--glass-tone"];
-        const rawLift = vars?.["--glass-lift"];
-        const lift =
-          typeof rawLift === "string" && rawLift.trim() !== "" ? Number(rawLift) : rawLift;
-        return {
-          tone: toned()
-            ? (props.color ?? `var(--tone-${props.tone})`)
-            : typeof varTone === "string"
-              ? varTone
-              : null,
-          lift: typeof lift === "number" && Number.isFinite(lift) ? lift : null,
-        };
-      },
-      { equals: (a, b) => a.tone === b.tone && a.lift === b.lift },
+      () => ({ tone: toned() ? (props.color ?? `var(--tone-${props.tone})`) : null, lift: null }),
+      { equals: (a, b) => a.tone === b.tone },
     );
     createEffect(shell, (value) => {
       parentCtx?.onShell?.(value);
@@ -246,16 +223,14 @@ function WidgetBase(props: WidgetProps): JSX.Element {
   const channelStyle = createMemo((): JSX.CSSProperties => ({
     "container-type": "size",
     "container-name": "widget",
-    "touch-action": gestures() && !props.isEditMode ? gestures()?.touchAction() : undefined,
-    ...variantStyles()?.container,
+    "touch-action": gestures() ? gestures()?.touchAction() : undefined,
     ...toneStyle(),
     ...(props.colorTo
       ? { "--widget-color-to": props.colorTo, "--glass-tone-2": props.colorTo }
       : {}),
   }));
 
-  // Handlers bind once; reading the gestures at dispatch lets edit-mode toggles apply without rebinding.
-  const gestureEnabled = () => !!gestures() && !props.isEditMode;
+  const gestureEnabled = () => !!gestures();
   const onPointerEnter = (e: PointerEvent) => {
     if (gestureEnabled()) gestures()?.onPointerEnter(e);
   };
@@ -304,7 +279,6 @@ function WidgetBase(props: WidgetProps): JSX.Element {
           class={cn(
             "glasshome-widget glass",
             "relative h-full w-full overflow-hidden rounded-xl select-none",
-            variantStyles()?.class,
             props.class,
           )}
           style={channelStyle()}
