@@ -7,6 +7,7 @@ import { catalogImportPlugin } from "./catalog-import";
 import {
   guestSurfaceGuard,
   isWidgetExternal,
+  hostImportGuard,
   syncLayerImportGuard,
   uiImportGuard,
 } from "./import-guards";
@@ -150,6 +151,7 @@ export function glasshomeWidget(options?: GlasshomeWidgetOptions): Plugin[] {
     buildPlugin,
     catalogImportPlugin(),
     syncLayerImportGuard(),
+    hostImportGuard(),
     uiImportGuard(undefined, readSdkRange(resolve(process.cwd(), "manifest.json"))),
     guestSurfaceGuard(),
     schemaPlugin,

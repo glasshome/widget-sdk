@@ -6,6 +6,7 @@ import { discoverWidgets, generateRegistry } from "./discover";
 import {
   guestSurfaceGuard,
   isWidgetExternal,
+  hostImportGuard,
   syncLayerImportGuard,
   uiImportGuard,
 } from "./import-guards";
@@ -78,6 +79,7 @@ export async function buildWidgets(options?: BuildWidgetsOptions): Promise<void>
         ...(options?.plugins ?? []),
         catalogImportPlugin(),
         syncLayerImportGuard(),
+        hostImportGuard(),
         uiImportGuard(uiImportWarned, readSdkRange(join(dirname(widget.entry), "manifest.json"))),
         guestSurfaceGuard(),
       ],

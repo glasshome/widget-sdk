@@ -57,6 +57,36 @@ export function isDirectSyncLayerImportSource(id: string, code: string): boolean
   return SYNC_LAYER_IMPORT_RE.test(code);
 }
 
+const HOST_IMPORT_RE = /(?:from|import)\s*\(?\s*["']@glasshome\/widget-sdk\/host(?:\/[^"']*)?["']/;
+
+/** True when a widget source file imports `@glasshome/widget-sdk/host`, which only dash and the realm read. */
+export function isHostImportSource(id: string, code: string): boolean {
+  const file = normalizePath(id).split("?")[0] ?? "";
+  if (file.includes("/node_modules/")) return false;
+  if (!WIDGET_SOURCE_RE.test(file)) return false;
+  return HOST_IMPORT_RE.test(code);
+}
+
+/** Fails the build when a widget imports `@glasshome/widget-sdk/host`; the sealed engine serves no such module. */
+export function hostImportGuard(): Plugin {
+  return {
+    name: "glasshome-widget:host-import-guard",
+    apply: "build",
+    enforce: "pre",
+    transform(code: string, id: string) {
+      if (isHostImportSource(id, code)) {
+        throw new Error(
+          `Widgets must not import "@glasshome/widget-sdk/host" ` +
+            `(imported by ${normalizePath(relative(process.cwd(), id.split("?")[0] ?? id))}). ` +
+            `That subpath belongs to the app that mounts widgets; a widget reads its host through ` +
+            `"@glasshome/widget-sdk" (e.g. useWidgetContext).`,
+        );
+      }
+      return null;
+    },
+  };
+}
+
 /**
  * Fails the build when a widget imports @glasshome/sync-layer directly.
  * The single store instance lives in the host; bundling a second copy would
