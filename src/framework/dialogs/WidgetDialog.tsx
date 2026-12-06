@@ -34,13 +34,13 @@ import {
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
-import { formatMessage } from "@glasshome/widget-contract/i18n-format";
 import { widgetRegistry } from "../hooks/widget-registry";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { compileShape, type SettingsShape } from "../config/field";
 import { toFormSchema } from "../to-form-schema";
 import { type SdkKey } from "../../locales/compiled/en";
-import { messageEnv, messageOf } from "../i18n/context";
+import { DefinitionContext } from "../definition-context";
+import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
 import { WidgetDebugTab } from "./debug-view";
 import { validateConfigDraft } from "./validate-config";
@@ -152,22 +152,18 @@ const COPY_LABEL: Record<CopyState, SdkKey> = {
 export function WidgetDialog(props: WidgetDialogProps) {
   const { text } = sdkI18n();
   const instanceI18n = useContext(WidgetCtx)?.i18n;
-  const lookup = (key: string): string | undefined => {
-    const current = instanceI18n?.();
-    const message = messageOf(current?.catalog, key);
-    return current && message
-      ? formatMessage(message, {}, messageEnv(current.language, current.formatting))
-      : undefined;
-  };
+  const lookup = (key: string): string | undefined => catalogLookup(instanceI18n?.())?.(key);
+  const definition = useContext(DefinitionContext);
+  const shape = () => props.configSchema ?? definition?.settings;
 
   // Schema-driven config editing: draft lifecycle
-  const schemaMode = () => !!props.configSchema && !!props.config && !!props.onConfigSave;
+  const schemaMode = () => !!shape() && !!props.config && !!props.onConfigSave;
   const [draftConfig, setDraftConfig] = createSignal<Record<string, unknown>>((prev) => {
     const config = props.config;
     return config ? untrack(() => ({ ...config })) : (prev ?? {});
   });
   const formSchema = createMemo(() => {
-    const schema = props.configSchema;
+    const schema = shape();
     if (!schema) return null;
     return localizeManifest({ name: "", schema: asFormSchema(schema) }, lookup)
       .schema as SchemaFormSchema;
@@ -188,7 +184,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
   // Invalid drafts must not reach onConfigSave: the host's resolveConfig
   // falls back to defaults on parse failure, silently wiping the config.
   const handleSchemaSave = () => {
-    const schema = props.configSchema;
+    const schema = shape();
     if (schema) {
       const errors = validateConfigDraft(compileShape(schema), draftConfig());
       if (errors) {

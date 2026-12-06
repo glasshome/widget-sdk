@@ -1,5 +1,6 @@
 import { readBundled } from "@glasshome/widget-contract/i18n-format";
 import { createComponent } from "solid-js";
+import { DefinitionContext, type DefinitionInfo } from "./framework/definition-context";
 import { ImagePresetsProvider } from "./framework/image-presets";
 import { I18nProvider } from "./framework/i18n/provider";
 import { compileShape, type Infer, type SettingsShape } from "./framework/config/field";
@@ -9,16 +10,15 @@ import type { MigrateStep, ValidateResult, WidgetDefinition, WidgetDefinitionInp
 
 const wrapped = new WeakSet<object>();
 
-function wrapComponent<C>(
-  definition: WidgetDefinition<C>,
-  settings: SettingsShape | undefined,
-): void {
-  const presets = settings ? imagePresetsOf(settings) : {};
+function wrapComponent<C>(definition: WidgetDefinition<C>, settings: SettingsShape): void {
+  const presets = imagePresetsOf(settings);
   const messages = definition.messages !== undefined ? readBundled(definition.messages) : undefined;
-  const hasPresets = Object.keys(presets).length > 0;
-  if (!messages && !hasPresets) return;
+  const info: DefinitionInfo = {
+    settings,
+    validate: definition.validate as DefinitionInfo["validate"],
+  };
   let component = definition.component;
-  if (hasPresets) {
+  if (Object.keys(presets).length > 0) {
     const inner = component;
     component = (props) =>
       createComponent(ImagePresetsProvider, {
@@ -38,6 +38,14 @@ function wrapComponent<C>(
         },
       });
   }
+  const inner = component;
+  component = (props) =>
+    createComponent(DefinitionContext, {
+      value: info,
+      get children() {
+        return createComponent(inner, props);
+      },
+    });
   definition.component = component;
   wrapped.add(component);
 }

@@ -73,7 +73,7 @@ export interface WidgetDefinition<C = Record<string, unknown>> {
   messages?: BundledCatalog | Readonly<Record<string, string>>;
   configVersion: number;
   /** Shape errors, then `check` issues; `lookup` reads a catalog key's text in the active language. */
-  validate(config: unknown, lookup?: (key: string) => string | undefined): ValidateResult<C>;
+  validate: (config: unknown, lookup?: (key: string) => string | undefined) => ValidateResult<C>;
   schema: object;
   defaultConfig: C;
 }

@@ -1,7 +1,11 @@
+import type { CompiledCatalog } from "@glasshome/widget-contract/i18n-format";
+import { render } from "@solidjs/testing-library";
+import { useContext } from "solid-js";
 import { describe, expect, test } from "vitest";
+import { DefinitionContext } from "../../src/framework/definition-context";
 import { defineWidget } from "../../src/define-widget";
 import { field } from "../../src/framework/config";
-import { resolveStoredConfig } from "../../src/host";
+import { catalogLookup, resolveStoredConfig } from "../../src/host";
 
 const def = defineWidget({
   manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } },
@@ -111,7 +115,7 @@ describe("resolveStoredConfig", () => {
   });
 
   test("a config that fails validation renders the defaults", () => {
-    expect(resolveStoredConfig(def, { price: 7, configVersion: 3 })).toEqual({
+    expect(resolveStoredConfig(def, { price: 7, configVersion: 3 })).toMatchObject({
       config: def.defaultConfig,
       migrated: false,
       failed: true,
@@ -124,12 +128,13 @@ describe("resolveStoredConfig", () => {
     );
   });
 
-  test("a step that throws renders the defaults", () => {
+  test("a step that throws renders the defaults and names the step", () => {
+    const error = new Error("bad");
     const broken = defineWidget({
       manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
       migrate: {
         2: () => {
-          throw new Error("bad");
+          throw error;
         },
       },
       component: () => null,
@@ -138,6 +143,99 @@ describe("resolveStoredConfig", () => {
       config: {},
       migrated: true,
       failed: true,
+      reason: { kind: "step", key: 2, error },
     });
+  });
+
+  test("a rejected config carries the issues that refused it", () => {
+    expect(resolveStoredConfig(def, { price: 7, configVersion: 3 })).toMatchObject({
+      failed: true,
+      reason: { kind: "invalid", issues: [{ path: ["price"] }] },
+    });
+  });
+
+  test("a validate that throws renders the defaults instead of faulting", () => {
+    const error = new Error("check blew up");
+    const throwing = defineWidget({
+      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
+      check: () => {
+        throw error;
+      },
+      component: () => null,
+    });
+    expect(resolveStoredConfig(throwing, {})).toMatchObject({
+      failed: true,
+      reason: { kind: "threw", error },
+    });
+  });
+
+  test("a stored version above the definition's passes through and is not written back", () => {
+    const flat = defineWidget({
+      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
+      settings: { n: field.number({ title: "N", default: 1 }) },
+      component: () => null,
+    });
+    expect(resolveStoredConfig(flat, { n: 4, configVersion: 2 })).toEqual({
+      config: { n: 4, configVersion: 2 },
+      migrated: false,
+      failed: false,
+    });
+  });
+});
+
+describe("check issue text in the active catalog", () => {
+  const catalog = (text: string): CompiledCatalog => ({
+    "manifest.config.x-mnugkylqijswy33x.issues.needs-price": [text],
+  });
+  const i18n = (language: string, text: string) => ({
+    language,
+    formatting: language,
+    catalog: catalog(text),
+    sdk: null,
+    ui: null,
+    states: null,
+  });
+
+  test("a French catalog yields the French issue", () => {
+    const lookup = catalogLookup(i18n("fr", "Le seuil nécessite un capteur de prix."));
+    const named = defineWidget({
+      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
+      settings: {
+        cheapBelow: field.number({
+          title: "Cheap below",
+          issues: { "needs-price": "Cheap below needs a price sensor." },
+        }),
+      },
+      check: () => [{ field: "cheapBelow", issue: "needs-price" }],
+      component: () => null,
+    });
+    expect(lookup).toBeDefined();
+    expect(named.validate({ cheapBelow: 1 }, lookup)).toEqual({
+      ok: false,
+      issues: [{ path: ["cheapBelow"], message: "Le seuil nécessite un capteur de prix." }],
+    });
+  });
+
+  test("no catalog reads as no lookup", () => {
+    expect(catalogLookup(undefined)).toBeUndefined();
+    expect(catalogLookup({ ...i18n("fr", "x"), catalog: null })).toBeUndefined();
+  });
+});
+
+describe("the definition context", () => {
+  test("the widget's tree reads its settings and validate door", () => {
+    let seen: { keys: string[]; ok: boolean } | undefined;
+    const widget = defineWidget({
+      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
+      settings: { n: field.number({ title: "N", default: 2 }) },
+      component: () => {
+        const info = useContext(DefinitionContext);
+        seen = { keys: Object.keys(info?.settings ?? {}), ok: info?.validate({}).ok === true };
+        return null;
+      },
+    });
+    const Component = widget.component;
+    render(() => Component({ config: { n: 2 } }));
+    expect(seen).toEqual({ keys: ["n"], ok: true });
   });
 });

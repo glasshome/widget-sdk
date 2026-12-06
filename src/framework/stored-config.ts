@@ -5,11 +5,20 @@ type StoredConfigDefinition = Pick<
   "configVersion" | "migrate" | "validate" | "defaultConfig"
 >;
 
-export interface StoredConfig {
-  config: Record<string, unknown>;
-  migrated: boolean;
-  failed: boolean;
-}
+/** Why a stored config fell to the defaults: the step that threw, the issues that refused it, or a validate that threw. */
+export type StoredConfigFailure =
+  | { kind: "step"; key: number; error: unknown }
+  | { kind: "invalid"; issues: { path: (string | number)[]; message: string }[] }
+  | { kind: "threw"; error: unknown };
+
+export type StoredConfig =
+  | { config: Record<string, unknown>; migrated: boolean; failed: false }
+  | {
+      config: Record<string, unknown>;
+      migrated: boolean;
+      failed: true;
+      reason: StoredConfigFailure;
+    };
 
 const asRecord = (value: unknown): Record<string, unknown> => value as Record<string, unknown>;
 
@@ -19,20 +28,34 @@ export function resolveStoredConfig(
   stored: Record<string, unknown>,
 ): StoredConfig {
   const storedVersion = typeof stored.configVersion === "number" ? stored.configVersion : 1;
-  const defaults = { config: asRecord(definition.defaultConfig), migrated: false, failed: true };
+  const defaults = asRecord(definition.defaultConfig);
   const steps = Object.entries(definition.migrate ?? {})
     .map(([key, step]) => ({ key: Number(key), step }))
     .filter(({ key }) => key > storedVersion)
     .sort((a, b) => a.key - b.key);
-  let config = { ...stored };
-  try {
-    for (const { step } of steps) config = step(config);
-  } catch {
-    return { ...defaults, migrated: true };
-  }
-  const result = definition.validate(config);
   const migrated = steps.length > 0;
-  if (!result.ok) return { ...defaults, migrated };
+  let config = { ...stored };
+  for (const { key, step } of steps) {
+    try {
+      config = step(config);
+    } catch (error) {
+      return { config: defaults, migrated, failed: true, reason: { kind: "step", key, error } };
+    }
+  }
+  let result: ReturnType<typeof definition.validate>;
+  try {
+    result = definition.validate(config);
+  } catch (error) {
+    return { config: defaults, migrated, failed: true, reason: { kind: "threw", error } };
+  }
+  if (!result.ok) {
+    return {
+      config: defaults,
+      migrated,
+      failed: true,
+      reason: { kind: "invalid", issues: result.issues },
+    };
+  }
   return {
     config: {
       ...asRecord(result.config),

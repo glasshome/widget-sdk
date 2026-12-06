@@ -9,7 +9,6 @@ const manifest = {
   name: "hello",
   minSize: { w: 1, h: 1 },
   maxSize: { w: 2, h: 2 },
-  sdkVersion: "^2.0.0",
 };
 
 test("messages takes a plain locale JSON import as TypeScript sees it", () => {

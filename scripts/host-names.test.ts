@@ -5,6 +5,7 @@ import { exportNames } from "@glasshome/widget-contract/sdk-floor";
 
 const entry = resolve(import.meta.dir, "../dist/host/index.js");
 
+// test-change-ok: the host entry serves resolveStoredConfig and catalogLookup
 test("widget-sdk/host serves the host names", () => {
   const read = (path: string) => (existsSync(path) ? readFileSync(path, "utf-8") : null);
   const names = exportNames(readFileSync(entry, "utf-8"), (spec) =>
@@ -19,7 +20,9 @@ test("widget-sdk/host serves the host names", () => {
       "delegateInside",
       "injectTokens",
       "loadSdkCatalog",
+      "catalogLookup",
       "provideCameraSource",
+      "resolveStoredConfig",
       "useCameraSource",
     ].sort(),
   );
