@@ -8,3 +8,15 @@ test("the raw store is off the entry", () => {
   for (const gone of ["state", "useStore"]) expect(names.has(gone)).toBe(false);
   expect(names.has("useEntities")).toBe(true);
 });
+
+test("the history and forecast hooks replace the track pair and the old readers", () => {
+  for (const gone of [
+    "trackEntityHistory",
+    "untrackEntityHistory",
+    "getForecasts",
+    "useEntityHistory",
+    "useEntityStatistics",
+  ])
+    expect(names.has(gone)).toBe(false);
+  for (const kept of ["useHistory", "useForecast"]) expect(names.has(kept)).toBe(true);
+});

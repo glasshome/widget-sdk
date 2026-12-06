@@ -4,12 +4,7 @@
  * import these from the SDK and never from sync-layer directly.
  */
 
-export {
-  getForecasts,
-  hassMediaUrl,
-  trackEntityHistory,
-  untrackEntityHistory,
-} from "@glasshome/sync-layer";
+export { hassMediaUrl } from "@glasshome/sync-layer";
 
 export type {
   AreaView,
@@ -28,10 +23,9 @@ export {
   useCurrency,
   useEntities,
   useEntity,
-  useEntityHistory,
-  useEntityStatistics,
   useForecast,
   useHassConfig,
+  useHistory,
   useTemperatureUnit,
   useUnitSystem,
 } from "@glasshome/sync-layer/solid";
