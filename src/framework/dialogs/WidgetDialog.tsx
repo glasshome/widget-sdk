@@ -3,7 +3,6 @@ import type {
   Button as UIButton,
   ResponsiveDialog as UIResponsiveDialog,
   ResponsiveDialogContent as UIResponsiveDialogContent,
-  SchemaForm as UISchemaForm,
 } from "@glasshome/ui/solid";
 import {
   type CopyState,
@@ -15,6 +14,7 @@ import {
   ResponsiveDialogBody,
   ResponsiveDialogFooter,
   ResponsiveDialogHead,
+  SchemaForm as UISchemaForm,
   Tabs,
   TabsContent,
   TabsList,
@@ -130,7 +130,6 @@ export interface WidgetDialogProps {
   ResponsiveDialog: Component<ComponentProps<typeof UIResponsiveDialog> & { keep?: boolean }>;
   ResponsiveDialogContent: typeof UIResponsiveDialogContent;
   Button: typeof UIButton;
-  SchemaForm?: typeof UISchemaForm;
   // Optional: a widget built against the older bag still mounts, and the
   // fallback is the same host module the bag would have carried.
   ResponsiveDialogBody?: typeof ResponsiveDialogBody;
@@ -159,8 +158,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
   };
 
   // Schema-driven config editing: draft lifecycle
-  const schemaMode = () =>
-    !!props.configSchema && !!props.config && !!props.onConfigSave && !!props.SchemaForm;
+  const schemaMode = () => !!props.configSchema && !!props.config && !!props.onConfigSave;
   const [draftConfig, setDraftConfig] = createSignal<Record<string, unknown>>((prev) => {
     const config = props.config;
     return config ? untrack(() => ({ ...config })) : (prev ?? {});
@@ -242,9 +240,8 @@ export function WidgetDialog(props: WidgetDialogProps) {
       content: () =>
         props.editContent ??
         (() => {
-          const SchemaFormEdit = props.SchemaForm;
           const schema = schemaMode() ? formSchema() : undefined;
-          if (!schema || !SchemaFormEdit) {
+          if (!schema) {
             return (
               <div class="bg-muted/30 rounded-lg p-2 text-center md:p-6">
                 <p class="text-muted-foreground text-sm">{text("sdk.dialog.no-edit-options")}</p>
@@ -252,7 +249,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
             );
           }
           return (
-            <SchemaFormEdit
+            <UISchemaForm
               schema={schema}
               // Tracked: SchemaForm is controlled, so a Select/Switch only
               // repaints when its data prop is a live read. builtTabs does not

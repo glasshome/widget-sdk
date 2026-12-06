@@ -1,6 +1,9 @@
 import { z, type ZodType } from "zod";
+import type { ImagePresetSource } from "./config";
+import { type ImagePresets, presetsDeclaredBy } from "./image-presets";
 
 const built = new WeakMap<ZodType, object>();
+const pictures = new WeakMap<ZodType, ImagePresets>();
 
 /**
  * Convert a Zod config schema to JSON Schema with custom metadata injected.
@@ -22,9 +25,19 @@ export function toFormSchema(schema: ZodType): object {
   return form;
 }
 
+/** Every built-in picture a settings schema's `field.image` fields declare; the first of a repeated key wins. */
+export function imagePresetsOf(schema: ZodType): ImagePresets {
+  toFormSchema(schema);
+  return pictures.get(schema) ?? {};
+}
+
 function buildFormSchema(schema: ZodType): object {
+  const found: Record<string, ImagePresetSource> = {};
+  pictures.set(schema, found);
   return z.toJSONSchema(schema, {
     override: (ctx) => {
+      const presets = presetsDeclaredBy(ctx.zodSchema);
+      if (presets) for (const [key, preset] of Object.entries(presets)) found[key] ??= preset;
       const meta = z.globalRegistry.get(ctx.zodSchema);
       if (meta && typeof meta === "object" && Object.keys(meta).length > 0) {
         return { ...ctx.jsonSchema, ...meta };

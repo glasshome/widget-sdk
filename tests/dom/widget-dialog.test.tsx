@@ -1,7 +1,7 @@
 import { ResponsiveDialog as RealResponsiveDialog } from "@glasshome/ui/solid";
 /**
- * The dialog's own draft lifecycle, mounted with stub primitives. The real ui
- * composition (Select/Switch repaint) is a host concern and lives in dash's
+ * The dialog's own draft lifecycle, mounted with stub dialog primitives and ui's own
+ * form. The real composition (Select/Switch repaint) is a host concern and lives in dash's
  * seam test, where ui and the SDK meet at their pinned versions.
  */
 
@@ -12,29 +12,6 @@ import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { z } from "zod";
 import { WidgetDialog } from "../../src/framework/dialogs/WidgetDialog";
-
-/** A minimal controlled form: one text input per property, same contract as ui's SchemaForm. */
-function StubSchemaForm(props: {
-  schema: { properties?: Record<string, unknown> };
-  data: Record<string, unknown>;
-  onChange: (data: Record<string, unknown>) => void;
-  errors?: string[];
-}): JSX.Element {
-  return (
-    <div>
-      {Object.keys(props.schema.properties ?? {}).map((key) => (
-        <input
-          aria-label={key}
-          value={typeof props.data[key] === "string" ? props.data[key] : ""}
-          onInput={(e) => props.onChange({ ...props.data, [key]: e.currentTarget.value })}
-        />
-      ))}
-      {(props.errors ?? []).map((error) => (
-        <p data-slot="error">{error}</p>
-      ))}
-    </div>
-  );
-}
 
 const passthrough = (props: { children?: JSX.Element }) => <div>{props.children}</div>;
 
@@ -55,7 +32,6 @@ const stubs = {
       {props.children}
     </button>
   ),
-  SchemaForm: StubSchemaForm,
 };
 
 const configSchema = z.object({
@@ -117,21 +93,21 @@ describe("WidgetDialog draft lifecycle", () => {
     await userEvent.click(save());
 
     expect(onConfigSave).not.toHaveBeenCalled();
-    expect(document.querySelector('[data-slot="error"]')?.textContent).toContain("title");
+    expect(screen.getByRole("alert").textContent).toContain("title");
   });
 
   it("drops the draft and stale errors when the dialog is dismissed", async () => {
     const { onConfigSave, onOpenChange } = mount();
     await userEvent.fill(field(), "x");
     await userEvent.click(save());
-    expect(document.querySelector('[data-slot="error"]')).toBeTruthy();
+    expect(screen.queryByRole("alert")).not.toBeNull();
 
     await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(onConfigSave).not.toHaveBeenCalled();
     expect(field().value).toBe("Lamp");
-    expect(document.querySelector('[data-slot="error"]')).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   // The host owns the stored config: a revert, an upgrade migration or another

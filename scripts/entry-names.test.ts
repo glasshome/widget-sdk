@@ -124,3 +124,28 @@ test("the language helpers come only through useTranslation; the copy, camera an
     expect(names.has(gone)).toBe(false);
   expect(names.has("useTranslation")).toBe(true);
 });
+
+test("the ui re-exports match the SDK 2 surface; one image resolver; the spline leaves", () => {
+  for (const gone of [
+    "CarouselNext",
+    "CarouselPrevious",
+    "ResponsiveDialogClose",
+    "ResponsiveDialogHeader",
+    "ResponsiveDialogTitle",
+    "ResponsiveDialogDescription",
+    "SchemaForm",
+    "SectionIcon",
+    "SectionTitle",
+    "SelectContent",
+    "SelectItem",
+    "SelectTrigger",
+    "SelectValue",
+    "imageUrl",
+    "imagePreset",
+    "presetValue",
+    "monotoneCubicPath",
+    "ResponsiveDialogHead",
+  ])
+    expect(names.has(gone)).toBe(false);
+  expect(names.has("imageSrc")).toBe(true);
+});

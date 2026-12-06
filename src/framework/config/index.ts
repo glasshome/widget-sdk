@@ -1,5 +1,6 @@
 import { z, type ZodType } from "zod";
 import type { Kind } from "@glasshome/widget-contract";
+import { declareImagePresets } from "../image-presets";
 import { extractDefaults } from "../to-form-schema";
 
 /**
@@ -227,6 +228,7 @@ function image(o?: ImageOpts & { default?: string }) {
       presets,
     }),
   );
+  if (o?.presets) declareImagePresets(base, o.presets);
   return o?.default !== undefined ? base.default(o.default) : base.optional();
 }
 
