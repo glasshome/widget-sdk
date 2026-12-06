@@ -22,6 +22,13 @@ export type StoredConfig =
 
 const asRecord = (value: unknown): Record<string, unknown> => value as Record<string, unknown>;
 
+function isValidateResult(value: unknown): value is ReturnType<StoredConfigDefinition["validate"]> {
+  if (typeof value !== "object" || value === null) return false;
+  const result = value as { ok?: unknown; config?: unknown; issues?: unknown };
+  if (result.ok === true) return typeof result.config === "object" && result.config !== null;
+  return result.ok === false && Array.isArray(result.issues);
+}
+
 /** The one door a stored config passes to become one the widget renders: migrate, validate, stamp. */
 export function resolveStoredConfig(
   definition: StoredConfigDefinition,
@@ -45,6 +52,7 @@ export function resolveStoredConfig(
   let result: ReturnType<typeof definition.validate>;
   try {
     result = definition.validate(config);
+    if (!isValidateResult(result)) throw new TypeError("validate returned a malformed result");
   } catch (error) {
     return { config: defaults, migrated, failed: true, reason: { kind: "threw", error } };
   }

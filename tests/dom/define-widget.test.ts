@@ -169,6 +169,24 @@ describe("resolveStoredConfig", () => {
     });
   });
 
+  test.each([
+    ["null", () => null],
+    ["an empty object", () => ({})],
+    ["ok without a config", () => ({ ok: true })],
+    ["a refusal without issues", () => ({ ok: false })],
+  ])("a validate that returns %s takes the same path as one that throws", (_name, validate) => {
+    const stub = {
+      configVersion: 1,
+      defaultConfig: { n: 1 },
+      validate: validate as never,
+    };
+    expect(resolveStoredConfig(stub, { n: 9 })).toMatchObject({
+      config: { n: 1 },
+      failed: true,
+      reason: { kind: "threw", error: expect.any(TypeError) },
+    });
+  });
+
   test("a stored version above the definition's passes through and is not written back", () => {
     const flat = defineWidget({
       manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
