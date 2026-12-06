@@ -36,9 +36,10 @@ describe("a nested Widget", () => {
     expect(view.container.querySelectorAll(".glass-halo")).toHaveLength(1);
   });
 
-  it("never marks the host's widget holdable", () => {
+  // test-change-ok: R-50 the outer widget holds to its settings, so only its own report reaches the host
+  it("reports holdable once, for the outer widget alone", () => {
     const { onHoldable } = setup({ nested: true });
-    expect(onHoldable).not.toHaveBeenCalledWith(true);
+    expect(onHoldable.mock.calls).toEqual([[true]]);
   });
 
   it("keeps a nested head's icon out of the outer widget's registry", () => {

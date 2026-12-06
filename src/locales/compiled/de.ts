@@ -73,17 +73,13 @@ const catalog: CompiledCatalog = {
   "sdk.debug.none": ["Keine"],
   "sdk.debug.nothing-set": ["Nichts festgelegt"],
   "sdk.debug.updated": ["Aktualisiert"],
-  "sdk.dialog.controls": ["Steuerung"],
   "sdk.dialog.copied": ["Kopiert"],
   "sdk.dialog.copy-all": ["Alles kopieren"],
   "sdk.dialog.copy-failed": ["Kopieren fehlgeschlagen"],
   "sdk.dialog.debug": ["Debug"],
-  "sdk.dialog.delete": ["Löschen"],
   "sdk.dialog.edit": ["Bearbeiten"],
-  "sdk.dialog.no-controls": ["Keine Steuerelemente"],
   "sdk.dialog.no-edit-options": ["Keine Bearbeitungsoptionen verfügbar"],
   "sdk.dialog.save": ["Speichern"],
-  "sdk.dialog.shown-as-is": ["Dieses Widget wird unverändert angezeigt."],
   "sdk.panel.never-pressed": ["Nie gedrückt"],
   "sdk.panel.percent": [
     {

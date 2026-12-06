@@ -6,7 +6,6 @@ import { Widget } from "../../src/framework/core/Widget";
 import { useEntityCommand } from "../../src/framework/hooks/use-entity-command";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { useWidgetDialog } from "../../src/framework/hooks/use-widget-dialog";
-import { widgetRegistry } from "../../src/framework/hooks/widget-registry";
 import { Cell } from "./harness/cell";
 import { commandHost } from "./harness/command-host";
 import { mouseOn, touchOn } from "./harness/press";
@@ -206,7 +205,11 @@ describe("hold and tap props", () => {
     let dialog: ReturnType<typeof useWidgetDialog> | undefined;
     function Tile() {
       dialog = useWidgetDialog();
-      return <Widget hold={hold}>Lamp</Widget>;
+      return (
+        <Widget hold={hold} sheet={() => <p>sheet</p>}>
+          Lamp
+        </Widget>
+      );
     }
     render(() => (
       <WidgetCtx value={host.ctx}>
@@ -215,7 +218,6 @@ describe("hold and tap props", () => {
         </Cell>
       </WidgetCtx>
     ));
-    widgetRegistry(host.ctx)?.setHasSheet(true);
     await mouseOn("down", shell());
     await vi.advanceTimersByTimeAsync(HOLD_MS);
     await mouseOn("up", shell());

@@ -2,7 +2,7 @@ import { Button, Icon, createHold } from "@glasshome/ui/solid";
 import { buttonVariants } from "@glasshome/ui";
 import { createSignal, For, Match, onCleanup, Show, Switch, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
-import { INTERACTIVE } from "../gestures/use-widget-gestures";
+import { INTERACTIVE, ownerOfPress } from "../gestures/use-widget-gestures";
 import { WidgetCtx } from "../hooks/use-widget-context";
 
 /** A continuous value the whole stage (or a row) sets by dragging. */
@@ -83,8 +83,7 @@ function pointerGestures(opts: {
     spent,
     onPointerDown: (e: PointerEvent) => {
       if (e.button !== 0 || start) return;
-      const own = e.target instanceof Element ? e.target.closest(INTERACTIVE) : null;
-      if (own && own !== e.currentTarget) return;
+      if (ownerOfPress(e, INTERACTIVE)) return;
       start = { x: e.clientX, y: e.clientY, id: e.pointerId };
       // Captured from the press on, so the release always comes back here and clears `start`.
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);

@@ -1,31 +1,17 @@
 /**
  * Widget Dialog Hook
  *
- * Single source of truth for a widget's dialog state: open/closed and the
- * active tab. Registers an imperative opener on the host context so the
- * host can open the dialog on a chosen tab (e.g. dashboard edit mode
- * opening "edit" directly).
- *
- * @example
- * ```tsx
- * function MyWidget() {
- *   const { dialogProps } = useWidgetDialog();
- *
- *   return (
- *     <>
- *       <Widget>
- *         {/* widget content *\/}
- *       </Widget>
- *       <WidgetDialog {...dialogProps} sheet={() => <MySheet />} />
- *     </>
- *   );
- * }
- * ```
+ * Open/closed and active-tab state of a widget's dialog, which `<Widget>` draws
+ * from its `sheet` prop. The state is one per host context, so a widget that
+ * calls this hook and the `<Widget>` it renders share it. Registers an
+ * imperative opener on the host context so the host can open the dialog on a
+ * chosen tab (e.g. dashboard edit mode opening "edit" directly).
  */
 
 import { createSignal, onCleanup, useContext } from "solid-js";
 import { warmSheets } from "../dialogs/warm-dialogs";
 import { WidgetCtx } from "./use-widget-context";
+import { hostContextOf } from "./widget-registry";
 
 /** Each widget's dialog opener, keyed by its host context, so `Widget` can open settings from an empty tile. */
 export const dialogOpeners = new WeakMap<object, (tab?: string) => void>();
@@ -43,24 +29,9 @@ export interface WidgetDialogReturn {
   activeTab: () => string;
   /** Set active tab */
   setActiveTab: (tab: string) => void;
-  /** Spread onto `<WidgetDialog>` to wire open + tab state. */
-  dialogProps: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    activeTab: string;
-    onActiveTabChange: (tab: string) => void;
-  };
 }
 
-/**
- * Hook for managing widget dialog state
- *
- * @param defaultTab - Tab the dialog lands on when no explicit tab is
- *   requested (default: "controls")
- * @returns Dialog state and control functions
- */
-export function useWidgetDialog(defaultTab = "controls"): WidgetDialogReturn {
-  const ctx = useContext(WidgetCtx);
+function createDialogState(ctx: object | null, defaultTab: string): WidgetDialogReturn {
   const [showDialog, setOpen] = createSignal(false);
   const [activeTab, setActiveTab] = createSignal(defaultTab);
 
@@ -77,15 +48,6 @@ export function useWidgetDialog(defaultTab = "controls"): WidgetDialogReturn {
     setShowDialog(true);
   };
 
-  // Host RPC: let the host (dashboard) open this dialog imperatively.
-  ctx?.registerDialogOpener?.(openDialog);
-  if (ctx) dialogOpeners.set(ctx, openDialog);
-  onCleanup(() => {
-    ctx?.registerDialogOpener?.(null);
-    if (ctx && dialogOpeners.get(ctx) === openDialog) dialogOpeners.delete(ctx);
-    if (ctx) warmSheets.drop(ctx);
-  });
-
   return {
     showDialog,
     setShowDialog,
@@ -93,15 +55,36 @@ export function useWidgetDialog(defaultTab = "controls"): WidgetDialogReturn {
     closeDialog: () => setShowDialog(false),
     activeTab,
     setActiveTab,
-    dialogProps: {
-      get open() {
-        return showDialog();
-      },
-      onOpenChange: setShowDialog,
-      get activeTab() {
-        return activeTab();
-      },
-      onActiveTabChange: setActiveTab,
-    },
   };
+}
+
+const states = new WeakMap<object, WidgetDialogReturn>();
+
+/**
+ * Hook for managing widget dialog state
+ *
+ * @param defaultTab - Tab the dialog lands on when no explicit tab is
+ *   requested (default: "controls")
+ * @returns Dialog state and control functions
+ */
+export function useWidgetDialog(defaultTab = "controls"): WidgetDialogReturn {
+  const ctx = useContext(WidgetCtx);
+  const key = ctx ? hostContextOf(ctx) : null;
+  let state = key ? states.get(key) : undefined;
+  if (!state) {
+    state = createDialogState(key, defaultTab);
+    if (key) states.set(key, state);
+  }
+  const { openDialog } = state;
+
+  // Host RPC: let the host (dashboard) open this dialog imperatively.
+  ctx?.registerDialogOpener?.(openDialog);
+  if (key) dialogOpeners.set(key, openDialog);
+  onCleanup(() => {
+    ctx?.registerDialogOpener?.(null);
+    if (key && dialogOpeners.get(key) === openDialog) dialogOpeners.delete(key);
+    if (key) warmSheets.drop(key);
+  });
+
+  return state;
 }

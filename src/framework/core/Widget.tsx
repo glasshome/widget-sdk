@@ -28,11 +28,12 @@ import type { WidgetContent as WidgetContentType } from "../components/WidgetCon
 import { WIDGET_Z } from "../design-system/z-index";
 import { useGestureBag } from "../gestures/use-widget-gestures";
 import { createWidgetSlide, type WidgetSlide } from "../gestures/widget-slide";
-import { dialogOpeners } from "../hooks/use-widget-dialog";
+import { dialogOpeners, useWidgetDialog } from "../hooks/use-widget-dialog";
+import { type SheetScope, type SheetTile, WidgetDialog } from "../dialogs/WidgetDialog";
 import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { slotState } from "../hooks/use-widget";
-import { REGISTRY_KEY, widgetRegistry } from "../hooks/widget-registry";
+import { hostContextOf, REGISTRY_KEY, widgetRegistry } from "../hooks/widget-registry";
 import * as Anatomy from "../components/anatomy";
 import type { Tone } from "../theming";
 import { injectTokens } from "../theming/tokens";
@@ -56,8 +57,16 @@ interface WidgetProps {
   emptyState?: WidgetEmptyStateConfig;
   /** Runs on a tap, a click or Enter. */
   tap?: () => void;
-  /** Runs on a hold, in place of opening the sheet. */
+  /** Runs on a hold, in place of opening the sheet. A no-op opts a full-bleed interactive widget out. */
   hold?: () => void;
+  /** What a hold opens: only what the shell cannot show. `scope` reads the first entity setting. Absent: a hold opens the settings. */
+  sheet?: (scope: SheetScope) => JSX.Element;
+  /** The sheet's width. */
+  sheetSize?: "sm" | "md" | "full";
+  /** The Debug tab's extras, shown to a home in Developer Mode. */
+  debug?: string | Record<string, unknown>;
+  /** The look the sheet wears beyond the head icon and the shell's tone. */
+  tile?: SheetTile;
   /** A command (or a plain value) a finger slides; the shell draws its fill and paces its sends. */
   slide?: WidgetSlide;
   /** False leaves the shell's slide fill off, for a widget that draws its own. */
@@ -88,17 +97,18 @@ function WidgetBase(props: WidgetProps): JSX.Element {
   // An empty tile says "Hold to configure": holding it opens the widget's settings, whatever the widget wired.
   const emptyGestures = useGestureBag(() => ({
     hold: {
-      action: () =>
-        (dialogOpeners.get(parentCtx ?? {}) ?? dialogOpeners.get(contextValue))?.("edit"),
+      action: () => dialogOpeners.get(hostContextOf(parentCtx ?? contextValue))?.("edit"),
     },
   }));
   const nested = untrack(() => props.nested);
   const registryKey: object | undefined = nested ? {} : (parentCtx ?? undefined);
   const registry = widgetRegistry(registryKey);
-  // The outermost <Widget> speaks for the widget; an empty one's hold opens settings, not "see more".
+  // The outermost <Widget> speaks for the widget and owns its dialog; an empty one's hold opens settings, not "see more".
   const reportsHold = !nested && !!parentCtx && !(REGISTRY_KEY in parentCtx);
+  const dialog = reportsHold ? useWidgetDialog() : undefined;
+  const dialogTitle = () => registry?.name() ?? "";
   const slide = createWidgetSlide(() => props.slide);
-  // A widget that wires no gestures still holds: to its sheet, or to "nothing more here".
+  // A widget that wires no gestures still holds: to its sheet, or to its settings.
   const wired = useGestureBag(() => ({
     tap: props.tap,
     hold: props.hold ? { action: props.hold } : undefined,
@@ -143,23 +153,6 @@ function WidgetBase(props: WidgetProps): JSX.Element {
     );
     onCleanup(() => parentCtx?.registerStepper?.(null));
   }
-  const [frameEl, setFrameEl] = createSignal<HTMLDivElement>();
-  // Listens only while shaking: every animation in the tile bubbles here, and each one is guest work.
-  createEffect(
-    () => (reportsHold && registry?.nothingMore() ? frameEl() : undefined),
-    (frame) => {
-      if (!frame || !registry) return;
-      const settle = (e: AnimationEvent) => {
-        if (e.animationName === "widget-nothing-more") registry.setNothingMore(false);
-      };
-      frame.addEventListener("animationend", settle);
-      frame.addEventListener("animationcancel", settle);
-      return () => {
-        frame.removeEventListener("animationend", settle);
-        frame.removeEventListener("animationcancel", settle);
-      };
-    },
-  );
   createEffect(
     () => props.color ?? (props.tone ? `var(--tone-${props.tone})` : undefined),
     (tone) => {
@@ -280,11 +273,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
 
   return (
     <WidgetCtx value={contextValue}>
-      <div
-        ref={setFrameEl}
-        class="glasshome-widget-frame relative h-full w-full"
-        data-nothing-more={reportsHold && registry?.nothingMore() ? "" : undefined}
-      >
+      <div class="glasshome-widget-frame relative h-full w-full">
         <div
           ref={(el) => {
             setShellEl(el);
@@ -342,6 +331,21 @@ function WidgetBase(props: WidgetProps): JSX.Element {
             data-toned={toned() ? "" : undefined}
             aria-hidden="true"
           />
+        </Show>
+        <Show when={dialog}>
+          {(state) => (
+            <WidgetDialog
+              open={state().showDialog()}
+              onOpenChange={state().setShowDialog}
+              title={dialogTitle()}
+              sheet={props.sheet}
+              sheetSize={props.sheetSize}
+              tile={props.tile}
+              debug={props.debug}
+              activeTab={state().activeTab()}
+              onActiveTabChange={state().setActiveTab}
+            />
+          )}
         </Show>
       </div>
     </WidgetCtx>

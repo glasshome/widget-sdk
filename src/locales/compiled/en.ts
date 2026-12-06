@@ -73,17 +73,13 @@ const catalog = {
   "sdk.debug.none": ["None"],
   "sdk.debug.nothing-set": ["Nothing set"],
   "sdk.debug.updated": ["Updated"],
-  "sdk.dialog.controls": ["Controls"],
   "sdk.dialog.copied": ["Copied"],
   "sdk.dialog.copy-all": ["Copy all"],
   "sdk.dialog.copy-failed": ["Copy failed"],
   "sdk.dialog.debug": ["Debug"],
-  "sdk.dialog.delete": ["Delete"],
   "sdk.dialog.edit": ["Edit"],
-  "sdk.dialog.no-controls": ["No controls"],
   "sdk.dialog.no-edit-options": ["No edit options available"],
   "sdk.dialog.save": ["Save"],
-  "sdk.dialog.shown-as-is": ["This widget is shown as is."],
   "sdk.panel.never-pressed": ["Never pressed"],
   "sdk.panel.percent": [
     {

@@ -3,9 +3,4 @@
  */
 
 export { buildDebugData, type WidgetDebugData, type WidgetDebugEntity } from "./debug-view";
-export {
-  type SheetTile,
-  WidgetDialog,
-  type WidgetDialogProps,
-  type WidgetDialogTab,
-} from "./WidgetDialog";
+export type { SheetTile } from "./WidgetDialog";

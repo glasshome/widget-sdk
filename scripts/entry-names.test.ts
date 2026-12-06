@@ -177,3 +177,15 @@ test("useWidgetGestures returns one ref; its handler bag stays internal", () => 
   expect(names.has("GestureHandlers")).toBe(false);
   expect(names.has("useWidgetGestures")).toBe(true);
 });
+
+test("the widget draws its own sheet; the dialog names leave", () => {
+  for (const gone of [
+    "ResponsiveDialog",
+    "ResponsiveDialogContent",
+    "ResponsiveDialogBody",
+    "ResponsiveDialogFooter",
+    "ResponsiveDialogHead",
+    "WidgetDialog",
+  ])
+    expect(names.has(gone)).toBe(false);
+});

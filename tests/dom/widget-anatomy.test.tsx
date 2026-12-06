@@ -133,14 +133,15 @@ describe("Widget.Action", () => {
 });
 
 describe("a widget with a sheet", () => {
-  it("holds to open it without wiring a hold, and not before it has one", async () => {
+  // test-change-ok: R-50 a hold with no sheet opens the settings, so the sheet is a prop and no registry flag
+  it("holds to open it without wiring a hold", async () => {
     useFakeTime();
     const ctx = hostCtx();
     let dialog: ReturnType<typeof useWidgetDialog> | undefined;
     function Tile() {
       dialog = useWidgetDialog();
       return (
-        <Widget>
+        <Widget sheet={() => <p>fan sheet</p>}>
           <Widget.Content>
             <Widget.Head icon="mdi:fan" name="Fan" />
           </Widget.Content>
@@ -163,10 +164,6 @@ describe("a widget with a sheet", () => {
     };
 
     await hold();
-    expect(dialog?.showDialog()).toBe(false);
-
-    widgetRegistry(ctx)?.setHasSheet(true);
-    await hold();
     expect(dialog?.showDialog()).toBe(true);
     expect(widgetRegistry(ctx)?.icon()).toBe("mdi:fan");
   });
@@ -179,7 +176,7 @@ describe("a widget with a sheet", () => {
     function Tile() {
       dialog = useWidgetDialog();
       return (
-        <Widget tap={() => taps.push("tap")}>
+        <Widget tap={() => taps.push("tap")} sheet={() => <p>lamp sheet</p>}>
           <Widget.Content>
             <Widget.Head name="Lamp" />
           </Widget.Content>
@@ -195,7 +192,6 @@ describe("a widget with a sheet", () => {
     ));
     const shell = document.querySelector<HTMLElement>(".glasshome-widget");
     if (!shell) throw new Error("shell did not render");
-    widgetRegistry(ctx)?.setHasSheet(true);
     await mouseOn("down", shell);
     await vi.advanceTimersByTimeAsync(HOLD_MS);
     await mouseOn("up", shell);

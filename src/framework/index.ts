@@ -49,10 +49,7 @@ export {
   buildDebugData,
   type WidgetDebugData,
   type WidgetDebugEntity,
-  WidgetDialog,
   type SheetTile,
-  type WidgetDialogProps,
-  type WidgetDialogTab,
 } from "./dialogs";
 
 // ============================================================================

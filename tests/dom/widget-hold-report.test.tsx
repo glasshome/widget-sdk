@@ -65,14 +65,15 @@ describe("the host hears about holds", () => {
     expect(host.reports.at(-1)).toBe(true);
   });
 
-  it("a widget that only taps reports it cannot be held", () => {
+  // test-change-ok: R-50 a hold with no sheet opens the settings, so every widget can be held
+  it("a widget that only taps reports it can be held, since a hold opens its settings", () => {
     const host = hostCtx();
     render(() => (
       <WidgetCtx value={host.ctx}>
         <TapTile />
       </WidgetCtx>
     ));
-    expect(host.reports.at(-1)).toBe(false);
+    expect(host.reports.at(-1)).toBe(true);
   });
 
   it("an empty widget reports it cannot be held, though holding opens its settings", () => {

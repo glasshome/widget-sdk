@@ -1,17 +1,10 @@
-import type {
-  ModalSize,
-  Button as UIButton,
-  ResponsiveDialog as UIResponsiveDialog,
-  ResponsiveDialogContent as UIResponsiveDialogContent,
-} from "@glasshome/ui/solid";
 import {
   type CopyState,
-  Empty,
+  Button,
   Icon,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
+  ResponsiveDialog as UIResponsiveDialog,
   ResponsiveDialogBody,
+  ResponsiveDialogContent,
   ResponsiveDialogFooter,
   ResponsiveDialogHead,
   SchemaForm as UISchemaForm,
@@ -22,28 +15,30 @@ import {
   useCopyText,
 } from "@glasshome/ui/solid";
 import {
+  type Accessor,
   type Component,
   createEffect,
   createMemo,
   createSignal,
-  For,
   onCleanup,
   Show,
   untrack,
   useContext,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
+import { useEntities } from "@glasshome/sync-layer/solid";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
-import { widgetRegistry } from "../hooks/widget-registry";
+import { hostContextOf, widgetRegistry } from "../hooks/widget-registry";
 import { WidgetCtx } from "../hooks/use-widget-context";
-import { compileShape, type SettingsShape } from "../config/field";
+import { type SettingsShape } from "../config/field";
 import { toFormSchema } from "../to-form-schema";
 import { type SdkKey } from "../../locales/compiled/en";
 import { DefinitionContext } from "../definition-context";
 import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
+import type { EntityView } from "../types";
 import { WidgetDebugTab } from "./debug-view";
-import { validateConfigDraft } from "./validate-config";
+import { issueLines } from "./validate-config";
 import { createNarrow } from "./narrow";
 import { warmSheets } from "./warm-dialogs";
 
@@ -57,29 +52,17 @@ type SchemaFormSchema = ComponentProps<typeof UISchemaForm>["schema"];
 const asFormSchema = (shape: SettingsShape): SchemaFormSchema =>
   toFormSchema(shape) as SchemaFormSchema;
 
-/** Widths a widget could name before ui's modal size scale existed. */
-type LegacyMaxWidth = "2xl" | "3xl" | "4xl";
+/** `keep` named here: the ui this package pins predates it, and an older host's dialog ignores it. */
+const ResponsiveDialog = UIResponsiveDialog as Component<
+  ComponentProps<typeof UIResponsiveDialog> & { keep?: boolean }
+>;
 
-const PANEL_SIZE: Record<ModalSize | LegacyMaxWidth, ModalSize> = {
-  sm: "sm",
-  md: "md",
-  lg: "lg",
-  xl: "xl",
-  full: "full",
-  "2xl": "xl",
-  "3xl": "xl",
-  "4xl": "full",
-};
-
-export interface WidgetDialogTab {
-  id: string;
-  label: string;
-  icon: JSX.Element;
-  content: JSX.Element;
+/** The settings key of the first entity field, which a sheet's `scope` reads. */
+function firstEntityKey(shape: SettingsShape): string | undefined {
+  const properties = (asFormSchema(shape) as { properties?: Record<string, { domain?: unknown }> })
+    .properties;
+  return Object.entries(properties ?? {}).find(([, node]) => typeof node.domain === "string")?.[0];
 }
-
-/** A closed dialog builds none of its tabs: icon and content render only inside the open one. */
-type BuiltTab = { id: string; label: string; icon: () => JSX.Element; content: () => JSX.Element };
 
 export interface SheetTile {
   /** Iconify name, the tile's own icon. */
@@ -90,54 +73,22 @@ export interface SheetTile {
   backdrop?: string;
 }
 
+export type SheetScope = Accessor<readonly EntityView[]>;
+
 export interface WidgetDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The head's name; empty falls back to the widget's own name from its manifest. */
   title: string;
-  /** Rendered under the title. Omitted panels are named by the title alone. */
-  description?: JSX.Element;
-  onSave?: () => void;
-  hasUnsavedChanges?: boolean;
-  onDelete?: () => void;
-  editContent?: JSX.Element;
-  controlsContent?: JSX.Element;
-  /** What holding the tile opens: only what the tile cannot show (a group's members, colours, modes),
-      as `PanelSection`s. It opens beside the tile, or from the bottom on a phone. A widget with nothing
-      the tile lacks passes none, and holding it says there is nothing more. */
-  sheet?: () => JSX.Element;
-  /** The tile's look, worn by its sheet so the tile reads as growing open: its icon in the head,
-      its tone in the glass, its picture (a room, an album cover) as a band behind the head. */
+  /** What holding the tile opens: only what the tile cannot show, as `PanelSection`s. It opens beside the
+      tile, or from the bottom on a phone. Absent: holding opens the widget's settings. */
+  sheet?: (scope: SheetScope) => JSX.Element;
+  sheetSize?: "sm" | "md" | "full";
+  /** The tile's look, worn by its sheet so the tile reads as growing open. */
   tile?: SheetTile;
-  debugContent?: JSX.Element;
-  debugData?: string | Record<string, unknown>;
-  tabs?: WidgetDialogTab[];
-  class?: string;
-  /** Panel width on desktop. `2xl`/`3xl`/`4xl` are deprecated aliases. */
-  maxWidth?: ModalSize | LegacyMaxWidth;
-  defaultTab?: string;
-  /** Controlled active tab (pair with `onActiveTabChange`); overrides `defaultTab`. */
-  activeTab?: string;
-  onActiveTabChange?: (tab: string) => void;
-  headerActions?: JSX.Element;
-  // Schema-driven config editing (optional — replaces editContent when provided)
-  configSchema?: SettingsShape;
-  config?: Record<string, unknown>;
-  onConfigSave?: (config: Record<string, unknown>) => void;
-
-  // Injected UI primitives. Typed as the real @glasshome/ui components so a
-  // prop-signature change in ui breaks tsc here instead of only at runtime.
-  // `keep` named here: the ui this package pins predates it, and an older host's dialog ignores it.
-  ResponsiveDialog: Component<ComponentProps<typeof UIResponsiveDialog> & { keep?: boolean }>;
-  ResponsiveDialogContent: typeof UIResponsiveDialogContent;
-  Button: typeof UIButton;
-  // Optional: a widget built against the older bag still mounts, and the
-  // fallback is the same host module the bag would have carried.
-  ResponsiveDialogBody?: typeof ResponsiveDialogBody;
-  ResponsiveDialogFooter?: typeof ResponsiveDialogFooter;
-  Tabs?: typeof Tabs;
-  TabsList?: typeof TabsList;
-  TabsTrigger?: typeof TabsTrigger;
-  TabsContent?: typeof TabsContent;
+  debug?: string | Record<string, unknown>;
+  activeTab: string;
+  onActiveTabChange: (tab: string) => void;
 }
 
 /** The longest exit a sheet's layer runs (ui's sheet motion), so the body stays until the panel is gone. */
@@ -149,191 +100,110 @@ const COPY_LABEL: Record<CopyState, SdkKey> = {
   failed: "sdk.dialog.copy-failed",
 };
 
+const EDIT_ICON = (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    class="size-3.5"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    stroke-width="2"
+  >
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+  </svg>
+);
+
+const DEBUG_ICON = (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    class="size-3.5"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    stroke-width="2"
+  >
+    <path d="m8 2 1.88 1.88" />
+    <path d="M14.12 3.88 16 2" />
+    <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
+    <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
+    <path d="M12 20v-9" />
+    <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
+    <path d="M6 13H2" />
+    <path d="M3 21c0-2.1 1.7-3.9 3.8-4" />
+    <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" />
+    <path d="M22 13h-4" />
+    <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
+  </svg>
+);
+
+/** Reads the sheet's `scope` only while the sheet is mounted, so a closed sheet holds no subscription. */
+function SheetBody(props: {
+  sheet: (scope: SheetScope) => JSX.Element;
+  ids: (() => readonly string[]) | undefined;
+}) {
+  const ids = untrack(() => props.ids);
+  const scope: SheetScope = ids ? useEntities(ids) : () => [];
+  return untrack(() => props.sheet)(scope);
+}
+
 export function WidgetDialog(props: WidgetDialogProps) {
   const { text } = sdkI18n();
-  const instanceI18n = useContext(WidgetCtx)?.i18n;
-  const lookup = (key: string): string | undefined => catalogLookup(instanceI18n?.())?.(key);
+  const ctx = useContext(WidgetCtx);
+  const hostKey = ctx ? hostContextOf(ctx) : undefined;
+  const lookup = (key: string): string | undefined => catalogLookup(ctx?.i18n?.())?.(key);
   const definition = useContext(DefinitionContext);
-  const shape = () => props.configSchema ?? definition?.settings;
+  const shape = () => definition?.settings;
+  const title = () => props.title || lookup("manifest.name") || definition?.name || "";
 
-  // Schema-driven config editing: draft lifecycle
-  const schemaMode = () => !!shape() && !!props.config && !!props.onConfigSave;
+  // A widget with no settings has an empty shape, which is still truthy.
+  const schemaMode = () => Object.keys(shape() ?? {}).length > 0;
   const [draftConfig, setDraftConfig] = createSignal<Record<string, unknown>>((prev) => {
-    const config = props.config;
+    const config = definition?.config();
     return config ? untrack(() => ({ ...config })) : (prev ?? {});
   });
   const formSchema = createMemo(() => {
     const schema = shape();
-    if (!schema) return null;
+    if (!schema || !schemaMode()) return null;
     return localizeManifest({ name: "", schema: asFormSchema(schema) }, lookup)
       .schema as SchemaFormSchema;
   });
   const [configErrors, setConfigErrors] = createSignal<string[]>([]);
 
   const schemaDirty = () =>
-    schemaMode() && JSON.stringify(draftConfig()) !== JSON.stringify(props.config);
+    schemaMode() && JSON.stringify(draftConfig()) !== JSON.stringify(definition?.config());
 
-  const handleSchemaClose = (open: boolean) => {
-    if (!open && props.config) {
-      setDraftConfig({ ...props.config });
+  const handleOpenChange = (open: boolean) => {
+    const config = definition?.config();
+    if (!open && schemaMode() && config) {
+      setDraftConfig({ ...config });
       setConfigErrors([]);
     }
     props.onOpenChange(open);
   };
 
-  // Invalid drafts must not reach onConfigSave: the host's resolveConfig
-  // falls back to defaults on parse failure, silently wiping the config.
-  const handleSchemaSave = () => {
-    const schema = shape();
-    if (schema) {
-      const errors = validateConfigDraft(compileShape(schema), draftConfig());
-      if (errors) {
-        setConfigErrors(errors);
-        return;
-      }
+  // An invalid draft never reaches updateConfig: the host falls back to the defaults on a refused config.
+  const handleSave = () => {
+    if (!definition) return;
+    const result = definition.validate(draftConfig(), lookup);
+    if (!result.ok) {
+      setConfigErrors(issueLines(result.issues));
+      return;
     }
     setConfigErrors([]);
-    props.onConfigSave?.(draftConfig());
+    const stored = definition.config().configVersion;
+    ctx?.updateConfig({
+      ...(result.config as Record<string, unknown>),
+      configVersion: Math.max(typeof stored === "number" ? stored : 1, definition.configVersion),
+    });
+    props.onOpenChange(false);
   };
 
-  // Controlled when `activeTab`/`onActiveTabChange` provided; internal signal otherwise.
-  const [internalTab, setInternalTab] = createSignal(untrack(() => props.defaultTab) ?? "controls");
-  const activeTab = () => props.activeTab ?? internalTab();
-  const setActiveTab = (tab: string) => {
-    if (props.onActiveTabChange) {
-      props.onActiveTabChange(tab);
-    } else {
-      setInternalTab(tab);
-    }
-  };
+  const entityKey = definition ? firstEntityKey(definition.settings) : undefined;
+  const scopeIds = (): readonly string[] =>
+    entityKey ? ((definition?.config()[entityKey] as readonly string[] | undefined) ?? []) : [];
 
-  const panelSize = () => PANEL_SIZE[props.maxWidth ?? "xl"];
-
-  const resolvedTabs = (): BuiltTab[] => {
-    if (props.tabs) {
-      return props.tabs.map((tab) => ({
-        ...tab,
-        icon: () => tab.icon,
-        content: () => tab.content,
-      }));
-    }
-
-    const tabs: BuiltTab[] = [];
-
-    tabs.push({
-      id: "edit",
-      label: text("sdk.dialog.edit"),
-      icon: () => (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="size-3.5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-        </svg>
-      ),
-      content: () =>
-        props.editContent ??
-        (() => {
-          const schema = schemaMode() ? formSchema() : undefined;
-          if (!schema) {
-            return (
-              <div class="bg-muted/30 rounded-lg p-2 text-center md:p-6">
-                <p class="text-muted-foreground text-sm">{text("sdk.dialog.no-edit-options")}</p>
-              </div>
-            );
-          }
-          return (
-            <UISchemaForm
-              schema={schema}
-              // Tracked: SchemaForm is controlled, so a Select/Switch only
-              // repaints when its data prop is a live read. builtTabs does not
-              // depend on the draft, so this updates fields without a rebuild.
-              data={draftConfig()}
-              onChange={setDraftConfig}
-              errors={configErrors()}
-            />
-          );
-        })(),
-    });
-
-    tabs.push({
-      id: "controls",
-      label: text("sdk.dialog.controls"),
-      icon: () => (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="size-3.5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <line x1="4" y1="21" x2="4" y2="14" />
-          <line x1="4" y1="10" x2="4" y2="3" />
-          <line x1="12" y1="21" x2="12" y2="12" />
-          <line x1="12" y1="8" x2="12" y2="3" />
-          <line x1="20" y1="21" x2="20" y2="16" />
-          <line x1="20" y1="12" x2="20" y2="3" />
-          <line x1="1" y1="14" x2="7" y2="14" />
-          <line x1="9" y1="8" x2="15" y2="8" />
-          <line x1="17" y1="16" x2="23" y2="16" />
-        </svg>
-      ),
-      content: () =>
-        props.controlsContent ?? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle>{text("sdk.dialog.no-controls")}</EmptyTitle>
-              <EmptyDescription>{text("sdk.dialog.shown-as-is")}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        ),
-    });
-
-    tabs.push({
-      id: "debug",
-      label: text("sdk.dialog.debug"),
-      icon: () => (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="size-3.5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="m8 2 1.88 1.88" />
-          <path d="M14.12 3.88 16 2" />
-          <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
-          <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
-          <path d="M12 20v-9" />
-          <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
-          <path d="M6 13H2" />
-          <path d="M3 21c0-2.1 1.7-3.9 3.8-4" />
-          <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" />
-          <path d="M22 13h-4" />
-          <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
-        </svg>
-      ),
-      content: () => props.debugContent ?? <WidgetDebugTab data={props.debugData} />,
-    });
-
-    return tabs;
-  };
-
-  const ctx = useContext(WidgetCtx);
   const registry = widgetRegistry(ctx);
-  createEffect(
-    () => props.sheet !== undefined,
-    (hasSheet) => {
-      registry?.setHasSheet(hasSheet);
-    },
-  );
   const [exited, setExited] = createSignal(untrack(() => !props.open));
   createEffect(
     () => props.open,
@@ -346,10 +216,9 @@ export function WidgetDialog(props: WidgetDialogProps) {
       return () => clearTimeout(timer);
     },
   );
-  const sheetMounted = () => props.open || !exited();
+  const mounted = () => props.open || !exited();
   onCleanup(() => {
-    registry?.setHasSheet(false);
-    if (ctx) warmSheets.drop(ctx);
+    if (hostKey) warmSheets.drop(hostKey);
   });
   // The sheet wears the tile: its head icon and colour unless the widget passes its own.
   const look = () => ({
@@ -367,77 +236,62 @@ export function WidgetDialog(props: WidgetDialogProps) {
     </Show>
   );
   const developer = () => ctx?.developer?.() ?? false;
-  const sheetMode = () => tabValue() === "controls" && props.sheet !== undefined;
+  const tabValue = (): "controls" | "edit" | "debug" => {
+    if (props.activeTab === "controls" && props.sheet !== undefined) return "controls";
+    return props.activeTab === "debug" && developer() ? "debug" : "edit";
+  };
+  const sheetMode = () => tabValue() === "controls";
+  const sheetSize = () => props.sheetSize ?? "sm";
   const narrow = createNarrow();
   const anchor = () => ctx?.anchor?.();
-  const sheetBeside = () => sheetMode() && !narrow() && anchor() !== undefined;
+  const sheetBeside = () =>
+    sheetMode() && sheetSize() === "sm" && !narrow() && anchor() !== undefined;
 
   const debugCopy = useCopyText();
 
   const handleCopyDebug = () => {
-    if (props.debugData === undefined) return;
+    if (props.debug === undefined) return;
     const text =
-      typeof props.debugData === "string"
-        ? props.debugData
-        : JSON.stringify(props.debugData, null, 2);
+      typeof props.debug === "string" ? props.debug : JSON.stringify(props.debug, null, 2);
     void debugCopy.copy(text);
   };
 
-  // A host passes its parts once; they are fixed for the dialog's life.
-  const RD = untrack(() => props.ResponsiveDialog);
-  const RDContent = untrack(() => props.ResponsiveDialogContent);
-  const RDBody = untrack(() => props.ResponsiveDialogBody ?? ResponsiveDialogBody);
-  const RDFooter = untrack(() => props.ResponsiveDialogFooter ?? ResponsiveDialogFooter);
-  const TabsRoot = untrack(() => props.Tabs ?? Tabs);
-  const TabsListPart = untrack(() => props.TabsList ?? TabsList);
-  const TabsTriggerPart = untrack(() => props.TabsTrigger ?? TabsTrigger);
-  const TabsContentPart = untrack(() => props.TabsContent ?? TabsContent);
-  const Btn = untrack(() => props.Button);
-
-  const builtTabs = createMemo(() => {
-    void [props.open, formSchema(), props.config, props.tabs, text("sdk.dialog.edit")];
-    return untrack(resolvedTabs);
-  });
-
-  const effectiveOnOpenChange = (open: boolean) =>
-    schemaMode() ? handleSchemaClose(open) : props.onOpenChange(open);
-  const effectiveHasChanges = () => (schemaMode() ? schemaDirty() : props.hasUnsavedChanges);
-  const effectiveOnSave = () => (schemaMode() ? handleSchemaSave : props.onSave);
-
-  // Custom `tabs` ids need not include the "controls" default useWidgetDialog
-  // starts on; the tab row falls back to the first tab, so the footer must too.
-  const visibleTabs = () => builtTabs().filter((tab) => tab.id !== "debug" || developer());
-  // With a sheet, "controls" is the sheet itself, which has no tab row to come back by.
-  const rowTabs = () =>
-    visibleTabs().filter((tab) => tab.id !== "controls" || props.sheet === undefined);
-  const tabValue = () => {
-    const tabs = visibleTabs();
-    // Nothing extra to show: a configure button or a held empty tile lands on the settings.
-    const bare =
-      activeTab() === "controls" &&
-      props.sheet === undefined &&
-      !("controlsContent" in props) &&
-      !props.tabs;
-    const active = bare ? "edit" : activeTab();
-    return tabs.some((tab) => tab.id === active) ? active : (tabs[0]?.id ?? active);
+  const settingsView = () => {
+    const schema = formSchema();
+    if (!schema) {
+      return (
+        <div class="bg-muted/30 rounded-lg p-2 text-center md:p-6">
+          <p class="text-muted-foreground text-sm">{text("sdk.dialog.no-edit-options")}</p>
+        </div>
+      );
+    }
+    return (
+      <UISchemaForm
+        schema={schema}
+        // Tracked: SchemaForm is controlled, so a Select/Switch only repaints when its data prop is a live read.
+        data={draftConfig()}
+        onChange={setDraftConfig}
+        errors={configErrors()}
+      />
+    );
   };
 
   const showFooter = () =>
-    (tabValue() === "edit" && (effectiveOnSave() || props.onDelete)) ||
-    (tabValue() === "debug" && props.debugData !== undefined);
+    (tabValue() === "edit" && schemaMode()) ||
+    (tabValue() === "debug" && props.debug !== undefined);
 
   return (
-    <RD
+    <ResponsiveDialog
       open={props.open}
-      onOpenChange={(open: boolean) => effectiveOnOpenChange(open)}
-      keep={sheetMode() && !!ctx && warmSheets.has(ctx)}
+      onOpenChange={handleOpenChange}
+      keep={sheetMode() && !!hostKey && warmSheets.has(hostKey)}
     >
       <Show
         when={!sheetMode()}
         fallback={
-          <RDContent
-            size="sm"
-            aria-label={props.title}
+          <ResponsiveDialogContent
+            size={sheetSize()}
+            aria-label={title()}
             anchor={sheetBeside() ? anchor() : undefined}
             class="glasshome-sheet-surface"
             style={
@@ -456,79 +310,73 @@ export function WidgetDialog(props: WidgetDialogProps) {
                 </div>
               )}
             </Show>
-            <ResponsiveDialogHead title={props.title} avatar={widgetIcon()} />
-            <RDBody>
+            <ResponsiveDialogHead title={title()} avatar={widgetIcon()} />
+            <ResponsiveDialogBody>
               <div class="glasshome-sheet">
-                <Show when={sheetMounted()}>{props.sheet?.()}</Show>
+                <Show when={mounted()}>
+                  <Show when={props.sheet}>
+                    {(sheet) => (
+                      <SheetBody sheet={sheet()} ids={entityKey ? scopeIds : undefined} />
+                    )}
+                  </Show>
+                </Show>
               </div>
-            </RDBody>
-          </RDContent>
+            </ResponsiveDialogBody>
+          </ResponsiveDialogContent>
         }
       >
-        <RDContent size={panelSize()} class={props.class}>
-          <TabsRoot value={tabValue()} onChange={setActiveTab} layout="split">
+        <ResponsiveDialogContent size="lg">
+          <Tabs value={tabValue()} onChange={props.onActiveTabChange} layout="split">
             {/* A phone leaves no room for the tab row beside the title, so the
               header wraps rather than truncating it away. */}
             <ResponsiveDialogHead
-              title={props.title}
-              line={props.description}
+              title={title()}
               avatar={widgetIcon()}
               wrap
               action={
-                <>
-                  {/* Homeowners see one view per door (a held tile's controls, edit mode's
-                    settings); the tab row is Developer Mode's way between them. */}
-                  <Show when={developer() || props.tabs !== undefined}>
-                    <TabsListPart class="w-auto">
-                      <For each={rowTabs()}>
-                        {(tab) => (
-                          <TabsTriggerPart value={tab.id}>
-                            <span class="inline-flex size-3.5 shrink-0 items-center">
-                              {tab.icon()}
-                            </span>
-                            {tab.label}
-                          </TabsTriggerPart>
-                        )}
-                      </For>
-                    </TabsListPart>
-                  </Show>
-                  {props.headerActions}
-                </>
+                <Show when={developer()}>
+                  <TabsList class="w-auto">
+                    <TabsTrigger value="edit">
+                      <span class="inline-flex size-3.5 shrink-0 items-center">{EDIT_ICON}</span>
+                      {text("sdk.dialog.edit")}
+                    </TabsTrigger>
+                    <TabsTrigger value="debug">
+                      <span class="inline-flex size-3.5 shrink-0 items-center">{DEBUG_ICON}</span>
+                      {text("sdk.dialog.debug")}
+                    </TabsTrigger>
+                  </TabsList>
+                </Show>
               }
             />
 
-            <RDBody>
-              <For each={visibleTabs()}>
-                {(tab) => <TabsContentPart value={tab.id}>{tab.content()}</TabsContentPart>}
-              </For>
-            </RDBody>
+            <ResponsiveDialogBody>
+              <Show when={mounted()}>
+                <TabsContent value="edit">{settingsView()}</TabsContent>
+                <Show when={developer()}>
+                  <TabsContent value="debug">
+                    <WidgetDebugTab data={props.debug} />
+                  </TabsContent>
+                </Show>
+              </Show>
+            </ResponsiveDialogBody>
 
             <Show when={showFooter()}>
-              <RDFooter>
-                <Show when={tabValue() === "edit" && props.onDelete}>
-                  <Btn size="sm" variant="destructive" onClick={() => props.onDelete?.()}>
-                    {text("sdk.dialog.delete")}
-                  </Btn>
-                </Show>
-                <Show when={tabValue() === "edit" && effectiveOnSave()}>
-                  <Btn
-                    size="sm"
-                    disabled={!effectiveHasChanges()}
-                    onClick={() => effectiveOnSave()?.()}
-                  >
+              <ResponsiveDialogFooter>
+                <Show when={tabValue() === "edit"}>
+                  <Button size="sm" disabled={!schemaDirty()} onClick={handleSave}>
                     {text("sdk.dialog.save")}
-                  </Btn>
+                  </Button>
                 </Show>
-                <Show when={tabValue() === "debug" && props.debugData !== undefined}>
-                  <Btn size="sm" variant="outline" onClick={handleCopyDebug}>
+                <Show when={tabValue() === "debug"}>
+                  <Button size="sm" variant="outline" onClick={handleCopyDebug}>
                     {text(COPY_LABEL[debugCopy.state()])}
-                  </Btn>
+                  </Button>
                 </Show>
-              </RDFooter>
+              </ResponsiveDialogFooter>
             </Show>
-          </TabsRoot>
-        </RDContent>
+          </Tabs>
+        </ResponsiveDialogContent>
       </Show>
-    </RD>
+    </ResponsiveDialog>
   );
 }

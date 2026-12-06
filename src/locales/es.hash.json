@@ -195,10 +195,6 @@
     "source": "69afaf497880bd4c",
     "value": "8b0062fa48c50d13"
   },
-  "sdk.dialog.controls": {
-    "source": "b2eabdaf246bd91f",
-    "value": "80b26f920e37575b"
-  },
   "sdk.dialog.copied": {
     "source": "b9ac58251a0105cf",
     "value": "d8dd878fb14359e9"
@@ -215,17 +211,9 @@
     "source": "b4319a6ce990005f",
     "value": "aa65b01053c1dc3d"
   },
-  "sdk.dialog.delete": {
-    "source": "9b3d949c5147d3c3",
-    "value": "c9894cf002f90bd0"
-  },
   "sdk.dialog.edit": {
     "source": "aadce3374a597204",
     "value": "2eba946b2e1ee4b6"
-  },
-  "sdk.dialog.no-controls": {
-    "source": "d01981c78d6d81cf",
-    "value": "88d92d54adc0f662"
   },
   "sdk.dialog.no-edit-options": {
     "source": "112c2dbafa2fa4b1",
@@ -234,10 +222,6 @@
   "sdk.dialog.save": {
     "source": "8d7687b779a29a17",
     "value": "13e51a210f45ed1b"
-  },
-  "sdk.dialog.shown-as-is": {
-    "source": "a847fafb9959464b",
-    "value": "66ad82cfe151a182"
   },
   "sdk.panel.never-pressed": {
     "source": "2c82d078c11c878b",

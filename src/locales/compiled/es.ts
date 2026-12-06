@@ -73,17 +73,13 @@ const catalog: CompiledCatalog = {
   "sdk.debug.none": ["Ninguno"],
   "sdk.debug.nothing-set": ["Nada definido"],
   "sdk.debug.updated": ["Actualizado"],
-  "sdk.dialog.controls": ["Controles"],
   "sdk.dialog.copied": ["Copiado"],
   "sdk.dialog.copy-all": ["Copiar todo"],
   "sdk.dialog.copy-failed": ["Error al copiar"],
   "sdk.dialog.debug": ["Depuración"],
-  "sdk.dialog.delete": ["Eliminar"],
   "sdk.dialog.edit": ["Editar"],
-  "sdk.dialog.no-controls": ["Sin controles"],
   "sdk.dialog.no-edit-options": ["No hay opciones de edición disponibles"],
   "sdk.dialog.save": ["Guardar"],
-  "sdk.dialog.shown-as-is": ["Este widget se muestra tal cual."],
   "sdk.panel.never-pressed": ["Nunca pulsado"],
   "sdk.panel.percent": [
     {

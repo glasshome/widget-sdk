@@ -3,37 +3,12 @@
  * work on the plain-http origins most dashboards are reached on.
  */
 
-import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
-import {
-  Button,
-  ResponsiveDialog,
-  ResponsiveDialogBody,
-  ResponsiveDialogContent,
-  ResponsiveDialogFooter,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@glasshome/ui/solid";
 import { render, screen, waitFor } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { buildDebugData, WidgetDebugTab } from "../../src/framework/dialogs/debug-view";
-import { WidgetDialog } from "../../src/framework/dialogs/WidgetDialog";
-import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import type { EntityView } from "../../src/framework/types";
-
-const parts = {
-  ResponsiveDialog,
-  ResponsiveDialogContent,
-  ResponsiveDialogBody,
-  ResponsiveDialogFooter,
-  Button,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-};
+import { mountDefined } from "./harness/defined";
 
 const entity: EntityView = {
   id: "light.desk",
@@ -98,26 +73,14 @@ describe("WidgetDebugTab", () => {
   });
 });
 
-const developerCtx = {
-  ...STANDALONE_HOST,
-  updateConfig: () => {},
-  developer: () => true,
-};
+function mountDebug() {
+  const view = mountDefined({ host: { developer: () => true }, shell: { debug: data() } });
+  view.open("debug");
+}
 
 describe("the dialog's copy action", () => {
   it("reports the copy it made", async () => {
-    render(() => (
-      <WidgetCtx value={developerCtx}>
-        <WidgetDialog
-          {...parts}
-          open
-          onOpenChange={() => {}}
-          title="Lamp"
-          activeTab="debug"
-          debugData={data()}
-        />
-      </WidgetCtx>
-    ));
+    mountDebug();
 
     await userEvent.click(screen.getByRole("button", { name: "Copy all" }));
 
@@ -132,18 +95,7 @@ describe("the dialog's copy action", () => {
       },
     });
     document.execCommand = vi.fn(() => false);
-    render(() => (
-      <WidgetCtx value={developerCtx}>
-        <WidgetDialog
-          {...parts}
-          open
-          onOpenChange={() => {}}
-          title="Lamp"
-          activeTab="debug"
-          debugData={data()}
-        />
-      </WidgetCtx>
-    ));
+    mountDebug();
 
     await userEvent.click(screen.getByRole("button", { name: "Copy all" }));
 

@@ -10,7 +10,7 @@ import { createHold } from "@glasshome/ui/solid";
 import { createMemo, createRenderEffect, createSignal, onCleanup, useContext } from "solid-js";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { dialogOpeners } from "../hooks/use-widget-dialog";
-import { widgetRegistry } from "../hooks/widget-registry";
+import { hostContextOf } from "../hooks/widget-registry";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
 import type { GestureConfig } from "../types";
 
@@ -21,6 +21,19 @@ import { haptics } from "./haptics";
 /** A press that starts on a control inside a widget belongs to that control. */
 export const INTERACTIVE =
   'button, a, input, select, textarea, [role="slider"], [role="radio"], [role="switch"]';
+
+/** A press that starts in a field that takes typing is the field's alone, a hold included. */
+const TEXT_ENTRY =
+  'textarea, select, input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"])';
+
+/** The first element a press passes, from its target up to the one handling it, that matches `selector`; open shadow roots included. */
+export function ownerOfPress(e: Event, selector: string): Element | null {
+  for (const node of e.composedPath()) {
+    if (node === e.currentTarget) return null;
+    if (node instanceof Element && node.matches(selector)) return node;
+  }
+  return null;
+}
 
 export interface GestureHandlers {
   onPointerDown: (e: PointerEvent) => void;
@@ -119,19 +132,12 @@ export function useGestureBag(
   wired: () => BagConfig,
   orientation?: () => GestureOrientation,
 ): GestureHandlers {
-  // Every widget answers a hold: its own, else its sheet, else "nothing more here".
+  // Every widget answers a hold: its own, else its sheet, else its settings.
   const ctx = useContext(WidgetCtx);
-  const registry = widgetRegistry(ctx);
   const config = (): BagConfig => {
     const c = wired();
     if (c.hold || !ctx) return c;
-    return {
-      ...c,
-      hold: {
-        action: () =>
-          registry?.hasSheet() ? dialogOpeners.get(ctx)?.() : registry?.setNothingMore(true),
-      },
-    };
+    return { ...c, hold: { action: () => dialogOpeners.get(hostContextOf(ctx))?.() } };
   };
   const TAP_THRESHOLD = 10; // px — movement above this means not-a-tap
 
@@ -246,12 +252,10 @@ export function useGestureBag(
 
   const onPointerDown = (e: PointerEvent) => {
     if (e.pointerType === "touch" && !e.isPrimary) return;
+    if (ownerOfPress(e, TEXT_ENTRY)) return;
+
     const cfg = config();
-    const own =
-      e.target instanceof Element
-        ? e.target.closest(`${INTERACTIVE}, .glasshome-widget-controls`)
-        : null;
-    const holdOnly = own !== null && own !== e.currentTarget;
+    const holdOnly = ownerOfPress(e, `${INTERACTIVE}, .glasshome-widget-controls`) !== null;
     if (holdOnly ? !cfg.hold : !cfg.tap && !cfg.hold && !cfg.slide) return;
 
     state.isDown = true;
@@ -464,7 +468,7 @@ export function useGestureBag(
     touchAction,
     hold,
     sliding,
-    holds: () => !!wired().hold || !!registry?.hasSheet(),
+    holds: () => !!wired().hold || !!ctx,
   };
 }
 

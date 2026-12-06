@@ -13,8 +13,10 @@ const wrapped = new WeakSet<object>();
 function wrapComponent<C>(definition: WidgetDefinition<C>, settings: SettingsShape): void {
   const presets = imagePresetsOf(settings);
   const messages = definition.messages !== undefined ? readBundled(definition.messages) : undefined;
-  const info: DefinitionInfo = {
+  const base = {
+    name: definition.manifest.name ?? "",
     settings,
+    configVersion: definition.configVersion,
     validate: definition.validate as DefinitionInfo["validate"],
   };
   let component = definition.component;
@@ -41,7 +43,7 @@ function wrapComponent<C>(definition: WidgetDefinition<C>, settings: SettingsSha
   const inner = component;
   component = (props) =>
     createComponent(DefinitionContext, {
-      value: info,
+      value: { ...base, config: () => props.config as Record<string, unknown> },
       get children() {
         return createComponent(inner, props);
       },

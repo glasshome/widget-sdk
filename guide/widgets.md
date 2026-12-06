@@ -47,11 +47,11 @@ Parts inside `Widget.Content`; they lay out and resize themselves. Never measure
 
 ## Sheet
 
-Render `<WidgetDialog>` next to `<Widget>`, spreading the dialog parts (`ResponsiveDialog*`, `Button`, `Tabs*`, see the scaffold) and `useWidgetDialog().dialogProps`. Hold opens it once `sheet` is passed. Only what the tile lacks (group members, colours, modes, forecast), so pass `sheet` only then: `{...(extras() ? { sheet: () => <MySheet /> } : {})}`. Build from `PanelSection`, `PanelRows`, `PanelRow`, `PanelEntityRow`, `PanelFacts`, `ToggleGroup`, `SwatchPicker`, `TemperatureBar`, `ColorDisc`. Never repeat the tile's value, name or art. Widget CSS does not reach it. Its content mounts only while open.
+Pass `sheet` to `<Widget>`: `<Widget sheet={() => <MySheet />}>`. A hold opens it, wide as `sheetSize` says (`"sm"` by default, `"md"`, `"full"`). Without a `sheet` a hold opens the widget's settings, which the SDK draws from `settings`; check issues show there with the field's own text. Only what the tile lacks (group members, colours, modes, forecast), so pass `sheet` only then: `sheet={extras() ? () => <MySheet /> : undefined}`. A Developer Mode home also sees `debug`, the extras you pass. Build from `PanelSection`, `PanelRows`, `PanelRow`, `PanelEntityRow`, `PanelFacts`, `ToggleGroup`, `SwatchPicker`, `TemperatureBar`, `ColorDisc`. Never repeat the tile's value, name or art. Widget CSS does not reach it. Its content mounts only while open.
 
 ## Primitives
 
-`Badge`, `Button`, `ButtonGroup`, `CountPill`, `Icon`, `Input`, `Label`, `Progress`, `Select`, `Slider`, `Switch`, `Tabs`, `Toggle`, `ToggleGroup`, `Carousel`, `ColorDisc`, `ResponsiveDialog` + parts. `Icon`, never `iconify-icon`. Never restyle with own classes.
+`Badge`, `Button`, `ButtonGroup`, `CountPill`, `Icon`, `Input`, `Label`, `Progress`, `Select`, `Slider`, `Switch`, `Tabs`, `Toggle`, `ToggleGroup`, `Carousel`, `ColorDisc`. `Icon`, never `iconify-icon`. Never restyle with own classes.
 
 Pictures: `imageSrc(value)` turns a `field.image` value into a URL. It reads the presets declared in `defineWidget`, so call it while rendering inside the widget's tree (a memo, effect or child component, sheet bodies included).
 
@@ -68,7 +68,7 @@ Pictures: `imageSrc(value)` turns a `field.image` value into a URL. It reads the
 - Lead with the answer (value + unit, or a verdict) and one small line. Never show a value twice. States per device class (Open/Closed, Detected/Clear).
 - Continuous values keep the full-tile slider; buttons beside it. A stepper never stands alone.
 - A `slide` answers the scroll wheel with no code: a notch moves it a twentieth of its range. Set `scrollWheelStep` (slide units) when the value has a natural step, like a setpoint or a fan speed; `0` where a stray turn could do harm (doors, gates, shutters).
-- Dialog content scrolls in `ResponsiveDialogBody`; no own `overflow`/`max-height` in a dialog.
+- The sheet scrolls for you; no own `overflow`/`max-height` in it.
 - Groups: one tap brings all members to one state; locks never unlock in one tap; doors, gates, garage doors never join bulk actions.
 - Readings update text in place; never rebuild DOM. `<For keyed={false}>` for lists of readings. Over 20 s of changing demo data a widget adds and removes no DOM nodes.
 - Everything sits on an edge; text left, values/actions right. One accent per view. No card in a card.
