@@ -437,7 +437,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
         fallback={
           <RDContent
             size="sm"
-            ariaLabel={props.title}
+            aria-label={props.title}
             anchor={sheetBeside() ? anchor() : undefined}
             class="glasshome-sheet-surface"
             style={
