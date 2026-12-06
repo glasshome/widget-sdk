@@ -9,6 +9,13 @@ const configShape = () => ({
 });
 
 describe("toFormSchema", () => {
+  test("a choice lists its options in the order declared, integer-like values included", () => {
+    const schema = toFormSchema({
+      format: field.choice(["auto", "24", "12"], { title: "Format", default: "auto" }),
+    }) as { properties: { format: { enum: string[] } } };
+    expect(schema.properties.format.enum).toEqual(["auto", "24", "12"]);
+  });
+
   test("returns the identical object for the same settings shape", () => {
     const shape = configShape();
     expect(toFormSchema(shape)).toBe(toFormSchema(shape));

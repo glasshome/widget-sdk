@@ -69,3 +69,11 @@ export function mountDefined(options: {
   ));
   return { ...probe, definition, unmount: view.unmount };
 }
+
+/** The problem text drawn under the field the label names, or null when that field shows none. */
+export function fieldErrorUnder(label: string): string | null {
+  const field = [...document.querySelectorAll('[data-slot="field"]')].find((el) =>
+    el.querySelector("label")?.textContent?.includes(label),
+  );
+  return field?.querySelector('[data-slot="field-error"]')?.textContent ?? null;
+}

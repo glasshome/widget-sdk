@@ -24,7 +24,7 @@ export const INTERACTIVE =
 
 /** A press that starts in a field that takes typing is the field's alone, a hold included. */
 const TEXT_ENTRY =
-  'textarea, select, input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"])';
+  'textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"])';
 
 /** The first element a press passes, from its target up to the one handling it, that matches `selector`; open shadow roots included. */
 export function ownerOfPress(e: Event, selector: string): Element | null {

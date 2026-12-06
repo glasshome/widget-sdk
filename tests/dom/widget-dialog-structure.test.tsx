@@ -47,7 +47,7 @@ describe("the dialog shell", () => {
     mount();
 
     const triggers = [...document.querySelectorAll('[data-slot="tabs-trigger"]')];
-    expect(triggers.map((t) => t.textContent)).toEqual(["Edit", "Debug"]);
+    expect(triggers.map((t) => t.textContent)).toEqual(["Settings", "Debug"]);
   });
 
   it("puts the tab row in the header action, beside the title", () => {
@@ -72,6 +72,15 @@ describe("the dialog shell", () => {
     mount({ head: false });
 
     expect(await screen.findByRole("dialog", { name: "Lamp" })).toBeTruthy();
+  });
+
+  it("takes the sheet's name from the tile when the widget draws no head", async () => {
+    mount(
+      { head: false, shell: { tile: { name: "Porch camera" }, sheet: () => <p>extras</p> } },
+      { tab: "controls" },
+    );
+
+    expect(await screen.findByRole("dialog", { name: "Porch camera" })).toBeTruthy();
   });
 
   it("scrolls in the Body and nowhere else inside the panel", () => {
@@ -210,7 +219,7 @@ describe("the dialog's tab names", () => {
   it("turn French when the SDK's catalog arrives after the dialog opened", async () => {
     const [i18n, setI18n] = createSignal<WidgetI18n | undefined>(undefined);
     mount({ host: { developer: () => true, i18n } });
-    expect(screen.getByRole("tab", { name: "Edit" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Settings" })).toBeTruthy();
 
     setI18n({
       language: "fr",
@@ -222,6 +231,6 @@ describe("the dialog's tab names", () => {
     });
     flush();
 
-    expect(screen.getByRole("tab", { name: "Modifier" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Réglages" })).toBeTruthy();
   });
 });

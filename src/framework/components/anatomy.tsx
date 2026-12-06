@@ -59,7 +59,9 @@ export function WidgetHead(props: {
       registry?.setName(name);
     },
   );
-  onCleanup(() => registry?.setName(undefined));
+  onCleanup(() => {
+    if (registry?.name() === props.name) registry?.setName(undefined);
+  });
   // Resolved once: reading a JSX prop twice (Show + body) rebuilds its DOM on every change.
   const eyebrow = children(() => props.eyebrow);
   const aside = children(() => props.aside);

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { field } from "../../src/framework/config";
 import { i18nOf } from "../../src/testing/tools";
-import { mountDefined } from "./harness/defined";
+import { fieldErrorUnder, mountDefined } from "./harness/defined";
 
 const english = compileCatalogSource("{}", "en.json");
 
@@ -77,6 +77,6 @@ describe("a check issue in the settings tab", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     expect(view.updateConfig).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toContain("La limite demande un nom.");
+    expect(fieldErrorUnder("Limit")).toBe("La limite demande un nom.");
   });
 });

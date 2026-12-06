@@ -38,7 +38,7 @@ import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
 import type { EntityView } from "../types";
 import { WidgetDebugTab } from "./debug-view";
-import { issueLines } from "./validate-config";
+import { groupIssues } from "./validate-config";
 import { createNarrow } from "./narrow";
 import { warmSheets } from "./warm-dialogs";
 
@@ -71,6 +71,8 @@ export interface SheetTile {
   tone?: string;
   /** URL of the tile's picture. */
   backdrop?: string;
+  /** The name a widget with no head gives its sheet. */
+  name?: string;
 }
 
 export type SheetScope = Accessor<readonly EntityView[]>;
@@ -100,7 +102,7 @@ const COPY_LABEL: Record<CopyState, SdkKey> = {
   failed: "sdk.dialog.copy-failed",
 };
 
-const EDIT_ICON = (
+const editIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     class="size-3.5"
@@ -114,7 +116,7 @@ const EDIT_ICON = (
   </svg>
 );
 
-const DEBUG_ICON = (
+const debugIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     class="size-3.5"
@@ -154,7 +156,8 @@ export function WidgetDialog(props: WidgetDialogProps) {
   const lookup = (key: string): string | undefined => catalogLookup(ctx?.i18n?.())?.(key);
   const definition = useContext(DefinitionContext);
   const shape = () => definition?.settings;
-  const title = () => props.title || lookup("manifest.name") || definition?.name || "";
+  const title = () =>
+    props.title || props.tile?.name || lookup("manifest.name") || definition?.name || "";
 
   // A widget with no settings has an empty shape, which is still truthy.
   const schemaMode = () => Object.keys(shape() ?? {}).length > 0;
@@ -169,6 +172,11 @@ export function WidgetDialog(props: WidgetDialogProps) {
       .schema as SchemaFormSchema;
   });
   const [configErrors, setConfigErrors] = createSignal<string[]>([]);
+  const [fieldErrors, setFieldErrors] = createSignal<Record<string, string>>({});
+  const clearErrors = () => {
+    setConfigErrors([]);
+    setFieldErrors({});
+  };
 
   const schemaDirty = () =>
     schemaMode() && JSON.stringify(draftConfig()) !== JSON.stringify(definition?.config());
@@ -177,7 +185,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
     const config = definition?.config();
     if (!open && schemaMode() && config) {
       setDraftConfig({ ...config });
-      setConfigErrors([]);
+      clearErrors();
     }
     props.onOpenChange(open);
   };
@@ -185,12 +193,21 @@ export function WidgetDialog(props: WidgetDialogProps) {
   // An invalid draft never reaches updateConfig: the host falls back to the defaults on a refused config.
   const handleSave = () => {
     if (!definition) return;
-    const result = definition.validate(draftConfig(), lookup);
-    if (!result.ok) {
-      setConfigErrors(issueLines(result.issues));
+    let result: ReturnType<typeof definition.validate>;
+    try {
+      result = definition.validate(draftConfig(), lookup);
+    } catch {
+      setFieldErrors({});
+      setConfigErrors([text("sdk.dialog.check-failed")]);
       return;
     }
-    setConfigErrors([]);
+    if (!result.ok) {
+      const { fields, root } = groupIssues(result.issues);
+      setFieldErrors(fields);
+      setConfigErrors(root);
+      return;
+    }
+    clearErrors();
     const stored = definition.config().configVersion;
     ctx?.updateConfig({
       ...(result.config as Record<string, unknown>),
@@ -272,6 +289,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
         data={draftConfig()}
         onChange={setDraftConfig}
         errors={configErrors()}
+        fieldErrors={fieldErrors()}
       />
     );
   };
@@ -337,11 +355,11 @@ export function WidgetDialog(props: WidgetDialogProps) {
                 <Show when={developer()}>
                   <TabsList class="w-auto">
                     <TabsTrigger value="edit">
-                      <span class="inline-flex size-3.5 shrink-0 items-center">{EDIT_ICON}</span>
+                      <span class="inline-flex size-3.5 shrink-0 items-center">{editIcon()}</span>
                       {text("sdk.dialog.edit")}
                     </TabsTrigger>
                     <TabsTrigger value="debug">
-                      <span class="inline-flex size-3.5 shrink-0 items-center">{DEBUG_ICON}</span>
+                      <span class="inline-flex size-3.5 shrink-0 items-center">{debugIcon()}</span>
                       {text("sdk.dialog.debug")}
                     </TabsTrigger>
                   </TabsList>

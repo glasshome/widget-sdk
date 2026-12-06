@@ -9,7 +9,7 @@ import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { field } from "../../src/framework/config";
-import { mountDefined } from "./harness/defined";
+import { fieldErrorUnder, mountDefined } from "./harness/defined";
 
 const settings = {
   title: field.text({ title: "title", default: "Lamp" }),
@@ -65,14 +65,16 @@ describe("the settings view's draft lifecycle", () => {
     await userEvent.click(save());
 
     expect(view.updateConfig).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toContain("size");
+    expect(fieldErrorUnder("size")).toBeTruthy();
+    expect(fieldErrorUnder("title")).toBeNull();
+    expect(document.querySelector('[data-slot="alert"]')).toBeNull();
   });
 
   it("drops the draft and stale errors when the dialog is dismissed", async () => {
     const view = mount();
     await userEvent.fill(size(), "1");
     await userEvent.click(save());
-    expect(screen.queryByRole("alert")).not.toBeNull();
+    expect(fieldErrorUnder("size")).not.toBeNull();
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -80,7 +82,7 @@ describe("the settings view's draft lifecycle", () => {
 
     expect(view.updateConfig).not.toHaveBeenCalled();
     expect(size().value).toBe("5");
-    expect(screen.queryByRole("alert")).toBeNull();
+    expect(fieldErrorUnder("size")).toBeNull();
   });
 
   // The host owns the stored config: a revert, an upgrade migration or another
@@ -129,7 +131,7 @@ describe("a check issue", () => {
     }),
   };
 
-  it("shows in the settings view with the field's own text and blocks the save", async () => {
+  it("shows under its own field with the field's own text, no key in front, and blocks the save", async () => {
     const view = mountDefined({
       settings: checked,
       check: (config) =>
@@ -144,6 +146,28 @@ describe("a check issue", () => {
     await userEvent.click(save());
 
     expect(view.updateConfig).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toContain("Limit needs a name.");
+    expect(fieldErrorUnder("Limit")).toBe("Limit needs a name.");
+    expect(fieldErrorUnder("Name")).toBeNull();
+  });
+});
+
+describe("a check that throws", () => {
+  it("blocks the save and says the settings could not be checked", async () => {
+    const view = mountDefined({
+      settings,
+      config: () => ({ title: "Lamp", size: 5 }),
+      check: () => {
+        throw new Error("boom");
+      },
+    });
+    view.open("edit");
+
+    await userEvent.fill(title(), "Desk lamp");
+    await userEvent.click(save());
+
+    expect(view.updateConfig).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-slot="alert"]')?.textContent).toContain(
+      "These settings could not be checked.",
+    );
   });
 });

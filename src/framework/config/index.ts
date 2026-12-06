@@ -106,6 +106,7 @@ function choice<const T extends string>(values: readonly T[], o: ChoiceOpts<T>):
   return markField(
     withDefault.meta(
       meta({
+        enum: [...values],
         title: o.title,
         description: o.description,
         labels: o.labels,

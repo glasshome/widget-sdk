@@ -196,6 +196,10 @@
     "source": "69afaf497880bd4c",
     "value": "1b4933191f5e2f5c"
   },
+  "sdk.dialog.check-failed": {
+    "source": "fd2c054292fa3331",
+    "value": "4374f53d9b321ded"
+  },
   "sdk.dialog.copied": {
     "source": "b9ac58251a0105cf",
     "value": "c2756e0294f8cf4c"
@@ -213,8 +217,8 @@
     "value": "1a03bd2fd107c453"
   },
   "sdk.dialog.edit": {
-    "source": "aadce3374a597204",
-    "value": "84e45ee7341134db"
+    "source": "859ce9efa1bfe2c8",
+    "value": "f5750a5d7231e1f7"
   },
   "sdk.dialog.no-edit-options": {
     "source": "112c2dbafa2fa4b1",
