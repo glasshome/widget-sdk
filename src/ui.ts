@@ -20,7 +20,6 @@ export {
   Button,
   ButtonGroup,
   Carousel,
-  type CarouselApi,
   CarouselContent,
   CarouselDots,
   CarouselItem,
