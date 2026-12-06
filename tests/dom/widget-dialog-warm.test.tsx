@@ -1,5 +1,5 @@
 import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
-import { render, screen, waitFor } from "@solidjs/testing-library";
+import { render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { useFakeTime } from "@glasshome/ui/testing";
@@ -158,12 +158,12 @@ describe("a warm sheet", () => {
     expect(layer).not.toBeNull();
     a.dialog.closeDialog();
     flush();
-    await waitFor(() => expect(layer?.hasAttribute("data-dormant")).toBe(true));
+    await expect.poll(() => layer?.hasAttribute("data-dormant")).toBe(true);
     expect(layer?.isConnected).toBe(true);
     a.dialog.openDialog();
     flush();
     expect(layerOf("a")).toBe(layer);
-    await waitFor(() => expect(layer?.hasAttribute("data-dormant")).toBe(false));
+    await expect.poll(() => layer?.hasAttribute("data-dormant")).toBe(false);
   });
 
   it("a fourth widget's open evicts the least recent, and that layer unmounts", async () => {
@@ -175,12 +175,12 @@ describe("a warm sheet", () => {
       kept[index] = layerOf(["a", "b", "c"][index] ?? "");
       widget.dialog.closeDialog();
       flush();
-      await waitFor(() => expect(kept[index]?.hasAttribute("data-dormant")).toBe(true));
+      await expect.poll(() => kept[index]?.hasAttribute("data-dormant")).toBe(true);
     }
     expect(kept.map((node) => node?.isConnected)).toEqual([true, true, true]);
     widgets[3]?.dialog.openDialog();
     flush();
-    await waitFor(() => expect(kept.map((node) => node?.isConnected)).toEqual([false, true, true]));
+    await expect.poll(() => kept.map((node) => node?.isConnected)).toEqual([false, true, true]);
   });
 
   it("edit-mode settings never keep", async () => {
@@ -191,7 +191,7 @@ describe("a warm sheet", () => {
     a.dialog.closeDialog();
     flush();
     expect(warmSheets.has(a.ctx)).toBe(true);
-    await waitFor(() => expect(screen.queryByText(NO_EDIT)).toBeNull());
+    await expect.poll(() => screen.queryByText(NO_EDIT)).toBeNull();
     expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull();
   });
 
@@ -202,7 +202,7 @@ describe("a warm sheet", () => {
     const layer = layerOf("a");
     a.dialog.closeDialog();
     flush();
-    await waitFor(() => expect(layer?.hasAttribute("data-dormant")).toBe(true));
+    await expect.poll(() => layer?.hasAttribute("data-dormant")).toBe(true);
     expect(layer?.isConnected).toBe(true);
     a.unmount();
     expect(layer?.isConnected).toBe(false);
