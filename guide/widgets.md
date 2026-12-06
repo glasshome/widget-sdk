@@ -53,6 +53,8 @@ Render `<WidgetDialog>` next to `<Widget>`, spreading the dialog parts (`Respons
 
 `Badge`, `Button`, `ButtonGroup`, `CountPill`, `Icon`, `Input`, `Label`, `Progress`, `Select`, `Slider`, `Switch`, `Tabs`, `Toggle`, `ToggleGroup`, `Carousel`, `ColorDisc`, `ResponsiveDialog` + parts. `Icon`, never `iconify-icon`. Never restyle with own classes.
 
+Pictures: `imageSrc(value)` turns a `field.image` value into a URL. It reads the presets the widget declares through `defineWidget`, so call it while rendering, inside the widget's own tree (a memo, effect or child component, sheet bodies included).
+
 ## Rules
 
 - No hand-rolling what the SDK has: sliders, steppers, dialogs, sheets, hold gestures, loading/error states.

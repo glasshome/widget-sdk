@@ -140,6 +140,9 @@ export interface WidgetDialogProps {
   TabsContent?: typeof TabsContent;
 }
 
+/** The longest exit a sheet's layer runs (ui's sheet motion), so the body stays until the panel is gone. */
+const SHEET_EXIT_MS = 500;
+
 const COPY_LABEL: Record<CopyState, SdkKey> = {
   idle: "sdk.dialog.copy-all",
   copied: "sdk.dialog.copied",
@@ -335,6 +338,19 @@ export function WidgetDialog(props: WidgetDialogProps) {
       registry?.setHasSheet(hasSheet);
     },
   );
+  const [exited, setExited] = createSignal(untrack(() => !props.open));
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (open) {
+        setExited(false);
+        return;
+      }
+      const timer = setTimeout(() => setExited(true), SHEET_EXIT_MS);
+      return () => clearTimeout(timer);
+    },
+  );
+  const sheetMounted = () => props.open || !exited();
   onCleanup(() => {
     registry?.setHasSheet(false);
     if (ctx) warmSheets.drop(ctx);
@@ -447,7 +463,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
             <ResponsiveDialogHead title={props.title} avatar={widgetIcon()} />
             <RDBody>
               <div class="glasshome-sheet">
-                <Show when={props.open}>{props.sheet?.()}</Show>
+                <Show when={sheetMounted()}>{props.sheet?.()}</Show>
               </div>
             </RDBody>
           </RDContent>

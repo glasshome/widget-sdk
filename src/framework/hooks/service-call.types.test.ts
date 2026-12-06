@@ -1,5 +1,8 @@
 import { expectTypeOf, test } from "bun:test";
-import { formatDate, formatNumber } from "../i18n/format";
+import type { Formatters } from "../i18n/format";
+
+declare const formatNumber: Formatters["formatNumber"];
+declare const formatDate: Formatters["formatDate"];
 import type { ServiceCallFn } from "./use-widget-context";
 
 type HostCall = (

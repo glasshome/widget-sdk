@@ -5,7 +5,8 @@ import { flush, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 // oxlint-disable-next-line solid/portal-in-layer -- stands in for the layer a host injects
 import { Portal } from "@solidjs/web";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { useFakeTime } from "@glasshome/ui/testing";
 import { WidgetDialog } from "../../src/framework/dialogs/WidgetDialog";
 import { warmSheets } from "../../src/framework/dialogs/warm-dialogs";
 import {
@@ -191,7 +192,7 @@ const sheetOf = (name: string) => document.querySelector<HTMLElement>(`[data-she
 const layerOf = (name: string) => sheetOf(name)?.closest("[data-layer]") ?? null;
 
 describe("a warm sheet", () => {
-  it("keeps its layer across a close while its content mounts only while open", () => {
+  it("keeps its layer across a close", () => {
     const a = mountSheet("a");
     a.dialog.openDialog();
     flush();
@@ -199,7 +200,6 @@ describe("a warm sheet", () => {
     expect(layer).not.toBeNull();
     a.dialog.closeDialog();
     flush();
-    expect(sheetOf("a")).toBeNull();
     expect(layer?.isConnected).toBe(true);
     expect(layer?.hasAttribute("data-dormant")).toBe(true);
     a.dialog.openDialog();
@@ -247,5 +247,23 @@ describe("a warm sheet", () => {
     a.unmount();
     expect(layer?.isConnected).toBe(false);
     expect(warmSheets.has(a.ctx)).toBe(false);
+  });
+
+  it("keeps its content through the exit and drops it once the panel is gone", async () => {
+    useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
+    const a = mountSheet("a");
+    a.dialog.openDialog();
+    flush();
+    expect(sheetOf("a")).not.toBeNull();
+    a.dialog.closeDialog();
+    flush();
+    await vi.advanceTimersByTimeAsync(499);
+    expect(sheetOf("a")).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    flush();
+    expect(sheetOf("a")).toBeNull();
+    a.dialog.openDialog();
+    flush();
+    expect(sheetOf("a")).not.toBeNull();
   });
 });
