@@ -1,11 +1,11 @@
 import { ResponsiveDialog as RealResponsiveDialog } from "@glasshome/ui/solid";
 import { compileCatalogSource } from "@glasshome/widget-contract/catalog-build";
 import { SchemaForm } from "@glasshome/ui/solid";
+import { field } from "../../src/framework/config";
 import { render, screen } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { describe, expect, it, vi } from "vitest";
-import { z } from "zod";
 import { WidgetDialog } from "../../src/framework/dialogs/WidgetDialog";
 import { WidgetLanguage } from "../../src/testing";
 
@@ -24,7 +24,7 @@ const stubs = {
   SchemaForm,
 };
 
-const configSchema = z.object({ mode: z.string().meta({ title: "Mode" }) });
+const configSchema = { mode: field.text({ title: "Mode" }) };
 const english = compileCatalogSource("{}", "en.json");
 
 type Catalog = ReturnType<typeof compileCatalogSource>;

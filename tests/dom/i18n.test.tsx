@@ -244,7 +244,9 @@ describe("defineWidget", () => {
       return <p>{t("greeting", { name: "Ana" })}</p>;
     });
     const once = definition.component;
-    expect(defineWidget(definition).component).toBe(once);
+    expect(
+      defineWidget({ manifest: definition.manifest, component: definition.component }).component,
+    ).toBe(once);
     render(() => mount(definition.component));
     expect(screen.getByText("Hello Ana")).toBeTruthy();
   });

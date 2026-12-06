@@ -118,12 +118,11 @@ export type { Tone } from "./theming";
 // ============================================================================
 
 export {
-  type ConfigShape,
-  defineConfig,
   field,
   type Field,
   type ImagePresetSource,
   type Infer,
+  type SettingsShape,
 } from "./config";
 export { imageSrc } from "./image-src";
 

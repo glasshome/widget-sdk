@@ -35,9 +35,9 @@ import {
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
 import { formatMessage } from "@glasshome/widget-contract/i18n-format";
-import type { ZodType } from "zod";
 import { widgetRegistry } from "../hooks/widget-registry";
 import { WidgetCtx } from "../hooks/use-widget-context";
+import { compileShape, type SettingsShape } from "../config/field";
 import { toFormSchema } from "../to-form-schema";
 import { type SdkKey } from "../../locales/compiled/en";
 import { messageEnv, messageOf } from "../i18n/context";
@@ -54,8 +54,8 @@ type SchemaFormSchema = ComponentProps<typeof UISchemaForm>["schema"];
  * `toFormSchema` returns `object` (zod's JSON Schema output is untyped here).
  * The single narrowing point where that meets ui's declared schema type.
  */
-const asFormSchema = (schema: ZodType): SchemaFormSchema =>
-  toFormSchema(schema) as SchemaFormSchema;
+const asFormSchema = (shape: SettingsShape): SchemaFormSchema =>
+  toFormSchema(shape) as SchemaFormSchema;
 
 /** Widths a widget could name before ui's modal size scale existed. */
 type LegacyMaxWidth = "2xl" | "3xl" | "4xl";
@@ -120,7 +120,7 @@ export interface WidgetDialogProps {
   onActiveTabChange?: (tab: string) => void;
   headerActions?: JSX.Element;
   // Schema-driven config editing (optional — replaces editContent when provided)
-  configSchema?: ZodType;
+  configSchema?: SettingsShape;
   config?: Record<string, unknown>;
   onConfigSave?: (config: Record<string, unknown>) => void;
 
@@ -190,7 +190,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
   const handleSchemaSave = () => {
     const schema = props.configSchema;
     if (schema) {
-      const errors = validateConfigDraft(schema, draftConfig());
+      const errors = validateConfigDraft(compileShape(schema), draftConfig());
       if (errors) {
         setConfigErrors(errors);
         return;

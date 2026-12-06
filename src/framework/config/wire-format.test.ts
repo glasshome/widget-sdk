@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { z } from "zod";
 import { toFormSchema } from "../to-form-schema";
-import { defineConfig, field } from "./index";
+import { compileShape, type SettingsShape } from "./field";
+import { field } from "./index";
 
 /**
  * Serialization spike (sdk-contract-hardening.md D.2, plan step 2): does `.meta()` survive zod's
@@ -50,7 +51,7 @@ function flowConfig() {
       shared: { label: field.text({ title: "Label" }) },
     },
   );
-  return defineConfig({
+  return {
     nodes: field.list(node, {
       title: "Flow nodes",
       min: 2,
@@ -58,12 +59,12 @@ function flowConfig() {
       addLabel: "Add node",
       labelField: "label",
     }),
-  });
+  };
 }
 
 /** The introspect serializer, verbatim from src/vite/introspect-core.ts. */
-function introspectSerialize(schema: z.ZodType): object {
-  return z.toJSONSchema(schema, { unrepresentable: "any" });
+function introspectSerialize(shape: SettingsShape): object {
+  return z.toJSONSchema(compileShape(shape), { unrepresentable: "any" });
 }
 
 const sharedLabel = { title: "Label", type: "string" };
@@ -139,7 +140,7 @@ describe("wire format (spec D.2)", () => {
   });
 
   test("top-level variants field (conditional-visibility shape)", () => {
-    const config = defineConfig({
+    const config = {
       mode: field.variants(
         "kind",
         {
@@ -148,7 +149,7 @@ describe("wire format (spec D.2)", () => {
         },
         { title: "Mode", labels: { simple: "Simple", advanced: "Advanced" } },
       ),
-    });
+    };
     const wire = toFormSchema(config) as {
       properties: { mode: Record<string, unknown> };
     };
@@ -166,13 +167,13 @@ describe("wire format (spec D.2)", () => {
   });
 
   test("field.choices serialises as an array of enum with labels", () => {
-    const schema = defineConfig({
+    const schema = {
       chips: field.choices(["lights", "locks"], {
         title: "Show",
         default: ["lights"],
         labels: { lights: "Lights", locks: "Locks" },
       }),
-    });
+    };
     const wire = toFormSchema(schema) as { properties: Record<string, Record<string, unknown>> };
     expect(wire.properties.chips).toMatchObject({
       type: "array",
@@ -184,13 +185,13 @@ describe("wire format (spec D.2)", () => {
   });
 
   test("field.choice carries its labels to the wire", () => {
-    const schema = defineConfig({
+    const schema = {
       scope: field.choice(["dashboard", "home"], {
         title: "Where",
         default: "dashboard",
         labels: { dashboard: "This dashboard's area", home: "The whole home" },
       }),
-    });
+    };
     const wire = toFormSchema(schema) as { properties: Record<string, Record<string, unknown>> };
     expect(wire.properties.scope).toMatchObject({
       enum: ["dashboard", "home"],
@@ -199,13 +200,13 @@ describe("wire format (spec D.2)", () => {
   });
 
   test("field.choice carries its icons to the wire", () => {
-    const schema = defineConfig({
+    const schema = {
       lamp: field.choice(["table", "floor"], {
         title: "Lamp",
         default: "table",
         icons: { table: "mdi:lamp", floor: "mdi:floor-lamp" },
       }),
-    });
+    };
     const wire = toFormSchema(schema) as { properties: Record<string, Record<string, unknown>> };
     expect(wire.properties.lamp).toMatchObject({
       enum: ["table", "floor"],
@@ -214,12 +215,12 @@ describe("wire format (spec D.2)", () => {
   });
 
   test("field.image sends each preset's label and thumb, never its full picture", () => {
-    const schema = defineConfig({
+    const schema = {
       photo: field.image({
         title: "Photo",
         presets: { dog: { label: "Dog", src: "full.webp", thumb: "thumb.webp" } },
       }),
-    });
+    };
     const wire = toFormSchema(schema) as { properties: Record<string, Record<string, unknown>> };
     expect(wire.properties.photo).toMatchObject({
       formType: "image-picker",

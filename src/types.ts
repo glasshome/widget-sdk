@@ -1,6 +1,7 @@
 import type { CapabilityGrant } from "@glasshome/widget-contract";
 import type { BundledCatalog } from "@glasshome/widget-contract/i18n-format";
 import type { ZodType } from "zod";
+import type { SettingsShape } from "./framework/config/field";
 
 /**
  * Grid size constraint — number of columns (w) and rows (h).
@@ -55,7 +56,7 @@ export interface WidgetManifest<C = Record<string, unknown>> {
  */
 export interface WidgetDefinition<C = Record<string, unknown>> {
   manifest: WidgetManifest<C>;
-  configSchema?: ZodType<C, unknown>; // Per D-10: Zod schema as single source of truth
+  configSchema?: ZodType<C, unknown>; // compiled from the settings shape by defineWidget
   migrate?: (config: Record<string, unknown>, fromConfigVersion: number) => Record<string, unknown>; // Per D-13: optional migration function
   // major: L-C-031
   // oxlint-disable-next-line typescript/no-explicit-any -- public signature; tighten in 2.0
@@ -66,3 +67,9 @@ export interface WidgetDefinition<C = Record<string, unknown>> {
    */
   messages?: BundledCatalog | Readonly<Record<string, string>>;
 }
+
+/** What `defineWidget` accepts: the definition with its settings as a shape of fields. */
+export type WidgetDefinitionInput<C = Record<string, unknown>> = Omit<
+  WidgetDefinition<C>,
+  "configSchema"
+> & { configSchema?: SettingsShape };

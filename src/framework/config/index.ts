@@ -1,50 +1,45 @@
 import { z, type ZodType } from "zod";
 import type { Kind } from "@glasshome/widget-contract";
+import type { EntityList, EntityRef } from "@glasshome/sync-layer";
 import { declareImagePresets } from "../image-presets";
-import { extractDefaults } from "../to-form-schema";
+import {
+  type Field,
+  type Flat,
+  type Infer,
+  markField,
+  type SettingsShape,
+  zodOf,
+  zodShape,
+} from "./field";
+
+export { type Field, type Infer, type SettingsShape } from "./field";
 
 /**
- * Widget config API: declare a widget's configSchema without importing zod.
- *
- * `field.*` produce config fields; `defineConfig` composes them into a schema
- * accepted by `defineWidget.configSchema` and rendered by SchemaForm. zod stays a
- * hidden implementation detail (a field IS a zod schema, but widgets never name it).
- * For refinements/unions the API can't express, the raw `z` re-export is the escape
- * hatch (couples the widget to the SDK's zod version).
- *
- * Fields return their concrete zod schema type (`ZodOptional`/`ZodDefault`/…) rather
- * than an erased `Field<T>`, because `z.object` reads that brand to decide whether a
- * key is optional. Erasing it silently diverges `Infer` from raw `z.infer` (a key
- * becomes `x: T | undefined` instead of `x?: T`), so the concrete types are load-bearing.
+ * Widget settings API: a settings shape is a plain object of `field.*` values.
+ * zod stays an internal detail: a field is opaque, and a raw zod value placed in a
+ * shape fails `check-types` and, at runtime, `defineWidget`.
  *
  * SchemaForm renders a flat object plus the nested shapes declared here:
  * `field.group` (one level), `field.list` (array of items, depth 1), and
  * `field.variants` (discriminated union, legal top-level or inside a list).
  */
 
-/** A single config field. Structurally a zod schema producing `T`. */
-export type Field<T> = ZodType<T>;
-
-/** A map of field name → field, accepted by `defineConfig` and `field.group`. */
-export type ConfigShape = Record<string, ZodType>;
-
-/** Infer a widget's config type from its schema, without naming zod. */
-export type Infer<C extends ZodType> = z.infer<C>;
-
 /** Hard ceiling for `field.list` max: each item is a rendered subtree and,
  * typically, an entity subscription (same class of reason previews cap examples). */
 const LIST_MAX_ITEMS = 24;
 
-type TextOpts = { title: string; description?: string; default?: string };
-type NumberOpts = {
+type Issues = { issues?: Readonly<Record<string, string>> };
+
+type TextOpts = Issues & { title: string; description?: string; default?: string };
+type NumberOpts = Issues & {
   title: string;
   description?: string;
   min?: number;
   max?: number;
   default?: number;
 };
-type ToggleOpts = { title: string; description?: string; default?: boolean };
-type ChoiceOpts<T extends string> = {
+type ToggleOpts = Issues & { title: string; description?: string; default?: boolean };
+type ChoiceOpts<T extends string> = Issues & {
   title: string;
   description?: string;
   default?: T;
@@ -53,7 +48,7 @@ type ChoiceOpts<T extends string> = {
   /** Icon per option (e.g. "mdi:floor-lamp"); set, the host shows the options as icon cards. */
   icons?: Partial<Record<T, string>>;
 };
-type EntitiesOpts = { title?: string; description?: string; deviceClass?: string };
+type EntitiesOpts = Issues & { title?: string; description?: string; deviceClass?: string };
 
 /** Drop `undefined` values so meta output matches a hand-written `.meta({...})`. */
 function meta(entries: Record<string, unknown>): Record<string, unknown> {
@@ -64,134 +59,137 @@ function meta(entries: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
-function title(): z.ZodOptional<z.ZodString> {
-  return z
-    .string()
-    .optional()
-    .meta({ title: "Title", description: "Optional display name override" });
+function title(): Field<string, true> {
+  return markField(
+    z.string().optional().meta({ title: "Title", description: "Optional display name override" }),
+  );
 }
 
-function text(o: TextOpts & { default: string }): z.ZodDefault<z.ZodString>;
-function text(o: TextOpts): z.ZodOptional<z.ZodString>;
-function text(o: TextOpts): z.ZodDefault<z.ZodString> | z.ZodOptional<z.ZodString> {
+function text(o: TextOpts & { default: string }): Field<string>;
+function text(o: TextOpts): Field<string, true>;
+function text(o: TextOpts): Field<string, boolean> {
   const base = o.default !== undefined ? z.string().default(o.default) : z.string().optional();
-  return base.meta(meta({ title: o.title, description: o.description }));
+  return markField(
+    base.meta(meta({ title: o.title, description: o.description, issues: o.issues })),
+  );
 }
 
-function number(o: NumberOpts & { default: number }): z.ZodDefault<z.ZodNumber>;
-function number(o: NumberOpts): z.ZodOptional<z.ZodNumber>;
-function number(o: NumberOpts): z.ZodDefault<z.ZodNumber> | z.ZodOptional<z.ZodNumber> {
+function number(o: NumberOpts & { default: number }): Field<number>;
+function number(o: NumberOpts): Field<number, true>;
+function number(o: NumberOpts): Field<number, boolean> {
   let base = z.number();
   if (o.min !== undefined) base = base.min(o.min);
   if (o.max !== undefined) base = base.max(o.max);
   const withDefault = o.default !== undefined ? base.default(o.default) : base.optional();
-  return withDefault.meta(meta({ title: o.title, description: o.description }));
+  return markField(
+    withDefault.meta(meta({ title: o.title, description: o.description, issues: o.issues })),
+  );
 }
 
-function toggle(o: ToggleOpts): z.ZodDefault<z.ZodBoolean> {
-  return z
-    .boolean()
-    .default(o.default ?? false)
-    .meta(meta({ title: o.title, description: o.description }));
+function toggle(o: ToggleOpts): Field<boolean> {
+  return markField(
+    z
+      .boolean()
+      .default(o.default ?? false)
+      .meta(meta({ title: o.title, description: o.description, issues: o.issues })),
+  );
 }
 
 function choice<const T extends string>(
   values: readonly T[],
   o: ChoiceOpts<T> & { default: T },
-): z.ZodDefault<z.ZodEnum<{ [K in T]: K }>>;
-function choice<const T extends string>(
-  values: readonly T[],
-  o: ChoiceOpts<T>,
-): z.ZodOptional<z.ZodEnum<{ [K in T]: K }>>;
-function choice<const T extends string>(
-  values: readonly T[],
-  o: ChoiceOpts<T>,
-): z.ZodDefault<z.ZodEnum<{ [K in T]: K }>> | z.ZodOptional<z.ZodEnum<{ [K in T]: K }>> {
+): Field<T>;
+function choice<const T extends string>(values: readonly T[], o: ChoiceOpts<T>): Field<T, true>;
+function choice<const T extends string>(values: readonly T[], o: ChoiceOpts<T>): Field<T, boolean> {
   const base = z.enum(values as unknown as [T, ...T[]]);
   const withDefault = o.default !== undefined ? base.default(o.default) : base.optional();
-  return withDefault.meta(
-    meta({ title: o.title, description: o.description, labels: o.labels, icons: o.icons }),
+  return markField(
+    withDefault.meta(
+      meta({
+        title: o.title,
+        description: o.description,
+        labels: o.labels,
+        icons: o.icons,
+        issues: o.issues,
+      }),
+    ),
   );
 }
 
-type ChoicesOpts<T extends string> = {
+type ChoicesOpts<T extends string> = Issues & {
   title: string;
   description?: string;
   default?: readonly T[];
   labels?: Partial<Record<T, string>>;
 };
 
-function choices<const T extends string>(
-  values: readonly T[],
-  o: ChoicesOpts<T>,
-): z.ZodDefault<z.ZodArray<z.ZodEnum<{ [K in T]: K }>>> {
-  return z
-    .array(z.enum(values as unknown as [T, ...T[]]))
-    .default([...(o.default ?? [])])
-    .meta(meta({ title: o.title, description: o.description, labels: o.labels }));
+function choices<const T extends string>(values: readonly T[], o: ChoicesOpts<T>): Field<T[]> {
+  return markField(
+    z
+      .array(z.enum(values as unknown as [T, ...T[]]))
+      .default([...(o.default ?? [])])
+      .meta(
+        meta({ title: o.title, description: o.description, labels: o.labels, issues: o.issues }),
+      ),
+  );
 }
 
-/** Entities of any domain word; `field.entities` narrows it to a kind, `hassField` keeps it open. */
-export function domainEntities(
-  domain: string,
-  o?: EntitiesOpts,
-): z.ZodDefault<z.ZodArray<z.ZodString>> {
+function entityIds(domain: string, o: EntitiesOpts | undefined, label: string, single: boolean) {
   return z
     .array(z.string())
     .default([])
     .meta(
       meta({
         domain,
-        title: o?.title ?? "Entities",
+        title: o?.title ?? label,
         description: o?.description,
         deviceClass: o?.deviceClass,
+        singleSelect: single ? true : undefined,
+        issues: o?.issues,
       }),
     );
+}
+
+/** Entities of any domain word; `field.entities` narrows it to a kind, `hassField` keeps it open. */
+export function domainEntities(domain: string, o?: EntitiesOpts): Field<readonly string[]> {
+  return markField(entityIds(domain, o, "Entities", false));
 }
 
 /** One entity of any domain word; `field.entity` narrows it to a kind, `hassField` keeps it open. */
 export function domainEntity(
   domain: string,
   o?: EntitiesOpts,
-): z.ZodDefault<z.ZodArray<z.ZodString>> {
-  return z
-    .array(z.string())
-    .default([])
-    .meta(
-      meta({
-        domain,
-        title: o?.title ?? "Entity",
-        description: o?.description,
-        deviceClass: o?.deviceClass,
-        singleSelect: true,
-      }),
-    );
+): Field<readonly [] | readonly [string]> {
+  return markField(entityIds(domain, o, "Entity", true));
 }
 
-function area(o?: { title?: string }): z.ZodOptional<z.ZodString> {
-  return z
-    .string()
-    .optional()
-    .meta({ formType: "area-picker", title: o?.title ?? "Area" });
+function area(o?: { title?: string } & Issues): Field<string, true> {
+  return markField(
+    z
+      .string()
+      .optional()
+      .meta(meta({ formType: "area-picker", title: o?.title ?? "Area", issues: o?.issues })),
+  );
 }
 
 /**
  * Icon name (e.g. "mdi:lightbulb"). The host renders its icon picker; the
  * widget only declares that this field is an icon.
  */
-function icon(o: {
-  title?: string;
-  description?: string;
-  default: string;
-}): z.ZodDefault<z.ZodString>;
-function icon(o?: { title?: string; description?: string }): z.ZodOptional<z.ZodString>;
-function icon(o?: { title?: string; description?: string; default?: string }) {
-  const base = z
-    .string()
-    .meta(
-      meta({ formType: "icon-picker", title: o?.title ?? "Icon", description: o?.description }),
-    );
-  return o?.default !== undefined ? base.default(o.default) : base.optional();
+function icon(o: { title?: string; description?: string; default: string } & Issues): Field<string>;
+function icon(o?: { title?: string; description?: string } & Issues): Field<string, true>;
+function icon(
+  o?: { title?: string; description?: string; default?: string } & Issues,
+): Field<string, boolean> {
+  const base = z.string().meta(
+    meta({
+      formType: "icon-picker",
+      title: o?.title ?? "Icon",
+      description: o?.description,
+      issues: o?.issues,
+    }),
+  );
+  return markField(o?.default !== undefined ? base.default(o.default) : base.optional());
 }
 
 /** A built-in picture: `thumb` travels in the manifest for the picker, `src` stays in the bundle. */
@@ -201,7 +199,7 @@ export interface ImagePresetSource {
   thumb: string;
 }
 
-type ImageOpts = {
+type ImageOpts = Issues & {
   title?: string;
   description?: string;
   /** Built-in pictures the picker offers before the household's uploads. */
@@ -212,9 +210,9 @@ type ImageOpts = {
  * Image id (an opaque handle, not a URL), or a picked preset. The host renders
  * its picker; the widget resolves the value with `imageSrc()`.
  */
-function image(o: ImageOpts & { default: string }): z.ZodDefault<z.ZodString>;
-function image(o?: ImageOpts): z.ZodOptional<z.ZodString>;
-function image(o?: ImageOpts & { default?: string }) {
+function image(o: ImageOpts & { default: string }): Field<string>;
+function image(o?: ImageOpts): Field<string, true>;
+function image(o?: ImageOpts & { default?: string }): Field<string, boolean> {
   const presets =
     o?.presets &&
     Object.fromEntries(
@@ -226,40 +224,34 @@ function image(o?: ImageOpts & { default?: string }) {
       title: o?.title ?? "Image",
       description: o?.description,
       presets,
+      issues: o?.issues,
     }),
   );
   if (o?.presets) declareImagePresets(base, o.presets);
-  return o?.default !== undefined ? base.default(o.default) : base.optional();
+  return markField(o?.default !== undefined ? base.default(o.default) : base.optional());
 }
 
-function stringList(o: {
-  title: string;
-  description?: string;
-}): z.ZodDefault<z.ZodArray<z.ZodString>> {
-  return z
-    .array(z.string())
-    .default([])
-    .meta(meta({ title: o.title, description: o.description }));
+function stringList(o: { title: string; description?: string } & Issues): Field<string[]> {
+  return markField(
+    z
+      .array(z.string())
+      .default([])
+      .meta(meta({ title: o.title, description: o.description, issues: o.issues })),
+  );
 }
 
-function group<S extends ConfigShape>(
-  shape: S,
-  o: { title: string },
-): Field<{ [K in keyof S]: Infer<S[K]> }> {
-  const obj = z.object(shape);
-  // Nested defaults are collected from the inner fields so `extractDefaults` on the
-  // parent still yields the group's populated shape (parity with a hand-written
-  // `z.object({...}).default({...})`). zod's generic object-default inference can't
-  // see through S, so apply the default via the erased base type and re-assert the
-  // precise field type on exit. A group is always a present (required) key, so the
-  // `Field<T>` erasure does not affect optionality here.
+function group<S extends SettingsShape>(shape: S, o: { title: string } & Issues): Field<Infer<S>> {
+  const obj = z.object(zodShape(shape));
+  const defaults = obj.safeParse({});
   const base: ZodType = obj;
-  return base.default(extractDefaults(obj)).meta({ title: o.title }) as Field<{
-    [K in keyof S]: Infer<S[K]>;
-  }>;
+  return markField(
+    base
+      .default(defaults.success ? defaults.data : {})
+      .meta(meta({ title: o.title, issues: o.issues })),
+  );
 }
 
-type ListOpts = {
+type ListOpts = Issues & {
   title: string;
   description?: string;
   min?: number;
@@ -271,9 +263,9 @@ type ListOpts = {
   labelField?: string;
 };
 
-type VariantShapes = Record<string, ConfigShape>;
+type VariantShapes = Record<string, SettingsShape>;
 
-type VariantsOpts<V extends VariantShapes, S extends ConfigShape> = {
+type VariantsOpts<V extends VariantShapes, S extends SettingsShape> = Issues & {
   title: string;
   description?: string;
   /** Display names for the discriminator Select, keyed by variant kind. */
@@ -282,8 +274,8 @@ type VariantsOpts<V extends VariantShapes, S extends ConfigShape> = {
   shared?: S;
 };
 
-type VariantsOutput<D extends string, V extends VariantShapes, S extends ConfigShape> = {
-  [K in keyof V & string]: z.output<z.ZodObject<{ [P in D]: z.ZodLiteral<K> } & S & V[K]>>;
+type VariantsOutput<D extends string, V extends VariantShapes, S extends SettingsShape> = {
+  [K in keyof V & string]: Flat<Infer<S & V[K]> & { [P in D]: K }>;
 }[keyof V & string];
 
 /** Structural view of a zod def, for walking nested field trees. */
@@ -358,7 +350,8 @@ function variantDefaults(
   }
 }
 
-function list<Item extends ZodType>(item: Item, o: ListOpts): Field<Array<z.output<Item>>> {
+function list<T>(itemField: Field<T, boolean>, o: ListOpts): Field<T[]> {
+  const item = zodOf(itemField);
   if (!Number.isInteger(o.max) || o.max < 1) {
     throw new Error(`field.list: max must be a positive integer, got ${o.max}`);
   }
@@ -383,21 +376,24 @@ function list<Item extends ZodType>(item: Item, o: ListOpts): Field<Array<z.outp
   if (o.min !== undefined) arr = arr.min(o.min);
   arr = arr.max(o.max);
   const base: ZodType = arr;
-  return base.default([]).meta(
-    meta({
-      formType: "list",
-      title: o.title,
-      description: o.description,
-      addLabel: o.addLabel,
-      labelField: o.labelField,
-    }),
-  ) as Field<Array<z.output<Item>>>;
+  return markField(
+    base.default([]).meta(
+      meta({
+        formType: "list",
+        title: o.title,
+        description: o.description,
+        addLabel: o.addLabel,
+        labelField: o.labelField,
+        issues: o.issues,
+      }),
+    ),
+  );
 }
 
 function variants<
   D extends string,
   V extends VariantShapes,
-  S extends ConfigShape = Record<never, never>,
+  S extends SettingsShape = Record<never, never>,
 >(discriminator: D, variantShapes: V, o: VariantsOpts<V, S>): Field<VariantsOutput<D, V, S>> {
   const kinds = Object.keys(variantShapes);
   const firstKind = kinds[0];
@@ -426,7 +422,11 @@ function variants<
   // The literal comes last so no spread can shadow it (guards above make that a
   // hard error anyway, with a better message).
   const optionSchemas = Object.entries(variantShapes).map(([kind, shape]) =>
-    z.object({ ...(o.shared ?? {}), ...shape, [discriminator]: z.literal(kind) }),
+    z.object({
+      ...zodShape(o.shared ?? {}),
+      ...zodShape(shape),
+      [discriminator]: z.literal(kind),
+    }),
   );
   // Options are built with computed keys, so TS cannot see the discriminator
   // literal statically; the guards above make it a runtime invariant.
@@ -439,21 +439,24 @@ function variants<
   );
   const firstOption = optionSchemas[0];
   const base: ZodType = union;
-  return base
-    .default(firstOption ? variantDefaults(firstOption, discriminator, firstKind) : {})
-    .meta(
+  return markField(
+    base.default(firstOption ? variantDefaults(firstOption, discriminator, firstKind) : {}).meta(
       meta({
         formType: "variants",
         discriminator,
         title: o.title,
         description: o.description,
         labels: o.labels,
+        issues: o.issues,
       }),
-    ) as Field<VariantsOutput<D, V, S>>;
+    ),
+  );
 }
 
-const entities = <K extends Kind>(kind: K, o?: EntitiesOpts) => domainEntities(kind, o);
-const entity = <K extends Kind>(kind: K, o?: EntitiesOpts) => domainEntity(kind, o);
+const entities = <K extends Kind>(kind: K, o?: EntitiesOpts): Field<EntityList<K>> =>
+  markField(zodOf(domainEntities(kind, o)));
+const entity = <K extends Kind>(kind: K, o?: EntitiesOpts): Field<EntityRef<K>> =>
+  markField(zodOf(domainEntity(kind, o)));
 
 export const field = {
   title,
@@ -472,7 +475,3 @@ export const field = {
   list,
   variants,
 };
-
-export function defineConfig<S extends ConfigShape>(shape: S) {
-  return z.object(shape);
-}

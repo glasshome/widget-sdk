@@ -1,7 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { type JSX } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { defineConfig, field } from "../../src/framework/config";
+import { field } from "../../src/framework/config";
 import { imageSrc } from "../../src/framework/image-src";
 import { defineWidget } from "../../src/define-widget";
 import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
@@ -14,7 +14,7 @@ const manifest = {
   sdkVersion: "^2.0.0",
 };
 
-const settings = defineConfig({
+const settings = {
   title: field.title(),
   pictures: field.list(
     field.group(
@@ -28,7 +28,7 @@ const settings = defineConfig({
     ),
     { title: "Pictures", max: 4, addLabel: "Add" },
   ),
-});
+};
 
 function mountProbe(read: () => (string | undefined)[], nested = false) {
   const seen: (string | undefined)[] = [];
