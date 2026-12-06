@@ -1,4 +1,5 @@
 import { z, type ZodType } from "zod";
+import type { Kind } from "@glasshome/widget-contract";
 import { extractDefaults } from "../to-form-schema";
 
 /**
@@ -129,7 +130,11 @@ function choices<const T extends string>(
     .meta(meta({ title: o.title, description: o.description, labels: o.labels }));
 }
 
-function entities(domain: string, o?: EntitiesOpts): z.ZodDefault<z.ZodArray<z.ZodString>> {
+/** Entities of any domain word; `field.entities` narrows it to a kind, `hassField` keeps it open. */
+export function domainEntities(
+  domain: string,
+  o?: EntitiesOpts,
+): z.ZodDefault<z.ZodArray<z.ZodString>> {
   return z
     .array(z.string())
     .default([])
@@ -143,7 +148,11 @@ function entities(domain: string, o?: EntitiesOpts): z.ZodDefault<z.ZodArray<z.Z
     );
 }
 
-function entity(domain: string, o?: EntitiesOpts): z.ZodDefault<z.ZodArray<z.ZodString>> {
+/** One entity of any domain word; `field.entity` narrows it to a kind, `hassField` keeps it open. */
+export function domainEntity(
+  domain: string,
+  o?: EntitiesOpts,
+): z.ZodDefault<z.ZodArray<z.ZodString>> {
   return z
     .array(z.string())
     .default([])
@@ -440,6 +449,9 @@ function variants<
       }),
     ) as Field<VariantsOutput<D, V, S>>;
 }
+
+const entities = <K extends Kind>(kind: K, o?: EntitiesOpts) => domainEntities(kind, o);
+const entity = <K extends Kind>(kind: K, o?: EntitiesOpts) => domainEntity(kind, o);
 
 export const field = {
   title,

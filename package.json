@@ -53,6 +53,11 @@
       "types": "./dist/media/camera-stream.d.ts",
       "import": "./dist/media/camera-stream.js"
     },
+    "./hass": {
+      "@glasshome/source": "./src/hass/index.ts",
+      "types": "./dist/hass/index.d.ts",
+      "import": "./dist/hass/index.js"
+    },
     "./host": {
       "@glasshome/source": "./src/host/index.ts",
       "types": "./dist/host/index.d.ts",

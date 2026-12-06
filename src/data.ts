@@ -4,8 +4,6 @@
  * import these from the SDK and never from sync-layer directly.
  */
 
-export { hassMediaUrl } from "@glasshome/sync-layer";
-
 export type {
   AreaView,
   ConnectionState,
