@@ -58,12 +58,11 @@ export type BagConfig = Omit<GestureConfig, "slide"> & {
   slide?: NonNullable<GestureConfig["slide"]> & { onCancel?: (startValue: number) => void };
 };
 
-// Widgets show the server's value again once their send debounce ends, so a slow notch steps from the last target.
+// Widgets show the server's value again once the home reports, so a slow notch steps from the last target.
 const STEP_GRACE_MS = 1500;
 const NOTCHES_PER_RANGE = 20;
 /** A held slide sends at most once per this long and commits on release; a wheel commits after this much quiet. */
 export const SLIDE_PACE_MS = 400;
-const clock = systemClock;
 
 type SlideConfig = NonNullable<GestureConfig["slide"]>;
 
@@ -82,7 +81,8 @@ const snap = (slide: SlideConfig, value: number) => {
 
 const notchSize = (slide: SlideConfig) => {
   const { min, max, step } = rangeOf(slide);
-  return slide.scrollWheelStep ?? Math.max(step, (max - min) / NOTCHES_PER_RANGE);
+  const twentieth = (max - min) / NOTCHES_PER_RANGE;
+  return slide.scrollWheelStep ?? step * Math.max(1, Math.round(twentieth / step));
 };
 
 const TAP_CLAIM = "self:Enter self:Space";
@@ -433,14 +433,15 @@ export function useGestureBag(
     const base = lastStep && now - lastStep.at < STEP_GRACE_MS ? lastStep.target : slide.value;
     const target = snap(slide, base + notches * notchSize(slide));
     lastStep = { target, at: now };
-    if (target !== slide.value) slide.onChange(target);
-    clock.clearTimeout(wheelEnd);
-    wheelEnd = clock.setTimeout(() => slide.onCommit?.(target), SLIDE_PACE_MS);
+    if (target === slide.value) return;
+    slide.onChange(target);
+    systemClock.clearTimeout(wheelEnd);
+    wheelEnd = systemClock.setTimeout(() => slide.onCommit?.(target), SLIDE_PACE_MS);
   };
   onCleanup(() => {
     // Up, not cancel: the hold's own action may unmount the widget, and its release stays spent.
     press.up();
-    clock.clearTimeout(wheelEnd);
+    systemClock.clearTimeout(wheelEnd);
     resizeObserver?.disconnect();
     resizeObserver = null;
     observedElement = null;

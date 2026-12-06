@@ -11,14 +11,12 @@ export type PlainSlide = {
   onCommit?: (value: number) => void;
   range?: Range;
   orientation?: "auto" | "horizontal" | "vertical";
-  /** False leaves the shell's fill off, for a widget that draws its own. */
-  fill?: boolean;
   scrollWheelStep?: number;
 };
 
 type CommandSlide = EntityCommand<number> | EntityCommand<number | Band>;
 
-export type WidgetSlide = CommandSlide | { command: CommandSlide; fill?: boolean } | PlainSlide;
+export type WidgetSlide = CommandSlide | PlainSlide;
 
 type SlideConfig = NonNullable<BagConfig["slide"]>;
 
@@ -26,15 +24,18 @@ const DEFAULT_RANGE: Required<Range> = { min: 0, max: 100, step: 1 };
 // A stray scroll wheel turn never moves a door or a valve.
 const WHEEL_OFF = new Set<string>(["cover", "valve"]);
 
-type Slide = { plain: PlainSlide } | { command: EntityCommand<number | Band>; fill: boolean };
+type Slide = { plain: PlainSlide } | { command: EntityCommand<number | Band> };
 
 // An EntityCommand<number> takes a narrower value than the union its band form shares; the shell only passes back what it read.
-const split = (slide: WidgetSlide): Slide => {
-  if ("command" in slide && typeof slide.command === "object")
-    return { command: slide.command as EntityCommand<number | Band>, fill: slide.fill !== false };
-  if (typeof slide.value === "function")
-    return { command: slide as EntityCommand<number | Band>, fill: true };
-  return { plain: slide as PlainSlide };
+const split = (slide: WidgetSlide): Slide =>
+  typeof slide.value === "function"
+    ? { command: slide as EntityCommand<number | Band> }
+    : { plain: slide as PlainSlide };
+
+// A stray scroll wheel turn never moves a door or a valve; a thermostat steps its own step.
+const wheelStep = (command: string, kind: string | undefined, step: number) => {
+  if (kind !== undefined && WHEEL_OFF.has(kind)) return 0;
+  return command === "setpoint" ? step : undefined;
 };
 
 const share = (value: number, { min, max }: Range) =>
@@ -59,7 +60,7 @@ export function createWidgetSlide(source: () => WidgetSlide | undefined) {
     return {
       value: band ? band.low : (current as number),
       range: { ...range, max: range.max - width },
-      scrollWheelStep: view && WHEEL_OFF.has(view.kind) ? 0 : undefined,
+      scrollWheelStep: wheelStep(command.command, view?.kind, range.step),
       onChange: (value) => {
         holdCommand(command, form(value));
         const now = systemClock.now();
@@ -94,13 +95,10 @@ export function createWidgetSlide(source: () => WidgetSlide | undefined) {
     if (!given) return undefined;
     const slide = split(given);
     if ("plain" in slide) {
-      const { value, range, fill: drawn } = slide.plain;
-      return drawn === false
-        ? undefined
-        : { value: share(value, { ...DEFAULT_RANGE, ...range }), dragging: sliding };
+      const { value, range } = slide.plain;
+      return { value: share(value, { ...DEFAULT_RANGE, ...range }), dragging: sliding };
     }
     const { command } = slide;
-    if (!slide.fill) return undefined;
     const current = command.value();
     if (current === undefined) return undefined;
     const range = { ...DEFAULT_RANGE, ...commandView(command)?.range[command.command] };

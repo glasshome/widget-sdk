@@ -39,9 +39,9 @@ function mountSlider(slide: Partial<Slide> = {}, start = 50) {
             sent.push(v);
             setValue(v);
           },
-          fill: false,
           ...slide,
         }}
+        slideFill={false}
       >
         <Widget>Lamp</Widget>
       </Widget>

@@ -60,6 +60,8 @@ interface WidgetProps {
   hold?: () => void;
   /** A command (or a plain value) a finger slides; the shell draws its fill and paces its sends. */
   slide?: WidgetSlide;
+  /** False leaves the shell's slide fill off, for a widget that draws its own. */
+  slideFill?: boolean;
   /** A shell inside another widget: draws its own shell, reports nothing to the host. */
   nested?: boolean;
   children?: JSX.Element;
@@ -102,7 +104,9 @@ function WidgetBase(props: WidgetProps): JSX.Element {
     hold: props.hold ? { action: props.hold } : undefined,
     slide: slide.config(),
   }));
-  const fillView = createMemo(() => (props.emptyState ? undefined : slide.fill(wired.sliding())));
+  const fillView = createMemo(() =>
+    props.emptyState || props.slideFill === false ? undefined : slide.fill(wired.sliding()),
+  );
   const gestures = () => {
     if (props.emptyState) return parentCtx ? emptyGestures : undefined;
     return props.tap || props.hold || props.slide || reportsHold ? wired : undefined;

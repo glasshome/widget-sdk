@@ -13,14 +13,19 @@ import { mouseOn, touchOn } from "./harness/press";
 
 const HOLD_MS = 600;
 
-function mount(slide: Parameters<typeof Widget>[0]["slide"] | "none", width = 302) {
+function mount() {
   const host = commandHost();
   const steppers: (((notches: number) => void) | null)[] = [];
   const ctx: HostWidgetContext = {
     ...host.ctx,
     registerStepper: (step) => steppers.push(step),
   };
-  return { ...host, ctx, wheel: (n: number) => steppers.at(-1)?.(n), slide, width };
+  return {
+    ...host,
+    ctx,
+    wheel: (n: number) => steppers.at(-1)?.(n),
+    stepper: () => steppers.at(-1) ?? null,
+  };
 }
 
 const shell = () => {
@@ -71,7 +76,7 @@ function Slid(props: {
 describe("a slide given as a command", () => {
   it("sends at most once per pace while held, runs once on release, and draws its fill", async () => {
     useFakeTime();
-    const host = mount("none");
+    const host = mount();
     host.report("light.a", { level: 20 });
     render(() => <Slid id="light.a" command="level" width={302} ctx={host.ctx} />);
     await drag(shell(), { from: 0.2, to: 0.6, steps: 10, msPerStep: 50 });
@@ -87,7 +92,7 @@ describe("a slide given as a command", () => {
 
   it("reads its bounds from the entity's range and stops at the end", async () => {
     useFakeTime();
-    const host = mount("none");
+    const host = mount();
     render(() => <Slid id="climate.hall" command="setpoint" width={302} ctx={host.ctx} />);
     await drag(shell(), { from: 0.5, to: 1.2, steps: 4, msPerStep: 50 });
     await release(shell());
@@ -98,11 +103,11 @@ describe("a slide given as a command", () => {
 
   it("shifts both ends of a band by the same step", async () => {
     useFakeTime();
-    const host = mount("none");
-    const width = 560;
-    render(() => <Slid id="climate.band" command="setpoint" width={width} ctx={host.ctx} />);
-    const onePxStep = 0.5 / 23;
-    await drag(shell(), { from: 0.4, to: 0.4 + onePxStep, steps: 1, msPerStep: 50 });
+    const host = mount();
+    // Wide enough that one 0.5 step of the 23 degree range clears the 10 px tap slop.
+    render(() => <Slid id="climate.band" command="setpoint" width={560} ctx={host.ctx} />);
+    const oneStep = 0.5 / 23;
+    await drag(shell(), { from: 0.4, to: 0.4 + oneStep, steps: 1, msPerStep: 50 });
     await release(shell());
     expect(host.route).toHaveBeenLastCalledWith(
       expect.objectContaining({ command: "setpoint", value: { low: 19.5, high: 23.5 } }),
@@ -110,15 +115,15 @@ describe("a slide given as a command", () => {
   });
 
   it("leaves the scroll wheel off a cover", () => {
-    const cover = mount("none");
+    const cover = mount();
     render(() => <Slid id="cover.gate" command="position" width={302} ctx={cover.ctx} />);
-    expect(cover.wheel(1)).toBeUndefined();
+    expect(cover.stepper()).toBeNull();
     expect(cover.route).not.toHaveBeenCalledWith(expect.objectContaining({ command: "position" }));
   });
 
   it("steps a light a twentieth of its range per notch and sends after a pause", async () => {
     useFakeTime();
-    const light = mount("none");
+    const light = mount();
     light.report("light.a", { level: 20 });
     render(() => <Slid id="light.a" command="level" width={302} ctx={light.ctx} />);
     light.wheel(1);
@@ -128,11 +133,11 @@ describe("a slide given as a command", () => {
     );
   });
 
-  it("draws no fill when given as a command with fill false", () => {
-    const host = mount("none");
+  it("draws no fill with slideFill false", () => {
+    const host = mount();
     function Tile() {
       const command = useEntityCommand(() => "light.a", "level");
-      return <Widget slide={{ command, fill: false }} />;
+      return <Widget slide={command} slideFill={false} />;
     }
     render(() => (
       <WidgetCtx value={host.ctx}>
@@ -144,9 +149,20 @@ describe("a slide given as a command", () => {
     expect(document.querySelector(".glasshome-widget-slider-fill")).toBeNull();
   });
 
+  it("steps a thermostat one range step per notch", async () => {
+    useFakeTime();
+    const host = mount();
+    render(() => <Slid id="climate.hall" command="setpoint" width={302} ctx={host.ctx} />);
+    host.wheel(1);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(host.route).toHaveBeenLastCalledWith(
+      expect.objectContaining({ command: "setpoint", value: 21.5 }),
+    );
+  });
+
   it("fires no gesture while its entity reads nothing", async () => {
     useFakeTime();
-    const host = mount("none");
+    const host = mount();
     render(() => <Slid id="light.missing" command="level" width={302} ctx={host.ctx} />);
     await drag(shell(), { from: 0.2, to: 0.6, steps: 4, msPerStep: 50 });
     await release(shell());
@@ -155,13 +171,13 @@ describe("a slide given as a command", () => {
 });
 
 describe("a slide given as a plain value", () => {
-  it("draws no fill with fill false and calls onChange then onCommit", async () => {
+  it("draws no fill with slideFill false and calls onChange then onCommit", async () => {
     useFakeTime();
     const onChange = vi.fn();
     const onCommit = vi.fn();
     render(() => (
       <Cell>
-        <Widget slide={{ value: 10, onChange, onCommit, fill: false }} />
+        <Widget slide={{ value: 10, onChange, onCommit }} slideFill={false} />
       </Cell>
     ));
     expect(document.querySelector(".glasshome-widget-slider-fill")).toBeNull();
