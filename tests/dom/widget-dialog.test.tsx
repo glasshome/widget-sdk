@@ -1,3 +1,4 @@
+import { ResponsiveDialog as RealResponsiveDialog } from "@glasshome/ui/solid";
 /**
  * The dialog's own draft lifecycle, mounted with stub primitives. The real ui
  * composition (Select/Switch repaint) is a host concern and lives in dash's
@@ -41,17 +42,14 @@ const stubs = {
   // The real ResponsiveDialog reports dismissal through onOpenChange; the stub
   // exposes that as a button so the close path is drivable.
   ResponsiveDialog: (props: { children?: JSX.Element; onOpenChange?: (open: boolean) => void }) => (
-    <div>
+    <RealResponsiveDialog open>
       <button type="button" onClick={() => props.onOpenChange?.(false)}>
         Dismiss
       </button>
       {props.children}
-    </div>
+    </RealResponsiveDialog>
   ),
   ResponsiveDialogContent: passthrough,
-  ResponsiveDialogHeader: passthrough,
-  ResponsiveDialogTitle: passthrough,
-  ResponsiveDialogDescription: passthrough,
   Button: (props: { children?: JSX.Element; onClick?: () => void; disabled?: boolean }) => (
     <button type="button" onClick={() => props.onClick?.()} disabled={props.disabled}>
       {props.children}
@@ -175,7 +173,9 @@ describe("a closed dialog", () => {
       <WidgetDialog
         {...stubs}
         ResponsiveDialog={(props: { open?: boolean; children?: JSX.Element }) => (
-          <div>{props.open ? props.children : null}</div>
+          <div>
+            {props.open ? <RealResponsiveDialog open>{props.children}</RealResponsiveDialog> : null}
+          </div>
         )}
         open={open()}
         activeTab="edit"

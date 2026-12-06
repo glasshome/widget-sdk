@@ -9,16 +9,13 @@ import {
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogContent,
-  ResponsiveDialogDescription,
   ResponsiveDialogFooter,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@glasshome/ui/solid";
-import { render, screen } from "@solidjs/testing-library";
+import { render, screen, within } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { WidgetDialog, type WidgetDialogProps } from "../../src/framework/dialogs/WidgetDialog";
@@ -29,9 +26,6 @@ import { loadSdkCatalog } from "../../src/host/sdk-catalog";
 const parts = {
   ResponsiveDialog,
   ResponsiveDialogContent,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-  ResponsiveDialogDescription,
   ResponsiveDialogBody,
   ResponsiveDialogFooter,
   Button,
@@ -90,6 +84,16 @@ describe("WidgetDialog shell", () => {
     const action = slot("responsive-dialog-header-action");
     expect(action?.querySelector('[data-slot="tabs-list"]')).toBeTruthy();
     expect(slot("responsive-dialog-header-text")?.textContent).toContain("Lamp");
+  });
+
+  it("the settings view names the dialog through the one head, with the widget's icon", async () => {
+    mount({ description: "Front door", tile: { icon: "mdi:door" } });
+
+    const dialog = await screen.findByRole("dialog", { name: "Lamp" });
+    expect(
+      dialog.querySelector('[data-slot="responsive-dialog-header"] .glasshome-sheet-icon'),
+    ).not.toBeNull();
+    expect(within(dialog).getByText("Front door").tagName).toBe("P");
   });
 
   it("puts the widget's own header actions beside the tab row", () => {

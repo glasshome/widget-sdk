@@ -3,9 +3,6 @@ import type {
   Button as UIButton,
   ResponsiveDialog as UIResponsiveDialog,
   ResponsiveDialogContent as UIResponsiveDialogContent,
-  ResponsiveDialogDescription as UIResponsiveDialogDescription,
-  ResponsiveDialogHeader as UIResponsiveDialogHeader,
-  ResponsiveDialogTitle as UIResponsiveDialogTitle,
   SchemaForm as UISchemaForm,
 } from "@glasshome/ui/solid";
 import {
@@ -17,6 +14,7 @@ import {
   EmptyTitle,
   ResponsiveDialogBody,
   ResponsiveDialogFooter,
+  ResponsiveDialogHead,
   Tabs,
   TabsContent,
   TabsList,
@@ -133,9 +131,6 @@ export interface WidgetDialogProps {
   // `keep` named here: the ui this package pins predates it, and an older host's dialog ignores it.
   ResponsiveDialog: Component<ComponentProps<typeof UIResponsiveDialog> & { keep?: boolean }>;
   ResponsiveDialogContent: typeof UIResponsiveDialogContent;
-  ResponsiveDialogHeader: typeof UIResponsiveDialogHeader;
-  ResponsiveDialogTitle: typeof UIResponsiveDialogTitle;
-  ResponsiveDialogDescription: typeof UIResponsiveDialogDescription;
   Button: typeof UIButton;
   SchemaForm?: typeof UISchemaForm;
   // Optional: a widget built against the older bag still mounts, and the
@@ -362,6 +357,15 @@ export function WidgetDialog(props: WidgetDialogProps) {
     tone: props.tile?.tone ?? registry?.accent() ?? registry?.tone(),
     backdrop: props.tile?.backdrop,
   });
+  const widgetIcon = () => (
+    <Show when={look().icon}>
+      {(icon) => (
+        <span class="glasshome-widget-icon glass glass-tint glasshome-sheet-icon">
+          <Icon icon={icon()} class="glasshome-widget-icon-glyph" />
+        </span>
+      )}
+    </Show>
+  );
   const developer = () => ctx?.developer?.() ?? false;
   const sheetMode = () => tabValue() === "controls" && props.sheet !== undefined;
   const narrow = createNarrow();
@@ -382,9 +386,6 @@ export function WidgetDialog(props: WidgetDialogProps) {
   // A host passes its parts once; they are fixed for the dialog's life.
   const RD = untrack(() => props.ResponsiveDialog);
   const RDContent = untrack(() => props.ResponsiveDialogContent);
-  const RDHeader = untrack(() => props.ResponsiveDialogHeader);
-  const RDTitle = untrack(() => props.ResponsiveDialogTitle);
-  const RDDescription = untrack(() => props.ResponsiveDialogDescription);
   const RDBody = untrack(() => props.ResponsiveDialogBody ?? ResponsiveDialogBody);
   const RDFooter = untrack(() => props.ResponsiveDialogFooter ?? ResponsiveDialogFooter);
   const TabsRoot = untrack(() => props.Tabs ?? Tabs);
@@ -455,20 +456,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
                 </div>
               )}
             </Show>
-            <RDHeader
-              class="items-center"
-              media={
-                <Show when={look().icon}>
-                  {(icon) => (
-                    <span class="glasshome-widget-icon glass glass-tint glasshome-sheet-icon">
-                      <Icon icon={icon()} class="glasshome-widget-icon-glyph" />
-                    </span>
-                  )}
-                </Show>
-              }
-            >
-              <RDTitle class="truncate">{props.title}</RDTitle>
-            </RDHeader>
+            <ResponsiveDialogHead title={props.title} avatar={widgetIcon()} />
             <RDBody>
               <div class="glasshome-sheet">
                 <SheetDormant value={() => !props.open}>{props.sheet?.()}</SheetDormant>
@@ -481,8 +469,11 @@ export function WidgetDialog(props: WidgetDialogProps) {
           <TabsRoot value={tabValue()} onChange={setActiveTab} layout="split">
             {/* A phone leaves no room for the tab row beside the title, so the
               header wraps rather than truncating it away. */}
-            <RDHeader
-              class="flex-wrap"
+            <ResponsiveDialogHead
+              title={props.title}
+              line={props.description}
+              avatar={widgetIcon()}
+              wrap
               action={
                 <>
                   {/* Homeowners see one view per door (a held tile's controls, edit mode's
@@ -504,12 +495,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
                   {props.headerActions}
                 </>
               }
-            >
-              <RDTitle class="truncate">{props.title}</RDTitle>
-              <Show when={props.description}>
-                <RDDescription>{props.description}</RDDescription>
-              </Show>
-            </RDHeader>
+            />
 
             <RDBody>
               <For each={visibleTabs()}>

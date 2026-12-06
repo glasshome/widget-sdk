@@ -1,3 +1,4 @@
+import { ResponsiveDialog as RealResponsiveDialog } from "@glasshome/ui/solid";
 import { render } from "@solidjs/testing-library";
 import { flush, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
@@ -26,11 +27,10 @@ const newCtx = (): ReactiveWidgetContext & { opener?: (tab?: string) => void } =
 const passthrough = (props: { children?: JSX.Element }) => <div>{props.children}</div>;
 
 const stubs = {
-  ResponsiveDialog: passthrough,
+  ResponsiveDialog: (props: { children?: JSX.Element }) => (
+    <RealResponsiveDialog open>{props.children}</RealResponsiveDialog>
+  ),
   ResponsiveDialogContent: passthrough,
-  ResponsiveDialogHeader: passthrough,
-  ResponsiveDialogTitle: passthrough,
-  ResponsiveDialogDescription: passthrough,
   Button: (props: { children?: JSX.Element; onClick?: () => void; disabled?: boolean }) => (
     <button type="button" onClick={() => props.onClick?.()} disabled={props.disabled}>
       {props.children}
@@ -146,9 +146,11 @@ function KeepingDialog(props: { open?: boolean; keep?: boolean; children?: JSX.E
   return (
     <Show when={props.open || props.keep}>
       <Portal>
-        <div data-layer data-dormant={props.open ? undefined : ""}>
-          {props.children}
-        </div>
+        <RealResponsiveDialog open>
+          <div data-layer data-dormant={props.open ? undefined : ""}>
+            {props.children}
+          </div>
+        </RealResponsiveDialog>
       </Portal>
     </Show>
   );
