@@ -1,4 +1,4 @@
-import { HOLD_GRACE_MS } from "@glasshome/ui/solid";
+import { HOLD_GRACE_MS } from "@glasshome/ui";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";

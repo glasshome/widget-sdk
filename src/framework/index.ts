@@ -191,7 +191,8 @@ export { imageSrc } from "./image-src";
 // Utilities
 // ============================================================================
 
-export { type CopyState, copyText, useCopyText } from "@glasshome/ui/solid";
+export { copyText } from "@glasshome/ui";
+export { type CopyState, useCopyText } from "@glasshome/ui/solid";
 export {
   calculateLightGroup,
   calculateSensorGroup,

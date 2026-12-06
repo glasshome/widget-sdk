@@ -25,7 +25,6 @@ export {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-  type CarouselTransition,
   type Color,
   ColorDisc,
   ColorSlider,
@@ -61,3 +60,4 @@ export {
   ToggleGroup,
   ToggleGroupItem,
 } from "@glasshome/ui/solid";
+export type { CarouselTransition } from "@glasshome/ui";

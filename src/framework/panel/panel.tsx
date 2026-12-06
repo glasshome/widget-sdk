@@ -1,4 +1,5 @@
-import { Button, buttonVariants, createHold, Icon } from "@glasshome/ui/solid";
+import { Button, Icon, createHold } from "@glasshome/ui/solid";
+import { buttonVariants } from "@glasshome/ui";
 import { createSignal, For, Match, onCleanup, Show, Switch, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { INTERACTIVE } from "../gestures/use-widget-gestures";

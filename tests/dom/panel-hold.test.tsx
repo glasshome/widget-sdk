@@ -1,4 +1,4 @@
-import { HOLD_MS } from "@glasshome/ui/solid";
+import { HOLD_MS } from "@glasshome/ui";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { render, screen } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";

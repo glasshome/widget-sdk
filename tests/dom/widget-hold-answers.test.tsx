@@ -1,4 +1,4 @@
-import { HOLD_MS } from "@glasshome/ui/solid";
+import { HOLD_MS } from "@glasshome/ui";
 import { render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
