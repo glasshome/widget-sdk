@@ -8,11 +8,6 @@
       "what": "Host-only exports; useWidgetContext host hooks"
     },
     {
-      "id": "D-10b",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "component returns any"
-    },
-    {
       "id": "D-12",
       "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
       "what": "z re-export"
@@ -66,11 +61,6 @@
       "id": "D-35",
       "targets": ["sync-layer@1.0.0", "widget-sdk@2.0.0"],
       "what": "Hook semantics"
-    },
-    {
-      "id": "D-36",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Cross-field config checks"
     },
     {
       "id": "D-38",
@@ -153,34 +143,9 @@
       "what": "the deprecation lint only warns \"until the deprecated path is actually removed (v2)\""
     },
     {
-      "id": "L-C-026",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "inline `WidgetManifest.sdkVersion` is required, dead data \"queued for deletion at the SDK major\""
-    },
-    {
       "id": "L-C-027",
       "targets": ["widget-sdk@2.0.0"],
       "what": "two manifests: the authored `manifest.json` wins \"until\" each field moves into `defineWidget`; `version` and `sdkVersion` stay file-owned"
-    },
-    {
-      "id": "L-C-028",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "manifest `schema` and `defaultConfig` \"Backward compat\", filled from `configSchema`"
-    },
-    {
-      "id": "L-C-029",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "`cssUrl` on the authored manifest, set by the build"
-    },
-    {
-      "id": "L-C-030",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
-      "what": "`configSchema?: ZodType` on the definition"
-    },
-    {
-      "id": "L-C-031",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "`component` returns `any`, \"tighten in 2.0\""
     },
     {
       "id": "L-C-033",
@@ -293,11 +258,6 @@
       "what": "Remove defineConfig"
     },
     {
-      "id": "L-W-042",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Remove the configSchema key on defineWidget"
-    },
-    {
       "id": "L-W-043",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Missing config schema at publish flips warning to error"
@@ -408,11 +368,6 @@
       "what": "defineWidget takes messages?: BundledCatalog and wraps the component in I18nProvider"
     },
     {
-      "id": "L-W-154",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "defineWidget fills definition.manifest.schema from toFormSchema; edit tab and form-schema-keys test read it"
-    },
-    {
       "id": "L-W-155",
       "targets": ["widget-sdk@2.0.0"],
       "what": "WidgetLanguage, TestLanguage, languageTools from ./testing with ./testing/tools beside it"
@@ -521,11 +476,6 @@
       "id": "L-W-206",
       "targets": ["widget-sdk@2.0.0"],
       "what": "bun widget upgrade writes ^installed into every manifest sdkVersion across majors; migration page builds after upgrade --to 2.0.0"
-    },
-    {
-      "id": "L-W-207",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Check messages get ids; reserved keys `manifest.config.<field>.issues.<id>`"
     },
     {
       "id": "L-W-215",
