@@ -47,7 +47,7 @@ Parts inside `Widget.Content`; they lay out and resize themselves. Never measure
 
 ## Sheet
 
-Render `<WidgetDialog>` next to `<Widget>`, spreading the dialog parts (`ResponsiveDialog*`, `Button`, `SchemaForm`, `Tabs*`, see the scaffold) and `useWidgetDialog().dialogProps`. Hold opens the sheet on its own once `sheet` is passed; no gesture wiring. Only what the tile lacks (group members, colours, modes, forecast). Pass `sheet` only when there is something: `{...(extras() ? { sheet: () => <MySheet /> } : {})}`. Build from `PanelSection`, `PanelRows`, `PanelRow`, `PanelEntityRow`, `PanelFacts`, `ToggleGroup`, `SwatchPicker`, `TemperatureBar`, `ColorDisc`. Never repeat the tile's value, name or art. Widget CSS does not reach it. A recently held sheet stays mounted between opens, keeping its state and scroll: a ticker inside it pauses while `useSheetDormant()` is true.
+Render `<WidgetDialog>` next to `<Widget>`, spreading the dialog parts (`ResponsiveDialog*`, `Button`, `SchemaForm`, `Tabs*`, see the scaffold) and `useWidgetDialog().dialogProps`. Hold opens the sheet on its own once `sheet` is passed; no gesture wiring. Only what the tile lacks (group members, colours, modes, forecast). Pass `sheet` only when there is something: `{...(extras() ? { sheet: () => <MySheet /> } : {})}`. Build from `PanelSection`, `PanelRows`, `PanelRow`, `PanelEntityRow`, `PanelFacts`, `ToggleGroup`, `SwatchPicker`, `TemperatureBar`, `ColorDisc`. Never repeat the tile's value, name or art. Widget CSS does not reach it. The sheet's content mounts only while it is open.
 
 ## Primitives
 
@@ -90,8 +90,8 @@ Words in a widget go through the SDK so each member reads their own language.
 
 - `locales/en.json` is a flat object of key to message. Keys: lowercase words, `-` or `_` inside a word, `.` between groups; never `manifest.*`. Plurals: `{count, plural, one {# light} other {# lights}}`, `other` always present.
 - `import en from "./locales/en.json"`, then `defineWidget({ manifest, component, messages: en })`. The build compiles it; no parser ships.
-- `const { t, formatNumber, formatDate, formatRelative, formatTemperature, translateState, language, locale } = useTranslation()`. `t` also exists bare for rendering; use the hook's `t` in handlers and after `await`. `t("key", { count: 3 })` falls back to the English, then to the key.
-- `formatTemperature(value, { unit?, digits? })` writes the unit given, never converts. `translateState(entity, { attribute?, value? })` is Home Assistant's word for a state in the member's language.
+- `const { t, formatNumber, formatDate, formatRelative, formatTemperature, translateState, language, locale } = useTranslation()`. Take the hook once at the top of the component; it also works in handlers and after `await`. `t("key", { count: 3 })` falls back to the English, then to the key.
+- `formatTemperature(value, { unit?, digits? })` writes the unit given, never converts. `translateState(entity, { field?, value? })` (`field` is `"mode"`, `"preset"`, `"fanMode"` or `"activity"`) is Home Assistant's word for a state in the member's language.
 - Formatted text is for display only: never `parseFloat` it, never send it to `callService` (the types refuse it). Send the raw number.
 - No bare `toLocaleString()`, `new Intl.NumberFormat()` or `localeCompare()` without a locale; the build warns. Use the helpers, or pass `locale()`.
 - `manifest.name`, `manifest.description`, `manifest.examples.N.label` and `manifest.config.*` are added to the English catalog by the build; never write them in `en.json`. A `fr.json` may carry a translated `manifest.name`.

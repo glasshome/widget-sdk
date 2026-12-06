@@ -5,7 +5,6 @@
 export { buildDebugData, type WidgetDebugData, type WidgetDebugEntity } from "./debug-view";
 export {
   type SheetTile,
-  useSheetDormant,
   WidgetDialog,
   type WidgetDialogProps,
   type WidgetDialogTab,

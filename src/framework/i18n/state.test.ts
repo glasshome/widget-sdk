@@ -7,7 +7,13 @@ import { children, createComponent, createRoot, flush } from "solid-js";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import type { EntityView } from "../types";
 import type { WidgetI18n } from "./context";
-import { translateState } from "./state";
+import { i18nScope } from "./context";
+import { stateTranslator, type TranslateStateOptions } from "./state";
+
+const translateState = (
+  entity: Parameters<ReturnType<typeof stateTranslator>>[0],
+  options?: TranslateStateOptions,
+) => stateTranslator(i18nScope("translateState"))(entity, options);
 
 const states: StateTexts = {
   component: {
@@ -130,11 +136,8 @@ describe("translateState", () => {
 
   test("translates a climate attribute for an entity with no translation key", () => {
     const thermostat = view("climate.hall", "heat", { hvac_action: "heating", preset_mode: "eco" });
-    expect(inWidget(() => translateState(thermostat, { attribute: "hvac_action" }))).toBe(
-      "Chauffe",
-    );
-    expect(inWidget(() => translateState(thermostat, { attribute: "preset_mode" }))).toBe("Éco");
-    expect(inWidget(() => translateState(thermostat, { attribute: "swing_mode" }))).toBe("");
+    expect(inWidget(() => translateState(thermostat, { field: "activity" }))).toBe("Chauffe");
+    expect(inWidget(() => translateState(thermostat, { field: "preset" }))).toBe("Éco");
   });
 
   test("reads an entity key under the entity's own domain", () => {

@@ -1,28 +1,40 @@
+import type { Kind } from "@glasshome/widget-contract";
 import { formatMessage } from "@glasshome/widget-contract/i18n-format";
 import { type StateTexts, stateText } from "@glasshome/widget-contract/state-texts";
 import english from "../../locales/compiled/en";
-import { rawEntityView } from "@glasshome/sync-layer/guest";
+import { rawEntityView, stateAttribute } from "@glasshome/sync-layer/guest";
 import type { EntityView } from "../types";
-import { ENGLISH, formattingOf, type I18nScope, i18nScope, messageEnv, messageOf } from "./context";
+import { ENGLISH, formattingOf, type I18nScope, messageEnv, messageOf } from "./context";
 
 export type StateEntity = Pick<EntityView, "kind" | "state" | "reach" | "deviceClass">;
 
-export type TranslateState = (
-  entity: StateEntity,
-  options?: { attribute?: string; value?: string },
-) => string;
+type StateField = "mode" | "preset" | "fanMode" | "activity";
+
+export type TranslateStateOptions = { field?: StateField; value?: string };
+
+export type TranslateState = (entity: StateEntity, options?: TranslateStateOptions) => string;
 
 const NUMERIC = /^-?\d+(?:\.\d+)?$/;
 const SDK_STATES = new Set(["unavailable", "unknown"]);
 
 const rawOf = (entity: StateEntity) => rawEntityView(entity as EntityView);
 
-function rawValue(entity: StateEntity, options: { attribute?: string; value?: string }): string {
+function attributeOf(entity: StateEntity, options: TranslateStateOptions): string | undefined {
+  return options.field === undefined
+    ? undefined
+    : stateAttribute(entity.kind as Kind, options.field);
+}
+
+function rawValue(
+  entity: StateEntity,
+  options: TranslateStateOptions,
+  attribute: string | undefined,
+): string {
   if (options.value !== undefined) return options.value;
-  if (options.attribute === undefined) {
+  if (attribute === undefined) {
     return entity.state ?? (entity.reach === "offline" ? "unavailable" : "unknown");
   }
-  const value: unknown = rawOf(entity)?.attributes[options.attribute];
+  const value: unknown = rawOf(entity)?.attributes[attribute];
   if (typeof value === "string") return value;
   return typeof value === "number" || typeof value === "boolean" ? String(value) : "";
 }
@@ -56,21 +68,11 @@ function homeStateWord(
 
 export function stateTranslator(scope: I18nScope): TranslateState {
   return (entity, options = {}) => {
-    const raw = rawValue(entity, options);
+    const attribute = attributeOf(entity, options);
+    const raw = rawValue(entity, options, attribute);
     if (NUMERIC.test(raw)) return raw;
-    if (options.attribute === undefined && SDK_STATES.has(raw)) return sdkStateWord(scope, raw);
+    if (attribute === undefined && SDK_STATES.has(raw)) return sdkStateWord(scope, raw);
     const states = scope.i18n()?.states;
-    return states ? homeStateWord(states, entity, raw, options.attribute) : raw;
+    return states ? homeStateWord(states, entity, raw, attribute) : raw;
   };
-}
-
-/**
- * Home Assistant's words for an entity's state, or for one attribute's value, in the member's language.
- * A number and a state with no text come back as they are.
- */
-export function translateState(
-  entity: StateEntity,
-  options?: { attribute?: string; value?: string },
-): string {
-  return stateTranslator(i18nScope("translateState"))(entity, options);
 }

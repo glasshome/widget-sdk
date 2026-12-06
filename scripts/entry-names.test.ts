@@ -105,3 +105,22 @@ test("useWidget is the one widget door; the old reads and the theme and asset he
     expect(names.has(gone)).toBe(false);
   expect(names.has("useWidget")).toBe(true);
 });
+
+test("the language helpers come only through useTranslation; the copy, camera and sheet duplicates leave", () => {
+  for (const gone of [
+    "t",
+    "formatDate",
+    "formatDateParts",
+    "formatNumber",
+    "formatRelative",
+    "formatTemperature",
+    "translateState",
+    "useSheetDormant",
+    "copyText",
+    "useCopyText",
+    "CopyState",
+    "useCamera",
+  ])
+    expect(names.has(gone)).toBe(false);
+  expect(names.has("useTranslation")).toBe(true);
+});

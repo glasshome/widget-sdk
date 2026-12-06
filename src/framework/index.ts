@@ -84,7 +84,6 @@ export {
   type WidgetDebugEntity,
   WidgetDialog,
   type SheetTile,
-  useSheetDormant,
   type WidgetDialogProps,
   type WidgetDialogTab,
 } from "./dialogs";
@@ -120,22 +119,15 @@ export {
 // ============================================================================
 
 export {
-  formatDate,
-  formatDateParts,
   type FormattedPart,
   type FormattedText,
   type Formatters,
-  formatNumber,
-  formatRelative,
-  formatTemperature,
   type NoFormatted,
   type NoFormattedFields,
   type StateEntity,
-  t,
   type TemperatureOptions,
   type Translate,
   type TranslateArgs,
-  translateState,
   type TranslateState,
   type TranslationTools,
   useTranslation,
@@ -167,13 +159,6 @@ export {
   type Infer,
 } from "./config";
 export { imageSrc } from "./image-src";
-
-// ============================================================================
-// Utilities
-// ============================================================================
-
-export { copyText } from "@glasshome/ui";
-export { type CopyState, useCopyText } from "@glasshome/ui/solid";
 
 // ============================================================================
 // Types (re-export all)

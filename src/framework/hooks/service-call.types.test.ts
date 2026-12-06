@@ -1,5 +1,5 @@
 import { expectTypeOf, test } from "bun:test";
-import { formatDate, formatNumber, t } from "../i18n";
+import { formatDate, formatNumber } from "../i18n/format";
 import type { ServiceCallFn } from "./use-widget-context";
 
 type HostCall = (
@@ -27,7 +27,7 @@ test("service data refuses formatted text at any depth", () => {
 test("plain numbers and translated words stay valid data", () => {
   const typesOnly = (service: { callService: ServiceCallFn }) => {
     void service.callService("climate", "set_temperature", { temperature: 21.5 });
-    void service.callService("notify", "send", { message: t("x") });
+    void service.callService("notify", "send", { message: "x" });
   };
   expectTypeOf(typesOnly).toBeFunction();
 });

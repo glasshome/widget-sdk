@@ -6,7 +6,7 @@ import { type JSX } from "@solidjs/web";
 // oxlint-disable-next-line solid/portal-in-layer -- stands in for the layer a host injects
 import { Portal } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { useSheetDormant, WidgetDialog } from "../../src/framework/dialogs/WidgetDialog";
+import { WidgetDialog } from "../../src/framework/dialogs/WidgetDialog";
 import { warmSheets } from "../../src/framework/dialogs/warm-dialogs";
 import {
   type HostWidgetContext,
@@ -159,8 +159,7 @@ function KeepingDialog(props: { open?: boolean; keep?: boolean; children?: JSX.E
 }
 
 function SheetBody(props: { name: string }) {
-  const dormant = useSheetDormant();
-  return <p data-sheet={props.name}>{dormant() ? "dormant" : "shown"}</p>;
+  return <p data-sheet={props.name}>shown</p>;
 }
 
 function mountSheet(name: string) {
@@ -189,32 +188,36 @@ function mountSheet(name: string) {
 
 const sheetOf = (name: string) => document.querySelector<HTMLElement>(`[data-sheet="${name}"]`);
 
+const layerOf = (name: string) => sheetOf(name)?.closest("[data-layer]") ?? null;
+
 describe("a warm sheet", () => {
-  it("reopens on the node it closed with", () => {
+  it("keeps its layer across a close while its content mounts only while open", () => {
     const a = mountSheet("a");
     a.dialog.openDialog();
     flush();
-    const first = sheetOf("a");
-    expect(first).not.toBeNull();
+    const layer = layerOf("a");
+    expect(layer).not.toBeNull();
     a.dialog.closeDialog();
     flush();
-    expect(first?.isConnected).toBe(true);
-    expect(first?.closest("[data-dormant]")).not.toBeNull();
+    expect(sheetOf("a")).toBeNull();
+    expect(layer?.isConnected).toBe(true);
+    expect(layer?.hasAttribute("data-dormant")).toBe(true);
     a.dialog.openDialog();
     flush();
-    expect(sheetOf("a")).toBe(first);
-    expect(first?.closest("[data-dormant]")).toBeNull();
+    expect(layerOf("a")).toBe(layer);
+    expect(layer?.hasAttribute("data-dormant")).toBe(false);
   });
 
-  it("a fourth widget's open evicts the least recent, and that sheet unmounts", () => {
+  it("a fourth widget's open evicts the least recent, and that layer unmounts", () => {
     const widgets = ["a", "b", "c", "d"].map(mountSheet);
-    for (const widget of widgets.slice(0, 3)) {
+    const kept: (Element | null)[] = [];
+    for (const [index, widget] of widgets.slice(0, 3).entries()) {
       widget.dialog.openDialog();
       flush();
+      kept[index] = layerOf(["a", "b", "c"][index] ?? "");
       widget.dialog.closeDialog();
       flush();
     }
-    const kept = ["a", "b", "c"].map(sheetOf);
     expect(kept.map((node) => node?.isConnected)).toEqual([true, true, true]);
     widgets[3]?.dialog.openDialog();
     flush();
@@ -237,25 +240,12 @@ describe("a warm sheet", () => {
     const a = mountSheet("a");
     a.dialog.openDialog();
     flush();
+    const layer = layerOf("a");
     a.dialog.closeDialog();
     flush();
-    const layer = sheetOf("a")?.closest("[data-layer]");
     expect(layer?.isConnected).toBe(true);
     a.unmount();
     expect(layer?.isConnected).toBe(false);
     expect(warmSheets.has(a.ctx)).toBe(false);
-  });
-
-  it("its body reads dormant from the close to the next open", () => {
-    const a = mountSheet("a");
-    a.dialog.openDialog();
-    flush();
-    expect(sheetOf("a")?.textContent).toBe("shown");
-    a.dialog.closeDialog();
-    flush();
-    expect(sheetOf("a")?.textContent).toBe("dormant");
-    a.dialog.openDialog();
-    flush();
-    expect(sheetOf("a")?.textContent).toBe("shown");
   });
 });

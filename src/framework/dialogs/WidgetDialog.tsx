@@ -22,9 +22,7 @@ import {
   useCopyText,
 } from "@glasshome/ui/solid";
 import {
-  type Accessor,
   type Component,
-  createContext,
   createEffect,
   createMemo,
   createSignal,
@@ -141,13 +139,6 @@ export interface WidgetDialogProps {
   TabsList?: typeof TabsList;
   TabsTrigger?: typeof TabsTrigger;
   TabsContent?: typeof TabsContent;
-}
-
-const SheetDormant = createContext<Accessor<boolean>>(() => false);
-
-/** True from a sheet's close to its next open: a warm sheet stays mounted, so a ticker inside it pauses on this. */
-export function useSheetDormant(): Accessor<boolean> {
-  return useContext(SheetDormant);
 }
 
 const COPY_LABEL: Record<CopyState, SdkKey> = {
@@ -459,7 +450,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
             <ResponsiveDialogHead title={props.title} avatar={widgetIcon()} />
             <RDBody>
               <div class="glasshome-sheet">
-                <SheetDormant value={() => !props.open}>{props.sheet?.()}</SheetDormant>
+                <Show when={props.open}>{props.sheet?.()}</Show>
               </div>
             </RDBody>
           </RDContent>

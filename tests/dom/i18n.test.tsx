@@ -10,7 +10,9 @@ import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { defineWidget } from "../../src/define-widget";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks";
-import { t, translateState, useTranslation, type WidgetI18n } from "../../src/framework/i18n";
+import { useTranslation, type WidgetI18n } from "../../src/framework/i18n";
+import { getEntityView } from "@glasshome/sync-layer";
+import { setState } from "@glasshome/sync-layer/guest";
 
 const messages: BundledCatalog = {
   v: 1,
@@ -68,7 +70,10 @@ const probe = (Body: () => JSX.Element) =>
 
 describe("a widget's own words", () => {
   it("speaks the member's catalog", () => {
-    const widget = probe(() => <p>{t("greeting", { name: "Ana" })}</p>);
+    const widget = probe(() => {
+      const { t } = useTranslation();
+      return <p>{t("greeting", { name: "Ana" })}</p>;
+    });
     render(() =>
       mount(widget.component, () => i18nFor("fr", { greeting: ["Bonjour ", { arg: "name" }] })),
     );
@@ -76,19 +81,28 @@ describe("a widget's own words", () => {
   });
 
   it("falls back to its bundled English for a key the catalog lacks", () => {
-    const widget = probe(() => <p>{t("rooms", { n: 2 })}</p>);
+    const widget = probe(() => {
+      const { t } = useTranslation();
+      return <p>{t("rooms", { n: 2 })}</p>;
+    });
     render(() => mount(widget.component, () => i18nFor("fr", { greeting: ["Bonjour"] })));
     expect(screen.getByText("2 rooms")).toBeTruthy();
   });
 
   it("shows the key when no catalog has it", () => {
-    const widget = probe(() => <p>{t("missing.key")}</p>);
+    const widget = probe(() => {
+      const { t } = useTranslation();
+      return <p>{t("missing.key")}</p>;
+    });
     render(() => mount(widget.component, () => i18nFor("fr", {})));
     expect(screen.getByText("missing.key")).toBeTruthy();
   });
 
   it("keys each instance to its own language", () => {
-    const widget = probe(() => <p>{t("greeting", { name: "Ana" })}</p>);
+    const widget = probe(() => {
+      const { t } = useTranslation();
+      return <p>{t("greeting", { name: "Ana" })}</p>;
+    });
     render(() => (
       <>
         {mount(widget.component, () => i18nFor("fr", { greeting: ["Bonjour ", { arg: "name" }] }))}
@@ -100,7 +114,10 @@ describe("a widget's own words", () => {
   });
 
   it("speaks English from its messages on a host that sends no i18n", () => {
-    const widget = probe(() => <p>{t("greeting", { name: "Ana" })}</p>);
+    const widget = probe(() => {
+      const { t } = useTranslation();
+      return <p>{t("greeting", { name: "Ana" })}</p>;
+    });
     render(() => mount(widget.component));
     expect(screen.getByText("Hello Ana")).toBeTruthy();
   });
@@ -139,12 +156,66 @@ describe("translateState", () => {
       reach: "online",
       deviceClass: null,
     } as const;
-    const widget = probe(() => <p data-testid="state">{translateState(entity)}</p>);
+    const widget = probe(() => {
+      const { translateState } = useTranslation();
+      return <p data-testid="state">{translateState(entity)}</p>;
+    });
     render(() => mount(widget.component, i18n));
     expect(screen.getByTestId("state").textContent).toBe("heat_cool");
     setI18n(i18nFor("fr", {}, { states }));
     flush();
     expect(screen.getByTestId("state").textContent).toBe("Chauffage/climatisation");
+  });
+});
+
+const NOW = "2026-01-01T00:00:00.000Z";
+
+function viewOf(id: string, state: string, attributes: Record<string, unknown> = {}) {
+  setState((s) => {
+    s.entities[id] = {
+      entity_id: id,
+      state,
+      attributes,
+      last_changed: NOW,
+      last_updated: NOW,
+      context: { id: "c", parent_id: null, user_id: null },
+    };
+  });
+  flush();
+  const seen = getEntityView(id);
+  if (!seen) throw new Error(`no view of ${id}`);
+  return seen;
+}
+
+describe("translateState by field", () => {
+  const states: StateTexts = {
+    component: {
+      cover: { _: { state: { opening: "Opening" } } },
+      climate: { _: { attributes: { hvac_action: { heating: "Heating" } } } },
+    },
+    entity: {},
+  };
+
+  it("words a state from the view alone and an attribute from its field", () => {
+    const cover = viewOf("cover.garage", "opening");
+    const thermostat = viewOf("climate.hall", "heat", { hvac_action: "heating" });
+    const widget = probe(() => {
+      const { translateState } = useTranslation();
+      const typesOnly = () => {
+        // @ts-expect-error an attribute name is no longer an option
+        translateState(thermostat, { attribute: "preset_mode" });
+      };
+      expect(typesOnly).toBeTypeOf("function");
+      return (
+        <p data-testid="words">
+          {translateState(cover)}{" "}
+          {translateState(thermostat, { field: "activity", value: "heating" })}
+        </p>
+      );
+    });
+    render(() => mount(widget.component, () => i18nFor("en", {}, { states })));
+    expect("translationKey" in cover).toBe(false);
+    expect(screen.getByTestId("words").textContent).toBe("Opening Heating");
   });
 });
 
@@ -168,7 +239,10 @@ describe("useTranslation's formatters", () => {
 
 describe("defineWidget", () => {
   it("wraps the component once when called twice on one definition", () => {
-    const definition = probe(() => <p>{t("greeting", { name: "Ana" })}</p>);
+    const definition = probe(() => {
+      const { t } = useTranslation();
+      return <p>{t("greeting", { name: "Ana" })}</p>;
+    });
     const once = definition.component;
     expect(defineWidget(definition).component).toBe(once);
     render(() => mount(definition.component));

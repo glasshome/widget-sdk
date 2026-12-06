@@ -16,7 +16,6 @@ export type {
 export type { Daylight, DaylightPhase, HomeFacts, ZonedTime } from "@glasshome/sync-layer/solid";
 export {
   useCalendarEvents,
-  useCamera,
   useEntities,
   useEntity,
   useForecast,
