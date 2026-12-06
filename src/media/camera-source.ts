@@ -3,7 +3,7 @@ import {
   getWebRtcClientConfig,
   sendWebRtcCandidate,
   startWebRtcSession,
-} from "@glasshome/sync-layer";
+} from "@glasshome/sync-layer/guest";
 import { createContext, useContext } from "solid-js";
 
 /** One WebRTC negotiation with Home Assistant for one camera. */

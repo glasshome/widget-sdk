@@ -42,6 +42,7 @@ export default defineConfig({
         "@glasshome/widget-sdk/media/camera-stream",
         // Peer/workspace dependencies -- not bundled
         "@glasshome/sync-layer",
+        "@glasshome/sync-layer/guest",
         "@glasshome/sync-layer/solid",
         "@glasshome/ui",
         "@glasshome/ui/solid",
