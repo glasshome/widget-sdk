@@ -15,7 +15,15 @@ export * from "./ui";
 export type { MaterialTerms } from "@glasshome/ui/tokens";
 export type { BundledCatalog } from "@glasshome/widget-contract/i18n-format";
 // v1.0 Types (original SDK API)
-export type { GridSize, WidgetDefinition, WidgetExample, WidgetManifest } from "./types";
+export type {
+  CheckIssue,
+  GridSize,
+  MigrateStep,
+  WidgetDefinition,
+  WidgetExample,
+  WidgetManifest,
+  WidgetProps,
+} from "./types";
 // Advanced escape hatch: raw zod, deduped via the external SDK vendor chunk.
 // Prefer the SDK config API; only reach for `z` for refinements/unions it can't express.
 export { z } from "zod";

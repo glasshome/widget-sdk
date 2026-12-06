@@ -14,16 +14,24 @@ afterAll(() => {
 
 let fixtureCount = 0;
 
-/** A built widget bundle with both a configSchema and examples, the only
+/** A built widget bundle with both settings and examples, the only
     combination where an example's config can be checked against anything. */
 function writeBundle(schemaFields: string, examples: string): string {
   const outFile = join(tmpDir, `bundle-${fixtureCount++}.js`);
   writeFileSync(
     outFile,
     `import { z } from "zod";
+const s = z.object({ ${schemaFields} });
 export default {
   manifest: { name: "config-test", examples: ${examples} },
-  configSchema: z.object({ ${schemaFields} }),
+  schema: z.toJSONSchema(s, { unrepresentable: "any" }),
+  configVersion: 1,
+  validate: (c) => {
+    const r = s.safeParse(c);
+    return r.success
+      ? { ok: true, config: r.data }
+      : { ok: false, issues: r.error.issues.map((i) => ({ path: i.path, message: i.message })) };
+  },
 };
 `,
   );
@@ -46,7 +54,7 @@ function example(config: string, label = "ok"): string {
   return `{ label: "${label}", size: { w: 2, h: 2 }, config: ${config} }`;
 }
 
-describe("example configs are parsed against the widget's own configSchema", () => {
+describe("example configs are parsed against the widget's own validate", () => {
   test("a config the schema accepts passes", async () => {
     await expect(
       guard(ENTITY_SCHEMA, `[${example(`{ title: "Lamp", entityIds: ["light.a"] }`)}]`),
@@ -89,7 +97,7 @@ describe("example configs are parsed against the widget's own configSchema", () 
     expect(message).not.toContain("good");
   });
 
-  test("a widget with no configSchema is not checked", async () => {
+  test("a widget with no settings is not checked", async () => {
     const outFile = join(tmpDir, "no-schema.js");
     writeFileSync(
       outFile,
@@ -110,7 +118,8 @@ describe("example configs are parsed against the widget's own configSchema", () 
     writeFileSync(
       outFile,
       `import { z } from "zod";
-export default { manifest: { name: "config-test" }, configSchema: z.object({ title: z.string() }) };\n`,
+const s = z.object({ title: z.string() });
+export default { manifest: { name: "config-test" }, schema: z.toJSONSchema(s), configVersion: 1, validate: () => ({ ok: true }) };\n`,
     );
     await expect(
       runSchemaGuard({

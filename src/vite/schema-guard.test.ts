@@ -19,9 +19,11 @@ function writeBundle(fields: string, configVersion: number | undefined): string 
   writeFileSync(
     outFile,
     `import { z } from "zod";
+const s = z.object({ ${fields} });
 export default {
-  manifest: { name: "guard-test"${configVersion === undefined ? "" : `, configVersion: ${configVersion}`} },
-  configSchema: z.object({ ${fields} }),
+  manifest: { name: "guard-test" },
+  schema: z.toJSONSchema(s, { unrepresentable: "any" }),${configVersion === undefined ? "" : `\n  configVersion: ${configVersion},`}
+  validate: () => ({ ok: true }),
 };
 `,
   );
@@ -207,7 +209,7 @@ describe("runSchemaGuard", () => {
     ).rejects.toThrow(/without a configVersion bump/);
   });
 
-  test("widget without configSchema is skipped", async () => {
+  test("widget without settings is skipped", async () => {
     const hashFile = join(tmpDir, "f.schema-hash");
     const outFile = join(tmpDir, "no-schema.js");
     writeFileSync(outFile, `export default { manifest: { name: "f" } };\n`);

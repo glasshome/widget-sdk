@@ -52,7 +52,7 @@ export const MAX_EXAMPLES = 20;
 /**
  * Validate `examples` at build time.
  *
- * Runs before the `configSchema` early return, because a widget can declare
+ * Runs before the settings early return, because a widget can declare
  * examples without a config schema and still deserves the check.
  */
 async function assertExamplesValid(examples: unknown, widgetName: string): Promise<void> {
@@ -94,7 +94,7 @@ async function assertExamplesValid(examples: unknown, widgetName: string): Promi
 
 /**
  * Fail the build when an example's config does not satisfy the widget's own
- * `configSchema`. The parse happens in the introspection subprocess, which is
+ * settings. The check happens in the introspection subprocess, which is
  * where the live schema is; this only turns its findings into an error.
  *
  * Worth failing on: such an example renders a broken or empty widget, and the
@@ -116,7 +116,7 @@ function assertExampleConfigsValid(
     })
     .join("\n");
   throw new Error(
-    `[widget-sdk] Example config rejected by "${widgetName}"'s own configSchema:\n${detail}\n` +
+    `[widget-sdk] Example config rejected by "${widgetName}"'s own settings:\n${detail}\n` +
       "Each example's `config` must be a config the widget would actually accept, " +
       "or its preview renders empty.",
   );
@@ -229,7 +229,7 @@ function assertSchemaRecordCurrent(args: {
     if (recorded.hash !== hash && recorded.configVersion === configVersion) {
       throw new Error(
         `[widget-sdk] Config schema shape changed for "${widgetName}" without a configVersion bump. ` +
-          `Bump configVersion in defineWidget (currently ${configVersion ?? "unset"}) or revert the schema change, ` +
+          `Add a migrate step keyed ${(configVersion ?? 1) + 1} in defineWidget (config version is ${configVersion ?? "unset"}) or revert the schema change, ` +
           `then rebuild. Recorded in ${hashFile}`,
       );
     }

@@ -43,7 +43,7 @@ function mountProbe(read: () => (string | undefined)[], nested = false) {
   );
   const widget = defineWidget({
     manifest: { ...manifest },
-    configSchema: settings,
+    settings,
     component: () => (nested ? <Layer /> : <Child />),
   });
   const Component = widget.component;

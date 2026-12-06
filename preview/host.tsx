@@ -1,10 +1,11 @@
 import widget from "virtual:glasshome-widget";
 import { createSignal } from "solid-js";
 import { render } from "@solidjs/web";
+import { SDK_VERSION } from "../src/version";
 
 function PreviewHost() {
   const [isDark, setIsDark] = createSignal(false);
-  const [config] = createSignal(widget.manifest.defaultConfig || {});
+  const [config] = createSignal(widget.defaultConfig);
 
   const toggleDark = () => {
     const next = !isDark();
@@ -80,7 +81,7 @@ function PreviewHost() {
           "text-align": "center",
         }}
       >
-        GlassHome Widget Preview | SDK {widget.manifest.sdkVersion}
+        GlassHome Widget Preview | SDK {SDK_VERSION}
       </footer>
     </div>
   );

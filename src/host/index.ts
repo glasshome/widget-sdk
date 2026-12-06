@@ -6,3 +6,4 @@ export { type HostWidgetContext, WidgetCtx } from "../framework/hooks/use-widget
 export { injectTokens } from "../framework/theming";
 export { CameraSourceContext, provideCameraSource, useCameraSource } from "../media/camera-source";
 export { SDK_VERSION } from "../version";
+export { resolveStoredConfig, type StoredConfig } from "../framework/stored-config";

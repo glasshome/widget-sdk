@@ -15,7 +15,7 @@ test("the default introspector reads a real bundle in a subprocess", async () =>
   writeFileSync(
     outFile,
     `import { z } from "zod";
-export default { manifest: { name: "real", configVersion: 1 }, configSchema: z.object({ title: z.string() }) };
+export default { manifest: { name: "real" }, schema: z.toJSONSchema(z.object({ title: z.string() })), configVersion: 1, validate: () => ({ ok: true }) };
 `,
   );
   await runSchemaGuard({ outFile, hashFile, widgetName: "real" });
