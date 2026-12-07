@@ -5,6 +5,7 @@ import { flush } from "solid-js";
 import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
 import { defineWidget } from "../../src/define-widget";
 import { field } from "../../src/framework/config";
+import type { SettingsShape } from "../../src/framework/config/field";
 import { Widget } from "../../src/framework/core/Widget";
 import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
@@ -12,10 +13,10 @@ import { Cell } from "./harness/cell";
 
 const NOW = "2026-12-06T00:00:00.000Z";
 
-function seed(state: string) {
+function seed(state: string, id = "light.porch") {
   setState((s) => {
-    s.entities["light.porch"] = {
-      entity_id: "light.porch",
+    s.entities[id] = {
+      entity_id: id,
       state,
       attributes: {},
       last_changed: NOW,
@@ -29,6 +30,7 @@ function seed(state: string) {
 afterEach(() => {
   setState((s) => {
     delete s.entities["light.porch"];
+    delete s.entities["scene.evening"];
   });
   flush();
 });
@@ -36,6 +38,7 @@ afterEach(() => {
 function mount(
   body: () => JSX.Element,
   config: { lamp: readonly [string] } = { lamp: ["light.porch"] },
+  settings: SettingsShape = { lamp: field.entity("light") },
 ) {
   const definition = defineWidget({
     manifest: {
@@ -43,7 +46,7 @@ function mount(
       minSize: { w: 1, h: 1 },
       maxSize: { w: 4, h: 4 },
     },
-    settings: { lamp: field.entity("light") },
+    settings,
     component: body,
   });
   const Component = definition.component;
@@ -95,6 +98,48 @@ describe("each widget fact is said once", () => {
       </Widget>
     ));
     expect(own.shell.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("a tap is a button, and only a toggle reports pressed", () => {
+    seed("scened", "scene.evening");
+    const scene = mount(
+      () => (
+        <Widget tap={() => {}}>
+          <Widget.Head name="Evening" />
+        </Widget>
+      ),
+      { lamp: ["scene.evening"] },
+      { lamp: field.entity("scene") },
+    );
+    expect(scene.shell.getAttribute("role")).toBe("button");
+    expect(scene.shell.hasAttribute("aria-pressed")).toBe(false);
+    seed("on");
+    const lamp = mount(() => (
+      <Widget tap={() => {}}>
+        <Widget.Head name="Porch" />
+      </Widget>
+    ));
+    expect(lamp.shell.getAttribute("aria-pressed")).toBe("true");
+    const plain = mount(() => (
+      <Widget>
+        <Widget.Head name="Porch" />
+      </Widget>
+    ));
+    expect(plain.shell.hasAttribute("role")).toBe(false);
+  });
+
+  it("the slide fill reaches the shell's edges", () => {
+    seed("on");
+    const { shell } = mount(() => (
+      <Widget>
+        <Widget.SliderFill value={50} />
+        <Widget.Head name="Porch" />
+      </Widget>
+    ));
+    const fill = shell.querySelector(".glasshome-widget-slider-fill") as HTMLElement;
+    const a = fill.getBoundingClientRect();
+    const b = shell.getBoundingClientRect();
+    expect([a.left, a.width]).toEqual([b.left + shell.clientLeft, shell.clientWidth]);
   });
 
   it("other children sit in a padded column", () => {

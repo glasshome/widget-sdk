@@ -49,7 +49,7 @@ describe("Widget shell", () => {
   });
 
   it("carries the second gradient stop on its channel and into the glass", () => {
-    const { container } = render(() => <Widget tone="red" colorTo="blue" />);
+    const { container } = render(() => <Widget tone="red" toneTo="blue" />);
     expect(channel(container, "--widget-color-to")).toBe("blue");
     expect(channel(container, "--glass-tone")).toBe("var(--widget-color)");
     expect(channel(container, "--glass-tone-2")).toBe("blue");

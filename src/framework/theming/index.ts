@@ -4,5 +4,6 @@
  * Tone type and token injection.
  */
 
-export type Tone = "success" | "warning" | "danger" | "info" | "neutral" | "accent";
+export const TONES = ["success", "warning", "danger", "info", "neutral", "accent"] as const;
+export type Tone = (typeof TONES)[number];
 export { injectTokens } from "./tokens";

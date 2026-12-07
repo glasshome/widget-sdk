@@ -34,7 +34,7 @@ import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { slotState } from "../hooks/use-widget";
 import { hostContextOf, REGISTRY_KEY, widgetRegistry } from "../hooks/widget-registry";
 import * as Anatomy from "../components/anatomy";
-import type { Tone } from "../theming";
+import { TONES, type Tone } from "../theming";
 import { injectTokens } from "../theming/tokens";
 import { cn } from "../utils/cn";
 
@@ -48,7 +48,7 @@ interface WidgetProps {
   /** One of the six tone names, or any CSS colour. The shell, its halo and the sheet wear it. */
   tone?: Tone | (string & {});
   /** Second-stop gradient color (`--widget-color-to`). */
-  colorTo?: string;
+  toneTo?: string;
   loading?: boolean;
   class?: string;
   emptyState?: WidgetEmptyStateConfig;
@@ -85,10 +85,8 @@ interface WidgetComponent {
   Layer: typeof Anatomy.WidgetLayer;
 }
 
-const TONE_NAMES: readonly string[] = ["success", "warning", "danger", "info", "neutral", "accent"];
-
 const resolveTone = (tone: string): string =>
-  TONE_NAMES.includes(tone) ? `var(--tone-${tone})` : tone;
+  (TONES as readonly string[]).includes(tone) ? `var(--tone-${tone})` : tone;
 
 function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.Element {
   const parentCtx = useContext(WidgetCtx);
@@ -235,9 +233,7 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
     "container-name": "widget",
     "touch-action": gestures() ? gestures()?.touchAction() : undefined,
     ...toneStyle(),
-    ...(props.colorTo
-      ? { "--widget-color-to": props.colorTo, "--glass-tone-2": props.colorTo }
-      : {}),
+    ...(props.toneTo ? { "--widget-color-to": props.toneTo, "--glass-tone-2": props.toneTo } : {}),
   }));
 
   const gestureEnabled = () => !!gestures();
@@ -289,6 +285,7 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
           )}
           style={channelStyle()}
           data-toned={toned() ? "" : undefined}
+          role={props.tap ? "button" : undefined}
           data-confirmed={registry?.pressed() || undefined}
           aria-pressed={
             props.tap && registry?.active() !== undefined

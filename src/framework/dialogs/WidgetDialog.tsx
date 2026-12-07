@@ -221,7 +221,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
     if (hostKey) warmSheets.drop(hostKey);
   });
   const look = () => ({
-    icon: registry?.icon(),
+    icon: registry?.icon() ?? definition?.icon,
     tone: registry?.tone(),
     backdrop: registry?.backdrop(),
   });

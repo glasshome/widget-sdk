@@ -41,16 +41,23 @@ export function mountDefined(options: {
   config?: () => Record<string, unknown>;
   shell?: ShellProps;
   head?: boolean;
+  backdrop?: string;
   host?: Partial<HostWidgetContext>;
   wrap?: (children: JSX.Element) => JSX.Element;
 }) {
   const probe = hostProbe(options.host);
   const definition = defineWidget({
-    manifest: { name: "Lamp", minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } },
+    manifest: {
+      name: "Lamp",
+      icon: "mdi:lamp-outline",
+      minSize: { w: 1, h: 1 },
+      maxSize: { w: 4, h: 4 },
+    },
     settings: options.settings ?? {},
     check: options.check,
     component: () => (
       <Widget {...options.shell}>
+        {options.backdrop ? <Widget.Backdrop src={options.backdrop} /> : null}
         {options.head === false ? null : <Widget.Head icon="mdi:lamp" name="Lamp" />}
       </Widget>
     ),

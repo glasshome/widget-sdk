@@ -19,6 +19,7 @@ import {
 } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
+import { ON_MEANING } from "@glasshome/widget-contract";
 import { useEntities } from "@glasshome/sync-layer/solid";
 import { DefinitionContext } from "../definition-context";
 import { firstEntityKey } from "../first-entity-key";
@@ -35,7 +36,7 @@ const ACTION_DONE_MS = 1_600;
 export function WidgetHead(props: {
   /** Iconify name; defaults to the manifest's icon, and is the icon the widget's sheet wears. */
   icon?: string;
-  /** The large faint icon a compact tile shows in place of the pill; defaults to `icon`. */
+  /** The large faint icon a compact tile shows in place of the pill; defaults to `icon`, and `""` hides it. */
   glyph?: string;
   /** Small line above the name: a state, a count, a reading. Hidden when it repeats the name. */
   eyebrow?: JSX.Element;
@@ -64,11 +65,17 @@ export function WidgetHead(props: {
     props.name ?? catalogLookup(ctx?.i18n?.())?.("manifest.name") ?? definition?.name;
   const icon = () => props.icon ?? definition?.icon;
   const active = () => props.active ?? entities?.().some((e) => e.on) ?? false;
+  // A shell reports pressed only for a toggle: an `active` the widget states, or an entity with an on/off meaning.
+  const pressed = (): boolean | undefined => {
+    if (props.active !== undefined) return props.active;
+    const first = entities?.()[0];
+    return first && first.kind && first.kind in ON_MEANING ? active() : undefined;
+  };
   const confirmed = () => registry?.pressed() ?? false;
   createEffect(
     () => {
       const n = name();
-      return [icon(), active(), typeof n === "string" ? n : undefined] as const;
+      return [icon(), pressed(), typeof n === "string" ? n : undefined] as const;
     },
     ([iconName, on, plain]) => {
       registry?.setIcon(iconName);

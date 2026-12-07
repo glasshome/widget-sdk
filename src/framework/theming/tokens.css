@@ -264,7 +264,7 @@
   }
 }
 
-/* === Anatomy: Widget.Content with a Widget.Head lays its parts out as a tile === */
+/* === Anatomy: a Widget with parts lays them out as a tile === */
 .glasshome-widget-grid {
   position: relative;
   display: grid;
@@ -279,7 +279,10 @@
 }
 
 /* In-flow content spans the tile (the max-content first column would collapse it); absolute parts keep the padding box. */
-.glasshome-widget-grid > :where(:not(.glasshome-widget-backdrop, .glasshome-widget-layer)) {
+.glasshome-widget-grid
+  > :where(
+    :not(.glasshome-widget-backdrop, .glasshome-widget-layer, .glasshome-widget-slider-fill)
+  ) {
   grid-column: 1 / -1;
 }
 /* The fill sits under the grid's in-flow parts; its inline z-index would lift it over them. */

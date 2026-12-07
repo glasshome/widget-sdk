@@ -68,13 +68,33 @@ describe("the dialog shell", () => {
     expect(slot("dialog-description")).toBeNull();
   });
 
+  it("a head-less sheet wears the manifest icon", async () => {
+    mount({ head: false, shell: { sheet: () => <p>extras</p> } }, { tab: "controls" });
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.querySelector(".glasshome-sheet-icon")).not.toBeNull();
+  });
+
+  it("the sheet wears the Backdrop picture and the shell's tone", async () => {
+    mount(
+      { backdrop: "/room.png", shell: { tone: "#ff8800", sheet: () => <p>extras</p> } },
+      { tab: "controls" },
+    );
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.querySelector(".glasshome-sheet-band img")?.getAttribute("src")).toBe(
+      "/room.png",
+    );
+    expect((dialog as HTMLElement).style.getPropertyValue("--widget-color")).toBe("#ff8800");
+  });
+
   it("takes its name from the manifest when the widget draws no head", async () => {
     mount({ head: false });
 
     expect(await screen.findByRole("dialog", { name: "Lamp" })).toBeTruthy();
   });
 
-  it("takes the sheet's name from the host when the widget draws no head", async () => {
+  it("takes the sheet's name from the widget's own attribute when it draws no head", async () => {
     mount(
       { head: false, shell: { "data-sheet-name": "Porch camera", sheet: () => <p>extras</p> } },
       { tab: "controls" },
