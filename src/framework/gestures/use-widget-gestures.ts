@@ -19,7 +19,7 @@ import { cursors } from "./cursors";
 import { haptics } from "./haptics";
 
 /** A press that starts on a control inside a widget belongs to that control. */
-export const INTERACTIVE =
+const INTERACTIVE =
   'button, a, input, select, textarea, [role="slider"], [role="radio"], [role="switch"]';
 
 /** A press that starts in a field that takes typing is the field's alone, a hold included. */
@@ -27,7 +27,7 @@ const TEXT_ENTRY =
   'textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"])';
 
 /** The first element a press passes, from its target up to the one handling it, that matches `selector`; open shadow roots included. */
-export function ownerOfPress(e: Event, selector: string): Element | null {
+function ownerOfPress(e: Event, selector: string): Element | null {
   for (const node of e.composedPath()) {
     if (node === e.currentTarget) return null;
     if (node instanceof Element && node.matches(selector)) return node;
@@ -99,6 +99,14 @@ const notchSize = (slide: SlideConfig) => {
 };
 
 const TAP_CLAIM = "self:Enter self:Space";
+const SLIDE_KEYS_CLAIM = "key:ArrowLeft key:ArrowRight key:ArrowUp key:ArrowDown";
+const KEY_STEP = 5;
+const ARROW_DIRECTION: Record<string, 1 | -1 | undefined> = {
+  ArrowRight: 1,
+  ArrowUp: 1,
+  ArrowLeft: -1,
+  ArrowDown: -1,
+};
 const HOLD_CLAIM = "self:ContextMenu press:contextmenu";
 // A fired hold's release: its compat mouse events and click belong to the hold.
 const SPENT_CLAIM = "prevent:touchend prevent:click stop:click";
@@ -128,15 +136,21 @@ interface GestureState {
   lastValue: number | undefined;
 }
 
+/** What a sheet row asks of the bag beyond a widget: no hold of its own is no hold, and arrow keys move a slide. */
+interface RowOptions {
+  slideKeys?: boolean;
+}
+
 export function useGestureBag(
   wired: () => BagConfig,
   orientation?: () => GestureOrientation,
+  row?: RowOptions,
 ): GestureHandlers {
-  // Every widget answers a hold: its own, else its sheet, else its settings.
+  // Every widget answers a hold: its own, else its sheet, else its settings. A sheet row answers only its own.
   const ctx = useContext(WidgetCtx);
   const config = (): BagConfig => {
     const c = wired();
-    if (c.hold || !ctx) return c;
+    if (c.hold || !ctx || row) return c;
     return { ...c, hold: { action: () => dialogOpeners.get(hostContextOf(ctx))?.() } };
   };
   const TAP_THRESHOLD = 10; // px — movement above this means not-a-tap
@@ -408,7 +422,15 @@ export function useGestureBag(
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.target !== e.currentTarget) return;
     const cfg = config();
-    if ((e.key === "Enter" || e.key === " ") && cfg.tap) {
+    const slide = row?.slideKeys ? cfg.slide : undefined;
+    const arrow = slide && ARROW_DIRECTION[e.key];
+    if (slide && arrow) {
+      e.preventDefault();
+      const by = slide.range?.step ?? KEY_STEP;
+      const next = snap(slide, slide.value + arrow * by);
+      slide.onChange(next);
+      slide.onCommit?.(next);
+    } else if ((e.key === "Enter" || e.key === " ") && cfg.tap) {
       e.preventDefault();
       cfg.tap();
     } else if ((e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) && cfg.hold) {
@@ -420,7 +442,12 @@ export function useGestureBag(
 
   const claim = () => {
     const cfg = config();
-    const tokens = [cfg.tap && TAP_CLAIM, cfg.hold && HOLD_CLAIM, spent() && SPENT_CLAIM];
+    const tokens = [
+      cfg.tap && TAP_CLAIM,
+      cfg.hold && HOLD_CLAIM,
+      row?.slideKeys && cfg.slide && SLIDE_KEYS_CLAIM,
+      spent() && SPENT_CLAIM,
+    ];
     return tokens.filter(Boolean).join(" ") || undefined;
   };
 
@@ -476,7 +503,15 @@ export function useWidgetGestures(
   config: () => GestureConfig,
   orientation?: () => GestureOrientation,
 ): (el: HTMLElement) => void {
-  const bag = useGestureBag(config, orientation);
+  return bindGestures(useGestureBag(config, orientation));
+}
+
+/** The gestures of one sheet row: the same engine as a widget's, with arrow keys on a slide and no fallback hold. */
+export function useRowGestures(config: () => GestureConfig): (el: HTMLElement) => void {
+  return bindGestures(useGestureBag(config, undefined, { slideKeys: true }));
+}
+
+function bindGestures(bag: GestureHandlers): (el: HTMLElement) => void {
   const listeners: [string, EventListener][] = [
     ["pointerenter", bag.onPointerEnter as EventListener],
     ["pointerdown", bag.onPointerDown as EventListener],

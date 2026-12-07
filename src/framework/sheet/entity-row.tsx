@@ -5,7 +5,7 @@ import { type JSX } from "@solidjs/web";
 import { rowOf } from "../commands/table";
 import { type EntityCommand, holdCommand, useEntityCommand } from "../hooks/use-entity-command";
 import { WidgetCtx } from "../hooks/use-widget-context";
-import { PanelRow } from "./panel";
+import { SheetRow } from "./sheet-row";
 
 const WHOLE = { min: 0, max: 100, step: 1 };
 
@@ -37,18 +37,13 @@ function tapRun(command: EntityCommand<ValueOf<Command>>): Promise<void> {
 
 /**
  * A row for any entity, drawn and wired from its domain: a light dims, a cover
- * opens, a lock locks. The same row the area panel and every group panel use.
+ * opens, a lock locks. The row a section's `rows` and every group sheet draw.
  * A command the widget's grant refuses draws no control; the row still reads.
  */
-export function PanelEntityRow(props: {
+export function SheetEntityRow(props: {
   entityId: string;
-  /** Overrides the entity's own name ("Ceiling" instead of "Living room ceiling"). */
-  name?: string;
-  /** A place the panel already names; dropped from the front of the entity's name. */
+  /** A place the sheet already names; dropped from the front of the entity's name. */
   within?: string;
-  /** Overrides the domain's icon and tone, so a row matches the widget it sits in. */
-  icon?: string;
-  tone?: string;
   onHold?: () => void;
 }): JSX.Element {
   const entity = useEntity(() => props.entityId);
@@ -97,26 +92,22 @@ export function PanelEntityRow(props: {
           };
         });
         return (
-          <PanelRow
+          <SheetRow
             icon={(() => {
               const own = row.icon;
               // A state-drawn icon (an open lock) outranks the entity's resting default.
-              if (typeof own === "function") return props.icon ?? own(e());
+              if (typeof own === "function") return own(e());
               return (
-                props.icon ??
-                e().icon ??
-                COVER_ICON[e().kind === "cover" ? (e().deviceClass ?? "") : ""] ??
-                own
+                e().icon ?? COVER_ICON[e().kind === "cover" ? (e().deviceClass ?? "") : ""] ?? own
               );
             })()}
-            name={props.name ?? trimPlace(e().friendlyName ?? e().id, props.within)}
+            name={trimPlace(e().friendlyName ?? e().id, props.within)}
             state={row.state(e())}
             tone={(() => {
-              if (props.tone) return props.tone;
               const t = row.tone;
               return typeof t === "function" ? t(e()) : t;
             })()}
-            on={isOn()}
+            active={isOn()}
             slide={slide()}
             fill={(() => {
               const v = level();
@@ -124,11 +115,11 @@ export function PanelEntityRow(props: {
               const b = bounds();
               return ((v - b.min) / (b.max - b.min || 1)) * 100;
             })()}
-            onTap={(() => {
+            tap={(() => {
               const t = tap();
               return t ? () => void tapRun(t).catch(ignore) : undefined;
             })()}
-            onHold={props.onHold}
+            hold={props.onHold}
           />
         );
       }}

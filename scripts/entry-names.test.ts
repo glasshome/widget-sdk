@@ -207,3 +207,9 @@ test("the SDK draws the empty state, the debug view and the group rows; their he
   ])
     expect(names.has(gone)).toBe(false);
 });
+
+test("the sheet parts are Sheet.X only; the panel names leave", () => {
+  for (const gone of ["PanelSection", "PanelRows", "PanelRow", "PanelFacts", "PanelEntityRow"])
+    expect(names.has(gone)).toBe(false);
+  expect(names.has("Sheet")).toBe(true);
+});

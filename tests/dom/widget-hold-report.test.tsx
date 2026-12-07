@@ -7,7 +7,7 @@ import { Cell } from "./harness/cell";
 import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
-import { PanelRow } from "../../src/framework/panel/panel";
+import { Sheet } from "../../src/framework/sheet/sheet";
 import { useFakeTime } from "@glasshome/ui/testing";
 
 function hostCtx() {
@@ -123,7 +123,7 @@ describe("the host hears about holds", () => {
     let opened = 0;
     const view = render(() => (
       <WidgetCtx value={host.ctx}>
-        <PanelRow icon="lucide:lamp" name="Hallway" on={false} onHold={() => opened++} />
+        <Sheet.Row icon="lucide:lamp" name="Hallway" hold={() => opened++} />
       </WidgetCtx>
     ));
     await mouseOn("down", view.getByText("Hallway"));

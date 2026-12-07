@@ -41,8 +41,8 @@ import { DefinitionContext } from "../definition-context";
 import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
 import type { EntityView, JsonValue } from "../types";
-import { PanelEntityRow } from "../panel/panel-entity";
-import { PanelRows, PanelSection } from "../panel/panel";
+import { SheetEntityRow } from "../sheet/entity-row";
+import { Sheet } from "../sheet/sheet";
 import { debugData, WidgetDebugTab } from "./debug-view";
 import { groupIssues } from "./validate-config";
 import { createNarrow } from "./narrow";
@@ -70,7 +70,7 @@ export interface WidgetDialogProps {
   onOpenChange: (open: boolean) => void;
   /** The head's name; empty falls back to the widget's own name from its manifest. */
   title: string;
-  /** What holding the tile opens: only what the tile cannot show, as `PanelSection`s. It opens beside the
+  /** What holding the tile opens: only what the tile cannot show, as `Sheet.Section`s. It opens beside the
       tile, or from the bottom on a phone. Absent: holding opens the widget's settings. */
   sheet?: (scope: SheetScope) => JSX.Element;
   sheetSize?: "sm" | "md" | "full";
@@ -162,29 +162,18 @@ function SheetBody(props: {
         <Show
           when={focus()}
           fallback={
-            <Show
-              when={narrows}
-              fallback={
-                <PanelRows>
-                  <For keyed={false} each={all()}>
-                    {(e) => <PanelEntityRow entityId={e().id} within={props.name} />}
-                  </For>
-                </PanelRows>
-              }
-            >
-              <PanelSection label={text("sdk.sheet.group")}>
-                <PanelRows>
-                  <For keyed={false} each={all()}>
-                    {(e) => (
-                      <PanelEntityRow
-                        entityId={e().id}
-                        within={props.name}
-                        onHold={() => setFocus(e().id)}
-                      />
-                    )}
-                  </For>
-                </PanelRows>
-              </PanelSection>
+            <Show when={narrows} fallback={<Sheet.Section rows={all()} />}>
+              <Sheet.Section label={text("sdk.sheet.group")}>
+                <For keyed={false} each={all()}>
+                  {(e) => (
+                    <SheetEntityRow
+                      entityId={e().id}
+                      within={props.name}
+                      onHold={() => setFocus(e().id)}
+                    />
+                  )}
+                </For>
+              </Sheet.Section>
             </Show>
           }
         >
@@ -196,9 +185,7 @@ function SheetBody(props: {
                   {text("sdk.sheet.all")}
                 </Button>
               </div>
-              <PanelRows>
-                <PanelEntityRow entityId={id()} within={props.name} />
-              </PanelRows>
+              <Sheet.Section rows={[id()]} />
             </>
           )}
         </Show>

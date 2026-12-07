@@ -285,6 +285,12 @@
   ) {
   grid-column: 1 / -1;
 }
+/* A tile of one head and a drawing of its own gives the drawing the room. */
+.glasshome-widget-grid:has(> .glasshome-widget-head):not(
+    :has(> .glasshome-widget-hero, > .glasshome-widget-controls)
+  ) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
 /* The fill sits under the grid's in-flow parts; its inline z-index would lift it over them. */
 .glasshome-widget-grid > .glasshome-widget-slider-fill {
   z-index: -1 !important;
@@ -669,9 +675,40 @@
   width: var(--widget-control-h);
   height: var(--widget-control-h);
 }
-.glasshome-widget-choice .glasshome-widget-control.glasshome-widget-control {
+.glasshome-widget-grid .glasshome-widget-choice-item {
   width: calc(var(--widget-control-h) - 8px);
   height: calc(var(--widget-control-h) - 8px);
+}
+.glasshome-widget-grid .glasshome-widget-choice-item[data-kind="label"] {
+  width: auto;
+  padding-inline: 10px;
+}
+.glasshome-widget-grid .glasshome-widget-choice-label:not(:only-child) {
+  display: none;
+}
+.glasshome-widget-choice:has([data-kind="swatch"]) {
+  gap: 8px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+}
+.glasshome-widget-choice-item[data-kind="swatch"] {
+  flex: none;
+  min-width: 0;
+  padding: 0;
+  border-radius: 9999px;
+  aspect-ratio: 1;
+  width: 28px;
+  height: 28px;
+}
+.glasshome-widget-choice-item[data-kind="swatch"] [data-selection-highlight] {
+  display: none;
+}
+.glasshome-widget-choice-item[data-kind="swatch"][data-pressed] {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--foreground);
 }
 @container widget (max-width: 179px) and (min-height: 130px) {
   .glasshome-widget-grid:not(:has(> .glasshome-widget-backdrop)) .glasshome-widget-head-text {
@@ -738,7 +775,7 @@
 }
 /* Control glyphs and words keep their share of a control as it grows past 4x4. */
 .glasshome-widget-grid
-  :is(.glasshome-widget-control, .glasshome-widget-control-wide)
+  :is(.glasshome-widget-control, .glasshome-widget-control-wide, .glasshome-widget-choice-item)
   :is(iconify-icon, svg) {
   font-size: calc(var(--widget-control-h) * 0.43);
   width: 1em;
@@ -774,7 +811,7 @@
   transition: background-color var(--duration-state) var(--ease-morph);
 }
 
-/* === Sheet: what a held tile opens (framework/panel) ===
+/* === Sheet: what a held tile opens (framework/sheet) ===
  * Rendered in a popover or dialog outside the widget's shadow root, so every rule
  * the sheet needs lives here, never in a widget's own utilities. */
 .glasshome-sheet {
@@ -783,30 +820,35 @@
   gap: 18px;
   color: var(--foreground);
 }
+.glasshome-sheet .glasshome-widget-choice {
+  width: 100%;
+}
 .glasshome-sheet [data-slot="swatch-picker"] {
   max-width: 360px;
 }
-.glasshome-panel-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.glasshome-sheet-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  --widget-control-h: 36px;
 }
-.glasshome-panel-label {
-  margin: 0;
+.glasshome-sheet-section > :not(.glasshome-sheet-row-wrap, [data-action]) {
+  grid-column: 1 / -1;
+}
+.glasshome-sheet-section > [data-action] {
+  width: 100%;
+}
+.glasshome-sheet-label {
+  margin: 0 0 2px;
   font-size: 13px;
   font-weight: 500;
   color: var(--muted-foreground);
 }
-.glasshome-panel-rows {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 8px;
-}
-.glasshome-panel-row-wrap {
+.glasshome-sheet-row-wrap {
   position: relative;
   min-width: 0;
 }
-.glasshome-panel-row {
+.glasshome-sheet-row {
   --widget-wash: 22%;
   --widget-wash-2: 11%;
   --widget-radius: var(--radius-lg, 16px);
@@ -821,67 +863,69 @@
   overflow: hidden;
   text-align: left;
 }
-.glasshome-panel-row-slides {
+.glasshome-sheet-row-slides {
   touch-action: pan-y;
 }
-.glasshome-panel-row-static {
+.glasshome-sheet-row-static {
   cursor: default;
   scale: none;
 }
-.glasshome-panel-row-fill {
+.glasshome-sheet-row-fill {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.glasshome-panel-row-icon {
+.glasshome-sheet-row-icon {
   position: relative;
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
 }
-.glasshome-panel-row-icon-off {
+.glasshome-sheet-row-icon-off {
   color: var(--muted-foreground);
 }
-.glasshome-panel-row-text {
+.glasshome-sheet-row-text {
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
-.glasshome-panel-row-name,
-.glasshome-panel-row-state,
-.glasshome-panel-fact-label {
+.glasshome-sheet-row-name,
+.glasshome-sheet-row-state,
+.glasshome-sheet-fact-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 /* A reading may take a second line rather than lose its end ("3 Moderate"). */
-.glasshome-panel-fact-value {
+.glasshome-sheet-fact-value {
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.glasshome-panel-row-name,
-.glasshome-panel-fact-value {
+.glasshome-sheet-row-name,
+.glasshome-sheet-fact-value {
   font-size: 14px;
   font-weight: 500;
   color: var(--foreground);
 }
-.glasshome-panel-row-state,
-.glasshome-panel-fact-label {
+.glasshome-sheet-row-state,
+.glasshome-sheet-fact-label {
   font-size: 12px;
   font-weight: 400;
   color: var(--muted-foreground);
 }
-.glasshome-panel-row-trailing {
+.glasshome-sheet-row-aside {
   position: absolute;
   top: 50%;
   right: 10px;
   translate: 0 -50%;
 }
-.glasshome-panel-facts {
+.glasshome-sheet-facts {
+  margin: 0;
+  list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   row-gap: 10px;
@@ -893,10 +937,10 @@
   -webkit-backdrop-filter: blur(calc(var(--material-blur, 24px) * 0.6)) saturate(1.6);
 }
 /* Without blur a see-through strip is just see-through: it takes the card fill. */
-.reduce-blur .glasshome-panel-facts {
+.reduce-blur .glasshome-sheet-facts {
   --glass-base: var(--card);
 }
-.glasshome-panel-fact {
+.glasshome-sheet-fact {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -904,7 +948,7 @@
   padding: 0 12px;
   box-shadow: -1px 0 0 color-mix(in oklch, var(--foreground) 10%, transparent);
 }
-.glasshome-panel-fact-icon {
+.glasshome-sheet-fact-icon {
   flex-shrink: 0;
   font-size: 18px;
   color: var(--muted-foreground);
@@ -976,4 +1020,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+/* A pressed action wears the widget's colour like a confirmed one; a disabled one keeps focus and fades. */
+[data-action][aria-pressed="true"] {
+  --glass-base: color-mix(in srgb, var(--widget-color, var(--primary)) 35%, transparent);
+}
+[data-action][aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+.glasshome-widget-controls > [data-action] + [data-action] {
+  margin-inline-start: -8px;
+  border-inline-start-width: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.glasshome-widget-controls > [data-action]:has(+ [data-action]) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }

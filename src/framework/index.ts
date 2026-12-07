@@ -30,16 +30,7 @@ export type { PlainSlide, WidgetSlide } from "./gestures/widget-slide";
 // Sheet parts (what a held tile opens)
 // ============================================================================
 
-export {
-  type PanelFact,
-  PanelFacts,
-  PanelRow,
-  type PanelRowProps,
-  PanelRows,
-  PanelSection,
-  type PanelSlide,
-} from "./panel/panel";
-export { PanelEntityRow } from "./panel/panel-entity";
+export { Sheet, type SheetFact } from "./sheet/sheet";
 
 // ============================================================================
 // Hooks

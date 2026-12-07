@@ -3,6 +3,7 @@ import {
   Button,
   ButtonGroup,
   Icon,
+  Select,
   ToggleGroup,
   ToggleGroupItem,
 } from "@glasshome/ui/solid";
@@ -12,16 +13,18 @@ import {
   createMemo,
   createSignal,
   For,
+  omit,
   onCleanup,
   Show,
   useContext,
 } from "solid-js";
-import { type JSX } from "@solidjs/web";
+import { type ComponentProps, type JSX } from "@solidjs/web";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
 import { ON_MEANING } from "@glasshome/widget-contract";
 import { useEntities } from "@glasshome/sync-layer/solid";
 import { DefinitionContext } from "../definition-context";
 import { firstEntityKey } from "../first-entity-key";
+import type { EntityCommand } from "../hooks/use-entity-command";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { widgetRegistry } from "../hooks/widget-registry";
 import { catalogLookup } from "../i18n/lookup";
@@ -194,10 +197,10 @@ export function WidgetHero(props: {
 }
 
 /** The tile's control row: beside the value on a wide tile, under it on a narrow one, hidden on a short one.
-    A press here belongs to the row's controls; the widget only takes a hold from it. */
+    Neighbouring actions join into one group. A press here belongs to the row's controls; the widget only takes a hold from it. */
 export function WidgetControls(props: { children: JSX.Element }): JSX.Element {
   return (
-    <div class="glasshome-widget-controls" data-part="">
+    <div class="glasshome-widget-controls" data-part="" role="group">
       {props.children}
     </div>
   );
@@ -232,72 +235,126 @@ export function WidgetStepper(props: {
   );
 }
 
+/** Past this many options a pick-one opens as a list instead of a row of segments. */
+const CHOICE_INLINE_MAX = 6;
+
+// ui's ToggleGroup marks its items aria-pressed; a pick-one is a radio group.
+const RadioGroupBox = (p: ComponentProps<"div">) => <div {...omit(p, "role")} role="radiogroup" />;
+const RadioItem = (p: ComponentProps<"button">) => (
+  <button {...omit(p, "aria-pressed")} role="radio" aria-checked={p["aria-pressed"]} />
+);
+
+type ChoiceOption = { value: string; label: string; icon?: string; swatch?: string };
+
+const choiceKind = (o: ChoiceOption) => (o.swatch ? "swatch" : o.icon ? undefined : "label");
+
+const choiceContent = (o: ChoiceOption): JSX.Element => (
+  <>
+    {o.icon ? <Icon icon={o.icon} /> : null}
+    {o.swatch ? null : <span class="glasshome-widget-choice-label">{o.label}</span>}
+  </>
+);
+
 export function WidgetChoice(props: {
-  label: string;
+  /** Names the control for screen readers. */
+  label?: string;
+  /** Defaults to the widget's tone. */
   tone?: string;
-  value: string;
-  options: { value: string; icon: string; label: string }[];
+  /** The picked option; unset marks none. */
+  value?: string;
+  options: readonly { value: string; label: string; icon?: string; swatch?: string }[];
   onChange: (value: string) => void;
 }): JSX.Element {
+  const registry = widgetRegistry(useContext(WidgetCtx));
   return (
-    <ToggleGroup
-      aria-label={props.label}
-      tone={props.tone}
-      value={props.value}
-      onChange={(v: string | null) => v && props.onChange(v)}
-      class="glasshome-widget-choice"
+    <Show
+      when={props.options.length <= CHOICE_INLINE_MAX}
+      fallback={
+        <Select
+          aria-label={props.label}
+          options={props.options}
+          value={props.value}
+          onChange={props.onChange}
+        />
+      }
     >
-      <For keyed={false} each={props.options}>
-        {(o) => (
-          <ToggleGroupItem
-            value={o().value}
-            aria-label={o().label}
-            class="glasshome-widget-control"
-            data-optional={o().value === props.value ? undefined : ""}
-          >
-            <Icon icon={o().icon} />
-          </ToggleGroupItem>
-        )}
-      </For>
-    </ToggleGroup>
+      <ToggleGroup
+        as={RadioGroupBox}
+        aria-label={props.label}
+        tone={props.tone ?? registry?.tone()}
+        value={props.value ?? null}
+        onChange={(v: string | null) => v && props.onChange(v)}
+        class="glasshome-widget-choice"
+      >
+        <For keyed={false} each={props.options}>
+          {(o) => (
+            <ToggleGroupItem
+              as={RadioItem}
+              value={o().value}
+              aria-label={o().label}
+              class="glasshome-widget-choice-item"
+              data-kind={choiceKind(o())}
+              style={o().swatch ? { "background-color": o().swatch } : undefined}
+              data-optional={o().value === props.value ? undefined : ""}
+            >
+              {choiceContent(o())}
+            </ToggleGroupItem>
+          )}
+        </For>
+      </ToggleGroup>
+    </Show>
   );
 }
 
 /** A control for an action that leaves no state to show (run a scene, press a button, stop a blind): it ticks after the call succeeds. */
 export function WidgetAction(props: {
-  icon: string;
+  icon?: string;
   /** Visible label; without one the action is a square icon control named by `aria-label`. */
   children?: JSX.Element;
   "aria-label"?: string;
-  run: () => unknown;
+  /** Pressed: drawn in the widget's colour and announced as pressed. */
+  active?: boolean;
+  /** Presses do nothing; the control keeps focus. */
+  disabled?: boolean;
+  /** A function, or a command with no value (`press`, `stop`): a command shows its own busy and done. */
+  run: (() => unknown) | EntityCommand<undefined>;
   class?: string;
 }): JSX.Element {
-  const [done, setDone] = createSignal(false);
+  const [ticked, setTicked] = createSignal(false);
   let timer: TimerHandle | undefined;
   onCleanup(() => systemClock.clearTimeout(timer));
+  const command = () => (typeof props.run === "function" ? undefined : props.run);
+  const done = () => ticked() || (command()?.done() ?? false);
   const press = async () => {
+    if (props.disabled) return;
+    const run = props.run;
     try {
-      await props.run();
+      await (typeof run === "function" ? run() : run.run());
     } catch {
       return;
     }
-    setDone(true);
+    if (typeof run !== "function") return;
+    setTicked(true);
     systemClock.clearTimeout(timer);
-    timer = systemClock.setTimeout(() => setDone(false), ACTION_DONE_MS);
+    timer = systemClock.setTimeout(() => setTicked(false), ACTION_DONE_MS);
   };
   return (
     <Button
       variant="outline"
       size={props.children ? "md" : "icon"}
       aria-label={props["aria-label"]}
+      aria-pressed={props.active === undefined ? undefined : props.active ? "true" : "false"}
+      aria-disabled={props.disabled ? "true" : undefined}
+      busy={command()?.busy() ?? false}
       class={cn(
         props.children ? "glasshome-widget-control-wide" : "glasshome-widget-control",
         props.class,
       )}
+      data-action=""
       data-confirmed={done() || undefined}
       onClick={() => void press()}
     >
-      <Icon icon={done() ? CHECK : props.icon} />
+      <Show when={props.icon}>{(icon) => <Icon icon={done() ? CHECK : icon()} />}</Show>
       {props.children}
     </Button>
   );

@@ -46,7 +46,7 @@ Parts go straight inside `Widget`; they lay out and resize themselves. Never mea
 
 ## Sheet
 
-Pass `sheet` to `<Widget>`: `<Widget sheet={() => <MySheet />}>`. A hold opens it, wide as `sheetSize` says (`"sm"` by default, `"md"`, `"full"`). Without a `sheet` a hold opens the widget's settings, which the SDK draws from `settings`; check issues show there with the field's own text. Only what the tile lacks (group members, colours, modes, forecast), so pass `sheet` only then: `sheet={extras() ? () => <MySheet /> : undefined}`. A Developer Mode home also sees `debug`, the extras you pass. Build from `PanelSection`, `PanelRows`, `PanelRow`, `PanelEntityRow`, `PanelFacts`, `ToggleGroup`, `SwatchPicker`, `TemperatureBar`, `ColorDisc`. Never repeat the tile's value, name or art. Widget CSS does not reach it. Its content mounts only while open.
+Pass `sheet` to `<Widget>`: `<Widget sheet={() => <MySheet />}>`. A hold opens it, wide as `sheetSize` says (`"sm"` by default, `"md"`, `"full"`). Without a `sheet` a hold opens the widget's settings, which the SDK draws from `settings`; check issues show there with the field's own text. Only what the tile lacks (group members, colours, modes, forecast), so pass `sheet` only then: `sheet={extras() ? () => <MySheet /> : undefined}`. A Developer Mode home also sees `debug`, the extras you pass. Build from `Sheet.Section` (`label`, and `rows` for entities), `Sheet.Row`, `Sheet.Facts`, `Widget.Choice`, `Widget.Action`, `ToggleGroup`, `SwatchPicker`, `TemperatureBar`, `ColorDisc`. Never repeat the tile's value, name or art. Widget CSS does not reach it. Its content mounts only while open.
 
 ## Primitives
 
