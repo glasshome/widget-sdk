@@ -1,6 +1,6 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { defineWidget } from "../../src/define-widget";
-import { field } from "../../src/framework/config";
+import { type Field, field } from "../../src/framework/config";
 
 const manifest = { minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } };
 
@@ -67,6 +67,32 @@ describe("hidden settings", () => {
   });
 });
 
+describe("check sees only shown settings", () => {
+  test("a hidden setting is gone from what check reads, so a rule on it never fires", () => {
+    const seen = vi.fn((c: Record<string, unknown>) =>
+      c.end !== undefined && Number(c.end) < Number(c.start)
+        ? [{ field: "start", issue: "late" }]
+        : [],
+    );
+    const ranged = defineWidget({
+      manifest,
+      settings: {
+        timed: field.toggle({ title: "Timed" }),
+        start: field.number({ title: "Start", default: 5, issues: { late: "Start after end." } }),
+        end: field.number({ title: "End", default: 1, when: { key: "timed", eq: true } }),
+      },
+      check: (c) => seen(c) as never,
+      component: () => null,
+    });
+    expect(ranged.validate({ timed: false, start: 5, end: 1 })).toMatchObject({ ok: true });
+    expect(seen).toHaveBeenLastCalledWith({ timed: false, start: 5 });
+    expect(ranged.validate({ timed: true, start: 5, end: 1 })).toMatchObject({
+      ok: false,
+      issues: [{ path: ["start"], message: "Start after end." }],
+    });
+  });
+});
+
 describe("defineWidget refuses a condition that cannot hold", () => {
   const define = (settings: Parameters<typeof defineWidget>[0]["settings"]) => () =>
     defineWidget({ manifest, settings, component: () => null });
@@ -119,5 +145,58 @@ describe("defineWidget refuses a condition that cannot hold", () => {
         ),
       }),
     ).toThrow('a field inside "mode" states when');
+  });
+
+  test("a malformed or unknown condition fails, naming the setting", () => {
+    const bad = (when: unknown) =>
+      define({
+        s: field.toggle({ title: "S" }),
+        a: field.text({ title: "A", when: when as never }),
+      });
+    expect(bad({ key: "s", gt: 3 })).toThrow(
+      'settings: "a" states a when node without exactly one of',
+    );
+    expect(bad({ key: "s", eq: true, range: { min: 1 } })).toThrow(
+      '"a" states a when node without exactly one',
+    );
+    expect(bad(null)).toThrow('"a" states a when that is no condition object');
+    expect(bad({ key: "s", oneOf: "x" })).toThrow('"a" states a when value of the wrong form');
+    for (const key of [".s", "s[0]", "s/x"])
+      expect(bad({ key, eq: true }), key).toThrow('"a" states a when key');
+  });
+
+  test("a condition past 16 levels or 256 nodes fails; a diamond of 30 settings passes", () => {
+    let deep: unknown = { key: "s", eq: true };
+    for (let i = 0; i < 16; i++) deep = { not: deep };
+    expect(
+      define({
+        s: field.toggle({ title: "S" }),
+        a: field.text({ title: "A", when: deep as never }),
+      }),
+    ).toThrow("deeper than 16 levels");
+    const wide = { any: Array.from({ length: 256 }, () => ({ key: "s", eq: true })) };
+    expect(
+      define({
+        s: field.toggle({ title: "S" }),
+        a: field.text({ title: "A", when: wide as never }),
+      }),
+    ).toThrow("more than 256 nodes");
+    const diamond: Record<string, Field<boolean>> = {
+      s0: field.toggle({ title: "0", default: true }),
+      s1: field.toggle({ title: "1", default: true }),
+    };
+    for (let i = 2; i < 30; i++)
+      diamond[`s${i}`] = field.toggle({
+        title: String(i),
+        default: true,
+        when: {
+          all: [
+            { key: `s${i - 1}`, eq: true },
+            { key: `s${i - 2}`, eq: true },
+          ],
+        } as never,
+      });
+    const def = defineWidget({ manifest, settings: diamond, component: () => null });
+    expect(def.validate({ s0: false })).toMatchObject({ ok: true });
   });
 });

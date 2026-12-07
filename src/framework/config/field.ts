@@ -1,11 +1,15 @@
 import { z, type ZodType } from "zod";
 
 declare const brand: unique symbol;
+declare const inner: unique symbol;
 
-/** One setting. Opaque: only `field.*` makes one, and nothing here names zod. `When` carries the conditions its `when` options state. */
-export interface Field<T, Optional extends boolean = false, When = never> {
+/** One setting. Opaque: only `field.*` makes one, and nothing here names zod. `When` is its own condition. */
+export interface Field<T, Optional extends boolean = false, When = unknown> {
   readonly [brand]: readonly [T, Optional, When];
 }
+
+/** A `field.group`, which also carries the shape it was made from. */
+export type GroupField<T, When, S> = Field<T, false, When> & { readonly [inner]: S };
 
 export type SettingsShape = Readonly<Record<string, Field<unknown, boolean, unknown>>>;
 
@@ -14,9 +18,16 @@ type OptionalKeys<S> = {
   [K in keyof S]: S[K] extends Field<unknown, true, unknown> ? K : never;
 }[keyof S];
 
+// A field typed by hand as `Field<T>` states no condition the type system can check.
+type OwnWhen<F> =
+  F extends Field<unknown, boolean, infer W> ? (unknown extends W ? never : W) : never;
+type InnerOf<F> = F extends { readonly [inner]: infer S } ? S : never;
+
 /** Every condition the fields of a shape state, its groups' included. */
 export type WhensOf<S> = {
-  [K in keyof S]: S[K] extends Field<unknown, boolean, infer W> ? W : never;
+  [K in keyof S]:
+    | OwnWhen<S[K]>
+    | ([InnerOf<S[K]>] extends [never] ? never : WhensOf<InnerOf<S[K]>>);
 }[keyof S];
 export type Flat<T> = { [K in keyof T]: T[K] };
 
@@ -24,6 +35,18 @@ export type Flat<T> = { [K in keyof T]: T[K] };
 export type Infer<S extends SettingsShape> = Flat<
   { [K in Exclude<keyof S, OptionalKeys<S>>]: ValueOf<S[K]> } & {
     [K in OptionalKeys<S>]?: ValueOf<S[K]>;
+  }
+>;
+
+type Hideable<S> = {
+  [K in keyof S]: [OwnWhen<S[K]>] extends [never] ? never : K;
+}[keyof S];
+type CheckedValue<F> = [InnerOf<F>] extends [never] ? ValueOf<F> : Checked<InnerOf<F>>;
+
+/** The config `check` reads: a setting with a condition may be missing, since a hidden one is removed first. */
+export type Checked<S> = Flat<
+  { [K in Exclude<keyof S, OptionalKeys<S> | Hideable<S>>]: CheckedValue<S[K]> } & {
+    [K in OptionalKeys<S> | Hideable<S>]?: CheckedValue<S[K]>;
   }
 >;
 
@@ -38,9 +61,12 @@ export function markField<T, Optional extends boolean = false, When = never>(
 
 const groups = new WeakMap<object, SettingsShape>();
 
-export function markGroup<T, When>(schema: ZodType, shape: SettingsShape): Field<T, false, When> {
+export function markGroup<T, When, S extends SettingsShape>(
+  schema: ZodType,
+  shape: S,
+): GroupField<T, When, S> {
   groups.set(schema, shape);
-  return markField(schema);
+  return markField(schema) as GroupField<T, When, S>;
 }
 
 /** The shape a `field.group` was made from. */

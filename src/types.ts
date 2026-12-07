@@ -1,7 +1,7 @@
 import type { CapabilityGrant } from "@glasshome/widget-contract";
 import type { BundledCatalog } from "@glasshome/widget-contract/i18n-format";
 import type { JSX } from "@solidjs/web";
-import type { Infer, SettingsShape } from "./framework/config/field";
+import type { Checked, Infer, SettingsShape } from "./framework/config/field";
 import type { WhenCheck } from "./framework/config/when";
 
 /**
@@ -84,7 +84,7 @@ export interface WidgetDefinitionInput<S extends SettingsShape> {
   manifest: WidgetManifest<Infer<S>>;
   settings?: S & WhenCheck<S>;
   migrate?: Readonly<Record<number, MigrateStep>>;
-  check?: (config: Infer<S>) => readonly CheckIssue<Infer<S>>[];
+  check?: (config: Checked<S>) => readonly CheckIssue<Infer<S>>[];
   component: (props: WidgetProps<S>) => JSX.Element;
   messages?: BundledCatalog | Readonly<Record<string, string>>;
 }

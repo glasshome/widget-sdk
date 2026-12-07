@@ -1,4 +1,4 @@
-import { settingShown } from "@glasshome/ui/solid";
+import { type ConditionProblem, parseShowCondition, settingShown } from "@glasshome/ui/solid";
 import { z, type ZodType } from "zod";
 import {
   type Field,
@@ -49,12 +49,9 @@ type Condition<C> =
 type Unmet<S extends SettingsShape> = Exclude<WhensOf<S>, Condition<Infer<S>>>;
 
 /** Refuses a shape whose conditions read a setting it does not have, or a value that setting cannot hold. */
-export type WhenCheck<S extends SettingsShape> =
-  unknown extends WhensOf<S>
-    ? unknown
-    : [Unmet<S>] extends [never]
-      ? unknown
-      : { readonly "when reads a setting this shape lacks, or a value it cannot hold": Unmet<S> };
+export type WhenCheck<S extends SettingsShape> = [Unmet<S>] extends [never]
+  ? unknown
+  : { readonly "when reads a setting this shape lacks, or a value it cannot hold": Unmet<S> };
 
 type Node = {
   type?: unknown;
@@ -119,6 +116,15 @@ function assertTest(owner: string, test: Extract<WhenInput, { key: string }>, ta
   }
 }
 
+const UNREADABLE: Record<ConditionProblem, string> = {
+  "not-a-condition": "states a when that is no condition object",
+  operator: "states a when node without exactly one of eq, oneOf, range, not, all, any",
+  key: 'states a when key that is empty, starts with ".", or holds "[" or "/"',
+  value: "states a when value of the wrong form (a scalar, a non-empty list, or a min/max range)",
+  "too-deep": "states a when nested deeper than 16 levels",
+  "too-large": "states a when of more than 256 nodes",
+};
+
 function assertNoLoop(settings: Map<string, Setting>): void {
   const done = new Set<string>();
   const visit = (path: string, trail: readonly string[]): void => {
@@ -143,7 +149,10 @@ export function conditionedSettings(schema: object): string[] {
   const settings = new Map<string, Setting>();
   settingsOf(schema as Node, settings);
   for (const { path, when } of settings.values()) {
-    if (when) for (const test of leavesOf(when)) assertTest(path, test, settings.get(test.key));
+    if (when === undefined) continue;
+    const parsed = parseShowCondition(when);
+    if (!parsed.ok) throw new Error(`settings: "${path}" ${UNREADABLE[parsed.problem]}`);
+    for (const test of leavesOf(when)) assertTest(path, test, settings.get(test.key));
   }
   assertNoLoop(settings);
   return [...settings.values()].filter((s) => s.when !== undefined).map((s) => s.path);
@@ -179,4 +188,22 @@ export function parserFor(
 function defaultsOf(f: Field<unknown, boolean, unknown>): Record<string, unknown> {
   const parsed = zodOf(f).safeParse(undefined);
   return parsed.success ? (parsed.data as Record<string, unknown>) : {};
+}
+
+/** The config with every hidden setting removed, as `check` reads it. */
+export function withoutHidden(config: object, hidden: readonly string[]): Record<string, unknown> {
+  const out = structuredClone(config) as Record<string, unknown>;
+  for (const path of hidden) {
+    const segments = path.split(".");
+    const last = segments.pop();
+    let at: unknown = out;
+    for (const segment of segments)
+      at =
+        typeof at === "object" && at !== null
+          ? (at as Record<string, unknown>)[segment]
+          : undefined;
+    if (last !== undefined && typeof at === "object" && at !== null)
+      delete (at as Record<string, unknown>)[last];
+  }
+  return out;
 }

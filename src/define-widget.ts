@@ -1,12 +1,21 @@
-import { settingShown } from "@glasshome/ui/solid";
 import { readBundled } from "@glasshome/widget-contract/i18n-format";
 import { createComponent } from "solid-js";
 import { DefinitionContext, type DefinitionInfo } from "./framework/definition-context";
 import { ImagePresetsProvider } from "./framework/image-presets";
 import { I18nProvider } from "./framework/i18n/provider";
-import { compileShape, type Infer, type SettingsShape } from "./framework/config/field";
+import {
+  type Checked,
+  compileShape,
+  type Infer,
+  type SettingsShape,
+} from "./framework/config/field";
 import { extractDefaults, imagePresetsOf, toFormSchema } from "./framework/to-form-schema";
-import { conditionedSettings, hiddenSettings, parserFor } from "./framework/config/when";
+import {
+  conditionedSettings,
+  hiddenSettings,
+  parserFor,
+  withoutHidden,
+} from "./framework/config/when";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
 import type { MigrateStep, ValidateResult, WidgetDefinition, WidgetDefinitionInput } from "./types";
 
@@ -119,8 +128,8 @@ export function defineWidget<S extends SettingsShape = Record<never, never>>(
       };
     }
     const value = parsed.data as C;
-    const found = (check?.(value) ?? []).filter(({ field }) =>
-      settingShown(schema, value, [field]),
+    const found = (check?.(withoutHidden(value, hidden) as Checked<S>) ?? []).filter(
+      ({ field }) => !hidden.includes(field),
     );
     if (found.length === 0) return { ok: true, config: value };
     return {
@@ -133,6 +142,8 @@ export function defineWidget<S extends SettingsShape = Record<never, never>>(
   };
   const definition: WidgetDefinition<C> = {
     ...rest,
+    // Sound: every C is a Checked<S>; the generic form is beyond the checker.
+    check: rest.check as WidgetDefinition<C>["check"],
     configVersion: versionOf(rest.migrate),
     validate,
     schema,

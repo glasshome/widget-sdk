@@ -9,7 +9,7 @@ import {
   markField,
   markGroup,
   type SettingsShape,
-  type WhensOf,
+  type GroupField,
   zodOf,
   zodShape,
 } from "./field";
@@ -303,7 +303,7 @@ function stringList<const W extends WhenInput = never>(
 function group<S extends SettingsShape, const W extends WhenInput = never>(
   shape: S,
   o: { title?: string } & Issues & When<W> = {},
-): Field<Infer<S>, false, NoInfer<W> | WhensOf<S>> {
+): GroupField<Infer<S>, NoInfer<W>, S> {
   const obj = z.object(zodShape(shape));
   const defaults = obj.safeParse({});
   const base: ZodType = obj;
@@ -414,8 +414,14 @@ function variantDefaults(
   }
 }
 
-function list<T, const W extends WhenInput = never>(
-  itemField: Field<T, boolean>,
+type Unconditioned<IW> = unknown extends IW
+  ? unknown
+  : [IW] extends [never]
+    ? unknown
+    : { readonly "a list item shows with its list, so it takes no when": never };
+
+function list<T, IW, const W extends WhenInput = never>(
+  itemField: Field<T, boolean, IW> & Unconditioned<IW>,
   o: ListOpts & When<W>,
 ): Field<T[], false, NoInfer<W>> {
   const item = zodOf(itemField);

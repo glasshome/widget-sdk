@@ -1,6 +1,6 @@
 import { expectTypeOf, test } from "bun:test";
 import type { defineWidget } from "../../define-widget";
-import { field } from "./index";
+import { type Field, field } from "./index";
 
 const manifest = { name: "w", minSize: { w: 1, h: 1 }, maxSize: { w: 2, h: 2 } };
 type Define = typeof defineWidget;
@@ -82,4 +82,46 @@ test("a field with a when cannot be a list item", () => {
   // @ts-expect-error a list item shows with its list
   const list = field.list(item, { title: "L", max: 2 });
   expectTypeOf(list).toBeObject();
+});
+
+test("a field typed by hand as Field<T> takes a when and opts out of its own compile-time check", () => {
+  const typed: Field<string> = field.text({
+    title: "T",
+    default: "x",
+    when: { key: "style", eq: "digital" },
+  });
+  const shape = (define: Define) =>
+    define({
+      manifest,
+      settings: {
+        style: field.choice(["digital", "analog"], { title: "S", default: "digital" }),
+        typed,
+      },
+      component: () => null,
+    });
+  expectTypeOf(shape).toBeFunction();
+});
+
+test("check reads a conditioned setting as possibly missing, inside groups too", () => {
+  const typesOnly = (define: Define) =>
+    define({
+      manifest,
+      settings: {
+        style: field.choice(["digital", "analog"], { title: "S", default: "digital" }),
+        layout: field.text({ title: "L", default: "auto", when: { key: "style", eq: "digital" } }),
+        g: field.group({
+          on: field.toggle({ title: "On" }),
+          n: field.number({ title: "N", default: 1, when: { key: "g.on", eq: true } }),
+        }),
+      },
+      check: (c) => {
+        expectTypeOf(c.style).toEqualTypeOf<"digital" | "analog">();
+        expectTypeOf(c.layout).toEqualTypeOf<string | undefined>();
+        expectTypeOf(c.g.on).toEqualTypeOf<boolean>();
+        expectTypeOf(c.g.n).toEqualTypeOf<number | undefined>();
+        return [];
+      },
+      component: () => null,
+    });
+  expectTypeOf(typesOnly).toBeFunction();
 });
