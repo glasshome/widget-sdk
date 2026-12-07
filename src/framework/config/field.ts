@@ -2,16 +2,21 @@ import { z, type ZodType } from "zod";
 
 declare const brand: unique symbol;
 
-/** One setting. Opaque: only `field.*` makes one, and nothing here names zod. */
-export interface Field<T, Optional extends boolean = false> {
-  readonly [brand]: readonly [T, Optional];
+/** One setting. Opaque: only `field.*` makes one, and nothing here names zod. `When` carries the conditions its `when` options state. */
+export interface Field<T, Optional extends boolean = false, When = never> {
+  readonly [brand]: readonly [T, Optional, When];
 }
 
-export type SettingsShape = Readonly<Record<string, Field<unknown, boolean>>>;
+export type SettingsShape = Readonly<Record<string, Field<unknown, boolean, unknown>>>;
 
-type ValueOf<F> = F extends Field<infer T, boolean> ? T : never;
+type ValueOf<F> = F extends Field<infer T, boolean, unknown> ? T : never;
 type OptionalKeys<S> = {
-  [K in keyof S]: S[K] extends Field<unknown, true> ? K : never;
+  [K in keyof S]: S[K] extends Field<unknown, true, unknown> ? K : never;
+}[keyof S];
+
+/** Every condition the fields of a shape state, its groups' included. */
+export type WhensOf<S> = {
+  [K in keyof S]: S[K] extends Field<unknown, boolean, infer W> ? W : never;
 }[keyof S];
 export type Flat<T> = { [K in keyof T]: T[K] };
 
@@ -24,14 +29,26 @@ export type Infer<S extends SettingsShape> = Flat<
 
 const made = new WeakSet<object>();
 
-export function markField<T, Optional extends boolean = false>(
+export function markField<T, Optional extends boolean = false, When = never>(
   schema: ZodType,
-): Field<T, Optional> {
+): Field<T, Optional, When> {
   made.add(schema);
-  return schema as unknown as Field<T, Optional>;
+  return schema as unknown as Field<T, Optional, When>;
 }
 
-export function zodOf(f: Field<unknown, boolean>): ZodType {
+const groups = new WeakMap<object, SettingsShape>();
+
+export function markGroup<T, When>(schema: ZodType, shape: SettingsShape): Field<T, false, When> {
+  groups.set(schema, shape);
+  return markField(schema);
+}
+
+/** The shape a `field.group` was made from. */
+export function groupShape(f: Field<unknown, boolean, unknown>): SettingsShape | undefined {
+  return groups.get(f);
+}
+
+export function zodOf(f: Field<unknown, boolean, unknown>): ZodType {
   if (!made.has(f))
     throw new Error("settings: a nested value is not a field; build it with field.*");
   return f as unknown as ZodType;

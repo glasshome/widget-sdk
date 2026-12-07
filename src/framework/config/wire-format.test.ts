@@ -228,4 +228,47 @@ describe("wire format (spec D.2)", () => {
     });
     expect(JSON.stringify(wire)).not.toContain("full.webp");
   });
+
+  test("a when travels as written on the field it hides, in both serializers, a group's included", () => {
+    const shape = {
+      style: field.choice(["digital", "analog"], { title: "Style", default: "digital" }),
+      layout: field.choice(["auto", "stacked"], {
+        title: "Layout",
+        default: "auto",
+        when: { key: "style", eq: "digital" },
+      }),
+      analog: field.group(
+        {
+          border: field.toggle({ title: "Border" }),
+          size: field.number({
+            title: "Size",
+            when: {
+              all: [
+                { key: "analog.border", eq: true },
+                { not: { key: "style", oneOf: ["digital"] } },
+              ],
+            },
+          }),
+        },
+        { title: "Analog", when: { key: "style", eq: "analog" } },
+      ),
+      gap: field.number({ title: "Gap", when: { key: "analog.size", range: { min: 2, max: 9 } } }),
+    };
+    type Wire = {
+      properties: Record<
+        string,
+        { when?: unknown; properties?: Record<string, { when?: unknown }> }
+      >;
+    };
+    for (const wire of [toFormSchema(shape), introspectSerialize(shape)] as Wire[]) {
+      expect(wire.properties.layout?.when).toEqual({ key: "style", eq: "digital" });
+      expect(wire.properties.analog?.when).toEqual({ key: "style", eq: "analog" });
+      expect(wire.properties.analog?.properties?.size?.when).toEqual({
+        all: [{ key: "analog.border", eq: true }, { not: { key: "style", oneOf: ["digital"] } }],
+      });
+      expect(wire.properties.gap?.when).toEqual({ key: "analog.size", range: { min: 2, max: 9 } });
+      expect(wire.properties.style?.when).toBeUndefined();
+      expect(JSON.parse(JSON.stringify(wire))).toEqual(wire);
+    }
+  });
 });

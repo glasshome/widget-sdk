@@ -7,10 +7,13 @@ import {
   type Flat,
   type Infer,
   markField,
+  markGroup,
   type SettingsShape,
+  type WhensOf,
   zodOf,
   zodShape,
 } from "./field";
+import type { WhenInput } from "./when";
 
 export { type Field, type Infer, type SettingsShape } from "./field";
 
@@ -29,6 +32,8 @@ export { type Field, type Infer, type SettingsShape } from "./field";
 const LIST_MAX_ITEMS = 24;
 
 type Issues = { issues?: Readonly<Record<string, string>> };
+/** The setting shows only while this holds; hidden, it keeps its stored value and `check` skips it. */
+type When<W> = { when?: W };
 
 type TextOpts = Issues & { title: string; description?: string; default?: string };
 type NumberOpts = Issues & {
@@ -59,42 +64,60 @@ function meta(entries: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
-function text(o: TextOpts & { default: string }): Field<string>;
-function text(o: TextOpts): Field<string, true>;
-function text(o: TextOpts): Field<string, boolean> {
+function text<const W extends WhenInput = never>(
+  o: TextOpts & When<W> & { default: string },
+): Field<string, false, NoInfer<W>>;
+function text<const W extends WhenInput = never>(
+  o: TextOpts & When<W>,
+): Field<string, true, NoInfer<W>>;
+function text(o: TextOpts & When<WhenInput>): Field<string, boolean, WhenInput> {
   const base = o.default !== undefined ? z.string().default(o.default) : z.string().optional();
   return markField(
-    base.meta(meta({ title: o.title, description: o.description, issues: o.issues })),
+    base.meta(meta({ title: o.title, description: o.description, issues: o.issues, when: o.when })),
   );
 }
 
-function number(o: NumberOpts & { default: number }): Field<number>;
-function number(o: NumberOpts): Field<number, true>;
-function number(o: NumberOpts): Field<number, boolean> {
+function number<const W extends WhenInput = never>(
+  o: NumberOpts & When<W> & { default: number },
+): Field<number, false, NoInfer<W>>;
+function number<const W extends WhenInput = never>(
+  o: NumberOpts & When<W>,
+): Field<number, true, NoInfer<W>>;
+function number(o: NumberOpts & When<WhenInput>): Field<number, boolean, WhenInput> {
   let base = z.number();
   if (o.min !== undefined) base = base.min(o.min);
   if (o.max !== undefined) base = base.max(o.max);
   const withDefault = o.default !== undefined ? base.default(o.default) : base.optional();
   return markField(
-    withDefault.meta(meta({ title: o.title, description: o.description, issues: o.issues })),
+    withDefault.meta(
+      meta({ title: o.title, description: o.description, issues: o.issues, when: o.when }),
+    ),
   );
 }
 
-function toggle(o: ToggleOpts): Field<boolean> {
+function toggle<const W extends WhenInput = never>(
+  o: ToggleOpts & When<W>,
+): Field<boolean, false, NoInfer<W>> {
   return markField(
     z
       .boolean()
       .default(o.default ?? false)
-      .meta(meta({ title: o.title, description: o.description, issues: o.issues })),
+      .meta(meta({ title: o.title, description: o.description, issues: o.issues, when: o.when })),
   );
 }
 
+function choice<const T extends string, const W extends WhenInput = never>(
+  values: readonly T[],
+  o: ChoiceOpts<T> & When<W> & { default: T },
+): Field<T, false, NoInfer<W>>;
+function choice<const T extends string, const W extends WhenInput = never>(
+  values: readonly T[],
+  o: ChoiceOpts<T> & When<W>,
+): Field<T, true, NoInfer<W>>;
 function choice<const T extends string>(
   values: readonly T[],
-  o: ChoiceOpts<T> & { default: T },
-): Field<T>;
-function choice<const T extends string>(values: readonly T[], o: ChoiceOpts<T>): Field<T, true>;
-function choice<const T extends string>(values: readonly T[], o: ChoiceOpts<T>): Field<T, boolean> {
+  o: ChoiceOpts<T> & When<WhenInput>,
+): Field<T, boolean, WhenInput> {
   const base = z.enum(values as unknown as [T, ...T[]]);
   const withDefault = o.default !== undefined ? base.default(o.default) : base.optional();
   return markField(
@@ -106,6 +129,7 @@ function choice<const T extends string>(values: readonly T[], o: ChoiceOpts<T>):
         labels: o.labels,
         icons: o.icons,
         issues: o.issues,
+        when: o.when,
       }),
     ),
   );
@@ -118,18 +142,32 @@ type ChoicesOpts<T extends string> = Issues & {
   labels?: Partial<Record<T, string>>;
 };
 
-function choices<const T extends string>(values: readonly T[], o: ChoicesOpts<T>): Field<T[]> {
+function choices<const T extends string, const W extends WhenInput = never>(
+  values: readonly T[],
+  o: ChoicesOpts<T> & When<W>,
+): Field<T[], false, NoInfer<W>> {
   return markField(
     z
       .array(z.enum(values as unknown as [T, ...T[]]))
       .default([...(o.default ?? [])])
       .meta(
-        meta({ title: o.title, description: o.description, labels: o.labels, issues: o.issues }),
+        meta({
+          title: o.title,
+          description: o.description,
+          labels: o.labels,
+          issues: o.issues,
+          when: o.when,
+        }),
       ),
   );
 }
 
-function entityIds(domain: string, o: EntitiesOpts | undefined, label: string, single: boolean) {
+function entityIds(
+  domain: string,
+  o: (EntitiesOpts & When<WhenInput>) | undefined,
+  label: string,
+  single: boolean,
+) {
   return z
     .array(z.string())
     .default([])
@@ -141,29 +179,42 @@ function entityIds(domain: string, o: EntitiesOpts | undefined, label: string, s
         deviceClass: o?.deviceClass,
         singleSelect: single ? true : undefined,
         issues: o?.issues,
+        when: o?.when,
       }),
     );
 }
 
 /** Entities of any domain word; `field.entities` narrows it to a kind, `hassField` keeps it open. */
-export function domainEntities(domain: string, o?: EntitiesOpts): Field<readonly string[]> {
+export function domainEntities<const W extends WhenInput = never>(
+  domain: string,
+  o?: EntitiesOpts & When<W>,
+): Field<readonly string[], false, NoInfer<W>> {
   return markField(entityIds(domain, o, "Entities", false));
 }
 
 /** One entity of any domain word; `field.entity` narrows it to a kind, `hassField` keeps it open. */
-export function domainEntity(
+export function domainEntity<const W extends WhenInput = never>(
   domain: string,
-  o?: EntitiesOpts,
-): Field<readonly [] | readonly [string]> {
+  o?: EntitiesOpts & When<W>,
+): Field<readonly [] | readonly [string], false, NoInfer<W>> {
   return markField(entityIds(domain, o, "Entity", true));
 }
 
-function area(o?: { title?: string } & Issues): Field<string, true> {
+function area<const W extends WhenInput = never>(
+  o?: { title?: string } & Issues & When<W>,
+): Field<string, true, NoInfer<W>> {
   return markField(
     z
       .string()
       .optional()
-      .meta(meta({ formType: "area-picker", title: o?.title ?? "Area", issues: o?.issues })),
+      .meta(
+        meta({
+          formType: "area-picker",
+          title: o?.title ?? "Area",
+          issues: o?.issues,
+          when: o?.when,
+        }),
+      ),
   );
 }
 
@@ -171,17 +222,22 @@ function area(o?: { title?: string } & Issues): Field<string, true> {
  * Icon name (e.g. "mdi:lightbulb"). The host renders its icon picker; the
  * widget only declares that this field is an icon.
  */
-function icon(o: { title?: string; description?: string; default: string } & Issues): Field<string>;
-function icon(o?: { title?: string; description?: string } & Issues): Field<string, true>;
+function icon<const W extends WhenInput = never>(
+  o: { title?: string; description?: string; default: string } & Issues & When<W>,
+): Field<string, false, NoInfer<W>>;
+function icon<const W extends WhenInput = never>(
+  o?: { title?: string; description?: string } & Issues & When<W>,
+): Field<string, true, NoInfer<W>>;
 function icon(
-  o?: { title?: string; description?: string; default?: string } & Issues,
-): Field<string, boolean> {
+  o?: { title?: string; description?: string; default?: string } & Issues & When<WhenInput>,
+): Field<string, boolean, WhenInput> {
   const base = z.string().meta(
     meta({
       formType: "icon-picker",
       title: o?.title ?? "Icon",
       description: o?.description,
       issues: o?.issues,
+      when: o?.when,
     }),
   );
   return markField(o?.default !== undefined ? base.default(o.default) : base.optional());
@@ -205,9 +261,15 @@ type ImageOpts = Issues & {
  * Image id (an opaque handle, not a URL), or a picked preset. The host renders
  * its picker; the widget resolves the value with `imageSrc()`.
  */
-function image(o: ImageOpts & { default: string }): Field<string>;
-function image(o?: ImageOpts): Field<string, true>;
-function image(o?: ImageOpts & { default?: string }): Field<string, boolean> {
+function image<const W extends WhenInput = never>(
+  o: ImageOpts & When<W> & { default: string },
+): Field<string, false, NoInfer<W>>;
+function image<const W extends WhenInput = never>(
+  o?: ImageOpts & When<W>,
+): Field<string, true, NoInfer<W>>;
+function image(
+  o?: ImageOpts & When<WhenInput> & { default?: string },
+): Field<string, boolean, WhenInput> {
   const presets =
     o?.presets &&
     Object.fromEntries(
@@ -220,32 +282,36 @@ function image(o?: ImageOpts & { default?: string }): Field<string, boolean> {
       description: o?.description,
       presets,
       issues: o?.issues,
+      when: o?.when,
     }),
   );
   if (o?.presets) declareImagePresets(base, o.presets);
   return markField(o?.default !== undefined ? base.default(o.default) : base.optional());
 }
 
-function stringList(o: { title: string; description?: string } & Issues): Field<string[]> {
+function stringList<const W extends WhenInput = never>(
+  o: { title: string; description?: string } & Issues & When<W>,
+): Field<string[], false, NoInfer<W>> {
   return markField(
     z
       .array(z.string())
       .default([])
-      .meta(meta({ title: o.title, description: o.description, issues: o.issues })),
+      .meta(meta({ title: o.title, description: o.description, issues: o.issues, when: o.when })),
   );
 }
 
-function group<S extends SettingsShape>(
+function group<S extends SettingsShape, const W extends WhenInput = never>(
   shape: S,
-  o: { title?: string } & Issues = {},
-): Field<Infer<S>> {
+  o: { title?: string } & Issues & When<W> = {},
+): Field<Infer<S>, false, NoInfer<W> | WhensOf<S>> {
   const obj = z.object(zodShape(shape));
   const defaults = obj.safeParse({});
   const base: ZodType = obj;
-  return markField(
+  return markGroup(
     base
       .default(defaults.success ? defaults.data : {})
-      .meta(meta({ title: o.title, issues: o.issues })),
+      .meta(meta({ title: o.title, issues: o.issues, when: o.when })),
+    shape,
   );
 }
 
@@ -348,7 +414,10 @@ function variantDefaults(
   }
 }
 
-function list<T>(itemField: Field<T, boolean>, o: ListOpts): Field<T[]> {
+function list<T, const W extends WhenInput = never>(
+  itemField: Field<T, boolean>,
+  o: ListOpts & When<W>,
+): Field<T[], false, NoInfer<W>> {
   const item = zodOf(itemField);
   if (!Number.isInteger(o.max) || o.max < 1) {
     throw new Error(`field.list: max must be a positive integer, got ${o.max}`);
@@ -383,6 +452,7 @@ function list<T>(itemField: Field<T, boolean>, o: ListOpts): Field<T[]> {
         addLabel: o.addLabel,
         labelField: o.labelField,
         issues: o.issues,
+        when: o.when,
       }),
     ),
   );
@@ -392,7 +462,12 @@ function variants<
   D extends string,
   V extends VariantShapes,
   S extends SettingsShape = Record<never, never>,
->(discriminator: D, variantShapes: V, o: VariantsOpts<V, S>): Field<VariantsOutput<D, V, S>> {
+  const W extends WhenInput = never,
+>(
+  discriminator: D,
+  variantShapes: V,
+  o: VariantsOpts<V, S> & When<W>,
+): Field<VariantsOutput<D, V, S>, false, NoInfer<W>> {
   const kinds = Object.keys(variantShapes);
   const firstKind = kinds[0];
   if (firstKind === undefined) {
@@ -446,15 +521,20 @@ function variants<
         description: o.description,
         labels: o.labels,
         issues: o.issues,
+        when: o.when,
       }),
     ),
   );
 }
 
-const entities = <K extends Kind>(kind: K, o?: EntitiesOpts): Field<EntityList<K>> =>
-  markField(zodOf(domainEntities(kind, o)));
-const entity = <K extends Kind>(kind: K, o?: EntitiesOpts): Field<EntityRef<K>> =>
-  markField(zodOf(domainEntity(kind, o)));
+const entities = <K extends Kind, const W extends WhenInput = never>(
+  kind: K,
+  o?: EntitiesOpts & When<W>,
+): Field<EntityList<K>, false, NoInfer<W>> => markField(zodOf(domainEntities(kind, o)));
+const entity = <K extends Kind, const W extends WhenInput = never>(
+  kind: K,
+  o?: EntitiesOpts & When<W>,
+): Field<EntityRef<K>, false, NoInfer<W>> => markField(zodOf(domainEntity(kind, o)));
 
 export const field = {
   text,

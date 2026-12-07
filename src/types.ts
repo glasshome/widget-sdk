@@ -2,6 +2,7 @@ import type { CapabilityGrant } from "@glasshome/widget-contract";
 import type { BundledCatalog } from "@glasshome/widget-contract/i18n-format";
 import type { JSX } from "@solidjs/web";
 import type { Infer, SettingsShape } from "./framework/config/field";
+import type { WhenCheck } from "./framework/config/when";
 
 /**
  * Grid size constraint — number of columns (w) and rows (h).
@@ -81,7 +82,7 @@ export interface WidgetDefinition<C = Record<string, unknown>> {
 /** What `defineWidget` accepts. `S` is inferred from `settings`. */
 export interface WidgetDefinitionInput<S extends SettingsShape> {
   manifest: WidgetManifest<Infer<S>>;
-  settings?: S;
+  settings?: S & WhenCheck<S>;
   migrate?: Readonly<Record<number, MigrateStep>>;
   check?: (config: Infer<S>) => readonly CheckIssue<Infer<S>>[];
   component: (props: WidgetProps<S>) => JSX.Element;

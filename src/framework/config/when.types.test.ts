@@ -1,0 +1,85 @@
+import { expectTypeOf, test } from "bun:test";
+import type { defineWidget } from "../../define-widget";
+import { field } from "./index";
+
+const manifest = { name: "w", minSize: { w: 1, h: 1 }, maxSize: { w: 2, h: 2 } };
+type Define = typeof defineWidget;
+
+test("a when names a setting of the shape, nested ones by dotted path, with a value it can hold", () => {
+  const typesOnly = (define: Define) =>
+    define({
+      manifest,
+      settings: {
+        style: field.choice(["digital", "analog"], { title: "Style", default: "digital" }),
+        count: field.number({ title: "Count", default: 1 }),
+        layout: field.text({ title: "Layout", when: { key: "style", eq: "digital" } }),
+        analog: field.group(
+          {
+            border: field.toggle({ title: "Border" }),
+            ticks: field.toggle({ title: "Ticks", when: { key: "analog.border", eq: true } }),
+          },
+          { when: { not: { key: "style", oneOf: ["digital"] } } },
+        ),
+        gap: field.number({
+          title: "Gap",
+          when: {
+            any: [
+              { key: "count", range: { min: 2 } },
+              { all: [{ key: "analog.border", eq: false }] },
+            ],
+          },
+        }),
+      },
+      component: () => null,
+    });
+  expectTypeOf(typesOnly).toBeFunction();
+});
+
+test("a when naming a missing setting, a value it never holds or a range on text fails to compile", () => {
+  const style = field.choice(["digital", "analog"], { title: "Style", default: "digital" });
+  const missing = (define: Define) =>
+    define({
+      manifest,
+      // @ts-expect-error "styl" is no setting
+      settings: { style, layout: field.text({ title: "L", when: { key: "styl", eq: "digital" } }) },
+      component: () => null,
+    });
+  const wrongValue = (define: Define) =>
+    define({
+      manifest,
+      // @ts-expect-error style never holds "square"
+      settings: { style, layout: field.text({ title: "L", when: { key: "style", eq: "square" } }) },
+      component: () => null,
+    });
+  const rangeOnText = (define: Define) =>
+    define({
+      manifest,
+      // @ts-expect-error a range reads a number
+      settings: {
+        style,
+        layout: field.text({ title: "L", when: { key: "style", range: { min: 1 } } }),
+      },
+      component: () => null,
+    });
+  const nestedMissing = (define: Define) =>
+    define({
+      manifest,
+      // @ts-expect-error a group's own condition names a missing setting too
+      settings: {
+        style,
+        g: field.group({ x: field.toggle({ title: "X", when: { key: "nope", eq: true } }) }),
+      },
+      component: () => null,
+    });
+  expectTypeOf(missing).toBeFunction();
+  expectTypeOf(wrongValue).toBeFunction();
+  expectTypeOf(rangeOnText).toBeFunction();
+  expectTypeOf(nestedMissing).toBeFunction();
+});
+
+test("a field with a when cannot be a list item", () => {
+  const item = field.text({ title: "T", when: { key: "x", eq: "y" } });
+  // @ts-expect-error a list item shows with its list
+  const list = field.list(item, { title: "L", max: 2 });
+  expectTypeOf(list).toBeObject();
+});

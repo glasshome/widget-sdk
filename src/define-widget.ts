@@ -1,3 +1,4 @@
+import { settingShown } from "@glasshome/ui/solid";
 import { readBundled } from "@glasshome/widget-contract/i18n-format";
 import { createComponent } from "solid-js";
 import { DefinitionContext, type DefinitionInfo } from "./framework/definition-context";
@@ -5,6 +6,7 @@ import { ImagePresetsProvider } from "./framework/image-presets";
 import { I18nProvider } from "./framework/i18n/provider";
 import { compileShape, type Infer, type SettingsShape } from "./framework/config/field";
 import { extractDefaults, imagePresetsOf, toFormSchema } from "./framework/to-form-schema";
+import { conditionedSettings, hiddenSettings, parserFor } from "./framework/config/when";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
 import type { MigrateStep, ValidateResult, WidgetDefinition, WidgetDefinitionInput } from "./types";
 
@@ -87,7 +89,8 @@ function issueText(
  *
  * `settings` is a shape of `field.*` values; the config type, the form schema and the defaults
  * derive from it. `check` reports rules that span fields, each by an issue id the field's
- * `issues` text names. `migrate` holds one step per config version, keyed by the version it makes.
+ * `issues` text names. A setting whose `when` fails is hidden: it keeps its stored value, and
+ * neither its field nor `check` judges it. `migrate` holds one step per config version, keyed by the version it makes.
  * When `messages` is provided, the component renders with them as its English.
  * The built-in pictures its `field.image` settings declare resolve through `imageSrc()`.
  */
@@ -98,12 +101,14 @@ export function defineWidget<S extends SettingsShape = Record<never, never>>(
   const { settings = {} as S, ...rest } = input;
   const compiled = compileShape(settings);
   const schema = toFormSchema(settings);
+  const conditioned = conditionedSettings(schema);
   const check = rest.check;
   const validate = (
     config: unknown,
     lookup?: (key: string) => string | undefined,
   ): ValidateResult<C> => {
-    const parsed = compiled.safeParse(config);
+    const hidden = hiddenSettings(schema, conditioned, config);
+    const parsed = (hidden.length > 0 ? parserFor(settings, hidden) : compiled).safeParse(config);
     if (!parsed.success) {
       return {
         ok: false,
@@ -114,7 +119,9 @@ export function defineWidget<S extends SettingsShape = Record<never, never>>(
       };
     }
     const value = parsed.data as C;
-    const found = check?.(value) ?? [];
+    const found = (check?.(value) ?? []).filter(({ field }) =>
+      settingShown(schema, value, [field]),
+    );
     if (found.length === 0) return { ok: true, config: value };
     return {
       ok: false,
