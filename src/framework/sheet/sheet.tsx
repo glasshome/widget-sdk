@@ -1,3 +1,4 @@
+import { useHome } from "@glasshome/sync-layer/solid";
 import { Icon } from "@glasshome/ui/solid";
 import { createMemo, For, Show, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
@@ -19,6 +20,7 @@ function SheetSection(props: {
   children?: JSX.Element;
 }): JSX.Element {
   const registry = widgetRegistry(useContext(WidgetCtx));
+  const home = useHome();
   const ids = createMemo(
     () => (props.rows ?? []).map((row) => (typeof row === "string" ? row : row.id)),
     { equals: sameIds },
@@ -29,7 +31,7 @@ function SheetSection(props: {
         <h3 class="glasshome-sheet-label">{props.label}</h3>
       </Show>
       <For keyed={false} each={ids()}>
-        {(id) => <SheetEntityRow entityId={id()} within={registry?.name()} />}
+        {(id) => <SheetEntityRow entityId={id()} within={registry?.name()} home={home} />}
       </For>
       <InSheet value={true}>{props.children}</InSheet>
     </section>

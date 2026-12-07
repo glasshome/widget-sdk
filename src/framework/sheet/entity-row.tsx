@@ -1,6 +1,6 @@
-import { useEntity, useHome } from "@glasshome/sync-layer/solid";
+import { type HomeFacts, useEntity, useHome } from "@glasshome/sync-layer/solid";
 import { type Command, COMMANDS, isKind, type ValueOf } from "@glasshome/widget-contract";
-import { createMemo, Show, untrack, useContext } from "solid-js";
+import { type Accessor, createMemo, Show, untrack, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { rowOf } from "../commands/table";
 import { type EntityCommand, holdCommand, useEntityCommand } from "../hooks/use-entity-command";
@@ -44,6 +44,8 @@ export function SheetEntityRow(props: {
   entityId: string;
   /** A place the sheet names when the entity has no area of its own; dropped from the front of the entity's name. */
   within?: string;
+  /** The home the caller already reads, so a section builds it once for all its rows. */
+  home?: Accessor<HomeFacts>;
   onHold?: () => void;
 }): JSX.Element {
   const entity = useEntity(() => props.entityId);
@@ -53,7 +55,7 @@ export function SheetEntityRow(props: {
       {(e) => {
         const row = untrack(() => rowOf(e()));
         const id = () => e().id;
-        const home = useHome();
+        const home = props.home ?? useHome();
         const place = () => {
           const area = e().areaId;
           return (area ? home().area(area)?.name : undefined) ?? props.within;

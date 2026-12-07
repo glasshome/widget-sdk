@@ -155,7 +155,7 @@ export function CameraStream(props: CameraStreamProps): JSX.Element {
           display: image() ? "none" : undefined,
         }}
       />
-      <Show when={image() && { session: props.session }} keyed>
+      <Show when={image() ? `session:${props.session ?? ""}` : undefined} keyed>
         {(_session) => {
           let current = true;
           let picture!: HTMLImageElement;

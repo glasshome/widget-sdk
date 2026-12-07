@@ -28,7 +28,7 @@ import {
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { getEntityView } from "@glasshome/sync-layer";
-import { useEntities } from "@glasshome/sync-layer/solid";
+import { useEntities, useHome } from "@glasshome/sync-layer/solid";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
 import { widgetNameOf } from "../hooks/widget-name";
 import { stateRefused } from "../hooks/use-widget-state";
@@ -153,6 +153,7 @@ function SheetBody(props: {
   });
   const sheet = untrack(() => props.sheet);
   const narrows = sheet !== undefined;
+  const home = useHome();
   return (
     <>
       <Show when={props.rows}>
@@ -166,6 +167,7 @@ function SheetBody(props: {
                     <SheetEntityRow
                       entityId={e().id}
                       within={props.name}
+                      home={home}
                       onHold={() => props.onFocus(e().id)}
                     />
                   )}

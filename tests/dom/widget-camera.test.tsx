@@ -140,6 +140,19 @@ describe("Widget.Camera", () => {
     expect(view.container.querySelector("img")).toBeNull();
   });
 
+  it("an update to the camera entity keeps its image element when via is omitted", () => {
+    seed({ access_token: "t1" });
+    const view = render(() => {
+      const door = useEntity<"camera">(() => DOOR);
+      return <Widget.Camera entity={door()} />;
+    });
+    const before = view.container.querySelector("img");
+    expect(before?.getAttribute("src")).toContain("t1");
+    seed({ access_token: "t2" });
+    expect(before?.getAttribute("src")).toContain("t2");
+    expect(view.container.querySelector("img")).toBe(before);
+  });
+
   it("an update to the camera entity keeps its WebRTC session open", () => {
     seed({ access_token: "t1", frontend_stream_type: "web_rtc" });
     const asked: string[] = [];
