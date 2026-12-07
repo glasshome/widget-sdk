@@ -54,7 +54,8 @@ export function pressing(ctx: object): boolean {
   return turn.depth > 0 || (turn.event !== undefined && turn.event.eventPhase !== 0);
 }
 
-/** False while a host that knows its own presses says none is being handled for this widget. */
-export function hostAdmits(ctx: object): boolean {
-  return (hostContextOf(ctx) as Partial<HostWidgetContext>).pressing?.() ?? true;
+/** True when `event` is a person's press: the host's word in a realm, the browser's outside one. */
+export function vouched(ctx: object, event: Event): boolean {
+  const host = hostContextOf(ctx) as Partial<HostWidgetContext>;
+  return host.pressing ? host.pressing() : event.isTrusted;
 }

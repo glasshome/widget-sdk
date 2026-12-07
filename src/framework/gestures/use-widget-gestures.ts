@@ -11,7 +11,7 @@ import { createMemo, createRenderEffect, createSignal, onCleanup, useContext } f
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { dialogOpeners } from "../hooks/sheet-state";
 import { hostContextOf } from "../hooks/widget-registry";
-import { hostAdmits, withinPress } from "../sheet/press-turn";
+import { vouched, withinPress } from "../sheet/press-turn";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
 import type { GestureConfig } from "../types";
 
@@ -156,7 +156,6 @@ export function useGestureBag(
   };
   const TAP_THRESHOLD = 10; // px — movement above this means not-a-tap
 
-  let heldByPress = false;
   const state: GestureState = {
     isDown: false,
     isTouch: false,
@@ -236,7 +235,7 @@ export function useGestureBag(
       setHold((h) => (h ? { ...h, fired: true } : h));
       haptics.bump();
       const action = config().hold?.action;
-      if (action && ctx && heldByPress) withinPress(ctx, action);
+      if (action && ctx) withinPress(ctx, action);
       else action?.();
       ctx?.onHeld();
       state.isDown = false; // prevent tap on release
@@ -289,9 +288,7 @@ export function useGestureBag(
     state.startValue = cfg.slide?.value;
     state.lastValue = undefined;
 
-    // A hold armed by a pointerdown the widget dispatched itself runs outside any press, so it opens no sheet.
-    heldByPress = !ctx || hostAdmits(ctx);
-    if (cfg.hold) press.down(e);
+    if (cfg.hold && (!ctx || vouched(ctx, e))) press.down(e);
 
     // Touch pointers are implicitly captured; mouse/pen needs it explicit.
     if (!state.isTouch && cfg.slide && !holdOnly) {

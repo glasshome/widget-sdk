@@ -145,7 +145,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
         dialog.hasSheet = has;
       },
     );
-    parentCtx.registerDialogOpener?.(dialog.openTab);
+    parentCtx.registerDialogOpener?.(dialog.hostOpenTab);
     dialogOpeners.set(key, dialog.openTab);
     onCleanup(() => {
       parentCtx.registerDialogOpener?.(null);

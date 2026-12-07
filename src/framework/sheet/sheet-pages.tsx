@@ -10,7 +10,7 @@ import { createSignal, For, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { sdkI18n } from "../i18n/sdk-text";
 import type { SheetEntry, SheetAction, SheetPage } from "./page-stack";
-import { hostAdmits, withinPress } from "./press-turn";
+import { vouched, withinPress } from "./press-turn";
 
 const CHECK = "mdi:check";
 
@@ -30,7 +30,7 @@ export function SheetActions(props: {
   const { text } = sdkI18n();
   const [running, setRunning] = createSignal<ReadonlySet<SheetAction>>(new Set());
   const [failed, setFailed] = createSignal(false);
-  const press = async (action: SheetAction) => {
+  const press = async (action: SheetAction, event: Event) => {
     const runner = props.runner;
     const entry = props.entry;
     setFailed(false);
@@ -39,7 +39,7 @@ export function SheetActions(props: {
     try {
       const run = action.run;
       const call = () => (typeof run === "function" ? run() : run.run());
-      const result = hostAdmits(runner.ctx) ? withinPress(runner.ctx, call) : call();
+      const result = vouched(runner.ctx, event) ? withinPress(runner.ctx, call) : call();
       opened = runner.current().at(-1) !== entry;
       await result;
     } catch {
@@ -67,7 +67,7 @@ export function SheetActions(props: {
           <Button
             variant={i() === props.actions.length - 1 ? "default" : "outline"}
             busy={running().has(action) || (commandOf(action)?.busy() ?? false)}
-            onClick={() => void press(action)}
+            onClick={(event) => void press(action, event)}
           >
             <Show when={commandOf(action)?.done()}>
               <Icon icon={CHECK} />

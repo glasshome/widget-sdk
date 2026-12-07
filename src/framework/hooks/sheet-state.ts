@@ -12,15 +12,17 @@ export interface SheetState {
   tab: Accessor<string>;
   setTab: (tab: string) => void;
   setOpen: (open: boolean) => void;
-  /** Opens a tab of the dialog: the host's opener and the hold land here. */
+  /** Opens a tab of the dialog inside a press: a hold with no action of its own, or an empty widget's tap. */
   openTab: (tab?: string) => void;
+  /** Opens a tab of the dialog for the host, which only the host's own entry reaches. */
+  hostOpenTab: (tab?: string) => void;
   openSheet: (page?: SheetPage) => void;
   closeSheet: () => void;
   /** Stacks an entry over the open sheet: a page, or the widget's own view narrowed to one entity. */
   push: (entry: SheetEntry) => void;
   /** Takes an entry off the stack; the sheet closes when it was the last. */
   pop: (entry: SheetEntry) => void;
-  /** An `openSheet` ran outside a press and opened nothing. */
+  /** An open ran outside a press and opened nothing. */
   refused: Accessor<boolean>;
   /** `<Widget>` tells the state whether it has a `sheet` view to open. */
   hasSheet: boolean;
@@ -55,6 +57,21 @@ function createSheetState(key: object): SheetState {
     setTab(DEFAULT_TAB);
     setOpen(true);
   };
+  const showOwn = (next = DEFAULT_TAB) => {
+    stack.root({ own: true });
+    setTab(next);
+    setOpen(true);
+  };
+  /** The one door a widget's own code reaches the sheet through: it opens only inside a press. */
+  const inPress =
+    <A extends unknown[]>(open: (...args: A) => void) =>
+    (...args: A) => {
+      if (!pressing(key)) {
+        setRefused(true);
+        return;
+      }
+      open(...args);
+    };
 
   const state: SheetState = {
     open,
@@ -65,22 +82,12 @@ function createSheetState(key: object): SheetState {
     setOpen,
     hasSheet: false,
     refused,
-    openTab: (next) => {
-      stack.root({ own: true });
-      setTab(next ?? DEFAULT_TAB);
-      setOpen(true);
-    },
-    openSheet: (next) => {
-      if (!pressing(key)) {
-        setRefused(true);
-        return;
-      }
-      if (next) return show({ page: next });
-      if (!state.hasSheet) return;
-      stack.root({ own: true });
-      setTab(DEFAULT_TAB);
-      setOpen(true);
-    },
+    openTab: inPress(showOwn),
+    hostOpenTab: showOwn,
+    openSheet: inPress((next?: SheetPage) => {
+      if (next) show({ page: next });
+      else if (state.hasSheet) showOwn();
+    }),
     closeSheet: () => setOpen(false),
     push: (entry) => {
       if (opened) stack.push(entry);
