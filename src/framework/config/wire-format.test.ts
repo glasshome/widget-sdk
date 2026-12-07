@@ -20,7 +20,7 @@ import { field } from "./index";
  *    - `defineWidget` calls `toFormSchema` (the override wrapper in
  *      ../to-form-schema.ts) to fill `manifest.schema`, which dash's
  *      SchemaForm consumes directly.
- *    - the vite build's introspection step (`src/vite/introspect-core.ts`) calls raw
+ *    - the vite build's introspection step (`widget-cli/src/build/vite/introspect-core.ts`) calls raw
  *      `z.toJSONSchema(schema, { unrepresentable: "any" })` for the manifest
  *      payload the Hub stores.
  *
@@ -62,7 +62,7 @@ function flowConfig() {
   };
 }
 
-/** The introspect serializer, verbatim from src/vite/introspect-core.ts. */
+/** The introspect serializer, verbatim from widget-cli/src/build/vite/introspect-core.ts. */
 function introspectSerialize(shape: SettingsShape): object {
   return z.toJSONSchema(compileShape(shape), { unrepresentable: "any" });
 }

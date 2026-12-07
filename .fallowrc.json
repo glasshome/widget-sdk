@@ -1,11 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
-  "entry": [
-    "scripts/*.ts",
-    "src/vite/fixtures/*.ts",
-    "src/locales/compiled/*.ts",
-    "preview/host.tsx"
-  ],
-  "ignoreUnresolvedImports": ["/@glasshome/preview", "../dist/**", "../../dist/**"],
+  "entry": ["scripts/*.ts", "src/locales/compiled/*.ts"],
+  "ignoreUnresolvedImports": ["../dist/**", "../../dist/**"],
   "ignoreDependencies": ["tailwindcss"]
 }
