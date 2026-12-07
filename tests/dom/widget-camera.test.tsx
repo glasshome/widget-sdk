@@ -46,12 +46,30 @@ describe("Widget.Camera", () => {
   it("is a Widget part whose props are CameraProps, and names its transport via", () => {
     expectTypeOf<typeof Widget>().toHaveProperty("Camera");
     expectTypeOf<ComponentProps<typeof Widget.Camera>>().toEqualTypeOf<CameraProps>();
+    expectTypeOf<keyof CameraProps>().toEqualTypeOf<
+      | "entity"
+      | "via"
+      | "src"
+      | "session"
+      | "muted"
+      | "poster"
+      | "fit"
+      | "fullscreen"
+      | "sound"
+      | "class"
+      | "onLive"
+      | "onAudio"
+      | "onError"
+      | "onStale"
+      | "onStage"
+      | "onMutedChange"
+    >();
     const door = () => undefined;
     // @ts-expect-error the transport prop is via
     expect(() => <Widget.Camera entity={door()} kind="hls" />).toBeTypeOf("function");
   });
 
-  it("an image draws the camera's snapshot when it has no MJPEG stream, muted by default", () => {
+  it("an image draws the camera's picture, muted by default", () => {
     seed({ entity_picture: "/snap.jpg" });
     const { src, muted } = shown();
     expect(src).toMatch(/\/snap\.jpg$/);
@@ -89,4 +107,49 @@ describe("Widget.Camera", () => {
     seed({});
     await expect.poll(() => asked).toEqual([DOOR]);
   });
+
+  it("with no via, a camera that offers no live transport shows its MJPEG stream", () => {
+    seed({ access_token: "t" });
+    const asked: string[] = [];
+    const view = render(() => {
+      const door = useEntity<"camera">(() => DOOR);
+      return (
+        <CameraSourceContext value={recording(asked)}>
+          <Widget.Camera entity={door()} />
+        </CameraSourceContext>
+      );
+    });
+    expect(view.container.querySelector("img")?.getAttribute("src")).toBe(
+      "/api/camera_proxy_stream/camera.door?token=t",
+    );
+    expect(asked).toEqual([]);
+  });
+
+  it("with no via, a camera that offers WebRTC starts WebRTC", () => {
+    seed({ access_token: "t", frontend_stream_type: "web_rtc" });
+    const asked: string[] = [];
+    const view = render(() => {
+      const door = useEntity<"camera">(() => DOOR);
+      return (
+        <CameraSourceContext value={recording(asked)}>
+          <Widget.Camera entity={door()} />
+        </CameraSourceContext>
+      );
+    });
+    expect(asked).toEqual([`webrtc ${DOOR}`]);
+    expect(view.container.querySelector("img")).toBeNull();
+  });
 });
+
+function recording(asked: string[]): CameraSource {
+  return {
+    stream: (entityId) => {
+      asked.push(`hls ${entityId}`);
+      return Promise.resolve(null);
+    },
+    webrtc: (entityId) => {
+      asked.push(`webrtc ${entityId}`);
+      throw new Error("unused");
+    },
+  };
+}
