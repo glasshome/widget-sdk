@@ -1,6 +1,6 @@
 import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "@glasshome/ui/solid";
 import { systemClock } from "@glasshome/widget-contract/clock";
-import { type Accessor, createEffect, createSignal, For, Show } from "solid-js";
+import { type Accessor, createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { useWidget } from "../hooks/use-widget";
 
@@ -16,10 +16,11 @@ export function WidgetSlides<T>(props: {
   const widget = useWidget();
   const [index, setIndex] = createSignal(0);
   const transition = () => (widget.reducedMotion() ? "fade" : (props.transition ?? "slide"));
+  const count = createMemo(() => props.items.length);
   createEffect(
     () => ({
       every: props.autoplay,
-      count: props.items.length,
+      count: count(),
       on: widget.visible(),
       at: index(),
     }),

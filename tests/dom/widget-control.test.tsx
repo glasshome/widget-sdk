@@ -1,7 +1,7 @@
 import { setState } from "@glasshome/sync-layer/guest";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { render, screen } from "@solidjs/testing-library";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -368,5 +368,21 @@ describe("Widget.Meter, Widget.Input and Widget.Slides", () => {
     await vi.advanceTimersByTimeAsync(5_000);
     await expect.poll(() => shownSlide().textContent).toBe("b");
     expect(screen.getAllByRole("tab")).toHaveLength(3);
+  });
+
+  it("keeps its turn time when the items are rebuilt with the same count", async () => {
+    useFakeTime();
+    const [items, setItems] = createSignal(["a", "b", "c"]);
+    mount(() => (
+      <Widget.Slides items={items()} autoplay={5_000}>
+        {(item) => <p>{item}</p>}
+      </Widget.Slides>
+    ));
+    await vi.advanceTimersByTimeAsync(3_000);
+    setItems(["a", "b", "c"]);
+    flush();
+    await vi.advanceTimersByTimeAsync(2_000);
+    flush();
+    expect(shownSlide().textContent).toBe("b");
   });
 });

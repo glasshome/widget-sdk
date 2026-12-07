@@ -1,4 +1,4 @@
-import { useArea, useEntity } from "@glasshome/sync-layer/solid";
+import { useEntity, useHome } from "@glasshome/sync-layer/solid";
 import { type Command, COMMANDS, isKind, type ValueOf } from "@glasshome/widget-contract";
 import { createMemo, Show, untrack, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
@@ -53,8 +53,11 @@ export function SheetEntityRow(props: {
       {(e) => {
         const row = untrack(() => rowOf(e()));
         const id = () => e().id;
-        const area = useArea(() => e().areaId ?? "");
-        const place = () => area()?.name ?? props.within;
+        const home = useHome();
+        const place = () => {
+          const area = e().areaId;
+          return (area ? home().area(area)?.name : undefined) ?? props.within;
+        };
         const tapCommand = row.tap ? useEntityCommand(id, row.tap) : undefined;
         const slideCommand = row.slide ? useEntityCommand(id, row.slide) : undefined;
         // Asked once per entity change, never per pointer move: in a sealed realm each ask crosses to the host.
