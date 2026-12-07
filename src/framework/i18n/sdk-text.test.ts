@@ -3,8 +3,6 @@ import { describe, expect, test } from "bun:test";
 import { children, createComponent, createRoot } from "solid-js";
 import { loadSdkCatalog } from "../../host/sdk-catalog";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
-import type { EntityView } from "../types";
-import { calculateSensorGroup } from "../utils/entity-aggregation";
 import { HostI18nContext, type WidgetI18n } from "./context";
 import { sdkI18n } from "./sdk-text";
 
@@ -68,22 +66,15 @@ async function inFrench<T>(read: () => T): Promise<T> {
   return out as T;
 }
 
-const sensor = (id: string, state: string) =>
-  ({ id, state, attributes: {} }) as unknown as EntityView;
-
 describe("the SDK's words", () => {
-  test("a sensor group describes itself in the member's language", async () => {
-    const result = await inFrench(() =>
-      calculateSensorGroup([sensor("a", "20"), sensor("b", "22"), sensor("c", "21")], "max"),
+  test("a group row hint is in the member's language", async () => {
+    expect(await inFrench(() => sdkI18n().text("sdk.sheet.group"))).toBe(
+      "Maintenez-en un pour le régler seul",
     );
-    expect(result.description).toBe("Maximum sur 3");
   });
 
   test("English with no widget around it", () => {
-    expect(
-      outsideWidget(() => calculateSensorGroup([sensor("a", "1"), sensor("b", "2")], "max"))
-        .description,
-    ).toBe("Maximum of 2");
+    expect(outsideWidget(() => sdkI18n().text("sdk.sheet.group"))).toBe("Hold one to set it alone");
   });
 
   test("a component the host renders outside any widget speaks the language the host lends it", async () => {

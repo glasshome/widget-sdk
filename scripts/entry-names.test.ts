@@ -194,3 +194,16 @@ test("useWidget opens and closes the sheet; useWidgetDialog leaves", () => {
   expect(names.has("useWidgetDialog")).toBe(false);
   expect(names.has("WidgetDialogReturn")).toBe(false);
 });
+
+test("the SDK draws the empty state, the debug view and the group rows; their helpers leave", () => {
+  for (const gone of [
+    "useWidgetEntityGroup",
+    "buildDebugData",
+    "WidgetDebugData",
+    "WidgetDebugEntity",
+    "AggregationPreset",
+    "UseWidgetEntityGroupOptions",
+    "UseWidgetEntityGroupResult",
+  ])
+    expect(names.has(gone)).toBe(false);
+});

@@ -234,7 +234,7 @@ describe("hold and tap props", () => {
           tap={tap}
           hold={hold}
           slide={{ value: 0, onChange }}
-          emptyState={{ title: "Nothing here" }}
+          empty={{ title: "Nothing here" }}
         />
       </Cell>
     ));

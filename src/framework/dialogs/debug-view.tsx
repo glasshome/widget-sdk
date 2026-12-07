@@ -6,10 +6,6 @@ import {
   Badge,
   Button,
   CountPill,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
   FactRow,
   FieldGroup,
   FieldTitle,
@@ -24,10 +20,11 @@ import { rawEntityView } from "@glasshome/sync-layer/guest";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { type SdkI18n, sdkI18n } from "../i18n/sdk-text";
+import type { CommandReading } from "../hooks/widget-registry";
 import type { EntityView, JsonValue } from "../types";
 
 export type WidgetDebugEntity = {
-  entity_id: string;
+  id: string;
   state: string;
   domain: string;
   friendly_name: string | null;
@@ -38,23 +35,37 @@ export type WidgetDebugEntity = {
   attributes: { [key: string]: JsonValue };
 };
 
+export type WidgetDebugCommand = { command: string; value: JsonValue; busy: boolean };
+
 export type WidgetDebugData = {
-  widgetConfig: { [key: string]: JsonValue };
+  config: { [key: string]: JsonValue };
   entities: WidgetDebugEntity[];
+  commands: WidgetDebugCommand[];
   [key: string]: JsonValue;
 };
 
-export function buildDebugData(
+const FIXED_KEYS = new Set(["config", "entities", "commands"]);
+
+function extrasOf(extras: JsonValue | undefined): { [key: string]: JsonValue } {
+  if (extras === undefined) return {};
+  if (extras !== null && typeof extras === "object" && !Array.isArray(extras)) return extras;
+  return { extra: extras };
+}
+
+/** What the debug tab shows: the config, the entities its fields name, each command's value and `busy`, and the widget's extras. */
+export function debugData(
   config: Record<string, unknown>,
   entities: readonly EntityView[],
-  extra?: { [key: string]: JsonValue },
+  commands: readonly CommandReading[],
+  extras?: JsonValue,
 ): WidgetDebugData {
   return {
-    widgetConfig: config as { [key: string]: JsonValue },
+    ...extrasOf(extras),
+    config: config as { [key: string]: JsonValue },
     entities: entities.map((entity) => {
       const raw = rawEntityView(entity);
       return {
-        entity_id: entity.id,
+        id: entity.id,
         state: raw?.state ?? entity.state ?? "",
         domain: raw?.domain ?? entity.kind,
         friendly_name: entity.friendlyName ?? null,
@@ -65,7 +76,11 @@ export function buildDebugData(
         attributes: (raw?.attributes ?? {}) as { [key: string]: JsonValue },
       };
     }),
-    ...extra,
+    commands: commands.map((c) => ({
+      command: c.command,
+      value: (c.value ?? null) as JsonValue,
+      busy: c.busy,
+    })),
   };
 }
 
@@ -112,6 +127,9 @@ function factText(value: Primitive, none: string): string {
   if (value === null || value === undefined) return none;
   return String(value);
 }
+
+const commandText = (value: JsonValue, none: string): string =>
+  value !== null && typeof value === "object" ? JSON.stringify(value) : factText(value, none);
 
 function size(value: unknown): number {
   if (Array.isArray(value)) return value.length;
@@ -239,8 +257,8 @@ function EntitySection(props: { entity: WidgetDebugEntity }) {
   return (
     <DebugSection
       icon="lucide:activity"
-      title={props.entity.friendly_name ?? props.entity.entity_id}
-      subtitle={props.entity.entity_id}
+      title={props.entity.friendly_name ?? props.entity.id}
+      subtitle={props.entity.id}
       badge={<Badge>{props.entity.state}</Badge>}
       source={props.entity}
     >
@@ -272,21 +290,39 @@ function EntitySection(props: { entity: WidgetDebugEntity }) {
   );
 }
 
-function WidgetDebugView(props: { data: WidgetDebugData }) {
+/** The debug tab a widget gets for free: its config, the entities its fields name, its commands and its extras. */
+export function WidgetDebugTab(props: { data: WidgetDebugData }) {
   const { text } = sdkI18n();
-  const extraKeys = createMemo(() =>
-    Object.keys(props.data).filter((key) => key !== "widgetConfig" && key !== "entities"),
-  );
+  const extraKeys = createMemo(() => Object.keys(props.data).filter((key) => !FIXED_KEYS.has(key)));
   return (
     <FieldGroup>
       <DebugSection
         icon="lucide:sliders-horizontal"
         title={text("sdk.debug.configuration")}
-        source={props.data.widgetConfig}
+        source={props.data.config}
       >
-        <Facts record={props.data.widgetConfig} />
+        <Facts record={props.data.config} />
       </DebugSection>
       <For each={props.data.entities}>{(entity) => <EntitySection entity={entity} />}</For>
+      <Show when={props.data.commands.length > 0}>
+        <DebugSection
+          icon="lucide:terminal"
+          title={text("sdk.debug.commands")}
+          source={props.data.commands}
+        >
+          <div class="flex flex-col">
+            <For each={props.data.commands}>
+              {(c) => (
+                <FactRow label={humanize(c.command)}>
+                  {c.busy
+                    ? `${commandText(c.value, text("sdk.debug.none"))} (${text("sdk.debug.busy")})`
+                    : commandText(c.value, text("sdk.debug.none"))}
+                </FactRow>
+              )}
+            </For>
+          </div>
+        </DebugSection>
+      </Show>
       <For each={extraKeys()}>
         {(key) => (
           <DebugSection icon="lucide:braces" title={humanize(key)} source={props.data[key]}>
@@ -295,43 +331,5 @@ function WidgetDebugView(props: { data: WidgetDebugData }) {
         )}
       </For>
     </FieldGroup>
-  );
-}
-
-function asDebugData(value: JsonValue | undefined): WidgetDebugData | undefined {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
-  return Array.isArray(value.entities) && typeof value.widgetConfig === "object"
-    ? (value as unknown as WidgetDebugData)
-    : undefined;
-}
-
-/** The debug tab a widget gets for free: the shaped view when its data came
- *  from buildDebugData, the raw payload otherwise. */
-export function WidgetDebugTab(props: { data?: JsonValue }) {
-  const { text } = sdkI18n();
-  const shaped = createMemo(() => asDebugData(props.data));
-  return (
-    <Show
-      when={props.data !== undefined}
-      fallback={
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>{text("sdk.debug.empty-title")}</EmptyTitle>
-            <EmptyDescription>{text("sdk.debug.empty-description")}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      }
-    >
-      <Show
-        when={shaped()}
-        fallback={
-          <DebugSection icon="lucide:braces" title={text("sdk.debug.data")} source={props.data}>
-            <JsonBlock value={props.data} />
-          </DebugSection>
-        }
-      >
-        {(data) => <WidgetDebugView data={data()} />}
-      </Show>
-    </Show>
   );
 }

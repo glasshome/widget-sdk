@@ -19,6 +19,7 @@ import {
   untrack,
   useContext,
 } from "solid-js";
+import { Icon } from "@glasshome/ui/solid";
 import { type JSX } from "@solidjs/web";
 import {
   WidgetSliderFill,
@@ -27,6 +28,8 @@ import {
 import { WIDGET_Z } from "../design-system/z-index";
 import { useGestureBag } from "../gestures/use-widget-gestures";
 import { createWidgetSlide, type WidgetSlide } from "../gestures/widget-slide";
+import { DefinitionContext } from "../definition-context";
+import { entityKeys, firstEntityIds, idsIn } from "../first-entity-key";
 import { dialogOpeners, sheetState } from "../hooks/sheet-state";
 import { type SheetScope, WidgetDialog } from "../dialogs/WidgetDialog";
 import { warmSheets } from "../dialogs/warm-dialogs";
@@ -38,11 +41,11 @@ import type { JsonValue } from "../types";
 import * as Anatomy from "../components/anatomy";
 import { TONES, type Tone } from "../theming";
 import { injectTokens } from "../theming/tokens";
+import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
 import { cn } from "../utils/cn";
 
-interface WidgetEmptyStateConfig {
-  icon?: JSX.Element;
+interface WidgetEmptyText {
   title?: string;
   message?: string;
 }
@@ -54,7 +57,8 @@ interface WidgetProps {
   toneTo?: string;
   loading?: boolean;
   class?: string;
-  emptyState?: WidgetEmptyStateConfig;
+  /** The empty state: drawn while every entity setting is empty. `true` or text forces it, `false` withholds it. */
+  empty?: boolean | WidgetEmptyText;
   /** Runs on a tap, a click or Enter. */
   tap?: () => void;
   /** Runs on a hold, in place of opening the sheet. A no-op opts a full-bleed interactive widget out. */
@@ -63,7 +67,7 @@ interface WidgetProps {
   sheet?: (scope: SheetScope) => JSX.Element;
   /** The sheet's width. */
   sheetSize?: "sm" | "md" | "full";
-  /** The Debug tab's extras, shown to a home in Developer Mode. */
+  /** What the Debug tab adds to the config, the entities and the commands it shows by itself. */
   debug?: JsonValue;
   /** A command (or a plain value) a finger slides; the shell draws its fill and paces its sends. */
   slide?: WidgetSlide;
@@ -104,10 +108,20 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
   // The outermost <Widget> speaks for the widget and owns its dialog; an empty one's hold opens settings, not "see more".
   const reportsHold = !nested && !!parentCtx && !(REGISTRY_KEY in parentCtx);
   const dialog = reportsHold && parentCtx ? sheetState(parentCtx) : undefined;
+  const definition = useContext(DefinitionContext);
+  const emptyText = createMemo((): WidgetEmptyText | undefined => {
+    const own = props.empty;
+    if (own !== undefined) return own === true ? {} : own === false ? undefined : own;
+    if (!reportsHold || !definition) return undefined;
+    const keys = entityKeys(definition.settings);
+    const config = definition.config();
+    return keys.length > 0 && keys.every((key) => idsIn(config, key).length === 0) ? {} : undefined;
+  });
+  const isEmpty = () => emptyText() !== undefined;
   if (dialog && parentCtx) {
     const key = hostContextOf(parentCtx);
     createEffect(
-      () => props.sheet !== undefined,
+      () => props.sheet !== undefined || firstEntityIds(definition).length >= 2,
       (has) => {
         dialog.hasSheet = has;
       },
@@ -129,7 +143,7 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
     slide: slide.config(),
   }));
   const fillView = createMemo(() =>
-    props.emptyState || props.slideFill === false ? undefined : slide.fill(wired.sliding()),
+    isEmpty() || props.slideFill === false ? undefined : slide.fill(wired.sliding()),
   );
   const hasFill = createMemo(() => fillView() !== undefined);
   // One insert point for both: a shell with neither leaves one placeholder, not two.
@@ -145,12 +159,12 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
     ),
   ];
   const gestures = () => {
-    if (props.emptyState) return parentCtx ? emptyGestures : undefined;
+    if (isEmpty()) return parentCtx ? emptyGestures : undefined;
     return props.tap || props.hold || props.slide || reportsHold ? wired : undefined;
   };
   if (reportsHold) {
     createEffect(
-      () => !props.emptyState && !!gestures()?.holds?.(),
+      () => !isEmpty() && !!gestures()?.holds?.(),
       (holds) => {
         parentCtx?.onHoldable(holds);
       },
@@ -159,7 +173,7 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
     createEffect(
       () => {
         const g = gestures();
-        return (!props.emptyState && g?.steps?.() && g.step) || null;
+        return (!isEmpty() && g?.steps?.() && g.step) || null;
       },
       (step) => {
         parentCtx?.registerStepper?.(step);
@@ -303,10 +317,10 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
           )}
           style={channelStyle()}
           data-toned={toned() ? "" : undefined}
-          role={props.tap ? "button" : undefined}
+          role={props.tap && !isEmpty() ? "button" : undefined}
           data-confirmed={registry?.pressed() || undefined}
           aria-pressed={
-            props.tap && registry?.active() !== undefined
+            props.tap && !isEmpty() && registry?.active() !== undefined
               ? registry.active()
                 ? "true"
                 : "false"
@@ -336,11 +350,11 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
             class="glasshome-widget-grid relative h-full w-full"
             style={{ "z-index": WIDGET_Z.CONTENT }}
           >
-            {props.emptyState ? (
+            {isEmpty() ? (
               <WidgetEmptyStateInner
-                icon={props.emptyState.icon}
-                title={props.emptyState.title}
-                message={props.emptyState.message}
+                title={emptyText()?.title}
+                message={emptyText()?.message}
+                fallbackName={props["data-sheet-name"]}
               />
             ) : (
               props.children
@@ -379,17 +393,33 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
 }
 
 function WidgetEmptyStateInner(props: {
-  icon?: JSX.Element;
   title?: string;
   message?: string;
+  fallbackName?: string;
 }): JSX.Element {
   const { text } = sdkI18n();
+  const ctx = useContext(WidgetCtx);
+  const definition = useContext(DefinitionContext);
+  const registry = widgetRegistry(ctx);
+  const icon = () => registry?.icon() ?? definition?.icon;
+  const name = () =>
+    props.title ||
+    registry?.name() ||
+    props.fallbackName ||
+    catalogLookup(ctx?.i18n?.())?.("manifest.name") ||
+    definition?.name;
   return (
     <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-center">
-      {props.icon && (
-        <div class="text-muted-foreground flex items-center justify-center">{props.icon}</div>
-      )}
-      {props.title && <h3 class="text-foreground text-sm font-semibold">{props.title}</h3>}
+      <Show when={icon()}>
+        {(src) => (
+          <div class="text-muted-foreground flex items-center justify-center">
+            <Icon icon={src()} width={32} />
+          </div>
+        )}
+      </Show>
+      <Show when={name()}>
+        <h3 class="text-foreground text-sm font-semibold">{name()}</h3>
+      </Show>
       {props.message && <p class="text-muted-foreground text-xs">{props.message}</p>}
       <p class="text-muted-foreground text-xs">{text("sdk.empty.setup")}</p>
     </div>

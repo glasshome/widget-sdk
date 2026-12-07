@@ -10,7 +10,7 @@ import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { useFakeTime } from "@glasshome/ui/testing";
 
 function EmptyWidget() {
-  return <Widget emptyState={{ title: "No light entity" }} />;
+  return <Widget empty={{ title: "No light entity" }} />;
 }
 
 // test-change-ok: R-55 the dialog state read goes with useWidgetDialog; the settings view is observed in the DOM

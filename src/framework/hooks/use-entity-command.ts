@@ -250,6 +250,12 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
       }
     },
   };
+  const removeReading = widgetRegistry(ctx)?.addCommand(() => ({
+    command,
+    value: result.value(),
+    busy: busy(),
+  }));
+  if (removeReading) onCleanup(removeReading);
   views.set(result, first);
   holds.set(result, (value) => {
     drags++;

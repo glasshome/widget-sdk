@@ -19,11 +19,4 @@ export { useWidgetState } from "./use-widget-state";
 export type { WidgetStateVerdict } from "@glasshome/widget-contract/state";
 export { useWidget, type WidgetHandle, type WidgetMember } from "./use-widget";
 export type { SheetPage } from "./sheet-state";
-// Entity Group
-export {
-  type AggregationPreset,
-  type UseWidgetEntityGroupOptions,
-  type UseWidgetEntityGroupResult,
-  useWidgetEntityGroup,
-} from "./use-widget-entity-group";
 export { type EntityCommand, useEntityCommand } from "./use-entity-command";

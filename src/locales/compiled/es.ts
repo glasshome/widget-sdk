@@ -2,38 +2,6 @@
 import type { CompiledCatalog } from "@glasshome/widget-contract/i18n-format";
 
 const catalog: CompiledCatalog = {
-  "sdk.aggregate.all-off": ["Todo apagado"],
-  "sdk.aggregate.all-on": ["Todo encendido"],
-  "sdk.aggregate.average": ["Promedio"],
-  "sdk.aggregate.latest": ["Último"],
-  "sdk.aggregate.maximum": ["Máximo"],
-  "sdk.aggregate.median": ["Mediana"],
-  "sdk.aggregate.minimum": ["Mínimo"],
-  "sdk.aggregate.no-entities": ["Sin entidades"],
-  "sdk.aggregate.no-numbers": ["Sin valores numéricos"],
-  "sdk.aggregate.of-count": [
-    {
-      arg: "description",
-    },
-    " de ",
-    {
-      arg: "count",
-    },
-  ],
-  "sdk.aggregate.product": ["Producto"],
-  "sdk.aggregate.range": ["Rango"],
-  "sdk.aggregate.some-on": [
-    {
-      arg: "on",
-    },
-    " de ",
-    {
-      arg: "total",
-    },
-    " encendidos",
-  ],
-  "sdk.aggregate.std-dev": ["Desv. est."],
-  "sdk.aggregate.sum": ["Suma"],
   "sdk.binary.away": ["Fuera"],
   "sdk.binary.clear": ["Despejado"],
   "sdk.binary.closed": ["Cerrado"],
@@ -57,7 +25,9 @@ const catalog: CompiledCatalog = {
   "sdk.camera.sound-on": ["Activar sonido"],
   "sdk.debug.area": ["Área"],
   "sdk.debug.attributes": ["Atributos"],
+  "sdk.debug.busy": ["en curso"],
   "sdk.debug.changed": ["Cambiado"],
+  "sdk.debug.commands": ["Comandos"],
   "sdk.debug.configuration": ["Configuración"],
   "sdk.debug.copy-title": [
     "Copiar ",
@@ -65,11 +35,8 @@ const catalog: CompiledCatalog = {
       arg: "title",
     },
   ],
-  "sdk.debug.data": ["Datos de depuración"],
   "sdk.debug.device-class": ["Clase de dispositivo"],
   "sdk.debug.domain": ["Dominio"],
-  "sdk.debug.empty-description": ["Este widget no publica información de depuración."],
-  "sdk.debug.empty-title": ["Nada que inspeccionar"],
   "sdk.debug.none": ["Ninguno"],
   "sdk.debug.nothing-set": ["Nada definido"],
   "sdk.debug.show-more": ["Mostrar más"],
@@ -112,6 +79,8 @@ const catalog: CompiledCatalog = {
     "°",
   ],
   "sdk.panel.tap-to-run": ["Toca para ejecutar"],
+  "sdk.sheet.all": ["Todo"],
+  "sdk.sheet.group": ["Mantén pulsado uno para ajustarlo solo"],
   "sdk.slider.lower": ["Bajar"],
   "sdk.slider.raise": ["Subir"],
   "sdk.state.unavailable": ["No disponible"],

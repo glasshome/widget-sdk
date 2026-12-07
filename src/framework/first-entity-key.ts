@@ -1,18 +1,35 @@
 import type { SettingsShape } from "./config/field";
 import { toFormSchema } from "./to-form-schema";
 
-/** The settings key of the first entity field, which a sheet's `scope` and the Head's `active` read. */
-const keys = new WeakMap<SettingsShape, string | undefined>();
+const keys = new WeakMap<SettingsShape, readonly string[]>();
 
-export function firstEntityKey(shape: SettingsShape): string | undefined {
-  if (keys.has(shape)) return keys.get(shape);
-  const key = findKey(shape);
-  keys.set(shape, key);
-  return key;
-}
-
-function findKey(shape: SettingsShape): string | undefined {
+/** The settings keys of every entity field, in order. */
+export function entityKeys(shape: SettingsShape): readonly string[] {
+  const held = keys.get(shape);
+  if (held) return held;
   const properties = (toFormSchema(shape) as { properties?: Record<string, { domain?: unknown }> })
     .properties;
-  return Object.entries(properties ?? {}).find(([, node]) => typeof node.domain === "string")?.[0];
+  const found = Object.entries(properties ?? {})
+    .filter(([, node]) => typeof node.domain === "string")
+    .map(([key]) => key);
+  keys.set(shape, found);
+  return found;
+}
+
+/** The settings key of the first entity field, which a sheet's `scope` and the Head's `active` read. */
+export const firstEntityKey = (shape: SettingsShape): string | undefined => entityKeys(shape)[0];
+
+/** The entity ids one entity field stores: a list, one id, or none. */
+export function idsIn(config: Record<string, unknown>, key: string): readonly string[] {
+  const value = config[key];
+  if (Array.isArray(value)) return value.filter((id): id is string => typeof id === "string");
+  return typeof value === "string" && value !== "" ? [value] : [];
+}
+
+/** The ids of the first entity field a widget's config stores, which a sheet's `scope` reads. */
+export function firstEntityIds(
+  definition: { settings: SettingsShape; config: () => Record<string, unknown> } | null | undefined,
+): readonly string[] {
+  const key = definition ? firstEntityKey(definition.settings) : undefined;
+  return definition && key ? idsIn(definition.config(), key) : [];
 }

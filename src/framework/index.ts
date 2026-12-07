@@ -42,25 +42,15 @@ export {
 export { PanelEntityRow } from "./panel/panel-entity";
 
 // ============================================================================
-// Dialog Components
-// ============================================================================
-
-export { buildDebugData, type WidgetDebugData, type WidgetDebugEntity } from "./dialogs";
-
-// ============================================================================
 // Hooks
 // ============================================================================
 
 export {
-  type AggregationPreset,
   type ServiceCallFn,
-  type UseWidgetEntityGroupOptions,
-  type UseWidgetEntityGroupResult,
   type EntityCommand,
   useEntityCommand,
   useWidget,
   useWidgetState,
-  useWidgetEntityGroup,
   type WidgetDashboard,
   type WidgetMaterial,
   type WidgetViewer,

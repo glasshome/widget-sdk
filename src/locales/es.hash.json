@@ -1,64 +1,4 @@
 {
-  "sdk.aggregate.all-off": {
-    "source": "7b463024c5d1afb2",
-    "value": "f15d5a3c12869c9f"
-  },
-  "sdk.aggregate.all-on": {
-    "source": "b8f19df9a3879939",
-    "value": "75f7a75f8452e1c9"
-  },
-  "sdk.aggregate.average": {
-    "source": "ac46e4631ccb1bb5",
-    "value": "8810900c79569439"
-  },
-  "sdk.aggregate.latest": {
-    "source": "dba330f7b58a43c4",
-    "value": "7eb2a208be4c38e6"
-  },
-  "sdk.aggregate.maximum": {
-    "source": "2d001b9570320359",
-    "value": "994d51043f7d6951"
-  },
-  "sdk.aggregate.median": {
-    "source": "28a9519437d7fc29",
-    "value": "2b30d652958a5480"
-  },
-  "sdk.aggregate.minimum": {
-    "source": "aefe9be4446c80b3",
-    "value": "5d61b4a122c009e1"
-  },
-  "sdk.aggregate.no-entities": {
-    "source": "ae79fea5b88091a2",
-    "value": "f28bb4f4df77c93e"
-  },
-  "sdk.aggregate.no-numbers": {
-    "source": "ef9dbc4afb02cbd7",
-    "value": "0f80d46f8e4650f0"
-  },
-  "sdk.aggregate.of-count": {
-    "source": "ce314f66bc9fd4f4",
-    "value": "3f0d1f487d4bf5b4"
-  },
-  "sdk.aggregate.product": {
-    "source": "ec49e77276564053",
-    "value": "77b9238931ed566d"
-  },
-  "sdk.aggregate.range": {
-    "source": "0f1bbc7c7a070dbc",
-    "value": "b3255287db980add"
-  },
-  "sdk.aggregate.some-on": {
-    "source": "335049f5371ca942",
-    "value": "440292bd067b416b"
-  },
-  "sdk.aggregate.std-dev": {
-    "source": "97bda2486ab15f7e",
-    "value": "c9d5b9fa3aa15b7b"
-  },
-  "sdk.aggregate.sum": {
-    "source": "40aeb1ccee499bb7",
-    "value": "41ee6f59ca3f414a"
-  },
   "sdk.binary.away": {
     "source": "af0babfb98666a85",
     "value": "6b4b8c3daa0e456e"
@@ -151,9 +91,17 @@
     "source": "8cc75d480f233235",
     "value": "d6436ac4f798dad7"
   },
+  "sdk.debug.busy": {
+    "source": "ec07817f5b698eae",
+    "value": "227421cc51da8cec"
+  },
   "sdk.debug.changed": {
     "source": "069b8f25ef0477dd",
     "value": "0532eecb782cf2f4"
+  },
+  "sdk.debug.commands": {
+    "source": "e56100d48f6b52a8",
+    "value": "4b8731e4eac25e37"
   },
   "sdk.debug.configuration": {
     "source": "d84641944cdc8ee9",
@@ -163,10 +111,6 @@
     "source": "e4eb5c29b60484a5",
     "value": "07239f189b62bca3"
   },
-  "sdk.debug.data": {
-    "source": "e3e2eec653dfc2d4",
-    "value": "497907e56c4fe734"
-  },
   "sdk.debug.device-class": {
     "source": "84379e439b12bd9f",
     "value": "074a50d00c1f2944"
@@ -174,14 +118,6 @@
   "sdk.debug.domain": {
     "source": "84383e5828e2a310",
     "value": "5199d835a3f9ede2"
-  },
-  "sdk.debug.empty-description": {
-    "source": "3b80613e1ea85059",
-    "value": "a561d2c816898483"
-  },
-  "sdk.debug.empty-title": {
-    "source": "0809f6e7c9afbe3a",
-    "value": "0d3015764ea8cf56"
   },
   "sdk.debug.none": {
     "source": "38582616fbb0a810",
@@ -258,6 +194,14 @@
   "sdk.panel.tap-to-run": {
     "source": "b9ad6156afeb2fc0",
     "value": "021df95bc73acb07"
+  },
+  "sdk.sheet.all": {
+    "source": "fb7730c5ee1c42fd",
+    "value": "4ff402d768211082"
+  },
+  "sdk.sheet.group": {
+    "source": "559de7ba0a0d3ef1",
+    "value": "2cd26ef50dffed54"
   },
   "sdk.slider.lower": {
     "source": "cff45841cfcc9b2b",

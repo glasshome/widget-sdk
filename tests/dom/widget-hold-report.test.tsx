@@ -80,7 +80,7 @@ describe("the host hears about holds", () => {
     const host = hostCtx();
     render(() => (
       <WidgetCtx value={host.ctx}>
-        <Widget emptyState={{ title: "No light entity", message: "Hold to configure" }} />
+        <Widget empty={{ title: "No light entity", message: "Hold to configure" }} />
       </WidgetCtx>
     ));
     expect(host.reports.at(-1)).toBe(false);

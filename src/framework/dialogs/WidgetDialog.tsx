@@ -20,26 +20,30 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  For,
   onCleanup,
   Show,
   untrack,
   useContext,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
+import { getEntityView } from "@glasshome/sync-layer";
 import { useEntities } from "@glasshome/sync-layer/solid";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
-import { hostContextOf, widgetRegistry } from "../hooks/widget-registry";
+import { type CommandReading, hostContextOf, widgetRegistry } from "../hooks/widget-registry";
 import type { SheetPage } from "../hooks/sheet-state";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { type SettingsShape } from "../config/field";
-import { firstEntityKey } from "../first-entity-key";
+import { entityKeys, firstEntityIds, idsIn } from "../first-entity-key";
 import { toFormSchema } from "../to-form-schema";
 import { type SdkKey } from "../../locales/compiled/en";
 import { DefinitionContext } from "../definition-context";
 import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
 import type { EntityView, JsonValue } from "../types";
-import { WidgetDebugTab } from "./debug-view";
+import { PanelEntityRow } from "../panel/panel-entity";
+import { PanelRows, PanelSection } from "../panel/panel";
+import { debugData, WidgetDebugTab } from "./debug-view";
 import { groupIssues } from "./validate-config";
 import { createNarrow } from "./narrow";
 import { warmSheets } from "./warm-dialogs";
@@ -125,14 +129,73 @@ const debugIcon = () => (
   </svg>
 );
 
-/** Reads the sheet's `scope` only while the sheet is mounted, so a closed sheet holds no subscription. */
+/** The sheet's body: with two or more entities in the first entity field their rows come first, and holding one narrows `scope` to it. The sheet mounts once; `scope` changes in place. */
 function SheetBody(props: {
-  sheet: (scope: SheetScope) => JSX.Element;
+  sheet: ((scope: SheetScope) => JSX.Element) | undefined;
   ids: (() => readonly string[]) | undefined;
+  name: string;
 }) {
+  const { text } = sdkI18n();
   const ids = untrack(() => props.ids);
-  const scope: SheetScope = ids ? useEntities(ids) : () => [];
-  return untrack(() => props.sheet)(scope);
+  const all: SheetScope = ids ? useEntities(ids) : () => [];
+  const [focus, setFocus] = createSignal<string>();
+  const scope: SheetScope = createMemo(() => {
+    const id = focus();
+    const one = id ? all().find((e) => e.id === id) : undefined;
+    return one ? [one] : all();
+  });
+  const sheet = untrack(() => props.sheet);
+  return (
+    <>
+      <Show when={all().length >= 2}>
+        <Show
+          when={focus()}
+          fallback={
+            <PanelSection label={text("sdk.sheet.group")}>
+              <PanelRows>
+                <For keyed={false} each={all()}>
+                  {(e) => (
+                    <PanelEntityRow
+                      entityId={e().id}
+                      within={props.name}
+                      onHold={() => setFocus(e().id)}
+                    />
+                  )}
+                </For>
+              </PanelRows>
+            </PanelSection>
+          }
+        >
+          {(id) => (
+            <>
+              <div class="glasshome-sheet-actions">
+                <Button variant="outline" size="sm" onClick={() => setFocus(undefined)}>
+                  <Icon icon="mdi:chevron-left" />
+                  {text("sdk.sheet.all")}
+                </Button>
+              </div>
+              <PanelRows>
+                <PanelEntityRow entityId={id()} within={props.name} />
+              </PanelRows>
+            </>
+          )}
+        </Show>
+      </Show>
+      {sheet?.(scope)}
+    </>
+  );
+}
+
+/** Reads the entities its ids name only while the Debug tab is mounted. */
+function DebugTab(props: {
+  ids: () => readonly string[];
+  config: () => Record<string, unknown>;
+  extras: JsonValue | undefined;
+  commands: () => readonly CommandReading[];
+}) {
+  const views = useEntities(props.ids);
+  const data = createMemo(() => debugData(props.config(), views(), props.commands(), props.extras));
+  return <WidgetDebugTab data={data()} />;
 }
 
 function PageBody(props: { page: SheetPage }) {
@@ -224,9 +287,14 @@ export function WidgetDialog(props: WidgetDialogProps) {
     props.onOpenChange(false);
   };
 
-  const entityKey = definition ? firstEntityKey(definition.settings) : undefined;
-  const scopeIds = (): readonly string[] =>
-    entityKey ? ((definition?.config()[entityKey] as readonly string[] | undefined) ?? []) : [];
+  const hasEntityField = definition ? entityKeys(definition.settings).length > 0 : false;
+  const scopeIds = () => firstEntityIds(definition);
+  const hasSheetView = () => props.sheet !== undefined || scopeIds().length >= 2;
+  const debugIds = (): readonly string[] => {
+    const config = definition?.config() ?? {};
+    const keys = definition ? entityKeys(definition.settings) : [];
+    return [...new Set(keys.flatMap((key) => idsIn(config, key)))];
+  };
 
   const registry = widgetRegistry(ctx);
   const [exited, setExited] = createSignal(untrack(() => !isOpen()));
@@ -258,7 +326,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
   );
   const developer = () => ctx?.developer?.() ?? false;
   const tabValue = (): "controls" | "edit" | "debug" => {
-    if (props.activeTab === "controls" && (props.sheet !== undefined || props.page !== undefined))
+    if (props.activeTab === "controls" && (hasSheetView() || props.page !== undefined))
       return "controls";
     return props.activeTab === "debug" && developer() ? "debug" : "edit";
   };
@@ -272,8 +340,17 @@ export function WidgetDialog(props: WidgetDialogProps) {
   const debugCopy = useCopyText();
 
   const handleCopyDebug = () => {
-    if (props.debug === undefined) return;
-    void debugCopy.copy(JSON.stringify(props.debug, null, 2));
+    const views = debugIds().flatMap((id) => {
+      const view = getEntityView(id) as EntityView | undefined;
+      return view ? [view] : [];
+    });
+    const data = debugData(
+      definition?.config() ?? {},
+      views,
+      registry?.commands() ?? [],
+      props.debug,
+    );
+    void debugCopy.copy(JSON.stringify(data, null, 2));
   };
 
   const settingsView = () => {
@@ -297,9 +374,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
     );
   };
 
-  const showFooter = () =>
-    (tabValue() === "edit" && schemaMode()) ||
-    (tabValue() === "debug" && props.debug !== undefined);
+  const showFooter = () => (tabValue() === "edit" && schemaMode()) || tabValue() === "debug";
 
   return (
     <ResponsiveDialog
@@ -340,10 +415,12 @@ export function WidgetDialog(props: WidgetDialogProps) {
                     keyed
                     when={props.page}
                     fallback={
-                      <Show when={props.sheet}>
-                        {(sheet) => (
-                          <SheetBody sheet={sheet()} ids={entityKey ? scopeIds : undefined} />
-                        )}
+                      <Show when={hasSheetView()}>
+                        <SheetBody
+                          sheet={props.sheet}
+                          ids={hasEntityField ? scopeIds : undefined}
+                          name={title()}
+                        />
                       </Show>
                     }
                   >
@@ -384,7 +461,12 @@ export function WidgetDialog(props: WidgetDialogProps) {
                 <TabsContent value="edit">{settingsView()}</TabsContent>
                 <Show when={developer()}>
                   <TabsContent value="debug">
-                    <WidgetDebugTab data={props.debug} />
+                    <DebugTab
+                      ids={debugIds}
+                      config={() => definition?.config() ?? {}}
+                      extras={props.debug}
+                      commands={() => registry?.commands() ?? []}
+                    />
                   </TabsContent>
                 </Show>
               </Show>

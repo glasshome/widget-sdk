@@ -75,7 +75,7 @@ describe("Widget shell", () => {
 
   it("empty state text reads theme ink, not a white alpha", () => {
     const view = render(() => (
-      <Widget emptyState={{ title: "Nothing here", message: "Add an entity" }} />
+      <Widget empty={{ title: "Nothing here", message: "Add an entity" }} />
     ));
     expect(view.getByText("Nothing here").className).toContain("text-foreground");
     expect(view.getByText("Add an entity").className).toContain("text-muted-foreground");
@@ -97,7 +97,7 @@ describe("Widget shell", () => {
 
   it("renders the empty state instead of children when one is given", () => {
     const view = render(() => (
-      <Widget emptyState={{ title: "Nothing here", message: "Add an entity" }}>
+      <Widget empty={{ title: "Nothing here", message: "Add an entity" }}>
         <span>child</span>
       </Widget>
     ));

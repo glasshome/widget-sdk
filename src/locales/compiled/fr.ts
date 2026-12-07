@@ -2,38 +2,6 @@
 import type { CompiledCatalog } from "@glasshome/widget-contract/i18n-format";
 
 const catalog: CompiledCatalog = {
-  "sdk.aggregate.all-off": ["Tout éteint"],
-  "sdk.aggregate.all-on": ["Tout allumé"],
-  "sdk.aggregate.average": ["Moyenne"],
-  "sdk.aggregate.latest": ["Dernier"],
-  "sdk.aggregate.maximum": ["Maximum"],
-  "sdk.aggregate.median": ["Médiane"],
-  "sdk.aggregate.minimum": ["Minimum"],
-  "sdk.aggregate.no-entities": ["Aucune entité"],
-  "sdk.aggregate.no-numbers": ["Aucune valeur numérique"],
-  "sdk.aggregate.of-count": [
-    {
-      arg: "description",
-    },
-    " sur ",
-    {
-      arg: "count",
-    },
-  ],
-  "sdk.aggregate.product": ["Produit"],
-  "sdk.aggregate.range": ["Étendue"],
-  "sdk.aggregate.some-on": [
-    {
-      arg: "on",
-    },
-    " sur ",
-    {
-      arg: "total",
-    },
-    " allumés",
-  ],
-  "sdk.aggregate.std-dev": ["Écart-type"],
-  "sdk.aggregate.sum": ["Somme"],
   "sdk.binary.away": ["Absent"],
   "sdk.binary.clear": ["Dégagé"],
   "sdk.binary.closed": ["Fermé"],
@@ -57,7 +25,9 @@ const catalog: CompiledCatalog = {
   "sdk.camera.sound-on": ["Activer le son"],
   "sdk.debug.area": ["Zone"],
   "sdk.debug.attributes": ["Attributs"],
+  "sdk.debug.busy": ["en cours"],
   "sdk.debug.changed": ["Modifié"],
+  "sdk.debug.commands": ["Commandes"],
   "sdk.debug.configuration": ["Configuration"],
   "sdk.debug.copy-title": [
     "Copier ",
@@ -65,11 +35,8 @@ const catalog: CompiledCatalog = {
       arg: "title",
     },
   ],
-  "sdk.debug.data": ["Données de débogage"],
   "sdk.debug.device-class": ["Classe d’appareil"],
   "sdk.debug.domain": ["Domaine"],
-  "sdk.debug.empty-description": ["Ce widget ne publie aucune information de débogage."],
-  "sdk.debug.empty-title": ["Rien à inspecter"],
   "sdk.debug.none": ["Aucun"],
   "sdk.debug.nothing-set": ["Aucune valeur définie"],
   "sdk.debug.show-more": ["Afficher plus"],
@@ -112,6 +79,8 @@ const catalog: CompiledCatalog = {
     "°",
   ],
   "sdk.panel.tap-to-run": ["Appuyez pour lancer"],
+  "sdk.sheet.all": ["Tout"],
+  "sdk.sheet.group": ["Maintenez-en un pour le régler seul"],
   "sdk.slider.lower": ["Baisser"],
   "sdk.slider.raise": ["Augmenter"],
   "sdk.state.unavailable": ["Indisponible"],

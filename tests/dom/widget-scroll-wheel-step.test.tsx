@@ -143,7 +143,7 @@ describe("widgets the scroll wheel leaves alone", () => {
       return (
         <Widget
           slide={{ value: 0, onChange: () => {} }}
-          emptyState={{ title: "No light entity", message: "Hold to configure" }}
+          empty={{ title: "No light entity", message: "Hold to configure" }}
         />
       );
     }

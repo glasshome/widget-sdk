@@ -2,38 +2,6 @@
 import type { CompiledCatalog } from "@glasshome/widget-contract/i18n-format";
 
 const catalog = {
-  "sdk.aggregate.all-off": ["All off"],
-  "sdk.aggregate.all-on": ["All on"],
-  "sdk.aggregate.average": ["Average"],
-  "sdk.aggregate.latest": ["Latest"],
-  "sdk.aggregate.maximum": ["Maximum"],
-  "sdk.aggregate.median": ["Median"],
-  "sdk.aggregate.minimum": ["Minimum"],
-  "sdk.aggregate.no-entities": ["No entities"],
-  "sdk.aggregate.no-numbers": ["No numeric values"],
-  "sdk.aggregate.of-count": [
-    {
-      arg: "description",
-    },
-    " of ",
-    {
-      arg: "count",
-    },
-  ],
-  "sdk.aggregate.product": ["Product"],
-  "sdk.aggregate.range": ["Range"],
-  "sdk.aggregate.some-on": [
-    {
-      arg: "on",
-    },
-    " of ",
-    {
-      arg: "total",
-    },
-    " on",
-  ],
-  "sdk.aggregate.std-dev": ["Std Dev"],
-  "sdk.aggregate.sum": ["Sum"],
   "sdk.binary.away": ["Away"],
   "sdk.binary.clear": ["Clear"],
   "sdk.binary.closed": ["Closed"],
@@ -57,7 +25,9 @@ const catalog = {
   "sdk.camera.sound-on": ["Turn sound on"],
   "sdk.debug.area": ["Area"],
   "sdk.debug.attributes": ["Attributes"],
+  "sdk.debug.busy": ["busy"],
   "sdk.debug.changed": ["Changed"],
+  "sdk.debug.commands": ["Commands"],
   "sdk.debug.configuration": ["Configuration"],
   "sdk.debug.copy-title": [
     "Copy ",
@@ -65,11 +35,8 @@ const catalog = {
       arg: "title",
     },
   ],
-  "sdk.debug.data": ["Debug data"],
   "sdk.debug.device-class": ["Device class"],
   "sdk.debug.domain": ["Domain"],
-  "sdk.debug.empty-description": ["This widget publishes no debug information."],
-  "sdk.debug.empty-title": ["Nothing to inspect"],
   "sdk.debug.none": ["None"],
   "sdk.debug.nothing-set": ["Nothing set"],
   "sdk.debug.show-more": ["Show more"],
@@ -112,6 +79,8 @@ const catalog = {
     "°",
   ],
   "sdk.panel.tap-to-run": ["Tap to run"],
+  "sdk.sheet.all": ["All"],
+  "sdk.sheet.group": ["Hold one to set it alone"],
   "sdk.slider.lower": ["Lower"],
   "sdk.slider.raise": ["Raise"],
   "sdk.state.unavailable": ["Unavailable"],

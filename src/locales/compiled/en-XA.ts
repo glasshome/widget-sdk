@@ -2,41 +2,6 @@
 import type { CompiledCatalog } from "@glasshome/widget-contract/i18n-format";
 
 const catalog: CompiledCatalog = {
-  "sdk.aggregate.all-off": ["[Áll óff ~~~]"],
-  "sdk.aggregate.all-on": ["[Áll óñ ~~~]"],
-  "sdk.aggregate.average": ["[Ávérágé ~~~]"],
-  "sdk.aggregate.latest": ["[Látést ~~~]"],
-  "sdk.aggregate.maximum": ["[Máxímúm ~~~]"],
-  "sdk.aggregate.median": ["[Médíáñ ~~~]"],
-  "sdk.aggregate.minimum": ["[Míñímúm ~~~]"],
-  "sdk.aggregate.no-entities": ["[Ñó éñtítíés ~~~~~]"],
-  "sdk.aggregate.no-numbers": ["[Ñó ñúméríç válúés ~~~~~~~]"],
-  "sdk.aggregate.of-count": [
-    "[",
-    {
-      arg: "description",
-    },
-    " óf ",
-    {
-      arg: "count",
-    },
-    " ~~]",
-  ],
-  "sdk.aggregate.product": ["[Pródúçt ~~~]"],
-  "sdk.aggregate.range": ["[Ráñgé ~~]"],
-  "sdk.aggregate.some-on": [
-    "[",
-    {
-      arg: "on",
-    },
-    " óf ",
-    {
-      arg: "total",
-    },
-    " óñ ~~~]",
-  ],
-  "sdk.aggregate.std-dev": ["[Std Dév ~~~]"],
-  "sdk.aggregate.sum": ["[Súm ~~]"],
   "sdk.binary.away": ["[Áwáy ~~]"],
   "sdk.binary.clear": ["[Çléár ~~]"],
   "sdk.binary.closed": ["[Çlóséd ~~~]"],
@@ -60,7 +25,9 @@ const catalog: CompiledCatalog = {
   "sdk.camera.sound-on": ["[Túrñ sóúñd óñ ~~~~~~]"],
   "sdk.debug.area": ["[Áréá ~~]"],
   "sdk.debug.attributes": ["[Áttríbútés ~~~~]"],
+  "sdk.debug.busy": ["[búsy ~~]"],
   "sdk.debug.changed": ["[Çháñgéd ~~~]"],
+  "sdk.debug.commands": ["[Çómmáñds ~~~~]"],
   "sdk.debug.configuration": ["[Çóñfígúrátíóñ ~~~~~~]"],
   "sdk.debug.copy-title": [
     "[Çópy ",
@@ -69,13 +36,8 @@ const catalog: CompiledCatalog = {
     },
     " ~~]",
   ],
-  "sdk.debug.data": ["[Débúg dátá ~~~~]"],
   "sdk.debug.device-class": ["[Dévíçé çláss ~~~~~]"],
   "sdk.debug.domain": ["[Dómáíñ ~~~]"],
-  "sdk.debug.empty-description": [
-    "[Thís wídgét públíshés ñó débúg íñfórmátíóñ. ~~~~~~~~~~~~~~~~~~]",
-  ],
-  "sdk.debug.empty-title": ["[Ñóthíñg tó íñspéçt ~~~~~~~~]"],
   "sdk.debug.none": ["[Ñóñé ~~]"],
   "sdk.debug.nothing-set": ["[Ñóthíñg sét ~~~~~]"],
   "sdk.debug.show-more": ["[Shów móré ~~~~]"],
@@ -121,6 +83,8 @@ const catalog: CompiledCatalog = {
     "° ~~]",
   ],
   "sdk.panel.tap-to-run": ["[Táp tó rúñ ~~~~]"],
+  "sdk.sheet.all": ["[Áll ~~]"],
+  "sdk.sheet.group": ["[Hóld óñé tó sét ít álóñé ~~~~~~~~~~]"],
   "sdk.slider.lower": ["[Lówér ~~]"],
   "sdk.slider.raise": ["[Ráísé ~~]"],
   "sdk.state.unavailable": ["[Úñáváíláblé ~~~~~]"],

@@ -21,6 +21,15 @@ export interface WidgetRegistry {
   pressed: Accessor<boolean>;
   /** Adds a press command's `done`; returns its removal. */
   addPress: (done: () => boolean) => () => void;
+  /** Adds a command made under this widget, read by the debug tab; returns its removal. */
+  addCommand: (read: () => CommandReading) => () => void;
+  commands: () => readonly CommandReading[];
+}
+
+export interface CommandReading {
+  command: string;
+  value: unknown;
+  busy: boolean;
 }
 
 const registries = new WeakMap<object, WidgetRegistry>();
@@ -48,6 +57,7 @@ export function widgetRegistry(ctx: object | null | undefined): WidgetRegistry |
     const [presses, setPresses] = createSignal<readonly (() => boolean)[]>([], {
       ownedWrite: true,
     });
+    const commands = new Set<() => CommandReading>();
     registry = {
       tone,
       setTone,
@@ -64,6 +74,11 @@ export function widgetRegistry(ctx: object | null | undefined): WidgetRegistry |
         setPresses((all) => [...all, done]);
         return () => setPresses((all) => all.filter((d) => d !== done));
       },
+      addCommand: (read) => {
+        commands.add(read);
+        return () => void commands.delete(read);
+      },
+      commands: () => [...commands].map((read) => read()),
     };
     registries.set(key, registry);
   }
