@@ -228,6 +228,42 @@ describe("a ranged control over a group", () => {
   });
 });
 
+describe("a ranged control over thermostats with different ranges", () => {
+  it("offers only what every thermostat takes", async () => {
+    setState((s) => {
+      s.entities["climate.small"] = {
+        entity_id: "climate.small",
+        state: "heat",
+        attributes: { temperature: 21, min_temp: 10, max_temp: 25, target_temp_step: 0.5 },
+        last_changed: "2026-12-06T00:00:00.000Z",
+        last_updated: "2026-12-06T00:00:00.000Z",
+        context: { id: "c", parent_id: null, user_id: null },
+      };
+    });
+    flush();
+    onTestFinished(() => {
+      setState((s) => {
+        delete s.entities["climate.small"];
+      });
+      flush();
+    });
+    const { route } = mount(() => (
+      <Sheet.Control
+        command={useEntityCommand(() => ["climate.hall", "climate.small"], "setpoint")}
+        label="Target"
+      />
+    ));
+    const slider = screen.getByRole("slider", { name: "Target" });
+    expect([slider.getAttribute("aria-valuemin"), slider.getAttribute("aria-valuemax")]).toEqual([
+      "10",
+      "25",
+    ]);
+    slider.focus();
+    await userEvent.keyboard("{End}");
+    expect(route).toHaveBeenLastCalledWith(expect.objectContaining({ value: 25 }));
+  });
+});
+
 describe("the plain forms", () => {
   it("commits a key step on a ranged value", async () => {
     const commit = vi.fn();

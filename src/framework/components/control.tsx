@@ -200,7 +200,10 @@ function Track(props: {
   );
 }
 
-/** The span every target reaches between them, at the first target's step. */
+// Home Assistant clamps a colour temperature to each lamp; every other ranged word refuses a value outside a target's range.
+const CLAMPED_PER_TARGET: ReadonlySet<Command> = new Set(["colorTemp"]);
+
+/** What a value may be across every target: the union where each target clamps for itself, else what all of them take. */
 function rangeOf(views: readonly EntityView[], word: Command): Bounds {
   const fallback = word === "colorTemp" ? KELVIN : WHOLE;
   const own = views.flatMap((view) => {
@@ -209,11 +212,13 @@ function rangeOf(views: readonly EntityView[], word: Command): Bounds {
   });
   const [first] = own;
   if (!first) return fallback;
-  return {
-    min: Math.min(...own.map((r) => r.min)),
-    max: Math.max(...own.map((r) => r.max)),
-    step: first.step ?? fallback.step,
-  };
+  const step = first.step ?? fallback.step;
+  const mins = own.map((r) => r.min);
+  const maxes = own.map((r) => r.max);
+  if (CLAMPED_PER_TARGET.has(word))
+    return { min: Math.min(...mins), max: Math.max(...maxes), step };
+  const shared = { min: Math.max(...mins), max: Math.min(...maxes), step };
+  return shared.min <= shared.max ? shared : { ...first, step };
 }
 
 function optionsOf(view: EntityView | undefined, word: Command): Option[] {
