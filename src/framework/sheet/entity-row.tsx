@@ -1,3 +1,4 @@
+import { state } from "@glasshome/sync-layer";
 import { useEntity } from "@glasshome/sync-layer/solid";
 import { type Command, COMMANDS, isKind, type ValueOf } from "@glasshome/widget-contract";
 import { createMemo, Show, untrack, useContext } from "solid-js";
@@ -42,7 +43,7 @@ function tapRun(command: EntityCommand<ValueOf<Command>>): Promise<void> {
  */
 export function SheetEntityRow(props: {
   entityId: string;
-  /** A place the sheet already names; dropped from the front of the entity's name. */
+  /** A place the sheet names when the entity has no area of its own; dropped from the front of the entity's name. */
   within?: string;
   onHold?: () => void;
 }): JSX.Element {
@@ -53,6 +54,10 @@ export function SheetEntityRow(props: {
       {(e) => {
         const row = untrack(() => rowOf(e()));
         const id = () => e().id;
+        const place = () => {
+          const area = e().areaId;
+          return (area ? state.areas[area]?.name : undefined) ?? props.within;
+        };
         const tapCommand = row.tap ? useEntityCommand(id, row.tap) : undefined;
         const slideCommand = row.slide ? useEntityCommand(id, row.slide) : undefined;
         // Asked once per entity change, never per pointer move: in a sealed realm each ask crosses to the host.
@@ -101,7 +106,7 @@ export function SheetEntityRow(props: {
                 e().icon ?? COVER_ICON[e().kind === "cover" ? (e().deviceClass ?? "") : ""] ?? own
               );
             })()}
-            name={trimPlace(e().friendlyName ?? e().id, props.within)}
+            name={trimPlace(e().friendlyName ?? e().id, place())}
             state={row.state(e())}
             tone={(() => {
               const t = row.tone;

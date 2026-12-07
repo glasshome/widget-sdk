@@ -134,6 +134,10 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
             style={tone()}
             aria-label={props["aria-label"]}
             aria-pressed={active() ? "true" : "false"}
+            onClick={(e: MouseEvent) => {
+              // A screen reader activates with a click and no pointer or key event; those reach the bag.
+              if (e.detail === 0) props.tap?.();
+            }}
           >
             {body()}
           </Button>

@@ -26,6 +26,7 @@ import { DefinitionContext } from "../definition-context";
 import { firstEntityKey } from "../first-entity-key";
 import type { EntityCommand } from "../hooks/use-entity-command";
 import { WidgetCtx } from "../hooks/use-widget-context";
+import { InSheet } from "../sheet/in-sheet";
 import { widgetRegistry } from "../hooks/widget-registry";
 import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
@@ -241,17 +242,23 @@ const CHOICE_INLINE_MAX = 6;
 // ui's ToggleGroup marks its items aria-pressed; a pick-one is a radio group.
 const RadioGroupBox = (p: ComponentProps<"div">) => <div {...omit(p, "role")} role="radiogroup" />;
 const RadioItem = (p: ComponentProps<"button">) => (
-  <button {...omit(p, "aria-pressed")} role="radio" aria-checked={p["aria-pressed"]} />
+  <button
+    {...omit(p, "aria-pressed")}
+    type="button"
+    role="radio"
+    aria-checked={p["aria-pressed"]}
+  />
 );
 
 type ChoiceOption = { value: string; label: string; icon?: string; swatch?: string };
 
 const choiceKind = (o: ChoiceOption) => (o.swatch ? "swatch" : o.icon ? undefined : "label");
 
-const choiceContent = (o: ChoiceOption): JSX.Element => (
+// A tile shows an icon alone, named by aria-label; a sheet has room for the label beside it.
+const choiceContent = (o: ChoiceOption, inSheet: boolean): JSX.Element => (
   <>
     {o.icon ? <Icon icon={o.icon} /> : null}
-    {o.swatch ? null : <span class="glasshome-widget-choice-label">{o.label}</span>}
+    {!o.swatch && (inSheet || !o.icon) ? <span>{o.label}</span> : null}
   </>
 );
 
@@ -265,7 +272,8 @@ export function WidgetChoice(props: {
   options: readonly { value: string; label: string; icon?: string; swatch?: string }[];
   onChange: (value: string) => void;
 }): JSX.Element {
-  const registry = widgetRegistry(useContext(WidgetCtx));
+  const ctx = useContext(WidgetCtx);
+  const inSheet = useContext(InSheet);
   return (
     <Show
       when={props.options.length <= CHOICE_INLINE_MAX}
@@ -281,7 +289,7 @@ export function WidgetChoice(props: {
       <ToggleGroup
         as={RadioGroupBox}
         aria-label={props.label}
-        tone={props.tone ?? registry?.tone()}
+        tone={props.tone ?? widgetRegistry(ctx)?.tone()}
         value={props.value ?? null}
         onChange={(v: string | null) => v && props.onChange(v)}
         class="glasshome-widget-choice"
@@ -297,7 +305,7 @@ export function WidgetChoice(props: {
               style={o().swatch ? { "background-color": o().swatch } : undefined}
               data-optional={o().value === props.value ? undefined : ""}
             >
-              {choiceContent(o())}
+              {choiceContent(o(), inSheet)}
             </ToggleGroupItem>
           )}
         </For>
@@ -333,7 +341,8 @@ export function WidgetAction(props: {
     } catch {
       return;
     }
-    if (typeof run !== "function") return;
+    // A toggle shows its state, so it never ticks.
+    if (typeof run !== "function" || props.active !== undefined) return;
     setTicked(true);
     systemClock.clearTimeout(timer);
     timer = systemClock.setTimeout(() => setTicked(false), ACTION_DONE_MS);
@@ -354,7 +363,7 @@ export function WidgetAction(props: {
       data-confirmed={done() || undefined}
       onClick={() => void press()}
     >
-      <Show when={props.icon}>{(icon) => <Icon icon={done() ? CHECK : icon()} />}</Show>
+      {props.icon ? <Icon icon={done() ? CHECK : props.icon} /> : null}
       {props.children}
     </Button>
   );

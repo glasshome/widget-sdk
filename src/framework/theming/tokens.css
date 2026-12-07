@@ -683,9 +683,6 @@
   width: auto;
   padding-inline: 10px;
 }
-.glasshome-widget-grid .glasshome-widget-choice-label:not(:only-child) {
-  display: none;
-}
 .glasshome-widget-choice:has([data-kind="swatch"]) {
   gap: 8px;
   padding: 0;

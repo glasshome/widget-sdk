@@ -4,6 +4,7 @@ import { type JSX } from "@solidjs/web";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { widgetRegistry } from "../hooks/widget-registry";
 import type { EntityView } from "../types";
+import { InSheet } from "./in-sheet";
 import { SheetEntityRow } from "./entity-row";
 import { SheetRow } from "./sheet-row";
 
@@ -29,7 +30,7 @@ function SheetSection(props: {
       <For keyed={false} each={ids()}>
         {(id) => <SheetEntityRow entityId={id()} within={registry?.name()} />}
       </For>
-      {props.children}
+      <InSheet value={true}>{props.children}</InSheet>
     </section>
   );
 }

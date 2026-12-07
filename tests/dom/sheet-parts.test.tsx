@@ -1,3 +1,4 @@
+import { setState } from "@glasshome/sync-layer/guest";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
@@ -44,7 +45,46 @@ describe("Sheet.Section", () => {
   });
 });
 
+describe("a member row's name", () => {
+  it("drops the place its own area names, whatever the widget is called", () => {
+    const host = commandHost();
+    setState((s) => {
+      const lamp = s.entities["light.a"];
+      if (lamp) lamp.attributes.friendly_name = "Living Room Ceiling";
+      s.areas.living = { name: "Living Room" } as never;
+      s.entityRegistry["light.a"] = { entity_id: "light.a", area_id: "living" } as never;
+    });
+    render(() => (
+      <WidgetCtx value={host.ctx}>
+        <Sheet.Section rows={["light.a"]} />
+      </WidgetCtx>
+    ));
+    flush();
+    expect(screen.getByRole("button", { name: /Ceiling/ }).textContent).not.toContain("Living");
+    expect(screen.getByRole("button", { name: /Ceiling/ }).textContent).toContain("Ceiling");
+    setState((s) => {
+      delete s.areas.living;
+      delete s.entityRegistry["light.a"];
+    });
+  });
+});
+
 describe("Sheet.Row", () => {
+  it("answers a click with no pointer behind it, the way a screen reader activates", () => {
+    const tap = vi.fn();
+    render(() => <Sheet.Row icon="mdi:lamp" name="Lamp" tap={tap} />);
+    screen.getByRole("button", { name: /Lamp/ }).click();
+    expect(tap).toHaveBeenCalledOnce();
+  });
+
+  it("taps once for a key press", async () => {
+    const tap = vi.fn();
+    render(() => <Sheet.Row icon="mdi:lamp" name="Lamp" tap={tap} />);
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    expect(tap).toHaveBeenCalledOnce();
+  });
+
   it("is a button that reports not pressed until it is active", () => {
     render(() => (
       <>
@@ -221,6 +261,16 @@ describe("Widget.Action", () => {
     const mute = screen.getByRole("button", { name: "Mute" });
     expect(mute.getAttribute("aria-pressed")).toBe("true");
     expect(mute.querySelector("[data-icon]")).toBeNull();
+  });
+
+  it("shows no check once a toggle ran", async () => {
+    useFakeTime();
+    render(() => <Widget.Action icon="mdi:pause" aria-label="Play" active run={async () => {}} />);
+    const button = screen.getByRole("button", { name: "Play" });
+    await userEvent.click(button);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(iconOf(button)).toBe("mdi:pause");
+    expect(button.hasAttribute("data-confirmed")).toBe(false);
   });
 
   it("leaves aria-pressed off when active is not given", () => {
