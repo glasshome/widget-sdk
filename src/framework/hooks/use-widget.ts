@@ -28,7 +28,7 @@ export interface WidgetHandle {
   member: Accessor<WidgetMember | null>;
   /** The material the home wears, by id with its terms. Style from `--material-*`; read this to decide, never to paint. */
   material: Accessor<{ id: string; terms: Readonly<MaterialTerms> }>;
-  /** What this widget is called: the name the home gave it, else its entities' or area's name, else its localized manifest name. */
+  /** What this widget is called: the name the home gave it, else its area's or its one entity's name, else its localized manifest name. */
   name: Accessor<string>;
   /** The shell's box in CSS px; 0 by 0 until `<Widget>` has measured it. */
   size: Accessor<{ width: number; height: number }>;

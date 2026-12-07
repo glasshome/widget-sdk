@@ -43,7 +43,7 @@ export function WidgetHead(props: {
   glyph?: string;
   /** Small line above the name: a state, a count, a reading. Hidden when it repeats the name. */
   eyebrow?: JSX.Element;
-  /** Defaults to the widget's name: the home's own, else its entities' or area's name, else the manifest's. */
+  /** Defaults to the widget's name: the home's own, else its area's or its one entity's name, else the manifest's. */
   name?: JSX.Element;
   /** Chips at the head's end, on tiles tall enough. */
   aside?: JSX.Element;

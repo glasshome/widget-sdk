@@ -152,13 +152,11 @@ function WidgetBase(props: WidgetProps): JSX.Element {
   const areaKey = reportsHold && definition ? firstAreaKey(definition.settings) : undefined;
   const home = areaKey ? useHome() : undefined;
   const fieldName = createMemo(() => {
-    const first = new Set(firstEntityIds(definition));
-    const entities = (fieldViews?.() ?? [])
-      .filter((e) => first.has(e.id))
-      .map((e) => e.friendlyName)
-      .join(", ");
     const areaId = areaKey ? definition?.config()[areaKey] : undefined;
-    return entities || (typeof areaId === "string" ? home?.().area(areaId)?.name : undefined) || "";
+    const area = typeof areaId === "string" ? home?.().area(areaId)?.name : undefined;
+    const first = new Set(firstEntityIds(definition));
+    const named = (fieldViews?.() ?? []).filter((e) => first.has(e.id));
+    return area || (first.size === 1 ? named[0]?.friendlyName : undefined) || "";
   });
   if (reportsHold) {
     createEffect(fieldName, (name) => {

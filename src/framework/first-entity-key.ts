@@ -16,12 +16,19 @@ export function entityKeys(shape: SettingsShape): readonly string[] {
   return found;
 }
 
+const areaKeys = new WeakMap<SettingsShape, string | undefined>();
+
 /** The settings key of the first area field, whose area names a widget the home never named. */
 export function firstAreaKey(shape: SettingsShape): string | undefined {
+  if (areaKeys.has(shape)) return areaKeys.get(shape);
   const properties = (
     toFormSchema(shape) as { properties?: Record<string, { formType?: unknown }> }
   ).properties;
-  return Object.entries(properties ?? {}).find(([, node]) => node.formType === "area-picker")?.[0];
+  const found = Object.entries(properties ?? {}).find(
+    ([, node]) => node.formType === "area-picker",
+  )?.[0];
+  areaKeys.set(shape, found);
+  return found;
 }
 
 /** The settings key of the first entity field, which a sheet's `scope` and the Head's `active` read. */

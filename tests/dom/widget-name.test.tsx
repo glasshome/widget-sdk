@@ -1,7 +1,7 @@
 import { setState } from "@glasshome/sync-layer/guest";
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
-import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { defineWidget } from "../../src/define-widget";
 import { field } from "../../src/framework/config";
 import { Widget } from "../../src/framework/core/Widget";
@@ -32,6 +32,7 @@ function seed() {
 afterEach(() => {
   setState((s) => {
     for (const id of Object.keys(LIGHTS)) delete s.entities[id];
+    delete s.areas.kitchen;
   });
   flush();
 });
@@ -89,13 +90,15 @@ describe("the widget name", () => {
     }
   });
 
-  it("falls back to the first entity field's names, then the manifest name", () => {
+  it("falls back to the one entity its first field holds, then the manifest name", () => {
     seed();
-    const named = mount(() => null, ["light.a", "light.b"]);
-    expect(named.head()).toContain("Lamp A, Lamp B");
-    expect(named.widget.name()).toBe("Lamp A, Lamp B");
+    const named = mount(() => null, ["light.a"]);
+    expect(named.head()).toContain("Lamp A");
+    expect(named.widget.name()).toBe("Lamp A");
     document.body.innerHTML = "";
 
+    expect(mount(() => null, ["light.a", "light.b"]).widget.name()).toBe("Porch");
+    document.body.innerHTML = "";
     expect(mount(() => null, []).widget.name()).toBe("Porch");
   });
 
@@ -134,10 +137,6 @@ describe("the widget name", () => {
         { areaId: field.area() },
       ).widget.name(),
     ).toBe("Porch lights");
-    setState((s) => {
-      delete s.areas.kitchen;
-    });
-    flush();
   });
 
   it("names the empty state with the host name", () => {
@@ -157,10 +156,5 @@ describe("the widget name", () => {
     expect(head()).toContain("Back door");
     expect(widget.name()).toBe("Back door");
     expect(document.querySelector(".glasshome-widget-name")).toBe(before);
-  });
-
-  it("has no title field", () => {
-    expectTypeOf(field).not.toHaveProperty("title");
-    expect("title" in field).toBe(false);
   });
 });

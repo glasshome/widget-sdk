@@ -17,7 +17,7 @@ export interface WidgetRegistry {
   /** The head's name, when it is plain text. */
   name: Accessor<string | undefined>;
   setName: Setter<string | undefined>;
-  /** What a widget the home never named wears: its first entity field's friendly names joined, else its area's name. */
+  /** What a widget the home never named wears: its area's name, else the one entity its first entity field holds. */
   fieldName: Accessor<string | undefined>;
   setFieldName: Setter<string | undefined>;
   /** A press command under this widget ran a moment ago: the head and glyph read as a check. */
