@@ -452,6 +452,7 @@ function WidgetEmptyStateInner(props: { title?: string; message?: string }): JSX
   );
 }
 
+/** The widget face: lays out a head, a hero and controls from ready parts. */
 export const Widget = WidgetBase as unknown as WidgetComponent;
 Widget.SliderFill = WidgetSliderFill;
 Widget.Head = Anatomy.WidgetHead;

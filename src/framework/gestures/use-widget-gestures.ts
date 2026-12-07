@@ -502,6 +502,7 @@ export function useGestureBag(
   };
 }
 
+/** Binds tap, hold and slide gestures to an element and returns the ref that wires them. */
 export function useWidgetGestures(
   config: () => GestureConfig,
   orientation?: () => GestureOrientation,
