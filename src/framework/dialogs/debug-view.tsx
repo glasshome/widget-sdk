@@ -23,7 +23,7 @@ import { type SdkI18n, sdkI18n } from "../i18n/sdk-text";
 import type { CommandReading } from "../hooks/widget-registry";
 import type { EntityView, JsonValue } from "../types";
 
-export type WidgetDebugEntity = {
+type WidgetDebugEntity = {
   id: string;
   state: string;
   domain: string;
@@ -35,7 +35,7 @@ export type WidgetDebugEntity = {
   attributes: { [key: string]: JsonValue };
 };
 
-export type WidgetDebugCommand = { command: string; value: JsonValue; busy: boolean };
+type WidgetDebugCommand = { command: string; value: JsonValue; busy: boolean };
 
 export type WidgetDebugData = {
   config: { [key: string]: JsonValue };

@@ -5,7 +5,7 @@ import { type JSX } from "@solidjs/web";
 import { useRowGestures } from "../gestures/use-widget-gestures";
 
 /** A continuous value a row sets by dragging across it. */
-export interface SheetRowSlide {
+interface SheetRowSlide {
   value: number;
   min?: number;
   max?: number;
