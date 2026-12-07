@@ -991,8 +991,6 @@
 .glasshome-sheet-surface {
   --glass-wash: 20%;
   --glass-wash-2: 7%;
-  --widget-icon-box: 48px;
-  --widget-icon-glyph: 26px;
 }
 .glasshome-sheet-band {
   position: absolute;
@@ -1014,6 +1012,8 @@
   position: relative;
 }
 .glasshome-sheet-icon {
+  --widget-icon-box: 48px;
+  --widget-icon-glyph: 26px;
   position: relative;
   display: flex;
   align-items: center;
