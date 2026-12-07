@@ -31,6 +31,7 @@ import { getEntityView } from "@glasshome/sync-layer";
 import { useEntities } from "@glasshome/sync-layer/solid";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
 import { widgetNameOf } from "../hooks/widget-name";
+import { stateRefused } from "../hooks/use-widget-state";
 import { type CommandReading, hostContextOf, widgetRegistry } from "../hooks/widget-registry";
 import type { SheetState } from "../hooks/sheet-state";
 import { isConfirm, type PageEntry, type SheetEntry } from "../sheet/page-stack";
@@ -538,7 +539,10 @@ export function WidgetDialog(props: WidgetDialogProps) {
                         config={() => definition?.config() ?? {}}
                         extras={props.debug}
                         commands={() => registry?.commands() ?? []}
-                        notes={() => (props.pages?.refused() ? [text("sdk.sheet.refused")] : [])}
+                        notes={() => [
+                          ...(props.pages?.refused() ? [text("sdk.sheet.refused")] : []),
+                          ...(ctx && stateRefused(ctx)() ? [text("sdk.state.refused")] : []),
+                        ]}
                       />
                     </TabsContent>
                   </Show>

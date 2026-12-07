@@ -4,9 +4,11 @@
  */
 
 import { render, screen, waitFor } from "@solidjs/testing-library";
+import { flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { debugData, WidgetDebugTab } from "../../src/framework/dialogs/debug-view";
+import { useWidget } from "../../src/framework/hooks/use-widget";
 import type { EntityView } from "../../src/framework/types";
 import { mountDefined } from "./harness/defined";
 
@@ -111,6 +113,33 @@ describe("the dialog's copy action", () => {
     await userEvent.click(screen.getByRole("button", { name: "Copy all" }));
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Copy failed" })).toBeTruthy());
+  });
+});
+
+describe("a widget state guard that threw", () => {
+  it("is noted in the Debug tab", () => {
+    function Reader() {
+      useWidget().state("kept", { n: 0 }, (s) =>
+        (s as { n: { v: number } }).n.v > 0 ? { n: 1 } : undefined,
+      );
+      return null;
+    }
+    const view = mountDefined({
+      host: {
+        developer: () => true,
+        state: { read: () => "teal", write: () => ({ kind: "ok" }) },
+      },
+      wrap: (children) => (
+        <>
+          {children}
+          <Reader />
+        </>
+      ),
+    });
+    view.open("debug");
+    flush();
+
+    expect(screen.getByText(/check on a value it keeps failed/)).toBeTruthy();
   });
 });
 

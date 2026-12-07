@@ -257,6 +257,10 @@
     "source": "4e42924934a581fd",
     "value": "1ef4d199a6326022"
   },
+  "sdk.state.refused": {
+    "source": "0cec470f9e0ce287",
+    "value": "8fc021e506cb37b0"
+  },
   "sdk.state.unavailable": {
     "source": "13c32c656e14af44",
     "value": "dae75cff3b98f53d"

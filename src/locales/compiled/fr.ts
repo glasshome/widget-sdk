@@ -106,6 +106,9 @@ const catalog: CompiledCatalog = {
   ],
   "sdk.slider.lower": ["Baisser"],
   "sdk.slider.raise": ["Augmenter"],
+  "sdk.state.refused": [
+    "La vérification propre à ce widget sur une valeur qu’il conserve a échoué, il a donc utilisé la valeur par défaut et n’a rien enregistré.",
+  ],
   "sdk.state.unavailable": ["Indisponible"],
   "sdk.state.unknown": ["Inconnu"],
 };

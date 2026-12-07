@@ -112,6 +112,9 @@ const catalog: CompiledCatalog = {
   ],
   "sdk.slider.lower": ["[Lówér ~~]"],
   "sdk.slider.raise": ["[Ráísé ~~]"],
+  "sdk.state.refused": [
+    "[Thís wídgét's ówñ çhéçk óñ á válúé ít kééps fáíléd, só ít úséd thé défáúlt áñd sávéd ñóthíñg. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+  ],
   "sdk.state.unavailable": ["[Úñáváíláblé ~~~~~]"],
   "sdk.state.unknown": ["[Úñkñówñ ~~~]"],
 };

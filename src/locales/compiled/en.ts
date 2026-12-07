@@ -106,6 +106,9 @@ const catalog = {
   ],
   "sdk.slider.lower": ["Lower"],
   "sdk.slider.raise": ["Raise"],
+  "sdk.state.refused": [
+    "This widget's own check on a value it keeps failed, so it used the default and saved nothing.",
+  ],
   "sdk.state.unavailable": ["Unavailable"],
   "sdk.state.unknown": ["Unknown"],
 } satisfies CompiledCatalog;

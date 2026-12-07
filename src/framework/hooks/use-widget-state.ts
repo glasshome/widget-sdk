@@ -115,10 +115,34 @@ function guardOf(fallback: unknown): Accept<unknown> {
   );
 }
 
-function readsBack(accept: Accept<unknown>, value: unknown): boolean {
+const refusals = new WeakMap<object, Signal<boolean>>();
+
+function refusalOf(ctx: HostWidgetContext): Signal<boolean> {
+  const host = hostContextOf(ctx);
+  let refusal = refusals.get(host);
+  if (!refusal) {
+    refusal = createSignal(false, { ownedWrite: true });
+    refusals.set(host, refusal);
+  }
+  return refusal;
+}
+
+/** True once an accept guard of this widget threw, read by the Debug tab. */
+export const stateRefused = (ctx: HostWidgetContext): Accessor<boolean> => refusalOf(ctx)[0];
+
+function accepted(ctx: HostWidgetContext, accept: Accept<unknown>, value: unknown): unknown {
+  try {
+    return accept(value);
+  } catch {
+    refusalOf(ctx)[1](true);
+    return undefined;
+  }
+}
+
+function readsBack(ctx: HostWidgetContext, accept: Accept<unknown>, value: unknown): boolean {
   if (value === undefined) return true;
   const json = toJson(value);
-  return typeof json === "string" && accept(JSON.parse(json)) !== undefined;
+  return typeof json === "string" && accepted(ctx, accept, JSON.parse(json)) !== undefined;
 }
 
 export function widgetStateDoor(ctx: HostWidgetContext): WidgetStateDoor {
@@ -129,12 +153,15 @@ export function widgetStateDoor(ctx: HostWidgetContext): WidgetStateDoor {
   ): [Accessor<unknown>, WidgetStateSetter<unknown>] => {
     const accept = given ?? guardOf(fallback);
     const store = storeFor(ctx);
-    const current = () => accept(store.read(key)) ?? fallback;
+    const current = () => {
+      const value = accepted(ctx, accept, store.read(key));
+      return value === undefined ? fallback : value;
+    };
     const value = createMemo(current);
     const set: WidgetStateSetter<unknown> = (next) => {
       const resolved =
         typeof next === "function" ? (next as (prev: unknown) => unknown)(untrack(current)) : next;
-      if (!readsBack(accept, resolved)) return Object.freeze({ kind: "value" });
+      if (!readsBack(ctx, accept, resolved)) return Object.freeze({ kind: "value" });
       return store.write(key, resolved);
     };
     return [value, set];

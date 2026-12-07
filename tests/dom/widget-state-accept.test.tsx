@@ -8,6 +8,7 @@ import {
   type WidgetStateStore,
 } from "../../src/framework/hooks/use-widget-context";
 import { useWidget, type WidgetHandle } from "../../src/framework/hooks/use-widget";
+import { stateRefused } from "../../src/framework/hooks/use-widget-state";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -36,12 +37,11 @@ function storeWith(seed: Record<string, unknown>): WidgetStateStore {
   };
 }
 
-function mount<T>(seed: Record<string, unknown>, body: (widget: WidgetHandle) => T): T {
-  const ctx: HostWidgetContext = {
-    ...STANDALONE_HOST,
-    updateConfig: () => {},
-    state: storeWith(seed),
-  };
+function mount<T>(
+  seed: Record<string, unknown>,
+  body: (widget: WidgetHandle) => T,
+  ctx: HostWidgetContext = { ...STANDALONE_HOST, updateConfig: () => {}, state: storeWith(seed) },
+): T {
   let made: { value: T } | undefined;
   function Body() {
     made = { value: body(useWidget()) };
@@ -122,5 +122,62 @@ describe("useWidget().state", () => {
     expect(setOn(true)).toEqual({ kind: "ok" });
     flush();
     expect(on()).toBe(true);
+  });
+
+  it("an accept guard that throws on a stored value reads the fallback and notes the refusal", () => {
+    const ctx: HostWidgetContext = {
+      ...STANDALONE_HOST,
+      updateConfig: () => {},
+      state: storeWith({ list: "teal" }),
+    };
+    const { list } = mount(
+      {},
+      (widget) => {
+        const [list] = widget.state("list", { count: 0 }, (s) =>
+          (s as { items: unknown[] }).items.length > 0 ? { count: 1 } : undefined,
+        );
+        return { list };
+      },
+      ctx,
+    );
+    expect(list()).toEqual({ count: 0 });
+    flush();
+    expect(stateRefused(ctx)()).toBe(true);
+  });
+
+  it("a write its accept guard throws on is refused as value and notes the refusal", () => {
+    const ctx: HostWidgetContext = {
+      ...STANDALONE_HOST,
+      updateConfig: () => {},
+      state: storeWith({}),
+    };
+    const { word, setWord } = mount(
+      {},
+      (widget) => {
+        const [word, setWord] = widget.state("word", "a", (s) => {
+          if (s === "boom") throw new Error("boom");
+          return typeof s === "string" ? s : undefined;
+        });
+        return { word, setWord };
+      },
+      ctx,
+    );
+    expect(stateRefused(ctx)()).toBe(false);
+    expect(setWord("boom")).toEqual({ kind: "value" });
+    flush();
+    expect(word()).toBe("a");
+    expect(stateRefused(ctx)()).toBe(true);
+  });
+
+  it("a guard that accepts null reads back the null it wrote", () => {
+    const { pick, setPick } = mount({}, (widget) => {
+      const [pick, setPick] = widget.state<string | null>("pick", "a", (s) =>
+        s === null || typeof s === "string" ? s : undefined,
+      );
+      return { pick, setPick };
+    });
+    expect(setPick(null)).toEqual({ kind: "ok" });
+    flush();
+    expect(pick()).toBeNull();
   });
 });
