@@ -2,69 +2,66 @@
 
 SDK for building GlassHome dashboard widgets with SolidJS.
 
-Provides `defineWidget`, reactive entity bindings, framework components/hooks, a Vite plugin for widget development, and Tailwind v4 source paths — everything you need to build, preview, and ship widgets for [GlassHome](https://glasshome.app), the local-first dashboard for Home Assistant. Start with the [widget development guide](https://glasshome.app/docs/widget-development).
+Provides `defineWidget`, the `Widget` and `Sheet` parts, hooks for the home's entities and Tailwind v4 source paths: what a widget needs to run on [GlassHome](https://glasshome.app), the local-first dashboard for Home Assistant. The build, preview and publish commands live in `@glasshome/widget-cli`. Start with the [widget development guide](https://glasshome.app/docs/widget-development).
+
+Moving a widget from SDK 1: run `bunx @glasshome/widget-cli@1 upgrade`, then read the [SDK 2 page](https://glasshome.app/docs/widget-sdk-2-0).
 
 ## Install
 
 ```bash
-npm install @glasshome/widget-sdk solid-js
+npm install @glasshome/widget-sdk solid-js @solidjs/web
 # or
-bun add @glasshome/widget-sdk solid-js
+bun add @glasshome/widget-sdk solid-js @solidjs/web
 ```
 
-> `solid-js ^1.9.11` is a required peer dependency.
+> `solid-js ^2.0.3` and `@solidjs/web ^2.0.3` are required peer dependencies.
 
 ## Subpath Imports
 
-### `@glasshome/widget-sdk` — SDK API
+### `@glasshome/widget-sdk`: SDK API
 
-Core widget API: define widgets, create reactive entity bindings, and use framework components/hooks.
+The whole widget API: `defineWidget` with its `settings`, `check` and `migrate`, the `Widget` and `Sheet` parts, `Icon`, and the hooks.
 
 ```tsx
-import { defineWidget, createEntity } from "@glasshome/widget-sdk";
+import { defineWidget, field, useEntity, Widget } from "@glasshome/widget-sdk";
 
-const entity = createEntity("light.living_room");
+const settings = { entityIds: field.entity("light") };
 
 export default defineWidget({
   manifest: {
-    tag: "glasshome-my-widget",
-    type: "status",
     name: "My Widget",
-    size: "small",
-    sdkVersion: "^0.1.0",
-    defaultConfig: { label: "Hello" },
+    icon: "mdi:lightbulb",
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 4, h: 4 },
+    capabilities: [{ domain: "light", access: "read" }],
   },
-  component: (props) => <div>{props.config.label}</div>,
+  settings,
+  component: (props) => {
+    const light = useEntity(() => props.config.entityIds);
+    return (
+      <Widget tone={light()?.on ? "warning" : "neutral"}>
+        <Widget.Head />
+      </Widget>
+    );
+  },
 });
 ```
 
 Small values a widget keeps across reloads (recent picks, the last tab) go through `useWidget().state(key, fallback, accept?)`, kept by the host for this widget and this person. `localStorage` is in memory and empty after a reload.
 
-### `@glasshome/widget-sdk/host` — Host Names
+### `@glasshome/widget-sdk/hass`: Home Assistant's Own Lane
+
+`useHass()` gives `callService`, `version`, `raw(entity)` for what only Home Assistant keeps of an entity, and `mediaUrl(path)`. `hassField.entity(domain)` and `hassField.entities(domain)` are settings for entities of any Home Assistant domain.
+
+### `@glasshome/widget-sdk/host`: Host Names
 
 `HostWidgetContext`, `WidgetCtx`, `injectTokens`, `HostI18nContext`, the camera source, `SDK_VERSION` and `loadSdkCatalog`, for the app that mounts widgets. It carries no semver promise: dash and the realm pin the SDK exact. A widget never imports it.
 
-### `@glasshome/widget-sdk/vite` — Vite Plugin
+### `@glasshome/widget-sdk/testing` and `/testing/tools`: Test Helpers
 
-Vite plugin for widget development. Handles widget bundling, preview server, and registry generation.
+`WidgetLanguage` and `languageTools` render a widget in a language of your choice in its own tests.
 
-```typescript
-// vite.config.ts
-import { defineConfig } from "vite";
-import { glasshomeWidget } from "@glasshome/widget-sdk/vite";
-
-export default defineConfig({
-  plugins: [glasshomeWidget()],
-});
-```
-
-The plugin accepts an optional `entry` option (defaults to `"src/index.tsx"`):
-
-```typescript
-glasshomeWidget({ entry: "src/my-widget.tsx" });
-```
-
-### `@glasshome/widget-sdk/tailwind-sources` — Tailwind v4 CSS Source
+### `@glasshome/widget-sdk/tailwind-sources`: Tailwind v4 CSS Source
 
 Provides a `@source` directive for Tailwind v4 so the compiler scans widget SDK source files for class names.
 
@@ -73,6 +70,10 @@ Provides a `@source` directive for Tailwind v4 so the compiler scans widget SDK 
 @import "tailwindcss";
 @source "@glasshome/widget-sdk/tailwind-sources";
 ```
+
+### `@glasshome/widget-sdk/deprecations` and `/export-history`: Build Data
+
+The deprecation registry and the entry's export history, read by the build in `@glasshome/widget-cli` (`glasshome-widget build`).
 
 ## Dark mode
 
@@ -112,9 +113,10 @@ If your widget needs full visual control (a chart, a video stream, a custom anim
 
 ## Peer Dependencies
 
-| Package    | Required | Notes                                       |
-| ---------- | -------- | ------------------------------------------- |
-| `solid-js` | Yes      | SolidJS reactive primitives and JSX runtime |
+| Package        | Required | Notes                       |
+| -------------- | -------- | --------------------------- |
+| `solid-js`     | Yes      | SolidJS reactive primitives |
+| `@solidjs/web` | Yes      | SolidJS JSX runtime         |
 
 ## License
 
