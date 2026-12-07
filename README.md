@@ -38,7 +38,7 @@ export default defineWidget({
 });
 ```
 
-Small values a widget keeps across reloads (recent picks, the last tab) go through `useWidgetState(key, schema, fallback)`, kept by the host for this widget and this person. `localStorage` is in memory and empty after a reload.
+Small values a widget keeps across reloads (recent picks, the last tab) go through `useWidget().state(key, fallback, accept?)`, kept by the host for this widget and this person. `localStorage` is in memory and empty after a reload.
 
 ### `@glasshome/widget-sdk/host` — Host Names
 

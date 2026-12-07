@@ -1,7 +1,7 @@
 import type { EntityCommandRpc } from "@glasshome/sync-layer/guest";
 import type { MaterialTerms } from "@glasshome/ui/tokens";
 import type { WidgetStateVerdict } from "@glasshome/widget-contract/state";
-import { createContext, useContext } from "solid-js";
+import { createContext } from "solid-js";
 import type { WidgetI18n } from "../i18n/context";
 import type { NoFormattedFields } from "../i18n/format";
 
@@ -100,11 +100,3 @@ export interface HostWidgetContext {
 }
 
 export const WidgetCtx = createContext<HostWidgetContext | null>(null);
-
-export function useWidgetContext(): HostWidgetContext {
-  const context = useContext(WidgetCtx);
-  if (!context) {
-    throw new Error("useWidgetContext must be used within a Widget component");
-  }
-  return context;
-}

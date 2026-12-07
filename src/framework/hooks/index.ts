@@ -15,7 +15,7 @@ export {
   type WidgetDimensions,
   type WidgetStateStore,
 } from "./use-widget-context";
-export { useWidgetState } from "./use-widget-state";
+export type { WidgetStateSetter } from "./use-widget-state";
 export type { WidgetStateVerdict } from "@glasshome/widget-contract/state";
 export { useWidget, type WidgetHandle, type WidgetMember } from "./use-widget";
 export type { SheetAction, SheetPage } from "../sheet/page-stack";

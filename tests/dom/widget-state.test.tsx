@@ -5,17 +5,21 @@ import { createSignal, type Signal } from "solid-js";
 import { flush, createSignal as signal, Show } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
-import { z } from "zod";
 import {
   type HostWidgetContext,
-  useWidgetState,
+  useWidget,
   WidgetCtx,
   type WidgetStateStore,
   type WidgetStateVerdict,
 } from "../../src/framework/hooks";
 
-const RecentSchema = z.array(z.tuple([z.number(), z.number()])).max(4);
-type Recent = z.infer<typeof RecentSchema>;
+type Recent = [number, number][];
+
+const isPair = (value: unknown): value is [number, number] =>
+  Array.isArray(value) && value.length === 2 && value.every((n) => typeof n === "number");
+
+const acceptRecent = (stored: unknown): Recent | undefined =>
+  Array.isArray(stored) && stored.length <= 4 && stored.every(isPair) ? stored : undefined;
 
 function hostStore(seed: Record<string, string> = {}, verdict?: WidgetStateVerdict) {
   const signals = new Map<string, Signal<string | undefined>>();
@@ -63,7 +67,7 @@ let setRecent: (next: Recent | ((prev: Recent) => Recent)) => WidgetStateVerdict
 });
 
 function Probe(props: { id: string }) {
-  const [recent, set] = useWidgetState("recent", RecentSchema, []);
+  const [recent, set] = useWidget().state("recent", [], acceptRecent);
   setRecent = set;
   return (
     <span data-testid={props.id}>
@@ -85,13 +89,13 @@ function mount(ctx: HostWidgetContext) {
 
 const text = (id: string) => screen.getByTestId(id).textContent;
 
-describe("useWidgetState", () => {
-  it("reads the host's value through the schema", () => {
+describe("useWidget().state", () => {
+  it("reads the host's value through the accept guard", () => {
     mount(ctxWith(hostStore({ recent: "[[216,75]]" }).store));
     expect(text("a")).toBe("216,75");
   });
 
-  it("a stored value its schema refuses reads the fallback", () => {
+  it("a stored value its guard refuses reads the fallback", () => {
     mount(ctxWith(hostStore({ recent: '"teal"' }).store));
     expect(text("a")).toBe("");
   });
@@ -148,7 +152,7 @@ describe("useWidgetState", () => {
     const [shown, setShown] = signal(true);
     let setInBody: (next: Recent) => WidgetStateVerdict = () => ({ kind: "off" });
     function Body() {
-      const [recent, set] = useWidgetState("recent", RecentSchema, []);
+      const [recent, set] = useWidget().state("recent", [], acceptRecent);
       setInBody = set;
       return (
         <>
@@ -183,27 +187,26 @@ describe("useWidgetState", () => {
     expect(text("part")).toBe("3,4");
   });
 
-  it("a value that would not read back through the schema is refused", () => {
+  // test-change-ok the Date case needed zod's z.date(), which SDK 2 drops; NaN still covers the JSON round trip
+  it("a value that would not read back through the guard is refused", () => {
     const host = hostStore();
-    let setSince: (next: Date) => WidgetStateVerdict = () => ({ kind: "ok" });
     let setCount: (next: number) => WidgetStateVerdict = () => ({ kind: "ok" });
-    function Dates() {
-      setSince = useWidgetState("since", z.date(), new Date(0))[1];
-      setCount = useWidgetState("count", z.number(), 0)[1];
+    function Count() {
+      setCount = useWidget().state("count", 0)[1];
       return null;
     }
     render(() => (
       <WidgetCtx value={ctxWith(host.store)}>
-        <Dates />
+        <Count />
       </WidgetCtx>
     ));
-    expect(setSince(new Date(5))).toEqual({ kind: "value" });
     expect(setCount(Number.NaN)).toEqual({ kind: "value" });
     expect(setCount(2)).toEqual({ kind: "ok" });
     expect(host.writes).toEqual([["count", "2"]]);
   });
 
   it("throws outside a widget", () => {
-    expect(() => render(() => <Probe id="c" />)).toThrow(/within a Widget/);
+    // test-change-ok useWidget words its own error; the claim, a throw outside a widget, is unchanged
+    expect(() => render(() => <Probe id="c" />)).toThrow(/within a widget/i);
   });
 });

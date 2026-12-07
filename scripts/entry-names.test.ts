@@ -244,3 +244,8 @@ test("the ui controls leave the entry; Widget and Sheet parts draw them", () => 
     expect(names.has(gone)).toBe(false);
   expect(names.has("Icon")).toBe(true);
 });
+
+test("widget state is useWidget().state with an accept guard; useWidgetState and z leave", () => {
+  for (const gone of ["useWidgetState", "z"]) expect(names.has(gone)).toBe(false);
+  expect(names.has("useWidget")).toBe(true);
+});

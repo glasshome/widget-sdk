@@ -50,7 +50,7 @@ function mount(host: HostWidgetContext) {
 }
 
 describe("useWidget", () => {
-  it("is one frozen handle of twelve members, with no host call on it", () => {
+  it("is one frozen handle of thirteen members, with no host call on it", () => {
     const { widget } = mount(olderHost());
     expect(Object.keys(widget).sort()).toEqual([
       "asset",
@@ -63,6 +63,7 @@ describe("useWidget", () => {
       "openSheet",
       "reducedMotion",
       "size",
+      "state",
       "updateConfig",
       "visible",
     ]);

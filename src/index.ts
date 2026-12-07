@@ -24,6 +24,3 @@ export type {
   WidgetManifest,
   WidgetProps,
 } from "./types";
-// Advanced escape hatch: raw zod, deduped via the external SDK vendor chunk.
-// Prefer the SDK config API; only reach for `z` for refinements/unions it can't express.
-export { z } from "zod";

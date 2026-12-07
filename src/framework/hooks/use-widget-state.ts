@@ -1,11 +1,6 @@
 import { createMemoryWidgetState, type WidgetStateVerdict } from "@glasshome/widget-contract/state";
 import { type Accessor, createMemo, createSignal, type Signal, untrack } from "solid-js";
-import type { z } from "zod";
-import {
-  type HostWidgetContext,
-  useWidgetContext,
-  type WidgetStateStore,
-} from "./use-widget-context";
+import type { HostWidgetContext, WidgetStateStore } from "./use-widget-context";
 import { REGISTRY_KEY } from "./widget-registry";
 
 function toJson(value: unknown): string | null | undefined {
@@ -78,33 +73,71 @@ function storeFor(ctx: HostWidgetContext): WidgetStateStore {
   return store;
 }
 
-function readsBack<T>(schema: z.ZodType<T>, value: T): boolean {
-  if (value === undefined) return true;
-  const json = toJson(value);
-  return typeof json === "string" && schema.safeParse(JSON.parse(json)).success;
+export type WidgetStateSetter<T> = (next: T | ((prev: T) => T)) => WidgetStateVerdict;
+
+type Accept<T> = (stored: unknown) => T | undefined;
+
+/** A small value this widget keeps across reloads, for this widget on this board and this person. */
+export interface WidgetStateDoor {
+  (
+    key: string,
+    fallback: string,
+    accept?: Accept<string>,
+  ): [Accessor<string>, WidgetStateSetter<string>];
+  (
+    key: string,
+    fallback: number,
+    accept?: Accept<number>,
+  ): [Accessor<number>, WidgetStateSetter<number>];
+  (
+    key: string,
+    fallback: boolean,
+    accept?: Accept<boolean>,
+  ): [Accessor<boolean>, WidgetStateSetter<boolean>];
+  (
+    key: string,
+    fallback: readonly string[],
+    accept?: Accept<readonly string[]>,
+  ): [Accessor<readonly string[]>, WidgetStateSetter<readonly string[]>];
+  <T>(key: string, fallback: NoInfer<T>, accept: Accept<T>): [Accessor<T>, WidgetStateSetter<T>];
 }
 
-/**
- * A small value this widget keeps across reloads, for this widget on this board and this person.
- * The stored value is read through `schema`; anything it refuses reads as `fallback`.
- * The setter returns the host's verdict, `{ kind }`: anything but `"ok"` changed nothing. A value that would not read back
- * through `schema` after a JSON round trip (a Date, NaN) is refused as "value".
- */
-export function useWidgetState<T>(
-  key: string,
-  schema: z.ZodType<T>,
-  fallback: T,
-): [Accessor<T>, (next: T | ((prev: T) => T)) => WidgetStateVerdict] {
-  const store = storeFor(useWidgetContext());
-  const current = () => {
-    const parsed = schema.safeParse(store.read(key));
-    return parsed.success ? parsed.data : fallback;
+const isStringList = (value: unknown): value is readonly string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
+function guardOf(fallback: unknown): Accept<unknown> {
+  if (isStringList(fallback)) return (s) => (isStringList(s) ? s : undefined);
+  const type = typeof fallback;
+  if (type === "string" || type === "number" || type === "boolean")
+    return (s) => (typeof s === type ? s : undefined);
+  throw new TypeError(
+    "widget.state needs an accept guard for a fallback that is not a string, number, boolean or list of strings",
+  );
+}
+
+function readsBack(accept: Accept<unknown>, value: unknown): boolean {
+  if (value === undefined) return true;
+  const json = toJson(value);
+  return typeof json === "string" && accept(JSON.parse(json)) !== undefined;
+}
+
+export function widgetStateDoor(ctx: HostWidgetContext): WidgetStateDoor {
+  const open = (
+    key: string,
+    fallback: unknown,
+    given?: Accept<unknown>,
+  ): [Accessor<unknown>, WidgetStateSetter<unknown>] => {
+    const accept = given ?? guardOf(fallback);
+    const store = storeFor(ctx);
+    const current = () => accept(store.read(key)) ?? fallback;
+    const value = createMemo(current);
+    const set: WidgetStateSetter<unknown> = (next) => {
+      const resolved =
+        typeof next === "function" ? (next as (prev: unknown) => unknown)(untrack(current)) : next;
+      if (!readsBack(accept, resolved)) return Object.freeze({ kind: "value" });
+      return store.write(key, resolved);
+    };
+    return [value, set];
   };
-  const value = createMemo(current);
-  const set = (next: T | ((prev: T) => T)): WidgetStateVerdict => {
-    const resolved = typeof next === "function" ? (next as (prev: T) => T)(untrack(current)) : next;
-    if (!readsBack(schema, resolved)) return Object.freeze({ kind: "value" });
-    return store.write(key, resolved);
-  };
-  return [value, set];
+  return open as WidgetStateDoor;
 }

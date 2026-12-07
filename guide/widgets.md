@@ -57,7 +57,7 @@ A setting that matters only for some choices takes `when`, which every `field.*`
 
 `Icon`, never `iconify-icon`. Every other control is a `Widget` or `Sheet` part. Never restyle with own classes.
 
-Hooks: the home through `useEntity`, `useEntities`, `useEntityCommand`, `useHistory`, `useForecast`, `useCalendarEvents`, `useHome`; the slot through `useWidget`, `useWidgetState`, `useTranslation`.
+Hooks: the home through `useEntity`, `useEntities`, `useEntityCommand`, `useHistory`, `useForecast`, `useCalendarEvents`, `useHome`; the slot through `useWidget` (its `state` keeps small values), `useTranslation`.
 
 Pictures: `imageSrc(value)` turns a `field.image` value into a URL. It reads the presets declared in `defineWidget`, so call it while rendering inside the widget's tree (a memo, effect or child component, sheet bodies included).
 
@@ -85,7 +85,7 @@ Pictures: `imageSrc(value)` turns a `field.image` value into a URL. It reads the
 Dash 1.5 previews the engine every widget will run in: QuickJS, no page access. Test there before publishing: Settings, Developer Mode, Sealed widgets (preview), reload, then `bun widget connect`. `bun widget preview` renders in the page and proves nothing about sealed.
 
 - Import only `@glasshome/widget-sdk`, `solid-js` and `@solidjs/web`. The build fails on any other host module and on a name the engine withholds.
-- No `fetch`, `XMLHttpRequest`, WebSocket, cookies, Capacitor. `localStorage` and `sessionStorage` are in memory, one pair per widget (every copy of a widget shares it), and empty on reload. They keep widgets apart but are no security boundary: widgets in one engine share its memory. Module top-level code uses its widget's store; a timer or listener set up there runs for no widget, so storage throws a catchable SecurityError in it and the engine runs on. Keep what must last with `useWidgetState(key, schema, fallback)`: for this widget on its board and this person, kept by the host (8 KB a value, 32 keys); config stays for settings the homeowner chooses. Built-ins are frozen: no `z.config`, no global patches.
+- No `fetch`, `XMLHttpRequest`, WebSocket, cookies, Capacitor. `localStorage` and `sessionStorage` are in memory, one pair per widget (every copy of a widget shares it), and empty on reload. They keep widgets apart but are no security boundary: widgets in one engine share its memory. Module top-level code uses its widget's store; a timer or listener set up there runs for no widget, so storage throws a catchable SecurityError in it and the engine runs on. Keep what must last with `useWidget().state(key, fallback, accept?)`: a string, number, boolean or list of strings needs no `accept`; any other value passes a guard that returns it or `undefined`. The host keeps it for this widget on its board and this person (8 KB a value, 32 keys); config stays for settings the homeowner chooses. Built-ins are frozen: no `z.config`, no global patches.
 - DOM is mirrored through an allowlist: no `<style>`, `<link>`, `<script>`, no `el.click()`; images only `data:image/…`, same-origin `blob:` or `/ha-proxy/media`.
 - Limits: CPU 250 ms per second, setup 1.5 s per 10 s (both stop the widget until the homeowner turns it back on), 500 ms per run and 256 MB (both crash it), 20,000 elements, 512 timers, 128 observers.
 - Refusals and CPU use: Settings > Sealed widgets (Developer Mode). Each refusal has a sentence and a code; fix every refusal.

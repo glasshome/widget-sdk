@@ -11,6 +11,7 @@ import {
 } from "./use-widget-context";
 import type { SheetPage } from "../sheet/page-stack";
 import { sheetState } from "./sheet-state";
+import { type WidgetStateDoor, widgetStateDoor } from "./use-widget-state";
 import { widgetNameOf } from "./widget-name";
 import { REGISTRY_KEY } from "./widget-registry";
 
@@ -45,6 +46,13 @@ export interface WidgetHandle {
   openSheet(page?: SheetPage): void;
   /** Closes the sheet and every page on it. */
   closeSheet(): void;
+  /**
+   * A small value kept across reloads for this widget on this board and this person: `[value, set]`.
+   * A stored value that is not the fallback's type, or that `accept` turns down, reads as the fallback. `set` returns the
+   * host's verdict; anything but `"ok"` changed nothing, and a value that would not survive a JSON round trip through
+   * `accept` is refused as `"value"`. A fallback other than a string, number, boolean or list of strings needs `accept`.
+   */
+  state: WidgetStateDoor;
 }
 
 export const PLAIN_GLASS: WidgetMaterial = { id: FROSTED.preset, terms: materialTerms(FROSTED) };
@@ -125,6 +133,7 @@ function buildHandle(ctx: HostWidgetContext): WidgetHandle {
     asset: (name: string) => assetUrl(ctx, name),
     openSheet: sheet.openSheet,
     closeSheet: sheet.closeSheet,
+    state: widgetStateDoor(ctx),
   });
 }
 
