@@ -2,9 +2,19 @@
 export { delegateInside } from "./delegate-inside";
 export { loadSdkCatalog } from "./sdk-catalog";
 export { HostI18nContext } from "../framework/i18n";
-export { type HostWidgetContext, WidgetCtx } from "../framework/hooks/use-widget-context";
+export {
+  type HostWidgetContext,
+  type ServiceCallFn,
+  WidgetCtx,
+  type WidgetViewer,
+} from "../framework/hooks/use-widget-context";
 export { injectTokens } from "../framework/theming";
-export { CameraSourceContext, provideCameraSource, useCameraSource } from "../media/camera-source";
+export {
+  type CameraSource,
+  CameraSourceContext,
+  provideCameraSource,
+  useCameraSource,
+} from "../media/camera-source";
 export { SDK_VERSION } from "../version";
 export {
   resolveStoredConfig,

@@ -9,9 +9,9 @@ import {
   type HostWidgetContext,
   useWidget,
   WidgetCtx,
-  type WidgetStateStore,
   type WidgetStateVerdict,
 } from "../../src/framework/hooks";
+import type { WidgetStateStore } from "../../src/framework/hooks/use-widget-context";
 
 type Recent = [number, number][];
 

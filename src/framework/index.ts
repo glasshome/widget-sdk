@@ -37,19 +37,15 @@ export { Sheet, type SheetFact } from "./sheet/sheet";
 // ============================================================================
 
 export {
-  type ServiceCallFn,
   type EntityCommand,
   useEntityCommand,
   useWidget,
   type WidgetDashboard,
   type WidgetMaterial,
-  type WidgetViewer,
-  type WidgetStateStore,
   type WidgetStateSetter,
   type WidgetStateVerdict,
   type SheetAction,
   type SheetPage,
-  type WidgetDimensions,
   type WidgetHandle,
   type WidgetMember,
 } from "./hooks";

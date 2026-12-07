@@ -6,8 +6,6 @@ export * from "./data";
 // Framework (widget composition API)
 // Re-exports framework components, hooks, design tokens, theming, and types
 export * from "./framework";
-// Camera video, rendered by the host in a sealed widget
-export { type CameraSource, type WebRtcSignal } from "./media/camera-source";
 // Host UI primitives (re-exported from @glasshome/ui/solid, gated by sdkVersion)
 export * from "./ui";
 // What a widget material reads

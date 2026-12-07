@@ -7,13 +7,9 @@
 // Context
 export {
   type HostWidgetContext,
-  type ServiceCallFn,
   WidgetCtx,
   type WidgetDashboard,
   type WidgetMaterial,
-  type WidgetViewer,
-  type WidgetDimensions,
-  type WidgetStateStore,
 } from "./use-widget-context";
 export type { WidgetStateSetter } from "./use-widget-state";
 export type { WidgetStateVerdict } from "@glasshome/widget-contract/state";

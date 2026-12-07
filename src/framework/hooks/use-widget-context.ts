@@ -5,19 +5,6 @@ import { createContext } from "solid-js";
 import type { WidgetI18n } from "../i18n/context";
 import type { NoFormattedFields } from "../i18n/format";
 
-/**
- * Reactive widget context.
- *
- * Visual scale (icon size, text size, padding, layout direction) lives in
- * CSS via container queries on `.glasshome-widget`. This context only
- * carries host RPC (updateConfig, dialog opener, service calls); a widget
- * reads it through `useWidget()`.
- */
-export interface WidgetDimensions {
-  width: number;
-  height: number;
-}
-
 export interface WidgetDashboard {
   name: string;
   icon: string;

@@ -7,6 +7,8 @@
 export type {
   AreaView,
   ConnectionState,
+  EntityList,
+  EntityRef,
   CalendarEvent,
   CalendarEventsData,
   CalendarWindowOptions,
