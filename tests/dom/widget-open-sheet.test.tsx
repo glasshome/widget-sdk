@@ -67,4 +67,44 @@ describe("useWidget().openSheet and closeSheet", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expectTypeOf<WidgetHandle["openSheet"]>().parameter(0).toEqualTypeOf<SheetPage | undefined>();
   });
+
+  it("swaps to another page: its view, title, line and size replace the first's", async () => {
+    let widget: WidgetHandle | undefined;
+    const pageB: SheetPage = {
+      title: "Garage",
+      line: "One door",
+      size: "full",
+      view: () => <p>page b</p>,
+    };
+    const pageA: SheetPage = {
+      title: "Porch",
+      line: "Two lamps",
+      size: "md",
+      view: () => <button onClick={() => widget?.openSheet(pageB)}>go</button>,
+    };
+    const Body = () => {
+      widget = useWidget();
+      return (
+        <Widget tap={() => widget?.openSheet(pageA)}>
+          <Widget.Head />
+        </Widget>
+      );
+    };
+    render(() => (
+      <WidgetCtx value={{ ...STANDALONE_HOST, updateConfig: () => {} }}>
+        <Cell>
+          <Body />
+        </Cell>
+      </WidgetCtx>
+    ));
+    await userEvent.click(shell());
+    await userEvent.click(screen.getByRole("button", { name: "go" }));
+    const sheet = screen.getByRole("dialog");
+    expect(sheet.textContent).toContain("page b");
+    expect(sheet.textContent).toContain("One door");
+    expect(sheet.textContent).not.toContain("go");
+    expect(sheet.textContent).not.toContain("Two lamps");
+    expect(within(sheet).getByRole("heading").textContent).toBe("Garage");
+    expect(sheet.dataset.size).toBe("full");
+  });
 });

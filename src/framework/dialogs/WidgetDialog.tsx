@@ -337,6 +337,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
               <div class="glasshome-sheet">
                 <Show when={mounted()}>
                   <Show
+                    keyed
                     when={props.page}
                     fallback={
                       <Show when={props.sheet}>
@@ -346,7 +347,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
                       </Show>
                     }
                   >
-                    {(page) => <PageBody page={page()} />}
+                    {(page) => <PageBody page={page} />}
                   </Show>
                 </Show>
               </div>

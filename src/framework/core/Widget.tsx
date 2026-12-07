@@ -38,6 +38,7 @@ import type { JsonValue } from "../types";
 import * as Anatomy from "../components/anatomy";
 import { TONES, type Tone } from "../theming";
 import { injectTokens } from "../theming/tokens";
+import { sdkI18n } from "../i18n/sdk-text";
 import { cn } from "../utils/cn";
 
 interface WidgetEmptyStateConfig {
@@ -92,11 +93,10 @@ const resolveTone = (tone: string): string =>
 
 function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.Element {
   const parentCtx = useContext(WidgetCtx);
-  // An empty tile says "Hold to configure": holding it opens the widget's settings, whatever the widget wired.
+  const openSettings = () => dialogOpeners.get(hostContextOf(parentCtx ?? contextValue))?.("edit");
   const emptyGestures = useGestureBag(() => ({
-    hold: {
-      action: () => dialogOpeners.get(hostContextOf(parentCtx ?? contextValue))?.("edit"),
-    },
+    tap: openSettings,
+    hold: { action: openSettings },
   }));
   const nested = untrack(() => props.nested);
   const registryKey: object | undefined = nested ? {} : (parentCtx ?? undefined);
@@ -383,6 +383,7 @@ function WidgetEmptyStateInner(props: {
   title?: string;
   message?: string;
 }): JSX.Element {
+  const { text } = sdkI18n();
   return (
     <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-center">
       {props.icon && (
@@ -390,6 +391,7 @@ function WidgetEmptyStateInner(props: {
       )}
       {props.title && <h3 class="text-foreground text-sm font-semibold">{props.title}</h3>}
       {props.message && <p class="text-muted-foreground text-xs">{props.message}</p>}
+      <p class="text-muted-foreground text-xs">{text("sdk.empty.hold")}</p>
     </div>
   );
 }

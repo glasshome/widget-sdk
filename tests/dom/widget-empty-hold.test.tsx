@@ -10,7 +10,7 @@ import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { useFakeTime } from "@glasshome/ui/testing";
 
 function EmptyWidget() {
-  return <Widget emptyState={{ title: "No light entity", message: "Hold to configure" }} />;
+  return <Widget emptyState={{ title: "No light entity" }} />;
 }
 
 // test-change-ok: R-55 the dialog state read goes with useWidgetDialog; the settings view is observed in the DOM
@@ -33,6 +33,22 @@ describe("an empty tile", () => {
 
     expect(screen.getByRole("dialog").textContent).toContain("No edit options available");
     await mouseOn("up", shell);
+  });
+
+  it("shows the SDK's hold cue and opens the settings on a tap", async () => {
+    const ctx = { ...STANDALONE_HOST, updateConfig: () => {} };
+    render(() => (
+      <WidgetCtx value={ctx}>
+        <Cell>
+          <EmptyWidget />
+        </Cell>
+      </WidgetCtx>
+    ));
+
+    expect(screen.getByText("Hold to configure")).toBeTruthy();
+    await userEvent.click(screen.getByText("No light entity"));
+
+    expect(screen.getByRole("dialog").textContent).toContain("No edit options available");
   });
 
   it("opens the widget's settings from the context-menu key", async () => {
