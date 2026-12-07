@@ -139,6 +139,21 @@ describe("Widget.Camera", () => {
     expect(asked).toEqual([`webrtc ${DOOR}`]);
     expect(view.container.querySelector("img")).toBeNull();
   });
+
+  it("an update to the camera entity keeps its WebRTC session open", () => {
+    seed({ access_token: "t1", frontend_stream_type: "web_rtc" });
+    const asked: string[] = [];
+    render(() => {
+      const door = useEntity<"camera">(() => DOOR);
+      return (
+        <CameraSourceContext value={recording(asked)}>
+          <Widget.Camera entity={door()} />
+        </CameraSourceContext>
+      );
+    });
+    seed({ access_token: "t2", frontend_stream_type: "web_rtc" });
+    expect(asked).toEqual([`webrtc ${DOOR}`]);
+  });
 });
 
 function recording(asked: string[]): CameraSource {

@@ -1,5 +1,5 @@
 import { Button, Icon } from "@glasshome/ui/solid";
-import { createEffect, createSignal, onCleanup, onSettled, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, onSettled, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import type { EntityView } from "../framework/types";
 import { sdkI18n } from "../framework/i18n/sdk-text";
@@ -77,9 +77,11 @@ export function CameraStream(props: CameraStreamProps): JSX.Element {
   const [full, setFull] = createSignal(false);
   const canFullscreen = typeof document !== "undefined" && document.fullscreenEnabled;
   const image = () => props.kind === "image";
+  const cameraId = createMemo(() => props.entityId);
+  const transport = createMemo(() => props.kind);
 
   createEffect(
-    () => [props.entityId, props.kind, props.session] as const,
+    () => [cameraId(), transport(), props.session] as const,
     ([entityId, kind]) => {
       if (kind === "image" || !entityId) return;
       let current = true;
