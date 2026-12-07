@@ -53,3 +53,8 @@ export function pressing(ctx: object): boolean {
   if (host.pressing) return host.pressing() || (host.held?.() === true && turn.depth > 0);
   return turn.depth > 0 || (turn.event !== undefined && turn.event.eventPhase !== 0);
 }
+
+/** False while a host that knows its own presses says none is being handled for this widget. */
+export function hostAdmits(ctx: object): boolean {
+  return (hostContextOf(ctx) as Partial<HostWidgetContext>).pressing?.() ?? true;
+}

@@ -10,7 +10,7 @@ import { createSignal, For, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { sdkI18n } from "../i18n/sdk-text";
 import type { SheetEntry, SheetAction, SheetPage } from "./page-stack";
-import { withinPress } from "./press-turn";
+import { hostAdmits, withinPress } from "./press-turn";
 
 const CHECK = "mdi:check";
 
@@ -38,7 +38,8 @@ export function SheetActions(props: {
     let opened = false;
     try {
       const run = action.run;
-      const result = withinPress(runner.ctx, () => (typeof run === "function" ? run() : run.run()));
+      const call = () => (typeof run === "function" ? run() : run.run());
+      const result = hostAdmits(runner.ctx) ? withinPress(runner.ctx, call) : call();
       opened = runner.current().at(-1) !== entry;
       await result;
     } catch {
