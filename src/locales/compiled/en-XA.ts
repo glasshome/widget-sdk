@@ -104,8 +104,12 @@ const catalog: CompiledCatalog = {
     "° ~~]",
   ],
   "sdk.panel.tap-to-run": ["[Táp tó rúñ ~~~~]"],
-  "sdk.sheet.all": ["[Áll ~~]"],
+  "sdk.sheet.back": ["[Báçk ~~]"],
+  "sdk.sheet.failed": ["[Thát díd ñót wórk. Try ágáíñ. ~~~~~~~~~~~~]"],
   "sdk.sheet.group": ["[Hóld óñé tó sét ít álóñé ~~~~~~~~~~]"],
+  "sdk.sheet.refused": [
+    "[ópéñShéét ráñ óútsídé á préss óñ thís wídgét, só ñóthíñg ópéñéd. ~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+  ],
   "sdk.slider.lower": ["[Lówér ~~]"],
   "sdk.slider.raise": ["[Ráísé ~~]"],
   "sdk.state.unavailable": ["[Úñáváíláblé ~~~~~]"],

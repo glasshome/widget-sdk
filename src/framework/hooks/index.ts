@@ -18,5 +18,5 @@ export {
 export { useWidgetState } from "./use-widget-state";
 export type { WidgetStateVerdict } from "@glasshome/widget-contract/state";
 export { useWidget, type WidgetHandle, type WidgetMember } from "./use-widget";
-export type { SheetPage } from "./sheet-state";
+export type { SheetAction, SheetPage } from "../sheet/page-stack";
 export { type EntityCommand, useEntityCommand } from "./use-entity-command";

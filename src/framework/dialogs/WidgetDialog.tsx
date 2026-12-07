@@ -32,7 +32,10 @@ import { useEntities } from "@glasshome/sync-layer/solid";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
 import { widgetNameOf } from "../hooks/widget-name";
 import { type CommandReading, hostContextOf, widgetRegistry } from "../hooks/widget-registry";
-import type { SheetPage } from "../hooks/sheet-state";
+import type { SheetState } from "../hooks/sheet-state";
+import { isConfirm, type PageEntry, type SheetEntry } from "../sheet/page-stack";
+import { type PageRunner, SheetActions, SheetConfirm } from "../sheet/sheet-pages";
+import { watchPresses } from "../sheet/press-turn";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { type SettingsShape } from "../config/field";
 import { allEntityIds, entityKeys, firstEntityIds } from "../first-entity-key";
@@ -77,8 +80,8 @@ export interface WidgetDialogProps {
   sheetSize?: "sm" | "md" | "full";
   /** The first entity field names several entities worth listing: the sheet draws their rows. */
   group?: boolean;
-  /** A page `openSheet(page)` named; it replaces the widget's own `sheet` view while it shows. */
-  page?: SheetPage;
+  /** The sheet's stack of pages; absent, the sheet shows the widget's own `sheet` view. */
+  pages?: SheetState;
   debug?: JsonValue;
   activeTab: string;
   onActiveTabChange: (tab: string) => void;
@@ -135,31 +138,25 @@ function SheetBody(props: {
   sheet: ((scope: SheetScope) => JSX.Element) | undefined;
   ids: (() => readonly string[]) | undefined;
   rows: boolean;
-  open: boolean;
+  focus: string | undefined;
+  onFocus: (id: string) => void;
   name: string;
 }) {
   const { text } = sdkI18n();
   const ids = untrack(() => props.ids);
   const all: SheetScope = ids ? useEntities(ids) : () => [];
-  const [focus, setFocus] = createSignal<string>();
   const scope: SheetScope = createMemo(() => {
-    const id = focus();
+    const id = props.focus;
     const one = id ? all().find((e) => e.id === id) : undefined;
     return one ? [one] : all();
   });
   const sheet = untrack(() => props.sheet);
   const narrows = sheet !== undefined;
-  createEffect(
-    () => props.open,
-    (open) => {
-      if (!open) setFocus(undefined);
-    },
-  );
   return (
     <>
       <Show when={props.rows}>
         <Show
-          when={focus()}
+          when={props.focus}
           fallback={
             <Show when={narrows} fallback={<Sheet.Section rows={all()} />}>
               <Sheet.Section label={text("sdk.sheet.group")}>
@@ -168,7 +165,7 @@ function SheetBody(props: {
                     <SheetEntityRow
                       entityId={e().id}
                       within={props.name}
-                      onHold={() => setFocus(e().id)}
+                      onHold={() => props.onFocus(e().id)}
                     />
                   )}
                 </For>
@@ -176,17 +173,7 @@ function SheetBody(props: {
             </Show>
           }
         >
-          {(id) => (
-            <>
-              <div class="glasshome-sheet-actions">
-                <Button variant="outline" size="sm" onClick={() => setFocus(undefined)}>
-                  <Icon icon="mdi:chevron-left" />
-                  {text("sdk.sheet.all")}
-                </Button>
-              </div>
-              <Sheet.Section rows={[id()]} />
-            </>
-          )}
+          {(id) => <Sheet.Section rows={[id()]} />}
         </Show>
       </Show>
       {sheet?.(scope)}
@@ -200,14 +187,22 @@ function DebugTab(props: {
   config: () => Record<string, unknown>;
   extras: JsonValue | undefined;
   commands: () => readonly CommandReading[];
+  notes: () => readonly string[];
 }) {
   const views = useEntities(props.ids);
   const data = createMemo(() => debugData(props.config(), views(), props.commands(), props.extras));
-  return <WidgetDebugTab data={data()} />;
+  return <WidgetDebugTab data={data()} notes={props.notes()} />;
 }
 
-function PageBody(props: { page: SheetPage }) {
-  return untrack(() => props.page.view?.());
+const OWN_ROOT: readonly SheetEntry[] = [{ own: true }];
+
+/** A page of the stack: it stays mounted while a page above it shows, so what it holds survives a Back. */
+function StackedPage(props: { shown: boolean; children: JSX.Element }) {
+  return (
+    <div class="glasshome-sheet" style={props.shown ? undefined : { display: "none" }}>
+      {props.children}
+    </div>
+  );
 }
 
 export function WidgetDialog(props: WidgetDialogProps) {
@@ -217,7 +212,43 @@ export function WidgetDialog(props: WidgetDialogProps) {
   const lookup = (key: string): string | undefined => catalogLookup(ctx?.i18n?.())?.(key);
   const definition = useContext(DefinitionContext);
   const shape = () => definition?.settings;
-  const title = () => props.page?.title || props.title || widgetNameOf(ctx, definition);
+  const entries = () => {
+    const stack = props.pages?.entries() ?? [];
+    return stack.length > 0 ? stack : OWN_ROOT;
+  };
+  const viewEntries = () => entries().filter((e) => !isConfirm(e));
+  const shown = (): SheetEntry | undefined => viewEntries().at(-1);
+  const top = () => entries().at(-1);
+  const shownPage = () => {
+    const entry = shown();
+    return entry && "page" in entry ? entry.page : undefined;
+  };
+  const shownFocus = () => {
+    const entry = shown();
+    return entry && "own" in entry ? entry.focus : undefined;
+  };
+  const pageEntries = () => viewEntries().filter((e): e is PageEntry => "page" in e);
+  const ownShown = () => {
+    const entry = shown();
+    return !!entry && "own" in entry;
+  };
+  const hasOwn = () => entries().some((e) => "own" in e);
+  const runner: PageRunner = {
+    ctx: hostKey ?? {},
+    current: () => props.pages?.current() ?? OWN_ROOT,
+    pop: (entry) => props.pages?.pop(entry),
+  };
+  const [stackEl, setStackEl] = createSignal<HTMLDivElement | undefined>();
+  createEffect(stackEl, (el) => {
+    if (el && hostKey) return watchPresses(hostKey, el);
+  });
+  const back = () => {
+    const entry = shown();
+    if (entry) runner.pop(entry);
+  };
+  const ownTitle = () => props.title || widgetNameOf(ctx, definition);
+  const title = () => shownPage()?.title || ownTitle();
+  const hasPages = () => entries().some((e) => "page" in e);
 
   // A widget with no settings has an empty shape, which is still truthy.
   const schemaMode = () => Object.keys(shape() ?? {}).length > 0;
@@ -324,12 +355,18 @@ export function WidgetDialog(props: WidgetDialogProps) {
   );
   const developer = () => ctx?.developer?.() ?? false;
   const tabValue = (): "controls" | "edit" | "debug" => {
-    if (props.activeTab === "controls" && (hasSheetView() || props.page !== undefined))
-      return "controls";
+    if (props.activeTab === "controls" && (hasSheetView() || hasPages())) return "controls";
     return props.activeTab === "debug" && developer() ? "debug" : "edit";
   };
   const sheetMode = () => tabValue() === "controls";
-  const sheetSize = () => props.page?.size ?? props.sheetSize ?? "sm";
+  const sheetSize = () => shownPage()?.size ?? props.sheetSize ?? "sm";
+  const sheetOpen = () => isOpen() && (!sheetMode() || shown() !== undefined);
+  const confirm = (): PageEntry | undefined => {
+    const entry = top();
+    return isOpen() && sheetMode() && entry && "page" in entry && isConfirm(entry)
+      ? entry
+      : undefined;
+  };
   const narrow = createNarrow();
   const anchor = () => ctx?.anchor?.();
   const sheetBeside = () =>
@@ -375,120 +412,155 @@ export function WidgetDialog(props: WidgetDialogProps) {
   const showFooter = () => (tabValue() === "edit" && schemaMode()) || tabValue() === "debug";
 
   return (
-    <ResponsiveDialog
-      open={isOpen()}
-      onOpenChange={handleOpenChange}
-      keep={sheetMode() && !!hostKey && warmSheets.has(hostKey)}
-    >
-      <Show
-        when={!sheetMode()}
-        fallback={
-          <ResponsiveDialogContent
-            size={sheetSize()}
-            data-size={sheetSize()}
-            aria-label={title()}
-            anchor={sheetBeside() ? anchor() : undefined}
-            class="glasshome-sheet-surface"
-            style={
-              look().tone
-                ? ({
-                    "--glass-tone": look().tone,
-                    "--widget-color": look().tone,
-                  } as JSX.CSSProperties)
-                : undefined
-            }
-          >
-            <Show when={look().backdrop}>
-              {(src) => (
-                <div class="glasshome-sheet-band" aria-hidden="true">
-                  <img src={src()} alt="" />
-                </div>
-              )}
-            </Show>
-            <ResponsiveDialogHead title={title()} line={props.page?.line} avatar={widgetIcon()} />
-            <ResponsiveDialogBody>
-              <div class="glasshome-sheet">
-                <Show when={mounted()}>
-                  <Show
-                    keyed
-                    when={props.page}
-                    fallback={
-                      <Show when={hasSheetView()}>
+    <>
+      <ResponsiveDialog
+        open={sheetOpen()}
+        onOpenChange={handleOpenChange}
+        keep={sheetMode() && !!hostKey && warmSheets.has(hostKey)}
+      >
+        <Show
+          when={!sheetMode()}
+          fallback={
+            <ResponsiveDialogContent
+              size={sheetSize()}
+              data-size={sheetSize()}
+              aria-label={title()}
+              anchor={sheetBeside() ? anchor() : undefined}
+              class="glasshome-sheet-surface"
+              style={
+                look().tone
+                  ? ({
+                      "--glass-tone": look().tone,
+                      "--widget-color": look().tone,
+                    } as JSX.CSSProperties)
+                  : undefined
+              }
+            >
+              <Show when={look().backdrop}>
+                {(src) => (
+                  <div class="glasshome-sheet-band" aria-hidden="true">
+                    <img src={src()} alt="" />
+                  </div>
+                )}
+              </Show>
+              <ResponsiveDialogHead
+                title={title()}
+                line={shownPage()?.line}
+                avatar={widgetIcon()}
+                action={
+                  <Show when={viewEntries().length > 1}>
+                    <Button variant="ghost" size="sm" onClick={back}>
+                      <Icon icon="mdi:chevron-left" />
+                      {text("sdk.sheet.back")}
+                    </Button>
+                  </Show>
+                }
+              />
+              <ResponsiveDialogBody>
+                <div ref={setStackEl}>
+                  <Show when={mounted()}>
+                    <Show when={hasOwn() && hasSheetView()}>
+                      <StackedPage shown={ownShown()}>
                         <SheetBody
                           sheet={props.sheet}
                           ids={hasEntityField ? scopeIds : undefined}
                           rows={props.group === true}
-                          open={isOpen()}
-                          name={title()}
+                          focus={shownFocus()}
+                          onFocus={(id) => props.pages?.push({ own: true, focus: id })}
+                          name={ownTitle()}
                         />
-                      </Show>
-                    }
-                  >
-                    {(page) => <PageBody page={page} />}
+                      </StackedPage>
+                    </Show>
+                    <For each={pageEntries()}>
+                      {(entry) => (
+                        <StackedPage shown={entry === shown()}>
+                          {untrack(() => entry.page.view?.())}
+                        </StackedPage>
+                      )}
+                    </For>
+                  </Show>
+                </div>
+              </ResponsiveDialogBody>
+              <Show when={shownPage()?.actions?.length ? shown() : undefined} keyed>
+                {(entry) => (
+                  <ResponsiveDialogFooter>
+                    <SheetActions
+                      entry={entry}
+                      actions={shownPage()?.actions ?? []}
+                      runner={runner}
+                    />
+                  </ResponsiveDialogFooter>
+                )}
+              </Show>
+            </ResponsiveDialogContent>
+          }
+        >
+          <ResponsiveDialogContent size="lg">
+            <Tabs value={tabValue()} onChange={props.onActiveTabChange} layout="split">
+              {/* A phone leaves no room for the tab row beside the title, so the
+              header wraps rather than truncating it away. */}
+              <ResponsiveDialogHead
+                title={title()}
+                avatar={widgetIcon()}
+                wrap
+                action={
+                  <Show when={developer()}>
+                    <TabsList class="w-auto">
+                      <TabsTrigger value="edit">
+                        <span class="inline-flex size-3.5 shrink-0 items-center">{editIcon()}</span>
+                        {text("sdk.dialog.edit")}
+                      </TabsTrigger>
+                      <TabsTrigger value="debug">
+                        <span class="inline-flex size-3.5 shrink-0 items-center">
+                          {debugIcon()}
+                        </span>
+                        {text("sdk.dialog.debug")}
+                      </TabsTrigger>
+                    </TabsList>
+                  </Show>
+                }
+              />
+
+              <ResponsiveDialogBody>
+                <Show when={mounted()}>
+                  <TabsContent value="edit">{settingsView()}</TabsContent>
+                  <Show when={developer()}>
+                    <TabsContent value="debug">
+                      <DebugTab
+                        ids={debugIds}
+                        config={() => definition?.config() ?? {}}
+                        extras={props.debug}
+                        commands={() => registry?.commands() ?? []}
+                        notes={() => (props.pages?.refused() ? [text("sdk.sheet.refused")] : [])}
+                      />
+                    </TabsContent>
                   </Show>
                 </Show>
-              </div>
-            </ResponsiveDialogBody>
-          </ResponsiveDialogContent>
-        }
-      >
-        <ResponsiveDialogContent size="lg">
-          <Tabs value={tabValue()} onChange={props.onActiveTabChange} layout="split">
-            {/* A phone leaves no room for the tab row beside the title, so the
-              header wraps rather than truncating it away. */}
-            <ResponsiveDialogHead
-              title={title()}
-              avatar={widgetIcon()}
-              wrap
-              action={
-                <Show when={developer()}>
-                  <TabsList class="w-auto">
-                    <TabsTrigger value="edit">
-                      <span class="inline-flex size-3.5 shrink-0 items-center">{editIcon()}</span>
-                      {text("sdk.dialog.edit")}
-                    </TabsTrigger>
-                    <TabsTrigger value="debug">
-                      <span class="inline-flex size-3.5 shrink-0 items-center">{debugIcon()}</span>
-                      {text("sdk.dialog.debug")}
-                    </TabsTrigger>
-                  </TabsList>
-                </Show>
-              }
-            />
+              </ResponsiveDialogBody>
 
-            <ResponsiveDialogBody>
-              <Show when={mounted()}>
-                <TabsContent value="edit">{settingsView()}</TabsContent>
-                <Show when={developer()}>
-                  <TabsContent value="debug">
-                    <DebugTab
-                      ids={debugIds}
-                      config={() => definition?.config() ?? {}}
-                      extras={props.debug}
-                      commands={() => registry?.commands() ?? []}
-                    />
-                  </TabsContent>
-                </Show>
+              <Show when={showFooter()}>
+                <ResponsiveDialogFooter>
+                  <Show when={tabValue() === "edit"}>
+                    <Button size="sm" disabled={!schemaDirty()} onClick={handleSave}>
+                      {text("sdk.dialog.save")}
+                    </Button>
+                  </Show>
+                  <Show when={tabValue() === "debug"}>
+                    <Button size="sm" variant="outline" onClick={handleCopyDebug}>
+                      {text(COPY_LABEL[debugCopy.state()])}
+                    </Button>
+                  </Show>
+                </ResponsiveDialogFooter>
               </Show>
-            </ResponsiveDialogBody>
-
-            <Show when={showFooter()}>
-              <ResponsiveDialogFooter>
-                <Show when={tabValue() === "edit"}>
-                  <Button size="sm" disabled={!schemaDirty()} onClick={handleSave}>
-                    {text("sdk.dialog.save")}
-                  </Button>
-                </Show>
-                <Show when={tabValue() === "debug"}>
-                  <Button size="sm" variant="outline" onClick={handleCopyDebug}>
-                    {text(COPY_LABEL[debugCopy.state()])}
-                  </Button>
-                </Show>
-              </ResponsiveDialogFooter>
-            </Show>
-          </Tabs>
-        </ResponsiveDialogContent>
+            </Tabs>
+          </ResponsiveDialogContent>
+        </Show>
+      </ResponsiveDialog>
+      <Show when={confirm()} keyed>
+        {(entry) => (
+          <SheetConfirm entry={entry} page={entry.page} avatar={widgetIcon()} runner={runner} />
+        )}
       </Show>
-    </ResponsiveDialog>
+    </>
   );
 }

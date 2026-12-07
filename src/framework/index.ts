@@ -47,6 +47,7 @@ export {
   type WidgetViewer,
   type WidgetStateStore,
   type WidgetStateVerdict,
+  type SheetAction,
   type SheetPage,
   type WidgetDimensions,
   type WidgetHandle,

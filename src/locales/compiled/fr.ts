@@ -98,8 +98,12 @@ const catalog: CompiledCatalog = {
     "°",
   ],
   "sdk.panel.tap-to-run": ["Appuyez pour lancer"],
-  "sdk.sheet.all": ["Tout"],
+  "sdk.sheet.back": ["Retour"],
+  "sdk.sheet.failed": ["Cela n’a pas fonctionné. Réessayez."],
   "sdk.sheet.group": ["Maintenez-en un pour le régler seul"],
+  "sdk.sheet.refused": [
+    "openSheet s’est exécuté en dehors d’un appui sur ce widget, donc rien ne s’est ouvert.",
+  ],
   "sdk.slider.lower": ["Baisser"],
   "sdk.slider.raise": ["Augmenter"],
   "sdk.state.unavailable": ["Indisponible"],

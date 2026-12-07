@@ -9,7 +9,8 @@ import {
   type WidgetDashboard,
   type WidgetMaterial,
 } from "./use-widget-context";
-import { type SheetPage, sheetState } from "./sheet-state";
+import type { SheetPage } from "../sheet/page-stack";
+import { sheetState } from "./sheet-state";
 import { widgetNameOf } from "./widget-name";
 import { REGISTRY_KEY } from "./widget-registry";
 
@@ -40,9 +41,9 @@ export interface WidgetHandle {
   colorScheme: Accessor<"light" | "dark">;
   /** The URL of one of this widget's own files, such as `asset("hero.png")`; null on a host that serves none. */
   asset(name: string): string | null;
-  /** Opens the sheet on a page of your own, or on the `sheet` view of `<Widget>` when called with none; a widget with no `sheet` view opens nothing. */
+  /** Opens a page: the sheet's root when it is closed, stacked with Back when it is open; with none, the `sheet` view of `<Widget>` as the root. Opens only while a press inside the widget is handled. */
   openSheet(page?: SheetPage): void;
-  /** Closes the sheet. */
+  /** Closes the sheet and every page on it. */
   closeSheet(): void;
 }
 

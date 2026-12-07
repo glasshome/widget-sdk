@@ -1,5 +1,6 @@
 import {
   Accordion,
+  Alert,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
@@ -290,12 +291,19 @@ function EntitySection(props: { entity: WidgetDebugEntity }) {
   );
 }
 
-/** The debug tab a widget gets for free: its config, the entities its fields name, its commands and its extras. */
-export function WidgetDebugTab(props: { data: WidgetDebugData }) {
+/** The debug tab a widget gets for free: what the SDK refused, its config, the entities its fields name, its commands and its extras. */
+export function WidgetDebugTab(props: { data: WidgetDebugData; notes?: readonly string[] }) {
   const { text } = sdkI18n();
   const extraKeys = createMemo(() => Object.keys(props.data).filter((key) => !FIXED_KEYS.has(key)));
   return (
     <FieldGroup>
+      <For each={props.notes ?? []}>
+        {(note) => (
+          <Alert tone="warning" size="sm">
+            {note}
+          </Alert>
+        )}
+      </For>
       <DebugSection
         icon="lucide:sliders-horizontal"
         title={text("sdk.debug.configuration")}

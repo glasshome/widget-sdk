@@ -177,7 +177,8 @@ describe("the SDK draws a group's rows", () => {
       value: false,
     });
 
-    await userEvent.click(within(sheet).getByRole("button", { name: "All" }));
+    // test-change-ok: R-60 makes the held row a page of the sheet's stack, so the head's Back returns to all
+    await userEvent.click(within(sheet).getByRole("button", { name: "Back" }));
     expect(count.textContent).toBe("2");
   });
 });
@@ -202,11 +203,12 @@ describe("a group with no sheet of its own", () => {
 });
 
 describe("the SDK draws the debug view", () => {
-  it("shows the config, the entities the fields name and the extras", async () => {
+  it("shows the config, the entities the fields name and the extras", () => {
     const { view } = mount(["light.a", "light.b"], { debug: true });
     view.open("debug");
+    flush();
 
-    const debug = await screen.findByText("Configuration");
+    const debug = screen.getByText("Configuration");
     expect(debug).toBeTruthy();
     expect(screen.getAllByText("light.a").length).toBeGreaterThan(0);
     expect(screen.getAllByText("light.b").length).toBeGreaterThan(0);

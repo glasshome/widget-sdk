@@ -2,6 +2,7 @@ import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { Widget } from "../../src/framework/core/Widget";
 import { warmSheets } from "../../src/framework/dialogs/warm-dialogs";
@@ -23,27 +24,34 @@ const newCtx = (): HostWidgetContext & { opener?: (tab?: string) => void } => {
   return ctx;
 };
 
-function mount(ctx: HostWidgetContext) {
+type OpenerCtx = ReturnType<typeof newCtx>;
+
+function mount(ctx: OpenerCtx) {
   let dialog: WidgetHandle | undefined;
   const view = render(() => (
     <WidgetCtx value={ctx}>
       {(() => {
         dialog = useWidget();
-        return <Widget sheet={() => <p>sheet</p>}>Tile</Widget>;
+        return (
+          <Widget sheet={() => <p>sheet</p>} tap={() => dialog?.openSheet()}>
+            Tile
+          </Widget>
+        );
       })()}
     </WidgetCtx>
   ));
   if (!dialog) throw new Error("hook did not run");
-  return { dialog, unmount: view.unmount };
+  return { dialog, open: () => ctx.opener?.("controls"), unmount: view.unmount };
 }
 
+// test-change-ok: R-60 lets openSheet open only from a press, so these cases open through the host's opener
 // test-change-ok: R-55 folds useWidgetDialog into useWidget; two cases that needed a hook with no shell or a raw setShowDialog leave
 describe("openSheet and the warm set", () => {
-  it("openSheet touches the widget's context", () => {
+  it("openSheet touches the widget's context", async () => {
     const ctx = newCtx();
-    const { dialog } = mount(ctx);
+    mount(ctx);
     expect(warmSheets.has(ctx)).toBe(false);
-    dialog.openSheet();
+    await userEvent.click(screen.getByRole("button", { name: "Tile" }));
     expect(warmSheets.has(ctx)).toBe(true);
   });
 
@@ -56,8 +64,8 @@ describe("openSheet and the warm set", () => {
 
   it("closing does not drop it", () => {
     const ctx = newCtx();
-    const { dialog } = mount(ctx);
-    dialog.openSheet();
+    const { dialog, open } = mount(ctx);
+    open();
     dialog.closeSheet();
     expect(warmSheets.has(ctx)).toBe(true);
   });
@@ -66,30 +74,30 @@ describe("openSheet and the warm set", () => {
     const [a, b, c, d] = [newCtx(), newCtx(), newCtx(), newCtx()];
     const first = mount(a);
     const second = mount(b);
-    first.dialog.openSheet();
-    second.dialog.openSheet();
-    first.dialog.openSheet();
-    mount(c).dialog.openSheet();
-    mount(d).dialog.openSheet();
+    first.open();
+    second.open();
+    first.open();
+    mount(c).open();
+    mount(d).open();
     expect([a, b, c, d].map((ctx) => warmSheets.has(ctx))).toEqual([false, true, true, true]);
   });
 
   it("reopening after a close counts again", () => {
     const [a, b, c, d] = [newCtx(), newCtx(), newCtx(), newCtx()];
     const first = mount(a);
-    first.dialog.openSheet();
-    mount(b).dialog.openSheet();
+    first.open();
+    mount(b).open();
     first.dialog.closeSheet();
-    first.dialog.openSheet();
-    mount(c).dialog.openSheet();
-    mount(d).dialog.openSheet();
+    first.open();
+    mount(c).open();
+    mount(d).open();
     expect([a, b, c, d].map((ctx) => warmSheets.has(ctx))).toEqual([true, false, true, true]);
   });
 
   it("unmounting the widget drops its context", () => {
     const ctx = newCtx();
-    const { dialog, unmount } = mount(ctx);
-    dialog.openSheet();
+    const { open, unmount } = mount(ctx);
+    open();
     unmount();
     expect(warmSheets.has(ctx)).toBe(false);
   });
@@ -115,7 +123,7 @@ function mountSheet(name: string) {
     </WidgetCtx>
   ));
   if (!dialog) throw new Error("hook did not run");
-  return { ctx, dialog, unmount: view.unmount };
+  return { ctx, dialog, open: () => ctx.opener?.("controls"), unmount: view.unmount };
 }
 
 const sheetOf = (name: string) => document.querySelector<HTMLElement>(`[data-sheet="${name}"]`);
@@ -128,7 +136,7 @@ const NO_EDIT = "No edit options available";
 describe("a warm sheet", () => {
   it("keeps its layer across a close", async () => {
     const a = mountSheet("a");
-    a.dialog.openSheet();
+    a.open();
     flush();
     const layer = layerOf("a");
     expect(layer).not.toBeNull();
@@ -136,7 +144,7 @@ describe("a warm sheet", () => {
     flush();
     await expect.poll(() => layer?.hasAttribute("data-dormant")).toBe(true);
     expect(layer?.isConnected).toBe(true);
-    a.dialog.openSheet();
+    a.open();
     flush();
     expect(layerOf("a")).toBe(layer);
     await expect.poll(() => layer?.hasAttribute("data-dormant")).toBe(false);
@@ -146,7 +154,7 @@ describe("a warm sheet", () => {
     const widgets = ["a", "b", "c", "d"].map(mountSheet);
     const kept: (Element | null)[] = [];
     for (const [index, widget] of widgets.slice(0, 3).entries()) {
-      widget.dialog.openSheet();
+      widget.open();
       flush();
       kept[index] = layerOf(["a", "b", "c"][index] ?? "");
       widget.dialog.closeSheet();
@@ -154,7 +162,7 @@ describe("a warm sheet", () => {
       await expect.poll(() => kept[index]?.hasAttribute("data-dormant")).toBe(true);
     }
     expect(kept.map((node) => node?.isConnected)).toEqual([true, true, true]);
-    widgets[3]?.dialog.openSheet();
+    widgets[3]?.open();
     flush();
     await expect.poll(() => kept.map((node) => node?.isConnected)).toEqual([false, true, true]);
   });
@@ -173,7 +181,7 @@ describe("a warm sheet", () => {
 
   it("a widget unmounted while its sheet is dormant takes the layer with it", async () => {
     const a = mountSheet("a");
-    a.dialog.openSheet();
+    a.open();
     flush();
     const layer = layerOf("a");
     a.dialog.closeSheet();
@@ -188,7 +196,7 @@ describe("a warm sheet", () => {
   it("keeps its content through the exit and drops it once the panel is gone", async () => {
     useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
     const a = mountSheet("a");
-    a.dialog.openSheet();
+    a.open();
     flush();
     expect(sheetOf("a")).not.toBeNull();
     a.dialog.closeSheet();
@@ -198,7 +206,7 @@ describe("a warm sheet", () => {
     await vi.advanceTimersByTimeAsync(1);
     flush();
     expect(sheetOf("a")).toBeNull();
-    a.dialog.openSheet();
+    a.open();
     flush();
     expect(sheetOf("a")).not.toBeNull();
   });

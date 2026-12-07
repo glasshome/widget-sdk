@@ -35,6 +35,7 @@ import { allEntityIds, entityKeys, firstAreaKey, firstEntityIds } from "../first
 import { dialogOpeners, sheetState } from "../hooks/sheet-state";
 import { type SheetScope, WidgetDialog } from "../dialogs/WidgetDialog";
 import { warmSheets } from "../dialogs/warm-dialogs";
+import { watchPresses } from "../sheet/press-turn";
 import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { slotState } from "../hooks/use-widget";
@@ -219,6 +220,10 @@ function WidgetBase(props: WidgetProps): JSX.Element {
   });
 
   const [shellEl, setShellEl] = createSignal<HTMLDivElement | undefined>();
+  const [frameEl, setFrameEl] = createSignal<HTMLDivElement | undefined>();
+  createEffect(frameEl, (el) => {
+    if (el && dialog && parentCtx) return watchPresses(parentCtx, el);
+  });
 
   const slot = () => slotState(parentCtx ?? contextValue);
   // Nested <Widget>s leave the slot's box to the outermost one.
@@ -333,7 +338,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
 
   return (
     <WidgetCtx value={contextValue}>
-      <div class="glasshome-widget-frame relative h-full w-full">
+      <div class="glasshome-widget-frame relative h-full w-full" ref={setFrameEl}>
         <div
           ref={(el) => {
             setShellEl(el);
@@ -404,7 +409,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
             <WidgetDialog
               open={state().open()}
               onOpenChange={state().setOpen}
-              page={state().page()}
+              pages={state()}
               title={dialogTitle()}
               sheet={props.sheet}
               group={group()}

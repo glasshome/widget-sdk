@@ -1009,7 +1009,8 @@
   opacity: 0.55;
 }
 .glasshome-sheet-surface > [data-slot$="-header"],
-.glasshome-sheet-surface > [data-slot$="-body"] {
+.glasshome-sheet-surface > [data-slot$="-body"],
+.glasshome-sheet-surface > [data-slot$="-footer"] {
   position: relative;
 }
 .glasshome-sheet-icon {

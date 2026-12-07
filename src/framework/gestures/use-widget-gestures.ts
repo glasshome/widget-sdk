@@ -11,6 +11,7 @@ import { createMemo, createRenderEffect, createSignal, onCleanup, useContext } f
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { dialogOpeners } from "../hooks/sheet-state";
 import { hostContextOf } from "../hooks/widget-registry";
+import { withinPress } from "../sheet/press-turn";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
 import type { GestureConfig } from "../types";
 
@@ -233,7 +234,9 @@ export function useGestureBag(
       setSpent(true);
       setHold((h) => (h ? { ...h, fired: true } : h));
       haptics.bump();
-      config().hold?.action();
+      const action = config().hold?.action;
+      if (action && ctx) withinPress(ctx, action);
+      else action?.();
       ctx?.onHeld();
       state.isDown = false; // prevent tap on release
     },
