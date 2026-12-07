@@ -67,6 +67,13 @@ describe("the SDK draws an empty widget", () => {
     expect(shell().textContent).toContain("None yet");
   });
 
+  it("covers ids that resolve to no entity", () => {
+    commandHost();
+    mountDefined({ settings, config: () => ({ lamps: ["light.ghost"] }) });
+
+    expect(shell().textContent).toContain("Tap to set up");
+  });
+
   it("is withheld by empty={false}", () => {
     mountDefined({
       settings,
@@ -107,6 +114,25 @@ describe("the SDK draws a group's rows", () => {
 
     await userEvent.click(within(sheet).getByRole("button", { name: "All" }));
     expect(count.textContent).toBe("2");
+  });
+});
+
+describe("a group with no sheet of its own", () => {
+  it("lists its rows and offers no narrowing", async () => {
+    useFakeTime();
+    const host = commandHost();
+    mountDefined({
+      settings,
+      config: () => ({ lamps: ["light.a", "light.b"] }),
+      host: { runCommand: host.ctx.runCommand },
+    });
+    await mouseOn("down", shell());
+    await vi.advanceTimersByTimeAsync(HOLD_MS);
+    await mouseOn("up", shell());
+    const sheet = screen.getByRole("dialog");
+
+    expect(within(sheet).getAllByRole("button", { name: /light\.(a|b)/ })).toHaveLength(2);
+    expect(sheet.textContent).not.toContain("Hold one to set it alone");
   });
 });
 

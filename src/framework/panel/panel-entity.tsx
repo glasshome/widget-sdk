@@ -1,23 +1,13 @@
-import { rawEntityView } from "@glasshome/sync-layer/guest";
 import { useEntity } from "@glasshome/sync-layer/solid";
 import { type Command, COMMANDS, isKind, type ValueOf } from "@glasshome/widget-contract";
 import { createMemo, Show, untrack, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
-import { FALLBACK_ROW, PANEL_ROWS, type PanelRowMeaning } from "../commands/table";
+import { rowOf } from "../commands/table";
 import { type EntityCommand, holdCommand, useEntityCommand } from "../hooks/use-entity-command";
 import { WidgetCtx } from "../hooks/use-widget-context";
-import type { EntityView } from "../types";
 import { PanelRow } from "./panel";
 
 const WHOLE = { min: 0, max: 100, step: 1 };
-
-/** The home's own domain word, which names the row. */
-const domainOf = (e: EntityView): string => rawEntityView(e)?.domain ?? e.kind;
-
-const rowOf = (e: EntityView): PanelRowMeaning => {
-  const domain = domainOf(e);
-  return (Object.hasOwn(PANEL_ROWS, domain) && PANEL_ROWS[domain]) || FALLBACK_ROW;
-};
 
 const COVER_ICON: Record<string, string> = {
   garage: "mdi:garage",

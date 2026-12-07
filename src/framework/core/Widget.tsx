@@ -20,6 +20,7 @@ import {
   useContext,
 } from "solid-js";
 import { Icon } from "@glasshome/ui/solid";
+import { useEntities } from "@glasshome/sync-layer/solid";
 import { type JSX } from "@solidjs/web";
 import {
   WidgetSliderFill,
@@ -29,7 +30,8 @@ import { WIDGET_Z } from "../design-system/z-index";
 import { useGestureBag } from "../gestures/use-widget-gestures";
 import { createWidgetSlide, type WidgetSlide } from "../gestures/widget-slide";
 import { DefinitionContext } from "../definition-context";
-import { entityKeys, firstEntityIds, idsIn } from "../first-entity-key";
+import { listsAsGroup } from "../commands/table";
+import { allEntityIds, entityKeys, firstEntityIds } from "../first-entity-key";
 import { dialogOpeners, sheetState } from "../hooks/sheet-state";
 import { type SheetScope, WidgetDialog } from "../dialogs/WidgetDialog";
 import { warmSheets } from "../dialogs/warm-dialogs";
@@ -67,7 +69,7 @@ interface WidgetProps {
   sheet?: (scope: SheetScope) => JSX.Element;
   /** The sheet's width. */
   sheetSize?: "sm" | "md" | "full";
-  /** What the Debug tab adds to the config, the entities and the commands it shows by itself. */
+  /** What the Debug tab adds to the config, the entities and the commands it shows by itself. A key named config, entities or commands is ignored. */
   debug?: JsonValue;
   /** A command (or a plain value) a finger slides; the shell draws its fill and paces its sends. */
   slide?: WidgetSlide;
@@ -109,19 +111,25 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
   const reportsHold = !nested && !!parentCtx && !(REGISTRY_KEY in parentCtx);
   const dialog = reportsHold && parentCtx ? sheetState(parentCtx) : undefined;
   const definition = useContext(DefinitionContext);
+  // Reads the entities the entity fields name only when the definition has such a field.
+  const fieldViews =
+    reportsHold && definition && entityKeys(definition.settings).length > 0
+      ? useEntities(() => allEntityIds(definition))
+      : undefined;
   const emptyText = createMemo((): WidgetEmptyText | undefined => {
     const own = props.empty;
     if (own !== undefined) return own === true ? {} : own === false ? undefined : own;
-    if (!reportsHold || !definition) return undefined;
-    const keys = entityKeys(definition.settings);
-    const config = definition.config();
-    return keys.length > 0 && keys.every((key) => idsIn(config, key).length === 0) ? {} : undefined;
+    return fieldViews && fieldViews().length === 0 ? {} : undefined;
+  });
+  const group = createMemo(() => {
+    const first = new Set(firstEntityIds(definition));
+    return listsAsGroup((fieldViews?.() ?? []).filter((e) => first.has(e.id)));
   });
   const isEmpty = () => emptyText() !== undefined;
   if (dialog && parentCtx) {
     const key = hostContextOf(parentCtx);
     createEffect(
-      () => props.sheet !== undefined || firstEntityIds(definition).length >= 2,
+      () => props.sheet !== undefined || group(),
       (has) => {
         dialog.hasSheet = has;
       },
@@ -379,6 +387,7 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
               page={state().page()}
               title={dialogTitle()}
               sheet={props.sheet}
+              group={group()}
               sheetSize={props.sheetSize}
               fallbackName={props["data-sheet-name"]}
               debug={props.debug}
@@ -401,7 +410,7 @@ function WidgetEmptyStateInner(props: {
   const ctx = useContext(WidgetCtx);
   const definition = useContext(DefinitionContext);
   const registry = widgetRegistry(ctx);
-  const icon = () => registry?.icon() ?? definition?.icon;
+  const icon = () => definition?.icon ?? registry?.icon();
   const name = () =>
     props.title ||
     registry?.name() ||

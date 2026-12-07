@@ -34,7 +34,7 @@ import { type CommandReading, hostContextOf, widgetRegistry } from "../hooks/wid
 import type { SheetPage } from "../hooks/sheet-state";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { type SettingsShape } from "../config/field";
-import { entityKeys, firstEntityIds, idsIn } from "../first-entity-key";
+import { allEntityIds, entityKeys, firstEntityIds } from "../first-entity-key";
 import { toFormSchema } from "../to-form-schema";
 import { type SdkKey } from "../../locales/compiled/en";
 import { DefinitionContext } from "../definition-context";
@@ -74,6 +74,8 @@ export interface WidgetDialogProps {
       tile, or from the bottom on a phone. Absent: holding opens the widget's settings. */
   sheet?: (scope: SheetScope) => JSX.Element;
   sheetSize?: "sm" | "md" | "full";
+  /** The first entity field names several entities worth listing: the sheet draws their rows. */
+  group?: boolean;
   /** The name a widget with no Head gives its sheet. */
   fallbackName?: string;
   /** A page `openSheet(page)` named; it replaces the widget's own `sheet` view while it shows. */
@@ -133,6 +135,8 @@ const debugIcon = () => (
 function SheetBody(props: {
   sheet: ((scope: SheetScope) => JSX.Element) | undefined;
   ids: (() => readonly string[]) | undefined;
+  rows: boolean;
+  open: boolean;
   name: string;
 }) {
   const { text } = sdkI18n();
@@ -145,25 +149,43 @@ function SheetBody(props: {
     return one ? [one] : all();
   });
   const sheet = untrack(() => props.sheet);
+  const narrows = sheet !== undefined;
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (!open) setFocus(undefined);
+    },
+  );
   return (
     <>
-      <Show when={all().length >= 2}>
+      <Show when={props.rows}>
         <Show
           when={focus()}
           fallback={
-            <PanelSection label={text("sdk.sheet.group")}>
-              <PanelRows>
-                <For keyed={false} each={all()}>
-                  {(e) => (
-                    <PanelEntityRow
-                      entityId={e().id}
-                      within={props.name}
-                      onHold={() => setFocus(e().id)}
-                    />
-                  )}
-                </For>
-              </PanelRows>
-            </PanelSection>
+            <Show
+              when={narrows}
+              fallback={
+                <PanelRows>
+                  <For keyed={false} each={all()}>
+                    {(e) => <PanelEntityRow entityId={e().id} within={props.name} />}
+                  </For>
+                </PanelRows>
+              }
+            >
+              <PanelSection label={text("sdk.sheet.group")}>
+                <PanelRows>
+                  <For keyed={false} each={all()}>
+                    {(e) => (
+                      <PanelEntityRow
+                        entityId={e().id}
+                        within={props.name}
+                        onHold={() => setFocus(e().id)}
+                      />
+                    )}
+                  </For>
+                </PanelRows>
+              </PanelSection>
+            </Show>
           }
         >
           {(id) => (
@@ -289,12 +311,8 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
   const hasEntityField = definition ? entityKeys(definition.settings).length > 0 : false;
   const scopeIds = () => firstEntityIds(definition);
-  const hasSheetView = () => props.sheet !== undefined || scopeIds().length >= 2;
-  const debugIds = (): readonly string[] => {
-    const config = definition?.config() ?? {};
-    const keys = definition ? entityKeys(definition.settings) : [];
-    return [...new Set(keys.flatMap((key) => idsIn(config, key)))];
-  };
+  const hasSheetView = () => props.sheet !== undefined || props.group === true;
+  const debugIds = () => allEntityIds(definition);
 
   const registry = widgetRegistry(ctx);
   const [exited, setExited] = createSignal(untrack(() => !isOpen()));
@@ -419,6 +437,8 @@ export function WidgetDialog(props: WidgetDialogProps) {
                         <SheetBody
                           sheet={props.sheet}
                           ids={hasEntityField ? scopeIds : undefined}
+                          rows={props.group === true}
+                          open={isOpen()}
                           name={title()}
                         />
                       </Show>

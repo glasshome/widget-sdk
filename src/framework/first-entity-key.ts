@@ -20,7 +20,7 @@ export function entityKeys(shape: SettingsShape): readonly string[] {
 export const firstEntityKey = (shape: SettingsShape): string | undefined => entityKeys(shape)[0];
 
 /** The entity ids one entity field stores: a list, one id, or none. */
-export function idsIn(config: Record<string, unknown>, key: string): readonly string[] {
+function idsIn(config: Record<string, unknown>, key: string): readonly string[] {
   const value = config[key];
   if (Array.isArray(value)) return value.filter((id): id is string => typeof id === "string");
   return typeof value === "string" && value !== "" ? [value] : [];
@@ -32,4 +32,13 @@ export function firstEntityIds(
 ): readonly string[] {
   const key = definition ? firstEntityKey(definition.settings) : undefined;
   return definition && key ? idsIn(definition.config(), key) : [];
+}
+
+/** The ids every entity field of a widget's config stores, once each. */
+export function allEntityIds(
+  definition: { settings: SettingsShape; config: () => Record<string, unknown> } | null | undefined,
+): readonly string[] {
+  if (!definition) return [];
+  const config = definition.config();
+  return [...new Set(entityKeys(definition.settings).flatMap((key) => idsIn(config, key)))];
 }

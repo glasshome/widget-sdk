@@ -1,3 +1,4 @@
+import { rawEntityView } from "@glasshome/sync-layer/guest";
 import { COMMANDS, type Command } from "@glasshome/widget-contract";
 import { type SdkKey } from "../../locales/compiled/en";
 import { sdkI18n } from "../i18n/sdk-text";
@@ -139,6 +140,8 @@ export interface PanelRowMeaning {
   tap?: Command;
   /** A ranged word the row's slide sets, within the entity's own range. */
   slide?: Command;
+  /** False when the row says nothing per entity, so a group of them has nothing to list. */
+  listed?: false;
 }
 
 const pct = (n: unknown) => (typeof n === "number" ? Math.round(n) : undefined);
@@ -198,6 +201,62 @@ function pressedAt(e: EntityView): string {
   const t = Date.parse(e.state ?? "");
   if (Number.isNaN(t)) return text("sdk.panel.never-pressed");
   return formatDate(t, { hour: "2-digit", minute: "2-digit" });
+}
+
+/** "20:15" for a change today, "Nov 20, 20:15" for an earlier one. */
+function changedAt(e: EntityView): string | undefined {
+  const { formatDate } = sdkI18n();
+  const changed = e.lastChanged;
+  if (Number.isNaN(changed.getTime())) return undefined;
+  const time = formatDate(changed, { hour: "2-digit", minute: "2-digit" });
+  if (changed.toDateString() === new Date().toDateString()) return time;
+  return `${formatDate(changed, { month: "short", day: "numeric" })}, ${time}`;
+}
+
+const BINARY_ICONS: Record<string, [string, string]> = {
+  motion: ["mdi:motion-sensor", "mdi:motion-sensor-off"],
+  door: ["mdi:door-open", "mdi:door-closed"],
+  window: ["mdi:window-open", "mdi:window-closed"],
+  garage_door: ["mdi:garage-open", "mdi:garage"],
+  opening: ["mdi:square-outline", "mdi:square"],
+  occupancy: ["mdi:home-account", "mdi:home-outline"],
+  presence: ["mdi:home", "mdi:home-outline"],
+  moisture: ["mdi:water-alert", "mdi:water-off"],
+  smoke: ["mdi:smoke-detector-alert", "mdi:smoke-detector"],
+  battery: ["mdi:battery-alert", "mdi:battery"],
+  connectivity: ["mdi:check-network-outline", "mdi:close-network-outline"],
+  lock: ["mdi:lock-open", "mdi:lock"],
+  problem: ["mdi:alert-circle", "mdi:check-circle"],
+};
+
+const SENSOR_ICONS: Record<string, string> = {
+  temperature: "mdi:thermometer",
+  humidity: "mdi:water-percent",
+  pressure: "mdi:gauge",
+  power: "mdi:flash",
+  energy: "mdi:lightning-bolt",
+  voltage: "mdi:sine-wave",
+  current: "mdi:current-ac",
+  battery: "mdi:battery",
+  illuminance: "mdi:brightness-5",
+  signal_strength: "mdi:wifi",
+  carbon_dioxide: "mdi:molecule-co2",
+  carbon_monoxide: "mdi:molecule-co",
+  pm25: "mdi:air-filter",
+  pm10: "mdi:air-filter",
+  duration: "mdi:timer",
+  distance: "mdi:ruler",
+  speed: "mdi:speedometer",
+  weight: "mdi:scale",
+  monetary: "mdi:cash",
+};
+
+/** A number in the member's format with its unit; any other reading as its state word. */
+function readingOf(e: EntityView): string {
+  const n = Number.parseFloat(e.state ?? "");
+  if (Number.isNaN(n) || e.state === null) return stateWord(e);
+  const value = sdkI18n().formatNumber(n, { maximumFractionDigits: 2 });
+  return e.unitOfMeasurement ? `${value} ${e.unitOfMeasurement}` : value;
 }
 
 const TOGGLE_ICON = "mdi:toggle-switch-variant";
@@ -270,12 +329,23 @@ export const PANEL_ROWS: Readonly<Record<string, PanelRowMeaning>> = {
     slide: "volume",
   },
   binary_sensor: {
-    icon: "mdi:eye",
+    icon: (e) => {
+      const icons = BINARY_ICONS[e.deviceClass ?? ""];
+      if (icons) return e.state === "on" ? icons[0] : icons[1];
+      return e.state === "on" ? "mdi:checkbox-marked-circle" : "mdi:checkbox-blank-circle-outline";
+    },
     tone: "var(--tone-info)",
     state: (e) => {
       const words = BINARY_WORDS[e.deviceClass ?? ""] ?? ["sdk.binary.on", "sdk.binary.off"];
-      return sdkI18n().text(e.state === "on" ? words[0] : words[1]);
+      const word = sdkI18n().text(e.state === "on" ? words[0] : words[1]);
+      const when = changedAt(e);
+      return when ? `${word} · ${when}` : word;
     },
+  },
+  sensor: {
+    icon: (e) => SENSOR_ICONS[e.deviceClass ?? ""] ?? "mdi:eye",
+    tone: "var(--tone-info)",
+    state: readingOf,
   },
   button: { icon: BUTTON_ICON, tone: "var(--tone-accent)", state: pressedAt, tap: "press" },
   input_button: { icon: BUTTON_ICON, tone: "var(--tone-accent)", state: pressedAt },
@@ -284,6 +354,7 @@ export const PANEL_ROWS: Readonly<Record<string, PanelRowMeaning>> = {
     tone: "var(--tone-accent)",
     state: () => sdkI18n().text("sdk.panel.tap-to-run"),
     tap: "press",
+    listed: false,
   },
   script: {
     icon: "mdi:script-text",
@@ -293,8 +364,20 @@ export const PANEL_ROWS: Readonly<Record<string, PanelRowMeaning>> = {
   },
 };
 
-export const FALLBACK_ROW: PanelRowMeaning = {
+const FALLBACK_ROW: PanelRowMeaning = {
   icon: "mdi:circle-medium",
   tone: "var(--tone-neutral)",
   state: stateWord,
 };
+
+/** The home's own domain word, which names a row. */
+const domainOf = (e: EntityView): string => rawEntityView(e)?.domain ?? e.kind;
+
+export const rowOf = (e: EntityView): PanelRowMeaning => {
+  const domain = domainOf(e);
+  return (Object.hasOwn(PANEL_ROWS, domain) && PANEL_ROWS[domain]) || FALLBACK_ROW;
+};
+
+/** Whether a group of these entities has rows worth listing: two or more, and some row says something per entity. */
+export const listsAsGroup = (views: readonly EntityView[]): boolean =>
+  views.length >= 2 && views.some((e) => rowOf(e).listed !== false);
