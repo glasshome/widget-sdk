@@ -118,9 +118,9 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
       : undefined;
   const connection = fieldViews ? useConnection() : undefined;
   const nameless = () => (fieldViews ? allEntityIds(definition).length === 0 : false);
-  // Ids that name no entity are empty only once the home has connected; before that the shell loads.
+  // Ids that name no entity are empty only once the home has loaded; before that the shell loads.
   const waiting = () =>
-    !!fieldViews && !nameless() && fieldViews().length === 0 && !connection?.isConnected();
+    !!fieldViews && !nameless() && fieldViews().length === 0 && !connection?.isLoaded();
   const emptyText = createMemo((): WidgetEmptyText | undefined => {
     const own = props.empty;
     if (own !== undefined) return own === true ? {} : own === false ? undefined : own;

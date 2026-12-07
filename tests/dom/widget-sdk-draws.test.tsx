@@ -1,6 +1,11 @@
 import { HOLD_MS } from "@glasshome/ui";
 import { useFakeTime } from "@glasshome/ui/testing";
-import { setState } from "@glasshome/sync-layer/guest";
+import {
+  attachBridgeToStore,
+  detachBridgeFromStore,
+  type HaBridge,
+  state,
+} from "@glasshome/sync-layer/host";
 import { screen, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -11,6 +16,41 @@ import type { SheetScope } from "../../src/framework/dialogs/WidgetDialog";
 import { commandHost } from "./harness/command-host";
 import { mountDefined } from "./harness/defined";
 import { mouseOn } from "./harness/press";
+
+const HOME_CONFIG = {
+  allowlist_external_dirs: [],
+  allowlist_external_urls: [],
+  components: ["light"],
+  config_dir: "/config",
+  config_source: "storage",
+  country: "DE",
+  currency: "EUR",
+  debug: false,
+  elevation: 34,
+  external_url: null,
+  internal_url: null,
+  language: "en",
+  latitude: 52.52,
+  location_name: "Home",
+  longitude: 13.4,
+  radius: 100,
+  recovery_mode: false,
+  safe_mode: false,
+  state: "RUNNING",
+  time_zone: "Europe/Berlin",
+  unit_system: {
+    length: "km",
+    accumulated_precipitation: "mm",
+    area: "m²",
+    mass: "g",
+    pressure: "Pa",
+    temperature: "°C",
+    volume: "L",
+    wind_speed: "m/s",
+  },
+  version: "2026.11.0",
+  whitelist_external_dirs: [],
+};
 
 const settings = { lamps: field.entities("light") };
 
@@ -69,21 +109,33 @@ describe("the SDK draws an empty widget", () => {
     expect(shell().textContent).toContain("None yet");
   });
 
-  it("loads before the home connects, then covers ids that resolve to no entity", async () => {
+  it("loads until the home's first load resolves, then covers ids that resolve to no entity", async () => {
     commandHost();
-    const home = (state: "connected" | "disconnected") => {
-      setState((draft) => {
-        draft.connectionState = state;
-      });
+    const gate = Promise.withResolvers<void>();
+    const fake = {
+      conn: {
+        sendMessagePromise: async (message: { type: string }) => {
+          if (message.type === "get_states") await gate.promise;
+          return message.type === "get_config" ? HOME_CONFIG : [];
+        },
+        subscribeEvents: async () => () => {},
+        subscribeMessage: async () => async () => {},
+      },
+    } as unknown as HaBridge;
+    onTestFinished(() => {
+      detachBridgeFromStore();
       flush();
-    };
-    onTestFinished(() => home("disconnected"));
-    home("disconnected");
+    });
+    const attached = attachBridgeToStore(fake, "http://ha.local");
+    flush();
     mountDefined({ settings, config: () => ({ lamps: ["light.ghost"] }) });
 
+    expect(state.connectionState).toBe("connected");
     expect(shell().textContent).not.toContain("Tap to set up");
     expect(shell().querySelector(".glasshome-widget-loading")).not.toBeNull();
-    home("connected");
+    gate.resolve();
+    await attached;
+    flush();
     await expect.poll(() => shell().textContent).toContain("Tap to set up");
   });
 

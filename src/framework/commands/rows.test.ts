@@ -52,7 +52,7 @@ describe("the sheet rows", () => {
     const read = (state: string | null) =>
       inGerman(() => PANEL_ROWS.sensor?.state(view({ kind: "sensor", state })));
     expect(await read("21.5")).toBe("21,5");
-    for (const text of ["2026-12-07T10:00:00", "1.2.3", "12:30"])
+    for (const text of ["2026-12-07T10:00:00", "1.2.3", "12:30", "0x10", "Infinity"])
       expect(await read(text)).toBe(text);
   });
 
