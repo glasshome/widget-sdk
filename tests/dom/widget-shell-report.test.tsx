@@ -22,7 +22,7 @@ describe("the host hears a widget's shell", () => {
     const { unmount } = render(() => (
       <WidgetCtx value={host.ctx}>
         <Widget tone="info">
-          <Widget color="#ff0000">Lamp</Widget>
+          <Widget tone="#ff0000">Lamp</Widget>
         </Widget>
       </WidgetCtx>
     ));

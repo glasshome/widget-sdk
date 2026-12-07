@@ -20,7 +20,7 @@ const hostCtx = () => ({
 });
 
 describe("the Widget parts", () => {
-  it("are Widget.X only; Icon, Title, Status and Value are gone", () => {
+  it("are Widget.X only; Icon, Title, Status, Value, Content and Glyph are gone", () => {
     expectTypeOf<typeof Widget>().not.toHaveProperty("Icon");
     expectTypeOf<typeof Widget>().not.toHaveProperty("Title");
     expectTypeOf<typeof Widget>().not.toHaveProperty("Status");
@@ -28,29 +28,28 @@ describe("the Widget parts", () => {
     expectTypeOf<typeof Widget>().toHaveProperty("SliderFill");
     expectTypeOf<typeof Widget>().toHaveProperty("Head");
     expectTypeOf<typeof Widget>().toHaveProperty("Chip");
-    for (const gone of ["Icon", "Title", "Status", "Value"])
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Content");
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Glyph");
+    for (const gone of ["Icon", "Title", "Status", "Value", "Content", "Glyph"])
       expect(Object.hasOwn(Widget, gone), gone).toBe(false);
   });
 });
 
-describe("Widget.Content", () => {
-  it("lays anatomy parts out as a tile and keeps the column for the original slots", () => {
+describe("the shell's layout", () => {
+  it("lays anatomy parts out as a tile and keeps the column for other children", () => {
     render(() => (
       <>
         <Widget>
-          <Widget.Content>
-            <Widget.Head name="Lamp" />
-          </Widget.Content>
+          <Widget.Head name="Lamp" />
         </Widget>
         <Widget>
-          <Widget.Content>
-            <span>Lamp</span>
-          </Widget.Content>
+          <span>Lamp</span>
         </Widget>
       </>
     ));
-    expect(document.querySelectorAll(".glasshome-widget-grid")).toHaveLength(1);
-    expect(document.querySelectorAll(".glasshome-widget-content")).toHaveLength(1);
+    const grids = [...document.querySelectorAll(".glasshome-widget-grid")];
+    expect(grids).toHaveLength(2);
+    expect(grids.filter((g) => g.querySelector(":scope > [data-part]"))).toHaveLength(1);
   });
 });
 
@@ -63,10 +62,7 @@ describe("a widget whose press just ran", () => {
       press = useEntityCommand(() => "scene.evening", "press");
       return (
         <Widget>
-          <Widget.Content>
-            <Widget.Glyph icon="mdi:palette" />
-            <Widget.Head icon="mdi:palette" name="Movie Night" />
-          </Widget.Content>
+          <Widget.Head icon="mdi:palette" name="Movie Night" />
         </Widget>
       );
     }
@@ -96,23 +92,17 @@ describe("Widget.Action", () => {
     function Tile() {
       return (
         <Widget>
-          <Widget.Content>
-            <Widget.Head name="Blind" />
-            <Widget.Controls>
-              <Widget.Action
-                icon="mdi:stop"
-                aria-label="Stop"
-                run={async () => calls.push("stop")}
-              />
-              <Widget.Action
-                icon="mdi:play"
-                aria-label="Fail"
-                run={async () => {
-                  throw new Error("offline");
-                }}
-              />
-            </Widget.Controls>
-          </Widget.Content>
+          <Widget.Head name="Blind" />
+          <Widget.Controls>
+            <Widget.Action icon="mdi:stop" aria-label="Stop" run={async () => calls.push("stop")} />
+            <Widget.Action
+              icon="mdi:play"
+              aria-label="Fail"
+              run={async () => {
+                throw new Error("offline");
+              }}
+            />
+          </Widget.Controls>
         </Widget>
       );
     }
@@ -142,9 +132,7 @@ describe("a widget with a sheet", () => {
       dialog = useWidgetDialog();
       return (
         <Widget sheet={() => <p>fan sheet</p>}>
-          <Widget.Content>
-            <Widget.Head icon="mdi:fan" name="Fan" />
-          </Widget.Content>
+          <Widget.Head icon="mdi:fan" name="Fan" />
         </Widget>
       );
     }
@@ -177,9 +165,7 @@ describe("a widget with a sheet", () => {
       dialog = useWidgetDialog();
       return (
         <Widget tap={() => taps.push("tap")} sheet={() => <p>lamp sheet</p>}>
-          <Widget.Content>
-            <Widget.Head name="Lamp" />
-          </Widget.Content>
+          <Widget.Head name="Lamp" />
         </Widget>
       );
     }
@@ -205,14 +191,10 @@ describe("Widget.Head's name", () => {
     render(() => (
       <>
         <Widget>
-          <Widget.Content>
-            <Widget.Head name="Kitchen Window" homeName />
-          </Widget.Content>
+          <Widget.Head name="Kitchen Window" homeName />
         </Widget>
         <Widget>
-          <Widget.Content>
-            <Widget.Head name="Batterien" />
-          </Widget.Content>
+          <Widget.Head name="Batterien" />
         </Widget>
       </>
     ));

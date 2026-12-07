@@ -24,12 +24,11 @@ import {
   WidgetSliderFill,
   type WidgetSliderFill as WidgetSliderFillType,
 } from "../backgrounds/WidgetSliderFill";
-import type { WidgetContent as WidgetContentType } from "../components/WidgetContent";
 import { WIDGET_Z } from "../design-system/z-index";
 import { useGestureBag } from "../gestures/use-widget-gestures";
 import { createWidgetSlide, type WidgetSlide } from "../gestures/widget-slide";
 import { dialogOpeners, useWidgetDialog } from "../hooks/use-widget-dialog";
-import { type SheetScope, type SheetTile, WidgetDialog } from "../dialogs/WidgetDialog";
+import { type SheetScope, WidgetDialog } from "../dialogs/WidgetDialog";
 import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { slotState } from "../hooks/use-widget";
@@ -46,10 +45,8 @@ interface WidgetEmptyStateConfig {
 }
 
 interface WidgetProps {
-  /** Semantic tone; resolves to `--widget-color: var(--tone-{name})`. */
-  tone?: Tone;
-  /** CSS color override for `--widget-color`. Overrides `tone`. */
-  color?: string;
+  /** One of the six tone names, or any CSS colour. The shell, its halo and the sheet wear it. */
+  tone?: Tone | (string & {});
   /** Second-stop gradient color (`--widget-color-to`). */
   colorTo?: string;
   loading?: boolean;
@@ -65,8 +62,6 @@ interface WidgetProps {
   sheetSize?: "sm" | "md" | "full";
   /** The Debug tab's extras, shown to a home in Developer Mode. */
   debug?: string | Record<string, unknown>;
-  /** The look the sheet wears beyond the head icon and the shell's tone. */
-  tile?: SheetTile;
   /** A command (or a plain value) a finger slides; the shell draws its fill and paces its sends. */
   slide?: WidgetSlide;
   /** False leaves the shell's slide fill off, for a widget that draws its own. */
@@ -78,7 +73,6 @@ interface WidgetProps {
 
 interface WidgetComponent {
   (props: WidgetProps): JSX.Element;
-  Content: typeof WidgetContentType;
   SliderFill: typeof WidgetSliderFillType;
   Head: typeof Anatomy.WidgetHead;
   Hero: typeof Anatomy.WidgetHero;
@@ -89,10 +83,14 @@ interface WidgetComponent {
   Chip: typeof Anatomy.WidgetChip;
   Backdrop: typeof Anatomy.WidgetBackdrop;
   Layer: typeof Anatomy.WidgetLayer;
-  Glyph: typeof Anatomy.WidgetGlyph;
 }
 
-function WidgetBase(props: WidgetProps): JSX.Element {
+const TONE_NAMES: readonly string[] = ["success", "warning", "danger", "info", "neutral", "accent"];
+
+const resolveTone = (tone: string): string =>
+  TONE_NAMES.includes(tone) ? `var(--tone-${tone})` : tone;
+
+function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.Element {
   const parentCtx = useContext(WidgetCtx);
   // An empty tile says "Hold to configure": holding it opens the widget's settings, whatever the widget wired.
   const emptyGestures = useGestureBag(() => ({
@@ -153,12 +151,10 @@ function WidgetBase(props: WidgetProps): JSX.Element {
     );
     onCleanup(() => parentCtx?.registerStepper?.(null));
   }
-  createEffect(
-    () => props.color ?? (props.tone ? `var(--tone-${props.tone})` : undefined),
-    (tone) => {
-      registry?.setTone(tone);
-    },
-  );
+  const tone = () => (props.tone ? resolveTone(props.tone) : undefined);
+  createEffect(tone, (value) => {
+    registry?.setTone(value);
+  });
 
   const [shellEl, setShellEl] = createSignal<HTMLDivElement | undefined>();
 
@@ -210,20 +206,24 @@ function WidgetBase(props: WidgetProps): JSX.Element {
   // Parts read the widget's registry through this copy; point it back at the host's context.
   if (registryKey) Object.defineProperty(contextValue, REGISTRY_KEY, { value: registryKey });
 
-  const toned = () => (!!props.tone && props.tone !== "neutral") || !!props.color;
+  const toned = () => !!props.tone && props.tone !== "neutral";
 
-  const toneStyle = createMemo((): JSX.CSSProperties => ({
-    ...(props.tone ? { "--widget-color": `var(--tone-${props.tone})` } : {}),
-    ...(props.color ? { "--widget-color": props.color } : {}),
-    ...(toned() ? { "--glass-tone": "var(--widget-color)" } : {}),
-  }));
+  const toneStyle = createMemo((): JSX.CSSProperties => {
+    const value = tone();
+    return value
+      ? {
+          "--widget-tone": value,
+          "--widget-color": value,
+          ...(toned() ? { "--glass-tone": "var(--widget-color)" } : {}),
+        }
+      : {};
+  });
 
   const hostDrawsHalo = reportsHold && !!parentCtx?.onShell;
   if (reportsHold) {
-    const shell = createMemo(
-      () => ({ tone: toned() ? (props.color ?? `var(--tone-${props.tone})`) : null, lift: null }),
-      { equals: (a, b) => a.tone === b.tone },
-    );
+    const shell = createMemo(() => ({ tone: toned() ? (tone() ?? null) : null, lift: null }), {
+      equals: (a, b) => a.tone === b.tone,
+    });
     createEffect(shell, (value) => {
       parentCtx?.onShell?.(value);
     });
@@ -290,6 +290,13 @@ function WidgetBase(props: WidgetProps): JSX.Element {
           style={channelStyle()}
           data-toned={toned() ? "" : undefined}
           data-confirmed={registry?.pressed() || undefined}
+          aria-pressed={
+            props.tap && registry?.active() !== undefined
+              ? registry.active()
+                ? "true"
+                : "false"
+              : undefined
+          }
           onPointerEnter={onPointerEnter}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -310,7 +317,10 @@ function WidgetBase(props: WidgetProps): JSX.Element {
               style={holdFloodStyle(flood())}
             />
           </Show>
-          <div class="relative h-full w-full" style={{ "z-index": WIDGET_Z.CONTENT }}>
+          <div
+            class="glasshome-widget-grid relative h-full w-full"
+            style={{ "z-index": WIDGET_Z.CONTENT }}
+          >
             {props.emptyState ? (
               <WidgetEmptyStateInner
                 icon={props.emptyState.icon}
@@ -340,7 +350,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
               title={dialogTitle()}
               sheet={props.sheet}
               sheetSize={props.sheetSize}
-              tile={props.tile}
+              fallbackName={props["data-sheet-name"]}
               debug={props.debug}
               activeTab={state().activeTab()}
               onActiveTabChange={state().setActiveTab}
@@ -368,10 +378,7 @@ function WidgetEmptyStateInner(props: {
   );
 }
 
-import { WidgetContent } from "../components/WidgetContent";
-
 export const Widget = WidgetBase as unknown as WidgetComponent;
-Widget.Content = WidgetContent;
 Widget.SliderFill = WidgetSliderFill;
 Widget.Head = Anatomy.WidgetHead;
 Widget.Hero = Anatomy.WidgetHero;
@@ -382,4 +389,3 @@ Widget.Action = Anatomy.WidgetAction;
 Widget.Chip = Anatomy.WidgetChip;
 Widget.Backdrop = Anatomy.WidgetBackdrop;
 Widget.Layer = Anatomy.WidgetLayer;
-Widget.Glyph = Anatomy.WidgetGlyph;

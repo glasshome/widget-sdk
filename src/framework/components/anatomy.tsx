@@ -14,12 +14,17 @@ import {
   For,
   onCleanup,
   Show,
+  untrack,
   useContext,
 } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
+import { useEntities } from "@glasshome/sync-layer/solid";
+import { DefinitionContext } from "../definition-context";
+import { firstEntityKey } from "../first-entity-key";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { widgetRegistry } from "../hooks/widget-registry";
+import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
 import { cn } from "../utils/cn";
 import { WidgetIcon } from "./WidgetIcon";
@@ -28,59 +33,75 @@ const CHECK = "mdi:check";
 const ACTION_DONE_MS = 1_600;
 
 export function WidgetHead(props: {
-  /** Iconify name; also the icon the widget's sheet wears. */
+  /** Iconify name; defaults to the manifest's icon, and is the icon the widget's sheet wears. */
   icon?: string;
+  /** The large faint icon a compact tile shows in place of the pill; defaults to `icon`. */
+  glyph?: string;
   /** Small line above the name: a state, a count, a reading. Hidden when it repeats the name. */
   eyebrow?: JSX.Element;
-  name: JSX.Element;
+  /** Defaults to the widget's own name from its manifest. */
+  name?: JSX.Element;
   /** The name is one the home chose (a title, an entity's name): a long one is cut by design. A word the widget's own catalog supplies stays checked. */
   homeName?: boolean;
   /** Chips at the head's end, on tiles tall enough. */
   aside?: JSX.Element;
-  /** Draws the icon in the widget's colour instead of muted. */
+  /** Draws the icon in the widget's colour instead of muted; defaults to any entity of the first entity setting being on. */
   active?: boolean;
   /** Entities behind the tile; 2 and 3 stack the icon. */
   count?: number;
 }): JSX.Element {
   const registry = widgetRegistry(useContext(WidgetCtx));
+  const definition = useContext(DefinitionContext);
+  const entityKey =
+    definition && untrack(() => props.active) === undefined
+      ? firstEntityKey(definition.settings)
+      : undefined;
+  const entities = entityKey
+    ? useEntities(() => (definition?.config()[entityKey] as readonly string[] | undefined) ?? [])
+    : undefined;
+  const ctx = useContext(WidgetCtx);
+  const name = (): JSX.Element =>
+    props.name ?? catalogLookup(ctx?.i18n?.())?.("manifest.name") ?? definition?.name;
+  const icon = () => props.icon ?? definition?.icon;
+  const active = () => props.active ?? entities?.().some((e) => e.on) ?? false;
   const confirmed = () => registry?.pressed() ?? false;
   createEffect(
-    () => props.icon,
-    (icon) => {
-      registry?.setIcon(icon);
+    () => {
+      const n = name();
+      return [icon(), active(), typeof n === "string" ? n : undefined] as const;
+    },
+    ([iconName, on, plain]) => {
+      registry?.setIcon(iconName);
+      registry?.setActive(on);
+      registry?.setName(plain);
     },
   );
   onCleanup(() => {
-    if (registry?.icon() === props.icon) registry?.setIcon(undefined);
-  });
-  createEffect(
-    () => (typeof props.name === "string" ? props.name : undefined),
-    (name) => {
-      registry?.setName(name);
-    },
-  );
-  onCleanup(() => {
-    if (registry?.name() === props.name) registry?.setName(undefined);
+    registry?.setIcon(undefined);
+    registry?.setActive(undefined);
+    if (registry?.name() === name()) registry?.setName(undefined);
   });
   // Resolved once: reading a JSX prop twice (Show + body) rebuilds its DOM on every change.
   const eyebrow = children(() => props.eyebrow);
   const aside = children(() => props.aside);
   const repeatsName = () => {
     const e = eyebrow();
+    const n = name();
     return (
       typeof e === "string" &&
-      typeof props.name === "string" &&
-      e.trim().toLowerCase() === props.name.trim().toLowerCase()
+      typeof n === "string" &&
+      e.trim().toLowerCase() === n.trim().toLowerCase()
     );
   };
+  const glyph = () => props.glyph ?? icon();
   return (
-    <div class="glasshome-widget-head">
-      <Show when={props.icon}>
-        {(icon) => (
+    <div class="glasshome-widget-head" data-part="">
+      <Show when={icon()}>
+        {(name) => (
           <WidgetIcon
-            icon={<Icon icon={confirmed() ? CHECK : icon()} />}
+            icon={<Icon icon={confirmed() ? CHECK : name()} />}
             entityCount={props.count}
-            color={props.active || confirmed() ? undefined : "var(--muted-foreground)"}
+            color={active() || confirmed() ? undefined : "var(--muted-foreground)"}
             class="glasshome-widget-head-icon"
           />
         )}
@@ -93,11 +114,18 @@ export function WidgetHead(props: {
           class="glasshome-widget-name"
           data-truncate={props.homeName ? "a name the home chose" : undefined}
         >
-          {props.name}
+          {name()}
         </span>
       </div>
       <Show when={aside()}>
         <div class="glasshome-widget-head-aside">{aside()}</div>
+      </Show>
+      <Show when={glyph()}>
+        {(name) => (
+          <div class="glasshome-widget-glyph" aria-hidden="true">
+            <Icon icon={confirmed() ? CHECK : name()} />
+          </div>
+        )}
       </Show>
     </div>
   );
@@ -133,6 +161,7 @@ export function WidgetHero(props: {
   return (
     <div
       class={cn("glasshome-widget-hero", props.class)}
+      data-part=""
       data-art={art() ? "" : undefined}
       data-empty={props.value === "" && !sub() ? "" : undefined}
     >
@@ -163,7 +192,11 @@ export function WidgetHero(props: {
 /** The tile's control row: beside the value on a wide tile, under it on a narrow one, hidden on a short one.
     A press here belongs to the row's controls; the widget only takes a hold from it. */
 export function WidgetControls(props: { children: JSX.Element }): JSX.Element {
-  return <div class="glasshome-widget-controls">{props.children}</div>;
+  return (
+    <div class="glasshome-widget-controls" data-part="">
+      {props.children}
+    </div>
+  );
 }
 
 export function WidgetStepper(props: {
@@ -281,21 +314,27 @@ export function WidgetChip(props: {
 
 /** A layer over the whole tile, edge to edge and behind the words: a picture, a scene, a chart band. */
 export function WidgetLayer(props: { class?: string; children: JSX.Element }): JSX.Element {
-  return <div class={cn("glasshome-widget-layer", props.class)}>{props.children}</div>;
+  return (
+    <div class={cn("glasshome-widget-layer", props.class)} data-part="">
+      {props.children}
+    </div>
+  );
 }
 
 /** A picture behind the whole tile, under a scrim that keeps the words readable. */
-export function WidgetBackdrop(props: { children: JSX.Element }): JSX.Element {
-  return <div class="glasshome-widget-backdrop">{props.children}</div>;
-}
-
-/** The icon large and faint in the corner: all a compact tile shows, and a big tile without art. */
-export function WidgetGlyph(props: { icon: string }): JSX.Element {
+export function WidgetBackdrop(props: { src?: string; children?: JSX.Element }): JSX.Element {
   const registry = widgetRegistry(useContext(WidgetCtx));
-  const confirmed = () => registry?.pressed() ?? false;
+  createEffect(
+    () => props.src,
+    (src) => {
+      registry?.setBackdrop(src);
+    },
+  );
+  onCleanup(() => registry?.setBackdrop(undefined));
   return (
-    <div class="glasshome-widget-glyph" aria-hidden="true">
-      <Icon icon={confirmed() ? CHECK : props.icon} />
+    <div class="glasshome-widget-backdrop" data-part="">
+      <Show when={props.src}>{(src) => <img src={src()} alt="" />}</Show>
+      {props.children}
     </div>
   );
 }

@@ -31,6 +31,7 @@ import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
 import { hostContextOf, widgetRegistry } from "../hooks/widget-registry";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { type SettingsShape } from "../config/field";
+import { firstEntityKey } from "../first-entity-key";
 import { toFormSchema } from "../to-form-schema";
 import { type SdkKey } from "../../locales/compiled/en";
 import { DefinitionContext } from "../definition-context";
@@ -57,24 +58,6 @@ const ResponsiveDialog = UIResponsiveDialog as Component<
   ComponentProps<typeof UIResponsiveDialog> & { keep?: boolean }
 >;
 
-/** The settings key of the first entity field, which a sheet's `scope` reads. */
-function firstEntityKey(shape: SettingsShape): string | undefined {
-  const properties = (asFormSchema(shape) as { properties?: Record<string, { domain?: unknown }> })
-    .properties;
-  return Object.entries(properties ?? {}).find(([, node]) => typeof node.domain === "string")?.[0];
-}
-
-export interface SheetTile {
-  /** Iconify name, the tile's own icon. */
-  icon?: string;
-  /** The tile's colour: a CSS colour or `var(--tone-*)`. */
-  tone?: string;
-  /** URL of the tile's picture. */
-  backdrop?: string;
-  /** The name a widget with no head gives its sheet. */
-  name?: string;
-}
-
 export type SheetScope = Accessor<readonly EntityView[]>;
 
 export interface WidgetDialogProps {
@@ -86,8 +69,8 @@ export interface WidgetDialogProps {
       tile, or from the bottom on a phone. Absent: holding opens the widget's settings. */
   sheet?: (scope: SheetScope) => JSX.Element;
   sheetSize?: "sm" | "md" | "full";
-  /** The tile's look, worn by its sheet so the tile reads as growing open. */
-  tile?: SheetTile;
+  /** The name a widget with no Head gives its sheet. */
+  fallbackName?: string;
   debug?: string | Record<string, unknown>;
   activeTab: string;
   onActiveTabChange: (tab: string) => void;
@@ -157,7 +140,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
   const definition = useContext(DefinitionContext);
   const shape = () => definition?.settings;
   const title = () =>
-    props.title || props.tile?.name || lookup("manifest.name") || definition?.name || "";
+    props.title || props.fallbackName || lookup("manifest.name") || definition?.name || "";
 
   // A widget with no settings has an empty shape, which is still truthy.
   const schemaMode = () => Object.keys(shape() ?? {}).length > 0;
@@ -237,11 +220,10 @@ export function WidgetDialog(props: WidgetDialogProps) {
   onCleanup(() => {
     if (hostKey) warmSheets.drop(hostKey);
   });
-  // The sheet wears the tile: its head icon and colour unless the widget passes its own.
   const look = () => ({
-    icon: props.tile?.icon ?? registry?.icon(),
-    tone: props.tile?.tone ?? registry?.accent() ?? registry?.tone(),
-    backdrop: props.tile?.backdrop,
+    icon: registry?.icon(),
+    tone: registry?.tone(),
+    backdrop: registry?.backdrop(),
   });
   const widgetIcon = () => (
     <Show when={look().icon}>

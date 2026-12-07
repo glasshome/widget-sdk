@@ -15,6 +15,7 @@ function wrapComponent<C>(definition: WidgetDefinition<C>, settings: SettingsSha
   const messages = definition.messages !== undefined ? readBundled(definition.messages) : undefined;
   const base = {
     name: definition.manifest.name ?? "",
+    icon: definition.manifest.icon,
     settings,
     configVersion: definition.configVersion,
     validate: definition.validate as DefinitionInfo["validate"],

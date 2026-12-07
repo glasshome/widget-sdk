@@ -45,12 +45,7 @@ export { PanelEntityRow } from "./panel/panel-entity";
 // Dialog Components
 // ============================================================================
 
-export {
-  buildDebugData,
-  type WidgetDebugData,
-  type WidgetDebugEntity,
-  type SheetTile,
-} from "./dialogs";
+export { buildDebugData, type WidgetDebugData, type WidgetDebugEntity } from "./dialogs";
 
 // ============================================================================
 // Hooks

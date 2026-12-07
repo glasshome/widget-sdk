@@ -26,19 +26,18 @@ Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory an
 
 ## Tile
 
-Parts inside `Widget.Content`; they lay out and resize themselves. Never measure to lay out.
+Parts go straight inside `Widget`; they lay out and resize themselves. Never measure to lay out.
 
 | Need | Part |
 |---|---|
-| Colour | `tone` (`accent info success warning danger neutral`) or `color` on `Widget`; `accent` on `Widget.Content` for state colour |
-| Icon, name, eyebrow, chips | `Widget.Head` (`active`, `count`, `aside`) |
+| Colour | `tone` on `Widget`: a tone name (`accent info success warning danger neutral`) or any CSS colour |
+| Icon, name, eyebrow, chips, faint corner icon | `Widget.Head` (`icon` defaults to the manifest's, `glyph`, `active`, `count`, `aside`) |
 | Big value, unit, art | `Widget.Hero` |
 | Control row | `Widget.Controls` with `Widget.Stepper`, `Widget.Choice`, `Widget.Action` |
 | Stateless action | `Widget.Action`; a `useEntityCommand(target, "press")` that ran marks the head with a check |
 | Small fact | `Widget.Chip` |
-| Photo behind tile | `Widget.Backdrop` |
+| Photo behind tile | `Widget.Backdrop` (`src`; the sheet wears it too) |
 | Own full-bleed layer | `Widget.Layer` |
-| Faint corner icon | `Widget.Glyph` |
 | Controllable continuous value | `Widget.SliderFill` |
 
 ## Sizes

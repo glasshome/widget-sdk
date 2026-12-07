@@ -38,8 +38,8 @@ describe("Widget shell", () => {
     expect(channel(container, "--widget-color")).toBe("var(--tone-warning)");
   });
 
-  it("lets an explicit colour beat the tone", () => {
-    const { container } = render(() => <Widget tone="warning" color="oklch(0.7 0.2 195)" />);
+  it("takes any CSS colour as the tone", () => {
+    const { container } = render(() => <Widget tone="oklch(0.7 0.2 195)" />);
     expect(channel(container, "--widget-color")).toBe("oklch(0.7 0.2 195)");
   });
 
@@ -49,7 +49,7 @@ describe("Widget shell", () => {
   });
 
   it("carries the second gradient stop on its channel and into the glass", () => {
-    const { container } = render(() => <Widget color="red" colorTo="blue" />);
+    const { container } = render(() => <Widget tone="red" colorTo="blue" />);
     expect(channel(container, "--widget-color-to")).toBe("blue");
     expect(channel(container, "--glass-tone")).toBe("var(--widget-color)");
     expect(channel(container, "--glass-tone-2")).toBe("blue");

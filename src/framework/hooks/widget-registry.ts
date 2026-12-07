@@ -2,12 +2,15 @@ import { type Accessor, createSignal, type Setter } from "solid-js";
 
 /** What a widget's parts tell each other: the look and the name its sheet wears, and a press that ran. */
 export interface WidgetRegistry {
-  /** The shell's colour (`tone` / `color` on `<Widget>`). */
+  /** The shell's colour (`tone` on `<Widget>`). */
   tone: Accessor<string | undefined>;
   setTone: Setter<string | undefined>;
-  /** A `Widget.Content` accent, which wins over the shell's colour. */
-  accent: Accessor<string | undefined>;
-  setAccent: Setter<string | undefined>;
+  /** The `Widget.Backdrop` picture, which the sheet wears. */
+  backdrop: Accessor<string | undefined>;
+  setBackdrop: Setter<string | undefined>;
+  /** The Head's `active`: what a tappable shell reports as pressed. */
+  active: Accessor<boolean | undefined>;
+  setActive: Setter<boolean | undefined>;
   /** The head's icon. */
   icon: Accessor<string | undefined>;
   setIcon: Setter<string | undefined>;
@@ -37,7 +40,8 @@ export function widgetRegistry(ctx: object | null | undefined): WidgetRegistry |
   let registry = registries.get(key);
   if (!registry) {
     const [tone, setTone] = createSignal<string>();
-    const [accent, setAccent] = createSignal<string>();
+    const [backdrop, setBackdrop] = createSignal<string>();
+    const [active, setActive] = createSignal<boolean>();
     const [icon, setIcon] = createSignal<string>();
     const [name, setName] = createSignal<string>();
     // A press command joins as its widget sets up, which is a write inside that owner.
@@ -47,8 +51,10 @@ export function widgetRegistry(ctx: object | null | undefined): WidgetRegistry |
     registry = {
       tone,
       setTone,
-      accent,
-      setAccent,
+      backdrop,
+      setBackdrop,
+      active,
+      setActive,
       icon,
       setIcon,
       name,

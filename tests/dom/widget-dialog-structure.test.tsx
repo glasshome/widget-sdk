@@ -74,9 +74,9 @@ describe("the dialog shell", () => {
     expect(await screen.findByRole("dialog", { name: "Lamp" })).toBeTruthy();
   });
 
-  it("takes the sheet's name from the tile when the widget draws no head", async () => {
+  it("takes the sheet's name from the host when the widget draws no head", async () => {
     mount(
-      { head: false, shell: { tile: { name: "Porch camera" }, sheet: () => <p>extras</p> } },
+      { head: false, shell: { "data-sheet-name": "Porch camera", sheet: () => <p>extras</p> } },
       { tab: "controls" },
     );
 

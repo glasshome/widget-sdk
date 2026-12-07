@@ -68,7 +68,7 @@ describe("the shell's tone mark", () => {
       shell(render(() => <Widget tone="warning" />).container)?.hasAttribute("data-toned"),
     ).toBe(true);
     expect(
-      shell(render(() => <Widget color="oklch(0.7 0.1 30)" />).container)?.hasAttribute(
+      shell(render(() => <Widget tone="oklch(0.7 0.1 30)" />).container)?.hasAttribute(
         "data-toned",
       ),
     ).toBe(true);
