@@ -68,6 +68,7 @@ export type EntityCommand<V, C extends Command = Command> = {
 const holds = new WeakMap<object, (value: unknown) => void>();
 const sendsHeld = new WeakMap<object, (value: unknown) => Promise<void>>();
 const views = new WeakMap<object, () => EntityView | undefined>();
+const allViews = new WeakMap<object, () => readonly EntityView[]>();
 
 /** Shows a value while a finger is still moving; nothing is sent until `run`. */
 export function holdCommand<V>(command: EntityCommand<V>, value: V): void {
@@ -78,6 +79,10 @@ export function holdCommand<V>(command: EntityCommand<V>, value: V): void {
 export function sendHeld<V>(command: EntityCommand<V>, value: V): Promise<void> {
   return sendsHeld.get(command)?.(value) ?? Promise.resolve();
 }
+
+/** Every target of a command the home reports. */
+export const commandViews = <V>(command: EntityCommand<V>): readonly EntityView[] =>
+  allViews.get(command)?.() ?? [];
 
 /** The first target of a command as the home reports it now. */
 export const commandView = <V>(command: EntityCommand<V>): EntityView | undefined =>
@@ -165,6 +170,12 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
   const ctx = useContext(WidgetCtx);
   if (!ctx) throw new Error("useEntityCommand must be used within a Widget component");
   const first = createMemo(() => viewOf(asArray(target())[0]));
+  const every = createMemo(() =>
+    asArray(target()).flatMap((item) => {
+      const view = viewOf(item);
+      return view ? [view] : [];
+    }),
+  );
   const reported = (): V | undefined => {
     const e = first();
     return e ? (REPORTED[command](e) as V | undefined) : undefined;
@@ -266,6 +277,7 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
   }));
   if (removeReading) onCleanup(removeReading);
   views.set(result, first);
+  allViews.set(result, every);
   sendsHeld.set(result, (value) => runAs(value as V, true));
   holds.set(result, (value) => {
     drags++;

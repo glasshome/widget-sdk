@@ -15,11 +15,13 @@ import { CONTROLS, type ControlRow } from "../commands/table";
 import { SLIDE_PACE_MS } from "../gestures/use-widget-gestures";
 import {
   commandView,
+  commandViews,
   type EntityCommand,
   holdCommand,
   sendHeld,
 } from "../hooks/use-entity-command";
 import { sdkI18n } from "../i18n/sdk-text";
+import type { SdkKey } from "../../locales/compiled/en";
 import { toneCss, type Tone } from "../theming";
 import type { EntityView } from "../types";
 import { WidgetAction, WidgetChoice } from "./anatomy";
@@ -58,11 +60,21 @@ type AnyCommand = EntityCommand<unknown>;
 
 const WHOLE: Bounds = { min: 0, max: 100, step: 1 };
 const KELVIN: Bounds = { min: 2000, max: 6500, step: 1 };
-// A lamp that reports no colour starts the disc at a soft white.
+// A lamp that reports no colour starts the disc and the kelvin bar at a soft white.
 const SOFT_WHITE = { h: 36, s: 42 };
+const SOFT_WHITE_K = 2700;
 const HEAT = "var(--tone-danger)";
 const COOL = "var(--tone-info)";
 const STATE_FIELDS = new Set(["mode", "preset", "fanMode"]);
+// Words whose options the contract fixes carry the SDK's own names for them.
+const OPTION_WORDS: Partial<Record<Command, Record<string, SdkKey>>> = {
+  repeat: {
+    off: "sdk.option.repeat-off",
+    all: "sdk.option.repeat-all",
+    one: "sdk.option.repeat-one",
+  },
+  direction: { forward: "sdk.option.direction-forward", reverse: "sdk.option.direction-reverse" },
+};
 const ACTION_ICONS: Partial<Record<Command, string>> = {
   stop: "mdi:stop",
   next: "mdi:skip-next",
@@ -188,10 +200,20 @@ function Track(props: {
   );
 }
 
-function rangeOf(view: EntityView | undefined, word: Command): Bounds {
+/** The span every target reaches between them, at the first target's step. */
+function rangeOf(views: readonly EntityView[], word: Command): Bounds {
   const fallback = word === "colorTemp" ? KELVIN : WHOLE;
-  const own = (view?.range as Partial<Record<Command, Range>> | undefined)?.[word];
-  return { ...fallback, ...own };
+  const own = views.flatMap((view) => {
+    const range = (view.range as Partial<Record<Command, Range>>)[word];
+    return range ? [range] : [];
+  });
+  const [first] = own;
+  if (!first) return fallback;
+  return {
+    min: Math.min(...own.map((r) => r.min)),
+    max: Math.max(...own.map((r) => r.max)),
+    step: first.step ?? fallback.step,
+  };
 }
 
 function optionsOf(view: EntityView | undefined, word: Command): Option[] {
@@ -199,9 +221,12 @@ function optionsOf(view: EntityView | undefined, word: Command): Option[] {
     (view?.options as Partial<Record<Command, readonly string[]>> | undefined)?.[word] ??
     (COMMANDS[word] as { options?: readonly string[] }).options ??
     [];
-  const { translateState } = sdkI18n();
+  const { translateState, text } = sdkI18n();
   const field = STATE_FIELDS.has(word) ? (word as "mode") : undefined;
+  const own = OPTION_WORDS[word];
   return listed.map((value) => {
+    const key = own?.[value];
+    if (key) return { value, label: text(key) };
     const said = view ? translateState(view, { field, value }) : value;
     const label =
       said === value ? value.charAt(0).toUpperCase() + value.slice(1).replaceAll("_", " ") : said;
@@ -235,7 +260,7 @@ function CommandControl(props: Drawn & { place: Place }): JSX.Element {
 function commandParts(command: AnyCommand) {
   const word = command.command;
   const view = () => commandView(command);
-  const range = () => rangeOf(view(), word);
+  const range = () => rangeOf(commandViews(command), word);
   const run = (value?: unknown) => void command.run(value).catch(ignore);
   const drag = createPace<unknown>((value) => void sendHeld(command, value).catch(ignore));
   const keys = createPace<unknown>(run);
@@ -392,7 +417,7 @@ const DRAW: Record<Kind, (p: Drawn) => JSX.Element> = {
     const value = () => {
       const v = p.command.value();
       const { min, max } = parts.range();
-      return typeof v === "number" ? v : Math.round((min + max) / 2);
+      return typeof v === "number" ? v : Math.min(Math.max(SOFT_WHITE_K, min), max);
     };
     return (
       <TemperatureBar

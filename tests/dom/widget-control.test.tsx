@@ -3,7 +3,7 @@ import { useFakeTime } from "@glasshome/ui/testing";
 import { render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { type JSX } from "@solidjs/web";
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import "../../src/framework/theming/tokens.css";
 import { Widget } from "../../src/framework/core/Widget";
@@ -128,21 +128,103 @@ describe("Sheet.Control over a command", () => {
     );
   });
 
+  it("names a word's contract options in the SDK's words", () => {
+    mount(() => (
+      <Sheet.Control
+        command={useEntityCommand(() => "media_player.den", "repeat")}
+        label="Repeat"
+      />
+    ));
+    expect(screen.getAllByRole("radio").map((r) => r.getAttribute("aria-label"))).toEqual([
+      "Off",
+      "Repeat all",
+      "Repeat one",
+    ]);
+  });
+
   it("refuses a word with no row and a face for a word with none", () => {
     function Refused() {
       const arm = useEntityCommand(() => "alarm_control_panel.home", "arm");
       const color = useEntityCommand(() => "light.a", "color");
+      const seek = useEntityCommand(() => "media_player.den", "seek");
       return (
         <>
           {/* @ts-expect-error arm has no row */}
           <Sheet.Control command={arm} />
           {/* @ts-expect-error color has no face form */}
           <Widget.Control command={color} />
+          {/* @ts-expect-error seek reads nothing back */}
+          <Sheet.Control command={seek} />
         </>
       );
     }
     expect(Refused).toBeTypeOf("function");
     expectTypeOf<typeof Widget>().not.toHaveProperty("Stepper");
+  });
+});
+
+describe("a ranged control over a group", () => {
+  function lamps(first: number) {
+    const lamp = (id: string, min: number, max: number, kelvin: number) => ({
+      entity_id: id,
+      state: "on",
+      attributes: {
+        supported_color_modes: ["color_temp"],
+        color_mode: "color_temp",
+        min_color_temp_kelvin: min,
+        max_color_temp_kelvin: max,
+        color_temp_kelvin: kelvin,
+      },
+      last_changed: "2026-12-06T00:00:00.000Z",
+      last_updated: "2026-12-06T00:00:00.000Z",
+      context: { id: "c", parent_id: null, user_id: null },
+    });
+    setState((s) => {
+      s.entities["light.narrow"] = lamp("light.narrow", 2200, 4000, first);
+      s.entities["light.wide"] = lamp("light.wide", 2000, 6535, 3000);
+    });
+    flush();
+    onTestFinished(() => {
+      setState((s) => {
+        delete s.entities["light.narrow"];
+        delete s.entities["light.wide"];
+      });
+      flush();
+    });
+  }
+  const bar = () => screen.getByRole("slider", { name: "White" });
+  const both = () => useEntityCommand(() => ["light.narrow", "light.wide"], "colorTemp");
+
+  it("spans every lamp's range, so the first lamp's narrow one never caps it", () => {
+    lamps(3000);
+    mount(() => <Sheet.Control command={both()} label="White" />);
+    expect([bar().getAttribute("aria-valuemin"), bar().getAttribute("aria-valuemax")]).toEqual([
+      "2000",
+      "6535",
+    ]);
+  });
+
+  it("drives past the first lamp's warm end", async () => {
+    lamps(2200);
+    const { route } = mount(() => <Sheet.Control command={both()} label="White" />);
+    bar().focus();
+    await userEvent.keyboard("{Shift>}{ArrowLeft}{/Shift}");
+    expect(route).toHaveBeenLastCalledWith(expect.objectContaining({ value: 2000 }));
+  });
+
+  it("drives past the first lamp's cool end", async () => {
+    lamps(4000);
+    const { route } = mount(() => <Sheet.Control command={both()} label="White" />);
+    bar().focus();
+    await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
+    expect(route).toHaveBeenLastCalledWith(expect.objectContaining({ value: 4500 }));
+  });
+
+  it("starts the bar at a soft white when no lamp reports a temperature", () => {
+    mount(() => (
+      <Sheet.Control command={useEntityCommand(() => "light.b", "colorTemp")} label="White" />
+    ));
+    expect(bar().getAttribute("aria-valuenow")).toBe("2700");
   });
 });
 
@@ -179,6 +261,38 @@ describe("the plain forms", () => {
     expect(screen.getByRole("radio", { name: "Low" }).getAttribute("aria-checked")).toBe("true");
     await userEvent.click(screen.getByRole("radio", { name: "High" }));
     expect(picked).toHaveBeenCalledWith("high");
+  });
+});
+
+describe("Widget.Action's check", () => {
+  const confirmed = (name: string) =>
+    screen.getByRole("button", { name }).hasAttribute("data-confirmed");
+
+  it("never shows for a plain function", async () => {
+    useFakeTime();
+    mount(() => <Widget.Action icon="mdi:chevron-right" aria-label="More" run={() => {}} />);
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(confirmed("More")).toBe(false);
+  });
+
+  it("shows once a returned promise resolves, and not when it rejects", async () => {
+    useFakeTime();
+    mount(() => (
+      <>
+        <Widget.Action icon="mdi:play" aria-label="Go" run={async () => {}} />
+        <Widget.Action
+          icon="mdi:play"
+          aria-label="Fail"
+          run={() => Promise.reject(new Error("no"))}
+        />
+      </>
+    ));
+    await userEvent.click(screen.getByRole("button", { name: "Go" }));
+    await userEvent.click(screen.getByRole("button", { name: "Fail" }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(confirmed("Go")).toBe(true);
+    expect(confirmed("Fail")).toBe(false);
   });
 });
 

@@ -64,6 +64,11 @@ const catalog: CompiledCatalog = {
   "sdk.dialog.no-edit-options": ["Keine Bearbeitungsoptionen verfügbar"],
   "sdk.dialog.save": ["Speichern"],
   "sdk.empty.setup": ["Zum Einrichten tippen"],
+  "sdk.option.direction-forward": ["Vorwärts"],
+  "sdk.option.direction-reverse": ["Rückwärts"],
+  "sdk.option.repeat-all": ["Alle wiederholen"],
+  "sdk.option.repeat-off": ["Aus"],
+  "sdk.option.repeat-one": ["Einen wiederholen"],
   "sdk.panel.never-pressed": ["Nie gedrückt"],
   "sdk.panel.percent": [
     {

@@ -187,6 +187,26 @@
     "source": "2adf71447b728006",
     "value": "63a9e2ec6c398cac"
   },
+  "sdk.option.direction-forward": {
+    "source": "a5e9c0df79c9960a",
+    "value": "fa244127aafb164a"
+  },
+  "sdk.option.direction-reverse": {
+    "source": "4d274d4fa76cd2a6",
+    "value": "f9618693ab0e05f9"
+  },
+  "sdk.option.repeat-all": {
+    "source": "52f3b04550b35424",
+    "value": "baedb63122660203"
+  },
+  "sdk.option.repeat-off": {
+    "source": "597ea32f8215307d",
+    "value": "e252efe6974743f6"
+  },
+  "sdk.option.repeat-one": {
+    "source": "c038dd04404b9621",
+    "value": "22a6aae094e2b10b"
+  },
   "sdk.panel.never-pressed": {
     "source": "2c82d078c11c878b",
     "value": "e712b3645f58aa18"

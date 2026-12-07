@@ -26,7 +26,8 @@ export const CONTROLS = {
   tilt: STEPPER,
   level: STEPPER,
   volume: STEPPER,
-  seek: STEPPER,
+  // A seek reads nothing back, so no control can show where the track is: authors pass the position.
+  seek: null,
   value: STEPPER,
   source: CHOICE,
   repeat: CHOICE,

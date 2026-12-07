@@ -25,6 +25,8 @@ import { cn } from "../utils/cn";
 import { WidgetIcon } from "./WidgetIcon";
 
 const CHECK = "mdi:check";
+const isThenable = (v: unknown): v is PromiseLike<unknown> =>
+  typeof v === "object" && v !== null && typeof (v as { then?: unknown }).then === "function";
 const ACTION_DONE_MS = 1_600;
 
 export function WidgetHead(props: {
@@ -280,7 +282,7 @@ export function WidgetAction(props: {
   active?: boolean;
   /** Presses do nothing; the control keeps focus. */
   disabled?: boolean;
-  /** A function, or a command with no value (`press`, `stop`): a command shows its own busy and done. */
+  /** A function, or a command with no value (`press`, `stop`): a command shows its own busy and done; a function's check shows once the promise it returns resolves, and never for a plain function. */
   run: (() => unknown) | EntityCommand<undefined>;
   class?: string;
 }): JSX.Element {
@@ -292,13 +294,15 @@ export function WidgetAction(props: {
   const press = async () => {
     if (props.disabled) return;
     const run = props.run;
+    let result: unknown;
     try {
-      await (typeof run === "function" ? run() : run.run());
+      result = typeof run === "function" ? run() : run.run();
+      await result;
     } catch {
       return;
     }
-    // A toggle shows its state, so it never ticks.
-    if (typeof run !== "function" || props.active !== undefined) return;
+    // A command shows its own done; a toggle shows its state; only work that was awaited ticks.
+    if (typeof run !== "function" || props.active !== undefined || !isThenable(result)) return;
     setTicked(true);
     systemClock.clearTimeout(timer);
     timer = systemClock.setTimeout(() => setTicked(false), ACTION_DONE_MS);

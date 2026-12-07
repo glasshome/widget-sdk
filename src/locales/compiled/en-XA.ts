@@ -67,6 +67,11 @@ const catalog: CompiledCatalog = {
   "sdk.dialog.no-edit-options": ["[Ñó édít óptíóñs áváíláblé ~~~~~~~~~~]"],
   "sdk.dialog.save": ["[Sávé ~~]"],
   "sdk.empty.setup": ["[Táp tó sét úp ~~~~~~]"],
+  "sdk.option.direction-forward": ["[Fórwárd ~~~]"],
+  "sdk.option.direction-reverse": ["[Révérsé ~~~]"],
+  "sdk.option.repeat-all": ["[Répéát áll ~~~~]"],
+  "sdk.option.repeat-off": ["[Óff ~~]"],
+  "sdk.option.repeat-one": ["[Répéát óñé ~~~~]"],
   "sdk.panel.never-pressed": ["[Ñévér présséd ~~~~~~]"],
   "sdk.panel.percent": [
     "[",

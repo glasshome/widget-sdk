@@ -5,7 +5,7 @@ import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { STANDALONE_HOST } from "../hooks/standalone-host";
 import type { EntityView } from "../types";
 import type { WidgetI18n } from "../i18n/context";
-import { listsAsGroup, PANEL_ROWS } from "./table";
+import { CONTROLS, listsAsGroup, PANEL_ROWS, REPORTED } from "./table";
 
 const view = (fields: Record<string, unknown>) =>
   ({ reach: "online", ...fields }) as unknown as EntityView;
@@ -74,5 +74,18 @@ describe("the sheet rows", () => {
     expect(listsAsGroup(scenes)).toBe(false);
     expect(listsAsGroup(lights)).toBe(true);
     expect(listsAsGroup(lights.slice(0, 1))).toBe(false);
+  });
+});
+
+describe("the control rows", () => {
+  test("every word a control draws as a value reads one back", () => {
+    const everything = new Proxy({}, { get: () => 1 }) as unknown as EntityView;
+    const drawn = Object.entries(CONTROLS).filter(
+      ([, row]) => row !== null && row.sheet !== "action",
+    );
+    const blind = drawn.filter(
+      ([word]) => REPORTED[word as keyof typeof REPORTED](everything) === undefined,
+    );
+    expect(blind.map(([word]) => word)).toEqual([]);
   });
 });

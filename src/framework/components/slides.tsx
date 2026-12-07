@@ -34,7 +34,7 @@ export function WidgetSlides<T>(props: {
       class="glasshome-widget-slides"
       transition={transition()}
       loop
-      value={index()}
+      value={Math.min(index(), Math.max(0, props.items.length - 1))}
       onChange={setIndex}
     >
       <CarouselContent class="h-full">

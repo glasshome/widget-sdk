@@ -64,6 +64,11 @@ const catalog = {
   "sdk.dialog.no-edit-options": ["No edit options available"],
   "sdk.dialog.save": ["Save"],
   "sdk.empty.setup": ["Tap to set up"],
+  "sdk.option.direction-forward": ["Forward"],
+  "sdk.option.direction-reverse": ["Reverse"],
+  "sdk.option.repeat-all": ["Repeat all"],
+  "sdk.option.repeat-off": ["Off"],
+  "sdk.option.repeat-one": ["Repeat one"],
   "sdk.panel.never-pressed": ["Never pressed"],
   "sdk.panel.percent": [
     {
