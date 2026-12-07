@@ -83,6 +83,8 @@ export interface HostWidgetContext {
   developer?: () => boolean;
   /** The host's word on whether a person's press for this widget is being handled now; without it the SDK watches presses itself. */
   pressing?: () => boolean;
+  /** The host's word on whether a finger it saw go down on this widget is still down; a hold's own action counts as the press then. */
+  held?: () => boolean;
   /** The tile's box on the page, so a held tile's sheet opens beside it. Absent: it opens centred. */
   anchor?: () => HTMLElement | undefined;
   /** Host hook: whether holding this widget opens anything. */

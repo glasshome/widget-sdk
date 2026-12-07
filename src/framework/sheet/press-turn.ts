@@ -48,8 +48,8 @@ export function withinPress<T>(ctx: object, fn: () => T): T {
 
 /** True while a press inside the widget is being handled; a host that knows its own presses decides. */
 export function pressing(ctx: object): boolean {
-  const host = (hostContextOf(ctx) as Partial<HostWidgetContext>).pressing;
-  if (host) return host();
+  const host = hostContextOf(ctx) as Partial<HostWidgetContext>;
   const turn = turnOf(ctx);
+  if (host.pressing) return host.pressing() || (host.held?.() === true && turn.depth > 0);
   return turn.depth > 0 || (turn.event !== undefined && turn.event.eventPhase !== 0);
 }
