@@ -102,3 +102,16 @@ describe("the dialog's copy action", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Copy failed" })).toBeTruthy());
   });
 });
+
+describe("a long payload", () => {
+  it("shows 200 lines and pages the rest", async () => {
+    const rows = Array.from({ length: 300 }, (_, i) => i);
+    const { container } = render(() => <WidgetDebugTab data={{ rows }} />);
+    const pre = () => container.querySelector("pre")?.textContent?.split("\n").length;
+
+    expect(pre()).toBe(200);
+    await userEvent.click(screen.getByRole("button", { name: "Show more" }));
+    expect(pre()).toBe(304);
+    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+  });
+});

@@ -21,48 +21,48 @@ import {
   useCopyText,
 } from "@glasshome/ui/solid";
 import { rawEntityView } from "@glasshome/sync-layer/guest";
-import { createMemo, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { type SdkI18n, sdkI18n } from "../i18n/sdk-text";
-import type { EntityView } from "../types";
+import type { EntityView, JsonValue } from "../types";
 
-export interface WidgetDebugEntity {
+export type WidgetDebugEntity = {
   entity_id: string;
   state: string;
   domain: string;
-  friendly_name?: string;
+  friendly_name: string | null;
   device_class: string | null;
   area_id: string | null;
   last_changed: string;
   last_updated: string;
-  attributes: Record<string, unknown>;
-}
+  attributes: { [key: string]: JsonValue };
+};
 
-export interface WidgetDebugData {
-  widgetConfig: Record<string, unknown>;
+export type WidgetDebugData = {
+  widgetConfig: { [key: string]: JsonValue };
   entities: WidgetDebugEntity[];
-  [key: string]: unknown;
-}
+  [key: string]: JsonValue;
+};
 
 export function buildDebugData(
   config: Record<string, unknown>,
   entities: readonly EntityView[],
-  extra?: Record<string, unknown>,
+  extra?: { [key: string]: JsonValue },
 ): WidgetDebugData {
   return {
-    widgetConfig: config,
+    widgetConfig: config as { [key: string]: JsonValue },
     entities: entities.map((entity) => {
       const raw = rawEntityView(entity);
       return {
         entity_id: entity.id,
         state: raw?.state ?? entity.state ?? "",
         domain: raw?.domain ?? entity.kind,
-        friendly_name: entity.friendlyName,
+        friendly_name: entity.friendlyName ?? null,
         device_class: entity.deviceClass ?? null,
         area_id: entity.areaId,
         last_changed: entity.lastChanged.toISOString(),
         last_updated: entity.lastUpdated.toISOString(),
-        attributes: raw?.attributes ?? {},
+        attributes: (raw?.attributes ?? {}) as { [key: string]: JsonValue },
       };
     }),
     ...extra,
@@ -133,12 +133,23 @@ function localTime(iso: string, formatDate: SdkI18n["formatDate"]): string {
   return Number.isNaN(date.getTime()) ? iso : formatDate(date, TIMESTAMP);
 }
 
+const PAGE_LINES = 200;
+
 function JsonBlock(props: { value: unknown }) {
+  const { text } = sdkI18n();
+  const lines = createMemo(() => toJson(props.value).split("\n"));
+  const [pages, setPages] = createSignal(1);
+  const shown = () => lines().slice(0, pages() * PAGE_LINES);
   return (
     <SectionRow class="overflow-hidden p-0">
       <pre class="text-muted-foreground max-h-64 overflow-auto p-3 font-mono text-xs leading-relaxed">
-        {toJson(props.value)}
+        {shown().join("\n")}
       </pre>
+      <Show when={lines().length > shown().length}>
+        <Button variant="ghost" size="sm" class="w-full" onClick={() => setPages(pages() + 1)}>
+          {text("sdk.debug.show-more")}
+        </Button>
+      </Show>
     </SectionRow>
   );
 }
@@ -287,17 +298,16 @@ function WidgetDebugView(props: { data: WidgetDebugData }) {
   );
 }
 
-function asDebugData(value: unknown): WidgetDebugData | undefined {
-  if (value === null || typeof value !== "object") return undefined;
-  const record = value as Record<string, unknown>;
-  return Array.isArray(record.entities) && typeof record.widgetConfig === "object"
-    ? (record as unknown as WidgetDebugData)
+function asDebugData(value: JsonValue | undefined): WidgetDebugData | undefined {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
+  return Array.isArray(value.entities) && typeof value.widgetConfig === "object"
+    ? (value as unknown as WidgetDebugData)
     : undefined;
 }
 
 /** The debug tab a widget gets for free: the shaped view when its data came
  *  from buildDebugData, the raw payload otherwise. */
-export function WidgetDebugTab(props: { data?: string | Record<string, unknown> }) {
+export function WidgetDebugTab(props: { data?: JsonValue }) {
   const { text } = sdkI18n();
   const shaped = createMemo(() => asDebugData(props.data));
   return (
@@ -316,13 +326,7 @@ export function WidgetDebugTab(props: { data?: string | Record<string, unknown> 
         when={shaped()}
         fallback={
           <DebugSection icon="lucide:braces" title={text("sdk.debug.data")} source={props.data}>
-            <Show when={typeof props.data === "string"} fallback={<JsonBlock value={props.data} />}>
-              <SectionRow class="overflow-hidden p-0">
-                <pre class="text-muted-foreground max-h-96 overflow-auto p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-                  {props.data as string}
-                </pre>
-              </SectionRow>
-            </Show>
+            <JsonBlock value={props.data} />
           </DebugSection>
         }
       >

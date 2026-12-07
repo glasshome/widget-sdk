@@ -78,6 +78,7 @@ const catalog: CompiledCatalog = {
   "sdk.debug.empty-title": ["[Ñóthíñg tó íñspéçt ~~~~~~~~]"],
   "sdk.debug.none": ["[Ñóñé ~~]"],
   "sdk.debug.nothing-set": ["[Ñóthíñg sét ~~~~~]"],
+  "sdk.debug.show-more": ["[Shów móré ~~~~]"],
   "sdk.debug.updated": ["[Úpdátéd ~~~]"],
   "sdk.dialog.check-failed": ["[Thésé séttíñgs çóúld ñót bé çhéçkéd. ~~~~~~~~~~~~~~~]"],
   "sdk.dialog.copied": ["[Çópíéd ~~~]"],

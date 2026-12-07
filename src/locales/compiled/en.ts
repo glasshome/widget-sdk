@@ -72,6 +72,7 @@ const catalog = {
   "sdk.debug.empty-title": ["Nothing to inspect"],
   "sdk.debug.none": ["None"],
   "sdk.debug.nothing-set": ["Nothing set"],
+  "sdk.debug.show-more": ["Show more"],
   "sdk.debug.updated": ["Updated"],
   "sdk.dialog.check-failed": ["These settings could not be checked."],
   "sdk.dialog.copied": ["Copied"],

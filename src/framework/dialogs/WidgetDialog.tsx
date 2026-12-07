@@ -37,7 +37,7 @@ import { type SdkKey } from "../../locales/compiled/en";
 import { DefinitionContext } from "../definition-context";
 import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
-import type { EntityView } from "../types";
+import type { EntityView, JsonValue } from "../types";
 import { WidgetDebugTab } from "./debug-view";
 import { groupIssues } from "./validate-config";
 import { createNarrow } from "./narrow";
@@ -71,7 +71,7 @@ export interface WidgetDialogProps {
   sheetSize?: "sm" | "md" | "full";
   /** The name a widget with no Head gives its sheet. */
   fallbackName?: string;
-  debug?: string | Record<string, unknown>;
+  debug?: JsonValue;
   activeTab: string;
   onActiveTabChange: (tab: string) => void;
 }
@@ -164,11 +164,23 @@ export function WidgetDialog(props: WidgetDialogProps) {
   const schemaDirty = () =>
     schemaMode() && JSON.stringify(draftConfig()) !== JSON.stringify(definition?.config());
 
+  const [dismissed, setDismissed] = createSignal(false);
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (open) setDismissed(false);
+    },
+  );
+  const isOpen = () => props.open && !dismissed();
+
   const handleOpenChange = (open: boolean) => {
     const config = definition?.config();
-    if (!open && schemaMode() && config) {
-      setDraftConfig({ ...config });
-      clearErrors();
+    if (!open) {
+      setDismissed(true);
+      if (schemaMode() && config) {
+        setDraftConfig({ ...config });
+        clearErrors();
+      }
     }
     props.onOpenChange(open);
   };
@@ -196,6 +208,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
       ...(result.config as Record<string, unknown>),
       configVersion: Math.max(typeof stored === "number" ? stored : 1, definition.configVersion),
     });
+    setDismissed(true);
     props.onOpenChange(false);
   };
 
@@ -204,19 +217,16 @@ export function WidgetDialog(props: WidgetDialogProps) {
     entityKey ? ((definition?.config()[entityKey] as readonly string[] | undefined) ?? []) : [];
 
   const registry = widgetRegistry(ctx);
-  const [exited, setExited] = createSignal(untrack(() => !props.open));
-  createEffect(
-    () => props.open,
-    (open) => {
-      if (open) {
-        setExited(false);
-        return;
-      }
-      const timer = setTimeout(() => setExited(true), SHEET_EXIT_MS);
-      return () => clearTimeout(timer);
-    },
-  );
-  const mounted = () => props.open || !exited();
+  const [exited, setExited] = createSignal(untrack(() => !isOpen()));
+  createEffect(isOpen, (open) => {
+    if (open) {
+      setExited(false);
+      return;
+    }
+    const timer = setTimeout(() => setExited(true), SHEET_EXIT_MS);
+    return () => clearTimeout(timer);
+  });
+  const mounted = () => isOpen() || !exited();
   onCleanup(() => {
     if (hostKey) warmSheets.drop(hostKey);
   });
@@ -250,9 +260,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
   const handleCopyDebug = () => {
     if (props.debug === undefined) return;
-    const text =
-      typeof props.debug === "string" ? props.debug : JSON.stringify(props.debug, null, 2);
-    void debugCopy.copy(text);
+    void debugCopy.copy(JSON.stringify(props.debug, null, 2));
   };
 
   const settingsView = () => {
@@ -282,7 +290,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
   return (
     <ResponsiveDialog
-      open={props.open}
+      open={isOpen()}
       onOpenChange={handleOpenChange}
       keep={sheetMode() && !!hostKey && warmSheets.has(hostKey)}
     >

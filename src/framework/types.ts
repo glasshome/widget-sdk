@@ -1,5 +1,14 @@
 /** Core type definitions for the Widget Framework. */
 
+/** What a widget may hand the Debug tab: anything JSON can hold. */
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
 /** Slide gesture configuration */
 interface SlideGestureConfig {
   /** Current value */

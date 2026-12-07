@@ -122,4 +122,4 @@ export { imageSrc } from "./image-src";
 // Types (re-export all)
 // ============================================================================
 
-export type { EntityView } from "./types";
+export type { EntityView, JsonValue } from "./types";

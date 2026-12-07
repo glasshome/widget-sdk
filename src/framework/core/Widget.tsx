@@ -33,6 +33,7 @@ import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { slotState } from "../hooks/use-widget";
 import { hostContextOf, REGISTRY_KEY, widgetRegistry } from "../hooks/widget-registry";
+import type { JsonValue } from "../types";
 import * as Anatomy from "../components/anatomy";
 import { TONES, type Tone } from "../theming";
 import { injectTokens } from "../theming/tokens";
@@ -61,7 +62,7 @@ interface WidgetProps {
   /** The sheet's width. */
   sheetSize?: "sm" | "md" | "full";
   /** The Debug tab's extras, shown to a home in Developer Mode. */
-  debug?: string | Record<string, unknown>;
+  debug?: JsonValue;
   /** A command (or a plain value) a finger slides; the shell draws its fill and paces its sends. */
   slide?: WidgetSlide;
   /** False leaves the shell's slide fill off, for a widget that draws its own. */
