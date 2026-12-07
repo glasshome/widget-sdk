@@ -80,7 +80,7 @@ Pictures: `imageSrc(value)` turns a `field.image` value into a URL. Call it insi
 
 ## Sealed engine
 
-Dash 1.5 previews the engine every widget will run in: QuickJS, no page access. Test there before publishing: Settings, Developer Mode, Sealed widgets (preview), reload, then `bun widget connect`. `bun widget preview` renders in the page and proves nothing about sealed.
+Every SDK 2 widget runs in one sealed engine: QuickJS, no page access. `bun widget preview` renders in the page and proves nothing about sealed; test with `bun widget connect`.
 
 - No `fetch`, `XMLHttpRequest`, WebSocket, cookies, Capacitor. `localStorage` and `sessionStorage` are in memory, shared by every copy of a widget, empty on reload, and no security boundary. Keep what must last with `const [value, set] = useWidget().state(key, fallback, accept?)`: a string, number, boolean or list of strings needs no `accept`; any other value passes a guard that returns it or `undefined`. The host keeps it per widget, board and person (8 KB a value, 32 keys). Built-ins are frozen: no global patches.
 - DOM is mirrored through an allowlist: no `<style>`, `<link>`, `<script>`, no `el.click()`; images only `data:image/…`, same-origin `blob:` or `/ha-proxy/media`.

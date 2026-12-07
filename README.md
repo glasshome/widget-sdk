@@ -2,9 +2,9 @@
 
 SDK for building GlassHome dashboard widgets with SolidJS.
 
-Provides `defineWidget`, the `Widget` and `Sheet` parts, hooks for the home's entities and Tailwind v4 source paths: what a widget needs to run on [GlassHome](https://glasshome.app), the local-first dashboard for Home Assistant. The build, preview and publish commands live in `@glasshome/widget-cli`. Start with the [widget development guide](https://glasshome.app/docs/widget-development).
+Provides `defineWidget`, the `Widget` and `Sheet` parts, hooks for the home's entities and Tailwind v4 source paths: what a widget needs to run on [GlassHome](https://glasshome.app), the local-first dashboard for Home Assistant. The build, preview and publish commands live in `@glasshome/widget-cli`. Start with the [widget development guide](https://glasshome.app/docs/widgets/widget-development).
 
-Moving a widget from SDK 1: run `bunx @glasshome/widget-cli@1 upgrade`, then read the [SDK 2 page](https://glasshome.app/docs/widget-sdk-2-0).
+Moving a widget from SDK 1: run `bunx @glasshome/widget-cli@1 upgrade`, then read the [SDK 2 page](https://glasshome.app/docs/widgets/widget-sdk-2-0).
 
 ## Install
 
@@ -89,7 +89,7 @@ const palette = createMemo(() => (widget.colorScheme() === "dark" ? DARK_COLORS 
 
 ## Escape patterns, when widgets own their visual surface
 
-Most widgets route through the channel API: `<Widget tone>` / `<Widget color colorTo>` / `<Widget.Head active>`. A small number of widgets intentionally own their entire visual surface and bypass the channel. These are supported escape patterns, not anti-patterns.
+Most widgets route through the channel API: `<Widget tone>` / `<Widget tone toneTo>` / `<Widget.Head active>`. A small number of widgets intentionally own their entire visual surface and bypass the channel. These escape patterns are supported.
 
 ### Weather, full-background scenes
 
@@ -97,11 +97,11 @@ The `weather` widget renders a `<WeatherBackground condition>` component that re
 
 ### Media-player, vinyl gradient
 
-The `media-player` widget composes a custom `<VinylRecord>` element with an album-art radial overlay. The visual identity is content-driven (album artwork) rather than tone-driven; the channel base color stays neutral underneath.
+The `media-player` widget composes a custom `<VinylRecord>` element with an album-art radial overlay. The album artwork sets the visual identity; the channel base color stays neutral underneath.
 
 ### Area, per-metric pill colors
 
-The `area` widget renders quick-glance metric pills (CO2 traffic-light, humidity range, temperature) where each pill's color encodes the metric's *semantic state* (CO2 green/amber/red, humidity dry/comfortable/humid). These per-metric color rules are intentionally semantic-per-metric, not channel-driven, and live in the widget's own helpers.
+The `area` widget renders quick-glance metric pills (CO2 traffic-light, humidity range, temperature) where each pill's color encodes the metric's *semantic state* (CO2 green/amber/red, humidity dry/comfortable/humid). These per-metric color rules live in the widget's own helpers.
 
 If your widget needs full visual control (a chart, a video stream, a custom animated surface), follow these patterns: keep the `<Widget>` shell neutral (no `tone`), place your custom DOM inside `<Widget>`, and document the choice in the widget's README.
 
