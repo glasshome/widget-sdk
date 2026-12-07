@@ -45,7 +45,7 @@ describe("an empty tile", () => {
       </WidgetCtx>
     ));
 
-    expect(screen.getByText("Hold to configure")).toBeTruthy();
+    expect(screen.getByText("Tap to set up")).toBeTruthy();
     await userEvent.click(screen.getByText("No light entity"));
 
     expect(screen.getByRole("dialog").textContent).toContain("No edit options available");

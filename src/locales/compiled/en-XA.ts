@@ -88,7 +88,7 @@ const catalog: CompiledCatalog = {
   "sdk.dialog.edit": ["[Séttíñgs ~~~~]"],
   "sdk.dialog.no-edit-options": ["[Ñó édít óptíóñs áváíláblé ~~~~~~~~~~]"],
   "sdk.dialog.save": ["[Sávé ~~]"],
-  "sdk.empty.hold": ["[Hóld tó çóñfígúré ~~~~~~~]"],
+  "sdk.empty.setup": ["[Táp tó sét úp ~~~~~~]"],
   "sdk.panel.never-pressed": ["[Ñévér présséd ~~~~~~]"],
   "sdk.panel.percent": [
     "[",

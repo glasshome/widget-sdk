@@ -391,7 +391,7 @@ function WidgetEmptyStateInner(props: {
       )}
       {props.title && <h3 class="text-foreground text-sm font-semibold">{props.title}</h3>}
       {props.message && <p class="text-muted-foreground text-xs">{props.message}</p>}
-      <p class="text-muted-foreground text-xs">{text("sdk.empty.hold")}</p>
+      <p class="text-muted-foreground text-xs">{text("sdk.empty.setup")}</p>
     </div>
   );
 }

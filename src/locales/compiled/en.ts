@@ -82,7 +82,7 @@ const catalog = {
   "sdk.dialog.edit": ["Settings"],
   "sdk.dialog.no-edit-options": ["No edit options available"],
   "sdk.dialog.save": ["Save"],
-  "sdk.empty.hold": ["Hold to configure"],
+  "sdk.empty.setup": ["Tap to set up"],
   "sdk.panel.never-pressed": ["Never pressed"],
   "sdk.panel.percent": [
     {

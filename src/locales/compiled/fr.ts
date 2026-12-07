@@ -82,7 +82,7 @@ const catalog: CompiledCatalog = {
   "sdk.dialog.edit": ["Réglages"],
   "sdk.dialog.no-edit-options": ["Aucune option de modification disponible"],
   "sdk.dialog.save": ["Enregistrer"],
-  "sdk.empty.hold": ["Maintenez pour configurer"],
+  "sdk.empty.setup": ["Touchez pour configurer"],
   "sdk.panel.never-pressed": ["Jamais appuyé"],
   "sdk.panel.percent": [
     {
