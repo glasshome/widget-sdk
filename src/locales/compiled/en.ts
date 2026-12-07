@@ -23,6 +23,20 @@ const catalog = {
   "sdk.camera.full-screen": ["Full screen"],
   "sdk.camera.sound-off": ["Turn sound off"],
   "sdk.camera.sound-on": ["Turn sound on"],
+  "sdk.control.decrease": [
+    "Decrease ",
+    {
+      arg: "label",
+    },
+  ],
+  "sdk.control.increase": [
+    "Increase ",
+    {
+      arg: "label",
+    },
+  ],
+  "sdk.control.pause": ["Pause"],
+  "sdk.control.play": ["Play"],
   "sdk.debug.area": ["Area"],
   "sdk.debug.attributes": ["Attributes"],
   "sdk.debug.busy": ["busy"],

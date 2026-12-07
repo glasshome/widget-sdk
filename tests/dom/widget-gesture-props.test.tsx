@@ -88,6 +88,22 @@ describe("a slide given as a command", () => {
     expect(fillValue()).toBe("60");
   });
 
+  it("keeps the fill dragging through a send it makes mid-drag", async () => {
+    useFakeTime();
+    const host = mount();
+    host.report("light.a", { level: 20 });
+    render(() => <Slid id="light.a" command="level" width={302} ctx={host.ctx} />);
+    await touchOn("touchStart", shell(), [{ x: 0.2, y: 0.5 }]);
+    await touchOn("touchMove", shell(), [{ x: 0.4, y: 0.5 }]);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(host.route).toHaveBeenCalledTimes(1);
+    const fill = () => document.querySelector(".glasshome-widget-slider-fill");
+    expect(fill()?.classList.contains("duration-0")).toBe(true);
+    await release(shell());
+    flush();
+    expect(fill()?.classList.contains("duration-0")).toBe(false);
+  });
+
   it("reads its bounds from the entity's range and stops at the end", async () => {
     useFakeTime();
     const host = mount();

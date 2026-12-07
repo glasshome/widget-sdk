@@ -213,3 +213,34 @@ test("the sheet parts are Sheet.X only; the panel names leave", () => {
     expect(names.has(gone)).toBe(false);
   expect(names.has("Sheet")).toBe(true);
 });
+
+test("the ui controls leave the entry; Widget and Sheet parts draw them", () => {
+  for (const gone of [
+    "Badge",
+    "Button",
+    "ButtonGroup",
+    "Carousel",
+    "CarouselContent",
+    "CarouselDots",
+    "CarouselItem",
+    "ColorDisc",
+    "CountPill",
+    "Input",
+    "Label",
+    "Progress",
+    "Select",
+    "Slider",
+    "SwatchPicker",
+    "Switch",
+    "Tabs",
+    "TabsContent",
+    "TabsList",
+    "TabsTrigger",
+    "TemperatureBar",
+    "Toggle",
+    "ToggleGroup",
+    "ToggleGroupItem",
+  ])
+    expect(names.has(gone)).toBe(false);
+  expect(names.has("Icon")).toBe(true);
+});

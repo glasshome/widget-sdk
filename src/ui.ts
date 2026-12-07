@@ -1,45 +1,9 @@
 /**
- * Host UI primitives, re-exported so the SDK is the single gated door.
+ * `Icon` is the one ui part on the entry, the replacement for the `iconify-icon` element
+ * (`iconify-icon` in the registry). Every other control comes as a `Widget` or `Sheet` part,
+ * which import ui themselves, so they stay in the guest image while their names leave the entry.
  *
- * The host serves `@glasshome/ui/solid` through its import map with no compat
- * check of its own, so a widget importing it directly is exposed to ui drift
- * across the Hub auto-update boundary. Routed through here, the same
- * primitives sit behind `sdkVersion` — the one contract `checkSdkCompat`
- * enforces (same model as the sync-layer hooks).
- *
- * The set is exactly what shipped widgets use; extending it is an additive
- * SDK minor. Direct `@glasshome/ui` imports keep working but are deprecated
- * (`direct-ui-import` in the registry, which names the removal version). `Icon` is the
- * replacement for the `iconify-icon` element (`iconify-icon` in the registry).
- *
- * `@glasshome/ui/solid` is a vite external of this package: these re-exports
- * resolve to the host-provided singleton at runtime, never a bundled copy.
+ * `@glasshome/ui/solid` is a vite external of this package: this re-export resolves to the
+ * host-provided singleton at runtime, never a bundled copy.
  */
-export {
-  Badge,
-  Button,
-  ButtonGroup,
-  Carousel,
-  CarouselContent,
-  CarouselDots,
-  CarouselItem,
-  ColorDisc,
-  CountPill,
-  Icon,
-  Input,
-  Label,
-  Progress,
-  Select,
-  Slider,
-  SwatchPicker,
-  Switch,
-  Tabs,
-  TemperatureBar,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Toggle,
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@glasshome/ui/solid";
-export type { CarouselTransition } from "@glasshome/ui";
+export { Icon } from "@glasshome/ui/solid";

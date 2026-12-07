@@ -1036,3 +1036,38 @@
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
+/* A sheet control: a labelled switch reads as one row; a slider spans the cell. */
+.glasshome-sheet-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  inline-size: 100%;
+}
+.glasshome-sheet-control-label {
+  font-size: 0.875rem;
+}
+.glasshome-widget-input {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+.glasshome-widget-slides {
+  block-size: 100%;
+}
+.glasshome-widget-slides-dots {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding-block: 24px 8px;
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--background) 70%, transparent),
+    transparent
+  );
+}
+@container widget (max-width: 139px) or (max-height: 99px) {
+  .glasshome-widget-slides-dots {
+    display: none;
+  }
+}

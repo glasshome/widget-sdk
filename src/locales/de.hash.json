@@ -83,6 +83,22 @@
     "source": "bcd62ac40ab82a20",
     "value": "1640e34083538c82"
   },
+  "sdk.control.decrease": {
+    "source": "d991749ae2c67438",
+    "value": "f9541318a89559c8"
+  },
+  "sdk.control.increase": {
+    "source": "6a4bd510de5ea60c",
+    "value": "73d8c5b16c0a8e4a"
+  },
+  "sdk.control.pause": {
+    "source": "6e89fa9e9d9c8c72",
+    "value": "858e4ba7a29fd38b"
+  },
+  "sdk.control.play": {
+    "source": "238fd2b5db22f33d",
+    "value": "9551b722d7f89171"
+  },
   "sdk.debug.area": {
     "source": "3e042926de5877ab",
     "value": "14d5fc54b22cdd69"

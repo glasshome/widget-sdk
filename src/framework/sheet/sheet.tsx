@@ -4,6 +4,7 @@ import { type JSX } from "@solidjs/web";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { widgetRegistry } from "../hooks/widget-registry";
 import type { EntityView } from "../types";
+import { SheetControl } from "../components/control";
 import { InSheet } from "./in-sheet";
 import { SheetEntityRow } from "./entity-row";
 import { SheetRow } from "./sheet-row";
@@ -62,4 +63,9 @@ function SheetFacts(props: { items: readonly SheetFact[] }): JSX.Element {
   );
 }
 
-export const Sheet = { Section: SheetSection, Row: SheetRow, Facts: SheetFacts };
+export const Sheet = {
+  Section: SheetSection,
+  Row: SheetRow,
+  Facts: SheetFacts,
+  Control: SheetControl,
+};

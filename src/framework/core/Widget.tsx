@@ -42,7 +42,11 @@ import { widgetNameOf } from "../hooks/widget-name";
 import { hostContextOf, REGISTRY_KEY, widgetRegistry } from "../hooks/widget-registry";
 import type { JsonValue } from "../types";
 import * as Anatomy from "../components/anatomy";
-import { TONES, type Tone } from "../theming";
+import { WidgetControl } from "../components/control";
+import { WidgetInput } from "../components/input";
+import { WidgetMeter } from "../components/meter";
+import { WidgetSlides } from "../components/slides";
+import { toneCss, type Tone } from "../theming";
 import { injectTokens } from "../theming/tokens";
 import { sdkI18n } from "../i18n/sdk-text";
 import { cn } from "../utils/cn";
@@ -86,16 +90,16 @@ interface WidgetComponent {
   Head: typeof Anatomy.WidgetHead;
   Hero: typeof Anatomy.WidgetHero;
   Controls: typeof Anatomy.WidgetControls;
-  Stepper: typeof Anatomy.WidgetStepper;
+  Control: typeof WidgetControl;
+  Meter: typeof WidgetMeter;
+  Input: typeof WidgetInput;
+  Slides: typeof WidgetSlides;
   Choice: typeof Anatomy.WidgetChoice;
   Action: typeof Anatomy.WidgetAction;
   Chip: typeof Anatomy.WidgetChip;
   Backdrop: typeof Anatomy.WidgetBackdrop;
   Layer: typeof Anatomy.WidgetLayer;
 }
-
-const resolveTone = (tone: string): string =>
-  (TONES as readonly string[]).includes(tone) ? `var(--tone-${tone})` : tone;
 
 function WidgetBase(props: WidgetProps): JSX.Element {
   const parentCtx = useContext(WidgetCtx);
@@ -209,7 +213,7 @@ function WidgetBase(props: WidgetProps): JSX.Element {
     );
     onCleanup(() => parentCtx?.registerStepper?.(null));
   }
-  const tone = () => (props.tone ? resolveTone(props.tone) : undefined);
+  const tone = () => (props.tone ? toneCss(props.tone) : undefined);
   createEffect(tone, (value) => {
     registry?.setTone(value);
   });
@@ -446,7 +450,10 @@ Widget.SliderFill = WidgetSliderFill;
 Widget.Head = Anatomy.WidgetHead;
 Widget.Hero = Anatomy.WidgetHero;
 Widget.Controls = Anatomy.WidgetControls;
-Widget.Stepper = Anatomy.WidgetStepper;
+Widget.Control = WidgetControl;
+Widget.Meter = WidgetMeter;
+Widget.Input = WidgetInput;
+Widget.Slides = WidgetSlides;
 Widget.Choice = Anatomy.WidgetChoice;
 Widget.Action = Anatomy.WidgetAction;
 Widget.Chip = Anatomy.WidgetChip;

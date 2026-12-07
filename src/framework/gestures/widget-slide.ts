@@ -1,5 +1,10 @@
 import { systemClock } from "@glasshome/widget-contract/clock";
-import { type EntityCommand, commandView, holdCommand } from "../hooks/use-entity-command";
+import {
+  type EntityCommand,
+  commandView,
+  holdCommand,
+  sendHeld,
+} from "../hooks/use-entity-command";
 import { type BagConfig, SLIDE_PACE_MS } from "./use-widget-gestures";
 
 type Band = { low: number; high: number };
@@ -66,7 +71,7 @@ export function createWidgetSlide(source: () => WidgetSlide | undefined) {
         const now = systemClock.now();
         if (now - lastSent >= SLIDE_PACE_MS) {
           lastSent = now;
-          send(value);
+          void sendHeld(command, form(value)).catch(ignore);
         }
       },
       onCommit: (value) => {

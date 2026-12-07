@@ -33,7 +33,10 @@ Parts go straight inside `Widget`; they lay out and resize themselves. Never mea
 | Colour | `tone` on `Widget`: a tone name (`accent info success warning danger neutral`) or any CSS colour |
 | Icon, name, eyebrow, chips, faint corner icon | `Widget.Head` (`icon` defaults to the manifest's, `glyph`, `active`, `count`, `aside`) |
 | Big value, unit, art | `Widget.Hero` |
-| Control row | `Widget.Controls` with `Widget.Stepper`, `Widget.Choice`, `Widget.Action` |
+| Control row | `Widget.Controls` with `Widget.Control` (a command draws its own pill, stepper, pick-one or action), `Widget.Choice`, `Widget.Action` |
+| Reading in a range | `Widget.Meter` |
+| Text, date or time field | `Widget.Input` |
+| One picture or item at a time | `Widget.Slides` (`autoplay` in ms, `dots`) |
 | Stateless action | `Widget.Action`; a `useEntityCommand(target, "press")` that ran marks the head with a check |
 | Small fact | `Widget.Chip` |
 | Photo behind tile | `Widget.Backdrop` (`src`; the sheet wears it too) |
@@ -46,13 +49,15 @@ Parts go straight inside `Widget`; they lay out and resize themselves. Never mea
 
 ## Sheet
 
-Pass `sheet` to `<Widget>`: `<Widget sheet={() => <MySheet />}>`. A hold opens it, wide as `sheetSize` says (`"sm"` by default, `"md"`, `"full"`). Without a `sheet` a hold opens the widget's settings, which the SDK draws from `settings`; check issues show there with the field's own text. Only what the tile lacks (group members, colours, modes, forecast), so pass `sheet` only then: `sheet={extras() ? () => <MySheet /> : undefined}`. A Developer Mode home also sees `debug`, the extras you pass. Build from `Sheet.Section` (`label`, and `rows` for entities), `Sheet.Row`, `Sheet.Facts`, `Widget.Choice`, `Widget.Action`, `ToggleGroup`, `SwatchPicker`, `TemperatureBar`, `ColorDisc`. Never repeat the tile's value, name or art. Widget CSS does not reach it. Its content mounts only while open.
+Pass `sheet` to `<Widget>`: `<Widget sheet={() => <MySheet />}>`. A hold opens it, wide as `sheetSize` says (`"sm"` by default, `"md"`, `"full"`). Without a `sheet` a hold opens the widget's settings, which the SDK draws from `settings`; check issues show there with the field's own text. Only what the tile lacks (group members, colours, modes, forecast), so pass `sheet` only then: `sheet={extras() ? () => <MySheet /> : undefined}`. A Developer Mode home also sees `debug`, the extras you pass. Build from `Sheet.Section` (`label`, and `rows` for entities), `Sheet.Row`, `Sheet.Facts`, `Sheet.Control` (a command draws its switch, slider, band, kelvin bar, colour disc or pick-one), `Widget.Choice` (`swatch` options for colours), `Widget.Action`. Never repeat the tile's value, name or art. Widget CSS does not reach it. Its content mounts only while open.
 
 A setting that matters only for some choices takes `when`, which every `field.*` accepts: `{ key: "style", eq: "analog" }`, `oneOf`, `range: { min, max }` on a number, and `not`, `all`, `any` of those. `key` names any setting outside a list or variant, a group's by dotted path (`"analog.border"`). Hidden, a setting keeps its value and `check` skips it; a group hides everything in it.
 
 ## Primitives
 
-`Badge`, `Button`, `ButtonGroup`, `CountPill`, `Icon`, `Input`, `Label`, `Progress`, `Select`, `Slider`, `Switch`, `Tabs`, `Toggle`, `ToggleGroup`, `Carousel`, `ColorDisc`. `Icon`, never `iconify-icon`. Never restyle with own classes.
+`Icon`, never `iconify-icon`. Every other control is a `Widget` or `Sheet` part. Never restyle with own classes.
+
+Hooks: the home through `useEntity`, `useEntities`, `useEntityCommand`, `useHistory`, `useForecast`, `useCalendarEvents`, `useHome`; the slot through `useWidget`, `useWidgetState`, `useTranslation`.
 
 Pictures: `imageSrc(value)` turns a `field.image` value into a URL. It reads the presets declared in `defineWidget`, so call it while rendering inside the widget's tree (a memo, effect or child component, sheet bodies included).
 

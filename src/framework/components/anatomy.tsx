@@ -1,12 +1,4 @@
-import {
-  Badge,
-  Button,
-  ButtonGroup,
-  Icon,
-  Select,
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@glasshome/ui/solid";
+import { Badge, Button, Icon, Select, ToggleGroup, ToggleGroupItem } from "@glasshome/ui/solid";
 import {
   children,
   createEffect,
@@ -29,7 +21,6 @@ import { WidgetCtx } from "../hooks/use-widget-context";
 import { InSheet } from "../sheet/in-sheet";
 import { widgetNameOf } from "../hooks/widget-name";
 import { widgetRegistry } from "../hooks/widget-registry";
-import { sdkI18n } from "../i18n/sdk-text";
 import { cn } from "../utils/cn";
 import { WidgetIcon } from "./WidgetIcon";
 
@@ -201,36 +192,7 @@ export function WidgetControls(props: { children: JSX.Element }): JSX.Element {
   );
 }
 
-export function WidgetStepper(props: {
-  label: string;
-  onStep: (direction: -1 | 1) => void;
-}): JSX.Element {
-  const { text } = sdkI18n();
-  return (
-    <ButtonGroup aria-label={props.label} class="glasshome-widget-stepper">
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={text("sdk.slider.lower")}
-        class="glasshome-widget-control"
-        onClick={() => props.onStep(-1)}
-      >
-        <Icon icon="mdi:minus" />
-      </Button>
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={text("sdk.slider.raise")}
-        class="glasshome-widget-control"
-        onClick={() => props.onStep(1)}
-      >
-        <Icon icon="mdi:plus" />
-      </Button>
-    </ButtonGroup>
-  );
-}
-
-/** Past this many options a pick-one opens as a list instead of a row of segments. */
+/** Past this many options a pick-one opens as a list instead of a row of segments; swatches stay a row. */
 const CHOICE_INLINE_MAX = 6;
 
 // ui's ToggleGroup marks its items aria-pressed; a pick-one is a radio group.
@@ -270,7 +232,7 @@ export function WidgetChoice(props: {
   const inSheet = useContext(InSheet);
   return (
     <Show
-      when={props.options.length <= CHOICE_INLINE_MAX}
+      when={props.options.length <= CHOICE_INLINE_MAX || props.options.every((o) => o.swatch)}
       fallback={
         <Select
           aria-label={props.label}

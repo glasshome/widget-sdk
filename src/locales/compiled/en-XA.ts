@@ -23,6 +23,22 @@ const catalog: CompiledCatalog = {
   "sdk.camera.full-screen": ["[Fúll sçrééñ ~~~~~]"],
   "sdk.camera.sound-off": ["[Túrñ sóúñd óff ~~~~~~]"],
   "sdk.camera.sound-on": ["[Túrñ sóúñd óñ ~~~~~~]"],
+  "sdk.control.decrease": [
+    "[Déçréásé ",
+    {
+      arg: "label",
+    },
+    " ~~~~]",
+  ],
+  "sdk.control.increase": [
+    "[Íñçréásé ",
+    {
+      arg: "label",
+    },
+    " ~~~~]",
+  ],
+  "sdk.control.pause": ["[Páúsé ~~]"],
+  "sdk.control.play": ["[Pláy ~~]"],
   "sdk.debug.area": ["[Áréá ~~]"],
   "sdk.debug.attributes": ["[Áttríbútés ~~~~]"],
   "sdk.debug.busy": ["[búsy ~~]"],
