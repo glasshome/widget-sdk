@@ -118,4 +118,40 @@ describe("sheet pages", () => {
     flush();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("keeps the size of the page beneath when a pushed page names none", async () => {
+    let widget: WidgetHandle | undefined;
+    const Body = () => {
+      widget = useWidget();
+      const next = () => widget?.openSheet({ title: "Dentist", view: () => <p>event</p> });
+      return (
+        <Widget
+          tap={() =>
+            widget?.openSheet({
+              title: "Today",
+              size: "md",
+              view: () => <button onClick={next}>Dentist</button>,
+            })
+          }
+        >
+          <Widget.Head />
+        </Widget>
+      );
+    };
+    render(() => (
+      <WidgetCtx value={{ ...STANDALONE_HOST, updateConfig: () => {} }}>
+        <Cell>
+          <Body />
+        </Cell>
+      </WidgetCtx>
+    ));
+
+    await userEvent.click(shell());
+    expect(screen.getByRole("dialog").dataset.size).toBe("md");
+    await userEvent.click(screen.getByRole("button", { name: "Dentist" }));
+    expect(headings()).toContain("Dentist");
+    expect(screen.getByRole("dialog").dataset.size).toBe("md");
+    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("dialog").dataset.size).toBe("md");
+  });
 });

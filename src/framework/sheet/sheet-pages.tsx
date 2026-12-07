@@ -28,13 +28,13 @@ export function SheetActions(props: {
   runner: PageRunner;
 }): JSX.Element {
   const { text } = sdkI18n();
-  const [running, setRunning] = createSignal<SheetAction>();
+  const [running, setRunning] = createSignal<ReadonlySet<SheetAction>>(new Set());
   const [failed, setFailed] = createSignal(false);
   const press = async (action: SheetAction) => {
     const runner = props.runner;
     const entry = props.entry;
     setFailed(false);
-    setRunning(action);
+    setRunning((now) => new Set([...now, action]));
     let opened = false;
     try {
       const run = action.run;
@@ -45,7 +45,7 @@ export function SheetActions(props: {
       setFailed(true);
       return;
     } finally {
-      setRunning(undefined);
+      setRunning((now) => new Set([...now].filter((a) => a !== action)));
     }
     if (!opened) runner.pop(entry);
   };
@@ -65,7 +65,7 @@ export function SheetActions(props: {
         {(action, i) => (
           <Button
             variant={i() === props.actions.length - 1 ? "default" : "outline"}
-            busy={running() === action || (commandOf(action)?.busy() ?? false)}
+            busy={running().has(action) || (commandOf(action)?.busy() ?? false)}
             onClick={() => void press(action)}
           >
             <Show when={commandOf(action)?.done()}>

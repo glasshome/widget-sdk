@@ -359,7 +359,14 @@ export function WidgetDialog(props: WidgetDialogProps) {
     return props.activeTab === "debug" && developer() ? "debug" : "edit";
   };
   const sheetMode = () => tabValue() === "controls";
-  const sheetSize = () => shownPage()?.size ?? props.sheetSize ?? "sm";
+  // A pushed page with no size keeps the size of the page beneath it, so the sheet turns a page in place.
+  const sheetSize = () => {
+    for (const entry of [...viewEntries()].reverse()) {
+      if ("own" in entry) break;
+      if (entry.page.size) return entry.page.size;
+    }
+    return props.sheetSize ?? "sm";
+  };
   const sheetOpen = () => isOpen() && (!sheetMode() || shown() !== undefined);
   const confirm = (): PageEntry | undefined => {
     const entry = top();

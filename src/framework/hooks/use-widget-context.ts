@@ -81,6 +81,8 @@ export interface HostWidgetContext {
   material: () => WidgetMaterial;
   /** True when the household turned on Developer Mode; widget dialogs show Debug only then. */
   developer?: () => boolean;
+  /** The host's word on whether a person's press for this widget is being handled now; without it the SDK watches presses itself. */
+  pressing?: () => boolean;
   /** The tile's box on the page, so a held tile's sheet opens beside it. Absent: it opens centred. */
   anchor?: () => HTMLElement | undefined;
   /** Host hook: whether holding this widget opens anything. */
