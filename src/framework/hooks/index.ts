@@ -18,8 +18,7 @@ export {
 export { useWidgetState } from "./use-widget-state";
 export type { WidgetStateVerdict } from "@glasshome/widget-contract/state";
 export { useWidget, type WidgetHandle, type WidgetMember } from "./use-widget";
-// Dialog
-export { useWidgetDialog, type WidgetDialogReturn } from "./use-widget-dialog";
+export type { SheetPage } from "./sheet-state";
 // Entity Group
 export {
   type AggregationPreset,

@@ -29,6 +29,7 @@ import { type ComponentProps, type JSX } from "@solidjs/web";
 import { useEntities } from "@glasshome/sync-layer/solid";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
 import { hostContextOf, widgetRegistry } from "../hooks/widget-registry";
+import type { SheetPage } from "../hooks/sheet-state";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { type SettingsShape } from "../config/field";
 import { firstEntityKey } from "../first-entity-key";
@@ -71,6 +72,8 @@ export interface WidgetDialogProps {
   sheetSize?: "sm" | "md" | "full";
   /** The name a widget with no Head gives its sheet. */
   fallbackName?: string;
+  /** A page `openSheet(page)` named; it replaces the widget's own `sheet` view while it shows. */
+  page?: SheetPage;
   debug?: JsonValue;
   activeTab: string;
   onActiveTabChange: (tab: string) => void;
@@ -132,6 +135,10 @@ function SheetBody(props: {
   return untrack(() => props.sheet)(scope);
 }
 
+function PageBody(props: { page: SheetPage }) {
+  return untrack(() => props.page.view?.());
+}
+
 export function WidgetDialog(props: WidgetDialogProps) {
   const { text } = sdkI18n();
   const ctx = useContext(WidgetCtx);
@@ -140,7 +147,12 @@ export function WidgetDialog(props: WidgetDialogProps) {
   const definition = useContext(DefinitionContext);
   const shape = () => definition?.settings;
   const title = () =>
-    props.title || props.fallbackName || lookup("manifest.name") || definition?.name || "";
+    props.page?.title ||
+    props.title ||
+    props.fallbackName ||
+    lookup("manifest.name") ||
+    definition?.name ||
+    "";
 
   // A widget with no settings has an empty shape, which is still truthy.
   const schemaMode = () => Object.keys(shape() ?? {}).length > 0;
@@ -246,11 +258,12 @@ export function WidgetDialog(props: WidgetDialogProps) {
   );
   const developer = () => ctx?.developer?.() ?? false;
   const tabValue = (): "controls" | "edit" | "debug" => {
-    if (props.activeTab === "controls" && props.sheet !== undefined) return "controls";
+    if (props.activeTab === "controls" && (props.sheet !== undefined || props.page !== undefined))
+      return "controls";
     return props.activeTab === "debug" && developer() ? "debug" : "edit";
   };
   const sheetMode = () => tabValue() === "controls";
-  const sheetSize = () => props.sheetSize ?? "sm";
+  const sheetSize = () => props.page?.size ?? props.sheetSize ?? "sm";
   const narrow = createNarrow();
   const anchor = () => ctx?.anchor?.();
   const sheetBeside = () =>
@@ -299,6 +312,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
         fallback={
           <ResponsiveDialogContent
             size={sheetSize()}
+            data-size={sheetSize()}
             aria-label={title()}
             anchor={sheetBeside() ? anchor() : undefined}
             class="glasshome-sheet-surface"
@@ -318,14 +332,21 @@ export function WidgetDialog(props: WidgetDialogProps) {
                 </div>
               )}
             </Show>
-            <ResponsiveDialogHead title={title()} avatar={widgetIcon()} />
+            <ResponsiveDialogHead title={title()} line={props.page?.line} avatar={widgetIcon()} />
             <ResponsiveDialogBody>
               <div class="glasshome-sheet">
                 <Show when={mounted()}>
-                  <Show when={props.sheet}>
-                    {(sheet) => (
-                      <SheetBody sheet={sheet()} ids={entityKey ? scopeIds : undefined} />
-                    )}
+                  <Show
+                    when={props.page}
+                    fallback={
+                      <Show when={props.sheet}>
+                        {(sheet) => (
+                          <SheetBody sheet={sheet()} ids={entityKey ? scopeIds : undefined} />
+                        )}
+                      </Show>
+                    }
+                  >
+                    {(page) => <PageBody page={page()} />}
                   </Show>
                 </Show>
               </div>

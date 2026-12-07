@@ -27,8 +27,9 @@ import {
 import { WIDGET_Z } from "../design-system/z-index";
 import { useGestureBag } from "../gestures/use-widget-gestures";
 import { createWidgetSlide, type WidgetSlide } from "../gestures/widget-slide";
-import { dialogOpeners, useWidgetDialog } from "../hooks/use-widget-dialog";
+import { dialogOpeners, sheetState } from "../hooks/sheet-state";
 import { type SheetScope, WidgetDialog } from "../dialogs/WidgetDialog";
+import { warmSheets } from "../dialogs/warm-dialogs";
 import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { slotState } from "../hooks/use-widget";
@@ -102,7 +103,23 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
   const registry = widgetRegistry(registryKey);
   // The outermost <Widget> speaks for the widget and owns its dialog; an empty one's hold opens settings, not "see more".
   const reportsHold = !nested && !!parentCtx && !(REGISTRY_KEY in parentCtx);
-  const dialog = reportsHold ? useWidgetDialog() : undefined;
+  const dialog = reportsHold && parentCtx ? sheetState(parentCtx) : undefined;
+  if (dialog && parentCtx) {
+    const key = hostContextOf(parentCtx);
+    createEffect(
+      () => props.sheet !== undefined,
+      (has) => {
+        dialog.hasSheet = has;
+      },
+    );
+    parentCtx.registerDialogOpener?.(dialog.openTab);
+    dialogOpeners.set(key, dialog.openTab);
+    onCleanup(() => {
+      parentCtx.registerDialogOpener?.(null);
+      if (dialogOpeners.get(key) === dialog.openTab) dialogOpeners.delete(key);
+      warmSheets.drop(key);
+    });
+  }
   const dialogTitle = () => registry?.name() ?? "";
   const slide = createWidgetSlide(() => props.slide);
   // A widget that wires no gestures still holds: to its sheet, or to its settings.
@@ -343,15 +360,16 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
         <Show when={dialog}>
           {(state) => (
             <WidgetDialog
-              open={state().showDialog()}
-              onOpenChange={state().setShowDialog}
+              open={state().open()}
+              onOpenChange={state().setOpen}
+              page={state().page()}
               title={dialogTitle()}
               sheet={props.sheet}
               sheetSize={props.sheetSize}
               fallbackName={props["data-sheet-name"]}
               debug={props.debug}
-              activeTab={state().activeTab()}
-              onActiveTabChange={state().setActiveTab}
+              activeTab={state().tab()}
+              onActiveTabChange={state().setTab}
             />
           )}
         </Show>

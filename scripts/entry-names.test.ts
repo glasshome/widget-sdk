@@ -189,3 +189,8 @@ test("the widget draws its own sheet; the dialog names leave", () => {
   ])
     expect(names.has(gone)).toBe(false);
 });
+
+test("useWidget opens and closes the sheet; useWidgetDialog leaves", () => {
+  expect(names.has("useWidgetDialog")).toBe(false);
+  expect(names.has("WidgetDialogReturn")).toBe(false);
+});

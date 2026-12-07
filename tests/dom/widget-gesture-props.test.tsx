@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
 import { useEntityCommand } from "../../src/framework/hooks/use-entity-command";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
-import { useWidgetDialog } from "../../src/framework/hooks/use-widget-dialog";
 import { Cell } from "./harness/cell";
 import { commandHost } from "./harness/command-host";
 import { mouseOn, touchOn } from "./harness/press";
@@ -198,13 +197,12 @@ describe("a slide given as a plain value", () => {
 });
 
 describe("hold and tap props", () => {
+  // test-change-ok: R-55 the dialog state read goes with useWidgetDialog; the closed sheet is observed in the DOM
   it("a hold prop replaces the hold that opens the sheet", async () => {
     useFakeTime();
     const host = commandHost();
     const hold = vi.fn();
-    let dialog: ReturnType<typeof useWidgetDialog> | undefined;
     function Tile() {
-      dialog = useWidgetDialog();
       return (
         <Widget hold={hold} sheet={() => <p>sheet</p>}>
           Lamp
@@ -222,7 +220,7 @@ describe("hold and tap props", () => {
     await vi.advanceTimersByTimeAsync(HOLD_MS);
     await mouseOn("up", shell());
     expect(hold).toHaveBeenCalledTimes(1);
-    expect(dialog?.showDialog()).toBe(false);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("withholds tap, hold and slide while the empty state shows", async () => {

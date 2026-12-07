@@ -59,7 +59,7 @@ export interface WidgetStateStore {
 /** What a host provides a mounted widget: dash's slot, the realm's guest and the preview host. */
 export interface HostWidgetContext {
   updateConfig: (config: Record<string, unknown>) => void;
-  /** Host RPC: `useWidgetDialog` registers its opener here so the host can
+  /** Host RPC: `<Widget>` registers its opener here so the host can
       open the widget's dialog on a chosen tab. Called with `null` on cleanup. */
   registerDialogOpener?: (open: ((tab?: string) => void) | null) => void;
   /** Present when the host mounts the widget; the service hooks route

@@ -9,7 +9,7 @@
 import { createHold } from "@glasshome/ui/solid";
 import { createMemo, createRenderEffect, createSignal, onCleanup, useContext } from "solid-js";
 import { WidgetCtx } from "../hooks/use-widget-context";
-import { dialogOpeners } from "../hooks/use-widget-dialog";
+import { dialogOpeners } from "../hooks/sheet-state";
 import { hostContextOf } from "../hooks/widget-registry";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
 import type { GestureConfig } from "../types";

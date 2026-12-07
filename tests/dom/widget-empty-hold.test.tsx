@@ -6,20 +6,14 @@ import { userEvent } from "vitest/browser";
 import { Cell } from "./harness/cell";
 import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetDialog } from "../../src/framework/hooks/use-widget-dialog";
 import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { useFakeTime } from "@glasshome/ui/testing";
 
 function EmptyWidget() {
-  const dialog = useWidgetDialog();
-  return (
-    <>
-      <Widget emptyState={{ title: "No light entity", message: "Hold to configure" }} />
-      <span data-testid="dialog">{dialog.showDialog() ? dialog.activeTab() : "closed"}</span>
-    </>
-  );
+  return <Widget emptyState={{ title: "No light entity", message: "Hold to configure" }} />;
 }
 
+// test-change-ok: R-55 the dialog state read goes with useWidgetDialog; the settings view is observed in the DOM
 describe("an empty tile", () => {
   it("opens the widget's settings when held", async () => {
     useFakeTime();
@@ -37,7 +31,7 @@ describe("an empty tile", () => {
     await mouseOn("down", shell);
     await vi.advanceTimersByTimeAsync(HOLD_MS);
 
-    expect(screen.getByTestId("dialog").textContent).toBe("edit");
+    expect(screen.getByRole("dialog").textContent).toContain("No edit options available");
     await mouseOn("up", shell);
   });
 
@@ -57,6 +51,6 @@ describe("an empty tile", () => {
     shell.focus();
     await userEvent.keyboard("{ContextMenu}");
 
-    expect(screen.getByTestId("dialog").textContent).toBe("edit");
+    expect(screen.getByRole("dialog").textContent).toContain("No edit options available");
   });
 });

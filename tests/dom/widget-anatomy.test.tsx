@@ -10,7 +10,6 @@ import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
 import { type EntityCommand, useEntityCommand } from "../../src/framework/hooks/use-entity-command";
 import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
-import { useWidgetDialog } from "../../src/framework/hooks/use-widget-dialog";
 import { widgetRegistry } from "../../src/framework/hooks/widget-registry";
 import { useFakeTime } from "@glasshome/ui/testing";
 
@@ -124,12 +123,11 @@ describe("Widget.Action", () => {
 
 describe("a widget with a sheet", () => {
   // test-change-ok: R-50 a hold with no sheet opens the settings, so the sheet is a prop and no registry flag
+  // test-change-ok: R-55 the dialog state read goes with useWidgetDialog; the open sheet is observed in the DOM
   it("holds to open it without wiring a hold", async () => {
     useFakeTime();
     const ctx = hostCtx();
-    let dialog: ReturnType<typeof useWidgetDialog> | undefined;
     function Tile() {
-      dialog = useWidgetDialog();
       return (
         <Widget sheet={() => <p>fan sheet</p>}>
           <Widget.Head icon="mdi:fan" name="Fan" />
@@ -152,17 +150,16 @@ describe("a widget with a sheet", () => {
     };
 
     await hold();
-    expect(dialog?.showDialog()).toBe(true);
+    expect(screen.getByRole("dialog").textContent).toContain("sheet");
     expect(widgetRegistry(ctx)?.icon()).toBe("mdi:fan");
   });
 
+  // test-change-ok: R-55 the dialog state read goes with useWidgetDialog; the open sheet is observed in the DOM
   it("holds to open it when the widget wires a tap and no hold", async () => {
     useFakeTime();
     const ctx = hostCtx();
     const taps: string[] = [];
-    let dialog: ReturnType<typeof useWidgetDialog> | undefined;
     function Tile() {
-      dialog = useWidgetDialog();
       return (
         <Widget tap={() => taps.push("tap")} sheet={() => <p>lamp sheet</p>}>
           <Widget.Head name="Lamp" />
@@ -181,7 +178,7 @@ describe("a widget with a sheet", () => {
     await mouseOn("down", shell);
     await vi.advanceTimersByTimeAsync(HOLD_MS);
     await mouseOn("up", shell);
-    expect(dialog?.showDialog()).toBe(true);
+    expect(screen.getByRole("dialog").textContent).toContain("sheet");
     expect(taps).toEqual([]);
   });
 });

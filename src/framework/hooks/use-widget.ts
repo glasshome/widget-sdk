@@ -8,6 +8,7 @@ import {
   type WidgetDashboard,
   type WidgetMaterial,
 } from "./use-widget-context";
+import { type SheetPage, sheetState } from "./sheet-state";
 import { REGISTRY_KEY } from "./widget-registry";
 
 /** Who is looking: a signed-in person. */
@@ -35,6 +36,10 @@ export interface WidgetHandle {
   colorScheme: Accessor<"light" | "dark">;
   /** The URL of one of this widget's own files, such as `asset("hero.png")`; null on a host that serves none. */
   asset(name: string): string | null;
+  /** Opens the sheet on a page of your own, or on the `sheet` view of `<Widget>` when called with none; a widget with no `sheet` view opens nothing. */
+  openSheet(page?: SheetPage): void;
+  /** Closes the sheet. */
+  closeSheet(): void;
 }
 
 export const PLAIN_GLASS: WidgetMaterial = { id: FROSTED.preset, terms: materialTerms(FROSTED) };
@@ -88,6 +93,7 @@ function buildHandle(ctx: HostWidgetContext): WidgetHandle {
   let seenTerms: MaterialTerms | undefined;
   let material: { id: string; terms: Readonly<MaterialTerms> } | undefined;
   let member: WidgetMember | undefined;
+  const sheet = sheetState(ctx);
   return Object.freeze({
     updateConfig: (config: object) => ctx.updateConfig(config as Record<string, unknown>),
     dashboard: () => host.dashboard?.() ?? null,
@@ -110,6 +116,8 @@ function buildHandle(ctx: HostWidgetContext): WidgetHandle {
     reducedMotion: () => deviceReduced() || htmlHasClass("reduce-motion"),
     colorScheme: () => (isDark() ? "dark" : "light"),
     asset: (name: string) => assetUrl(ctx, name),
+    openSheet: sheet.openSheet,
+    closeSheet: sheet.closeSheet,
   });
 }
 
