@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
-  "entry": ["scripts/*.ts", "src/locales/compiled/*.ts"],
+  "entry": ["scripts/*.ts", "src/locales/compiled/*.ts", "tests/types/*.test-d.ts"],
   "ignoreUnresolvedImports": ["../dist/**", "../../dist/**"],
   "ignoreDependencies": ["tailwindcss"]
 }
