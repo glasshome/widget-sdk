@@ -20,7 +20,7 @@ import {
   useContext,
 } from "solid-js";
 import { Icon } from "@glasshome/ui/solid";
-import { useEntities } from "@glasshome/sync-layer/solid";
+import { useConnection, useEntities } from "@glasshome/sync-layer/solid";
 import { type JSX } from "@solidjs/web";
 import {
   WidgetSliderFill,
@@ -116,10 +116,16 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
     reportsHold && definition && entityKeys(definition.settings).length > 0
       ? useEntities(() => allEntityIds(definition))
       : undefined;
+  const connection = fieldViews ? useConnection() : undefined;
+  const nameless = () => (fieldViews ? allEntityIds(definition).length === 0 : false);
+  // Ids that name no entity are empty only once the home has connected; before that the shell loads.
+  const waiting = () =>
+    !!fieldViews && !nameless() && fieldViews().length === 0 && !connection?.isConnected();
   const emptyText = createMemo((): WidgetEmptyText | undefined => {
     const own = props.empty;
     if (own !== undefined) return own === true ? {} : own === false ? undefined : own;
-    return fieldViews && fieldViews().length === 0 ? {} : undefined;
+    if (!fieldViews || waiting()) return undefined;
+    return fieldViews().length === 0 ? {} : undefined;
   });
   const group = createMemo(() => {
     const first = new Set(firstEntityIds(definition));
@@ -159,7 +165,7 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
     hasFill() && (
       <WidgetSliderFill value={fillView()?.value ?? 0} isDragging={fillView()?.dragging} />
     ),
-    props.loading && (
+    (props.loading || waiting()) && (
       <div
         class="glasshome-widget-loading pointer-events-none absolute inset-0 animate-pulse"
         style={{ "z-index": WIDGET_Z.OVERLAY }}
@@ -364,7 +370,7 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
                 message={emptyText()?.message}
                 fallbackName={props["data-sheet-name"]}
               />
-            ) : (
+            ) : waiting() ? null : (
               props.children
             )}
           </div>

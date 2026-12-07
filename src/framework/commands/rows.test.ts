@@ -48,6 +48,14 @@ describe("the sheet rows", () => {
     expect(PANEL_ROWS.sensor?.icon).toBeFunction();
   });
 
+  test("a sensor row formats only a fully numeric state", async () => {
+    const read = (state: string | null) =>
+      inGerman(() => PANEL_ROWS.sensor?.state(view({ kind: "sensor", state })));
+    expect(await read("21.5")).toBe("21,5");
+    for (const text of ["2026-12-07T10:00:00", "1.2.3", "12:30"])
+      expect(await read(text)).toBe(text);
+  });
+
   test("a binary sensor row names its state and when it changed, with an icon for its class", async () => {
     const door = view({
       kind: "binary_sensor",

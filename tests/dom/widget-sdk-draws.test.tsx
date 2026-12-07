@@ -1,7 +1,9 @@
 import { HOLD_MS } from "@glasshome/ui";
 import { useFakeTime } from "@glasshome/ui/testing";
+import { setState } from "@glasshome/sync-layer/guest";
 import { screen, within } from "@solidjs/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { flush } from "solid-js";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { field } from "../../src/framework/config";
 import { useEntityCommand } from "../../src/framework/hooks/use-entity-command";
@@ -67,11 +69,22 @@ describe("the SDK draws an empty widget", () => {
     expect(shell().textContent).toContain("None yet");
   });
 
-  it("covers ids that resolve to no entity", () => {
+  it("loads before the home connects, then covers ids that resolve to no entity", async () => {
     commandHost();
+    const home = (state: "connected" | "disconnected") => {
+      setState((draft) => {
+        draft.connectionState = state;
+      });
+      flush();
+    };
+    onTestFinished(() => home("disconnected"));
+    home("disconnected");
     mountDefined({ settings, config: () => ({ lamps: ["light.ghost"] }) });
 
-    expect(shell().textContent).toContain("Tap to set up");
+    expect(shell().textContent).not.toContain("Tap to set up");
+    expect(shell().querySelector(".glasshome-widget-loading")).not.toBeNull();
+    home("connected");
+    await expect.poll(() => shell().textContent).toContain("Tap to set up");
   });
 
   it("is withheld by empty={false}", () => {

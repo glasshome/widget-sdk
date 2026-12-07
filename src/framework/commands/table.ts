@@ -253,8 +253,8 @@ const SENSOR_ICONS: Record<string, string> = {
 
 /** A number in the member's format with its unit; any other reading as its state word. */
 function readingOf(e: EntityView): string {
-  const n = Number.parseFloat(e.state ?? "");
-  if (Number.isNaN(n) || e.state === null) return stateWord(e);
+  const n = e.state === null || e.state.trim() === "" ? Number.NaN : Number(e.state);
+  if (Number.isNaN(n)) return stateWord(e);
   const value = sdkI18n().formatNumber(n, { maximumFractionDigits: 2 });
   return e.unitOfMeasurement ? `${value} ${e.unitOfMeasurement}` : value;
 }
