@@ -36,7 +36,7 @@ export interface CameraStreamProps {
 
 export interface CameraProps extends Omit<CameraStreamProps, "entityId" | "kind" | "muted"> {
   entity: EntityView<"camera"> | undefined;
-  /** The transport; `image` shows `src`, else the camera's MJPEG stream, else its snapshot. WebRTC by default. */
+  /** The transport; by default the live one the camera offers, else `image`. `image` shows `src`, else the camera's MJPEG stream, else its snapshot. */
   via?: "webrtc" | "hls" | "image";
   /** `true` by default. */
   muted?: boolean;
@@ -47,7 +47,7 @@ export function Camera(props: CameraProps): JSX.Element {
   return (
     <CameraStream
       entityId={props.entity?.id}
-      kind={props.via ?? "webrtc"}
+      kind={props.via ?? props.entity?.stream?.live ?? "image"}
       src={props.src ?? props.entity?.stream?.mjpeg ?? props.entity?.stream?.snapshot}
       session={props.session}
       muted={props.muted ?? true}
