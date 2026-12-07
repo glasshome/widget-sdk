@@ -96,7 +96,7 @@ The `weather` widget renders a `<WeatherBackground condition>` component that re
 
 ### Media-player, vinyl gradient
 
-The `media-player` widget composes a custom `<VinylRecord>` element with an album-art radial overlay. The visual identity is content-driven (album artwork) rather than tone-driven; its tone is the accent color.
+The `media-player` widget composes a custom `<VinylRecord>` element with an album-art radial overlay. The visual identity is content-driven (album artwork) rather than tone-driven; the channel base color stays neutral underneath.
 
 ### Area, per-metric pill colors
 

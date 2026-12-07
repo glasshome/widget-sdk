@@ -84,7 +84,7 @@ describe("each widget fact is said once", () => {
     expect(gridOf(shell).contains(shell.querySelector(".glasshome-widget-hero"))).toBe(true);
   });
 
-  it("an off entity leaves the shell unpressed, and a Head with active says its own", () => {
+  it("an off entity leaves the shell unpressed, and a Head active only colours the icon", () => {
     seed("off");
     const off = mount(() => (
       <Widget tap={() => {}}>
@@ -97,7 +97,17 @@ describe("each widget fact is said once", () => {
         <Widget.Head name="Porch" active />
       </Widget>
     ));
-    expect(own.shell.getAttribute("aria-pressed")).toBe("true");
+    expect(own.shell.getAttribute("aria-pressed")).toBe("false");
+    const cycling = mount(
+      () => (
+        <Widget tap={() => {}}>
+          <Widget.Head name="Balance" active />
+        </Widget>
+      ),
+      { lamp: ["light.porch"] },
+      {},
+    );
+    expect(cycling.shell.hasAttribute("aria-pressed")).toBe(false);
   });
 
   it("a tap is a button, and only a toggle reports pressed", () => {

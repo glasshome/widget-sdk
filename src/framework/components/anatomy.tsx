@@ -14,7 +14,6 @@ import {
   For,
   onCleanup,
   Show,
-  untrack,
   useContext,
 } from "solid-js";
 import { type JSX } from "@solidjs/web";
@@ -53,10 +52,7 @@ export function WidgetHead(props: {
 }): JSX.Element {
   const registry = widgetRegistry(useContext(WidgetCtx));
   const definition = useContext(DefinitionContext);
-  const entityKey =
-    definition && untrack(() => props.active) === undefined
-      ? firstEntityKey(definition.settings)
-      : undefined;
+  const entityKey = definition ? firstEntityKey(definition.settings) : undefined;
   const entities = entityKey
     ? useEntities(() => (definition?.config()[entityKey] as readonly string[] | undefined) ?? [])
     : undefined;
@@ -65,11 +61,12 @@ export function WidgetHead(props: {
     props.name ?? catalogLookup(ctx?.i18n?.())?.("manifest.name") ?? definition?.name;
   const icon = () => props.icon ?? definition?.icon;
   const active = () => props.active ?? entities?.().some((e) => e.on) ?? false;
-  // A shell reports pressed only for a toggle: an `active` the widget states, or an entity with an on/off meaning.
+  // `active` is the icon's look; the shell reports pressed only for a tap on an entity with an on/off meaning.
   const pressed = (): boolean | undefined => {
-    if (props.active !== undefined) return props.active;
     const first = entities?.()[0];
-    return first && first.kind && first.kind in ON_MEANING ? active() : undefined;
+    return first && first.kind && first.kind in ON_MEANING
+      ? entities?.().some((e) => e.on)
+      : undefined;
   };
   const confirmed = () => registry?.pressed() ?? false;
   createEffect(
