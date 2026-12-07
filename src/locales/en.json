@@ -60,7 +60,7 @@
   "sdk.sheet.back": "Back",
   "sdk.sheet.failed": "That did not work. Try again.",
   "sdk.sheet.group": "Hold one to set it alone",
-  "sdk.sheet.refused": "openSheet ran outside a press on this widget, so nothing opened.",
+  "sdk.sheet.refused": "This widget tried to open its sheet or settings outside a press, so nothing opened.",
   "sdk.slider.lower": "Lower",
   "sdk.slider.raise": "Raise",
   "sdk.state.unavailable": "Unavailable",

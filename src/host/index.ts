@@ -12,3 +12,4 @@ export {
   type StoredConfigFailure,
 } from "../framework/stored-config";
 export { catalogLookup } from "../framework/i18n/lookup";
+export { installPressAuthority, type PressAuthority } from "../framework/sheet/press-turn";

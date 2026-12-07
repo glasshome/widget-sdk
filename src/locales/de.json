@@ -60,7 +60,7 @@
   "sdk.sheet.back": "Zurück",
   "sdk.sheet.failed": "Das hat nicht geklappt. Versuch es noch einmal.",
   "sdk.sheet.group": "Halten, um nur diesen einzustellen",
-  "sdk.sheet.refused": "openSheet lief außerhalb eines Tippens auf dieses Widget, daher hat sich nichts geöffnet.",
+  "sdk.sheet.refused": "Dieses Widget wollte sein Blatt oder seine Einstellungen außerhalb eines Tippens öffnen, daher hat sich nichts geöffnet.",
   "sdk.slider.lower": "Senken",
   "sdk.slider.raise": "Erhöhen",
   "sdk.state.unavailable": "Nicht verfügbar",

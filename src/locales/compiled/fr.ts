@@ -102,7 +102,7 @@ const catalog: CompiledCatalog = {
   "sdk.sheet.failed": ["Cela n’a pas fonctionné. Réessayez."],
   "sdk.sheet.group": ["Maintenez-en un pour le régler seul"],
   "sdk.sheet.refused": [
-    "openSheet s’est exécuté en dehors d’un appui sur ce widget, donc rien ne s’est ouvert.",
+    "Ce widget a tenté d’ouvrir son panneau ou ses réglages en dehors d’un appui, donc rien ne s’est ouvert.",
   ],
   "sdk.slider.lower": ["Baisser"],
   "sdk.slider.raise": ["Augmenter"],

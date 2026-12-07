@@ -102,7 +102,7 @@ const catalog: CompiledCatalog = {
   "sdk.sheet.failed": ["Das hat nicht geklappt. Versuch es noch einmal."],
   "sdk.sheet.group": ["Halten, um nur diesen einzustellen"],
   "sdk.sheet.refused": [
-    "openSheet lief außerhalb eines Tippens auf dieses Widget, daher hat sich nichts geöffnet.",
+    "Dieses Widget wollte sein Blatt oder seine Einstellungen außerhalb eines Tippens öffnen, daher hat sich nichts geöffnet.",
   ],
   "sdk.slider.lower": ["Senken"],
   "sdk.slider.raise": ["Erhöhen"],

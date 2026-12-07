@@ -108,7 +108,7 @@ const catalog: CompiledCatalog = {
   "sdk.sheet.failed": ["[Thát díd ñót wórk. Try ágáíñ. ~~~~~~~~~~~~]"],
   "sdk.sheet.group": ["[Hóld óñé tó sét ít álóñé ~~~~~~~~~~]"],
   "sdk.sheet.refused": [
-    "[ópéñShéét ráñ óútsídé á préss óñ thís wídgét, só ñóthíñg ópéñéd. ~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+    "[Thís wídgét tríéd tó ópéñ íts shéét ór séttíñgs óútsídé á préss, só ñóthíñg ópéñéd. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
   ],
   "sdk.slider.lower": ["[Lówér ~~]"],
   "sdk.slider.raise": ["[Ráísé ~~]"],

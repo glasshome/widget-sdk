@@ -19,6 +19,8 @@ test("widget-sdk/host serves the host names", () => {
       "WidgetCtx",
       "delegateInside",
       "injectTokens",
+      // test-change-ok: the host entry serves installPressAuthority, which a realm installs before any widget runs
+      "installPressAuthority",
       "loadSdkCatalog",
       "catalogLookup",
       "provideCameraSource",

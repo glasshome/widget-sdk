@@ -1,4 +1,3 @@
-import type { HostWidgetContext } from "../hooks/use-widget-context";
 import { hostContextOf } from "../hooks/widget-registry";
 
 interface PressTurn {
@@ -46,16 +45,30 @@ export function withinPress<T>(ctx: object, fn: () => T): T {
   }
 }
 
-/** True while a press inside the widget is being handled; a host that knows its own presses decides. */
+/** A realm's own word on presses, by host context: a context the realm never made never presses. */
+export interface PressAuthority {
+  pressing(host: object): boolean;
+  held(host: object): boolean;
+}
+
+let authority: PressAuthority | undefined;
+
+/** A realm installs its authority once, before any widget runs; a later call changes nothing. */
+export function installPressAuthority(next: PressAuthority): void {
+  authority ??= next;
+}
+
+/** True while a press inside the widget is being handled; in a realm, its authority decides. */
 export function pressing(ctx: object): boolean {
-  const host = hostContextOf(ctx) as Partial<HostWidgetContext>;
   const turn = turnOf(ctx);
-  if (host.pressing) return host.pressing() || (host.held?.() === true && turn.depth > 0);
+  if (authority) {
+    const host = hostContextOf(ctx);
+    return authority.pressing(host) || (authority.held(host) && turn.depth > 0);
+  }
   return turn.depth > 0 || (turn.event !== undefined && turn.event.eventPhase !== 0);
 }
 
-/** True when `event` is a person's press: the host's word in a realm, the browser's outside one. */
+/** True when `event` is a person's press: the realm's word in a realm, the browser's outside one. */
 export function vouched(ctx: object, event: Event): boolean {
-  const host = hostContextOf(ctx) as Partial<HostWidgetContext>;
-  return host.pressing ? host.pressing() : event.isTrusted;
+  return authority ? authority.pressing(hostContextOf(ctx)) : event.isTrusted;
 }
