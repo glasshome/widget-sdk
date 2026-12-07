@@ -12,13 +12,15 @@ export default defineConfig({
         deprecations: "src/deprecations.ts",
         "media/camera-source": "src/media/camera-source.ts",
         "media/camera-stream": "src/media/camera-stream.tsx",
+        "framework/form-schema-writer": "src/framework/form-schema-writer.ts",
+        "framework/theming/tokens": "src/framework/theming/tokens.ts",
         "hass/index": "src/hass/index.ts",
         "host/index": "src/host/index.ts",
       },
       formats: ["es"],
     },
     rollupOptions: {
-      // The camera code stays in media/camera-stream.js alone, the file a sealed engine swaps for its seat.
+      // The camera code, the form schema writer and the tokens each stay in their own file, which a sealed engine swaps.
       preserveEntrySignatures: "allow-extension",
       output: {
         manualChunks: (id) =>

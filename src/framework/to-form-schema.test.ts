@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { field } from "./config";
-import { toFormSchema } from "./to-form-schema";
+import { imagePresetsOf, toFormSchema } from "./to-form-schema";
 
 const configShape = () => ({
   title: field.text({ title: "Title", default: "Kitchen" }),
@@ -78,5 +78,38 @@ describe("toFormSchema", () => {
   test("refuses a value that field.* did not make", () => {
     const notAField = { x: { not: "a field" } } as unknown as Parameters<typeof toFormSchema>[0];
     expect(() => toFormSchema(notAField)).toThrow('"x" is not a field');
+  });
+});
+
+describe("imagePresetsOf", () => {
+  const preset = (src: string) => ({ label: src, src, thumb: `${src}-thumb` });
+
+  test("finds a picture field's presets at the top, in a group, in a list item and in a variant", () => {
+    const presets = imagePresetsOf({
+      top: field.image({ presets: { a: preset("a") } }),
+      grouped: field.group({ inner: field.image({ presets: { b: preset("b") } }) }),
+      listed: field.list(field.group({ pic: field.image({ presets: { c: preset("c") } }) }), {
+        title: "Items",
+        max: 3,
+      }),
+      kinds: field.variants(
+        "kind",
+        { photo: { pic: field.image({ presets: { d: preset("d") } }) } },
+        { title: "Kind" },
+      ),
+    });
+    expect(presets).toEqual({ a: preset("a"), b: preset("b"), c: preset("c"), d: preset("d") });
+  });
+
+  test("keeps the first field's picture for a key two fields declare", () => {
+    const presets = imagePresetsOf({
+      first: field.image({ presets: { dog: preset("first") } }),
+      second: field.group({ pic: field.image({ presets: { dog: preset("second") } }) }),
+    });
+    expect(presets).toEqual({ dog: preset("first") });
+  });
+
+  test("is empty for settings without pictures", () => {
+    expect(imagePresetsOf({ n: field.number({ title: "N" }) })).toEqual({});
   });
 });
