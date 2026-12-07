@@ -8,7 +8,6 @@ export * from "./data";
 export * from "./framework";
 // Camera video, rendered by the host in a sealed widget
 export { type CameraSource, type WebRtcSignal } from "./media/camera-source";
-export { CameraStream, type CameraStreamProps } from "@glasshome/widget-sdk/media/camera-stream";
 // Host UI primitives (re-exported from @glasshome/ui/solid, gated by sdkVersion)
 export * from "./ui";
 // What a widget material reads

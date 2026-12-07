@@ -249,3 +249,8 @@ test("widget state is useWidget().state with an accept guard; useWidgetState and
   for (const gone of ["useWidgetState", "z"]) expect(names.has(gone)).toBe(false);
   expect(names.has("useWidget")).toBe(true);
 });
+
+test("the camera is the Widget.Camera part; CameraStream leaves", () => {
+  expect(names.has("CameraStream")).toBe(false);
+  expect(names.has("Widget")).toBe(true);
+});

@@ -18,6 +18,12 @@ export default defineConfig({
       formats: ["es"],
     },
     rollupOptions: {
+      // The camera code stays in media/camera-stream.js alone, the file a sealed engine swaps for its seat.
+      preserveEntrySignatures: "allow-extension",
+      output: {
+        manualChunks: (id) =>
+          id.endsWith("/src/framework/i18n/sdk-text.ts") ? "sdk-text" : undefined,
+      },
       external: [
         "solid-js",
         "@solidjs/web",
@@ -33,8 +39,6 @@ export default defineConfig({
         // build shape; inlining it here would defeat that and restore the
         // duplicate-context bug (finding 45).
         "@glasshome/widget-sdk",
-        // Its own module, so a sealed engine can seat the host's CameraStream in its place.
-        "@glasshome/widget-sdk/media/camera-stream",
         // Peer/workspace dependencies -- not bundled
         "@glasshome/sync-layer",
         "@glasshome/sync-layer/guest",

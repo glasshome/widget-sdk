@@ -1,6 +1,7 @@
 import { Button, Icon } from "@glasshome/ui/solid";
 import { createEffect, createSignal, onCleanup, onSettled, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
+import type { EntityView } from "../framework/types";
 import { sdkI18n } from "../framework/i18n/sdk-text";
 import { useCameraSource } from "./camera-source";
 import { startHls } from "./drivers/hls";
@@ -8,7 +9,7 @@ import { reasonOf, type StreamCallbacks, type StreamDriver } from "./drivers/typ
 import { startWebRtc } from "./drivers/webrtc";
 
 export interface CameraStreamProps {
-  entityId: string;
+  entityId: string | undefined;
   /** `image` shows `src`, an MJPEG stream or a snapshot, in the same box and full screen. */
   kind: "webrtc" | "hls" | "image";
   /** The picture an `image` stream shows; a new value replaces it in place. */
@@ -33,6 +34,38 @@ export interface CameraStreamProps {
   onMutedChange?: (muted: boolean) => void;
 }
 
+export interface CameraProps extends Omit<CameraStreamProps, "entityId" | "kind" | "muted"> {
+  entity: EntityView<"camera"> | undefined;
+  /** The transport; `image` shows `src`, else the camera's MJPEG stream, else its snapshot. WebRTC by default. */
+  via?: "webrtc" | "hls" | "image";
+  /** `true` by default. */
+  muted?: boolean;
+}
+
+/** A camera's live picture; a stream starts once the camera is in the home. */
+export function Camera(props: CameraProps): JSX.Element {
+  return (
+    <CameraStream
+      entityId={props.entity?.id}
+      kind={props.via ?? "webrtc"}
+      src={props.src ?? props.entity?.stream?.mjpeg ?? props.entity?.stream?.snapshot}
+      session={props.session}
+      muted={props.muted ?? true}
+      poster={props.poster}
+      fit={props.fit}
+      fullscreen={props.fullscreen}
+      sound={props.sound}
+      class={props.class}
+      onLive={props.onLive}
+      onAudio={props.onAudio}
+      onError={props.onError}
+      onStale={props.onStale}
+      onStage={props.onStage}
+      onMutedChange={props.onMutedChange}
+    />
+  );
+}
+
 const FILL: JSX.CSSProperties = { position: "absolute", inset: "0", width: "100%", height: "100%" };
 
 /** A camera's live picture, over WebRTC, HLS or an image, from the camera source the host provides. */
@@ -48,7 +81,7 @@ export function CameraStream(props: CameraStreamProps): JSX.Element {
   createEffect(
     () => [props.entityId, props.kind, props.session] as const,
     ([entityId, kind]) => {
-      if (kind === "image") return;
+      if (kind === "image" || !entityId) return;
       let current = true;
       let driver: StreamDriver | undefined;
       const cb: StreamCallbacks = {

@@ -47,6 +47,7 @@ import { WidgetControl } from "../components/control";
 import { WidgetInput } from "../components/input";
 import { WidgetMeter } from "../components/meter";
 import { WidgetSlides } from "../components/slides";
+import { Camera } from "../../media/camera-stream";
 import { toneCss, type Tone } from "../theming";
 import { injectTokens } from "../theming/tokens";
 import { sdkI18n } from "../i18n/sdk-text";
@@ -100,6 +101,7 @@ interface WidgetComponent {
   Chip: typeof Anatomy.WidgetChip;
   Backdrop: typeof Anatomy.WidgetBackdrop;
   Layer: typeof Anatomy.WidgetLayer;
+  Camera: typeof Camera;
 }
 
 function WidgetBase(props: WidgetProps): JSX.Element {
@@ -464,3 +466,4 @@ Widget.Action = Anatomy.WidgetAction;
 Widget.Chip = Anatomy.WidgetChip;
 Widget.Backdrop = Anatomy.WidgetBackdrop;
 Widget.Layer = Anatomy.WidgetLayer;
+Widget.Camera = Camera;
