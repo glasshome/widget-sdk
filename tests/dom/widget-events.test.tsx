@@ -11,7 +11,7 @@ import { Portal, render as renderInto } from "@solidjs/web";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { userEvent } from "vitest/browser";
 import { delegateInside } from "../../src/host";
-import { Button } from "../../src/ui";
+import { Button } from "@glasshome/ui/solid";
 import { mouseAt, mouseOn } from "./harness/press";
 
 const WATCHED = [

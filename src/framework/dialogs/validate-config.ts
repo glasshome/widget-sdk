@@ -1,29 +1,35 @@
-import type { ZodType } from "zod";
+export interface IssueLine {
+  path: readonly (string | number)[];
+  message: string;
+}
 
-/** `nodes[3].label: message` for field issues, bare message for root issues. */
-function formatIssuePath(path: PropertyKey[]): string {
+/** A path below a top-level field reads `items[1].label` ahead of its message. */
+function below(path: readonly (string | number)[]): string {
   let out = "";
-  for (const seg of path) {
+  for (const seg of path.slice(1)) {
     if (typeof seg === "number") out += `[${seg}]`;
-    else out += out ? `.${String(seg)}` : String(seg);
+    else out += out ? `.${seg}` : seg;
   }
   return out;
 }
 
-/**
- * Save-gate for the widget dialog's schema editor: runs the widget's real zod
- * config schema over the draft. Returns readable message strings for the
- * SchemaForm `errors` prop, or null when the draft is valid. Cross-item rules
- * (zod `.check()` on an array) land at the list path, e.g. "nodes: <message>".
- */
-export function validateConfigDraft(
-  schema: ZodType,
-  draft: Record<string, unknown>,
-): string[] | null {
-  const result = schema.safeParse(draft);
-  if (result.success) return null;
-  return result.error.issues.map((issue) => {
-    const path = formatIssuePath(issue.path);
-    return path ? `${path}: ${issue.message}` : issue.message;
-  });
+/** Issues keyed by their top-level field, which the form draws under that field, and the root issues that name none. */
+export function groupIssues(issues: readonly IssueLine[]): {
+  fields: Record<string, string>;
+  root: string[];
+} {
+  const fields: Record<string, string> = {};
+  const root: string[] = [];
+  for (const issue of issues) {
+    const key = issue.path[0];
+    if (key === undefined) {
+      root.push(issue.message);
+      continue;
+    }
+    const inner = below(issue.path);
+    const line = inner ? `${inner}: ${issue.message}` : issue.message;
+    const name = String(key);
+    fields[name] = fields[name] ? `${fields[name]} ${line}` : line;
+  }
+  return { fields, root };
 }

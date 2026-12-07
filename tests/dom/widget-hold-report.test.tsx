@@ -6,9 +6,8 @@ import { userEvent } from "vitest/browser";
 import { Cell } from "./harness/cell";
 import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
-import { PanelRow } from "../../src/framework/panel/panel";
+import { Sheet } from "../../src/framework/sheet/sheet";
 import { useFakeTime } from "@glasshome/ui/testing";
 
 function hostCtx() {
@@ -24,10 +23,9 @@ function hostCtx() {
 }
 
 function HoldTile() {
-  const gestures = useWidgetGestures(() => ({ hold: { action: () => {} } }));
   return (
     <Cell>
-      <Widget gestures={gestures}>
+      <Widget hold={() => {}}>
         <Widget>Lamp</Widget>
       </Widget>
     </Cell>
@@ -35,8 +33,7 @@ function HoldTile() {
 }
 
 function TapTile() {
-  const gestures = useWidgetGestures(() => ({ tap: () => {} }));
-  return <Widget gestures={gestures}>Clock</Widget>;
+  return <Widget tap={() => {}}>Clock</Widget>;
 }
 
 const shell = () => {
@@ -68,21 +65,22 @@ describe("the host hears about holds", () => {
     expect(host.reports.at(-1)).toBe(true);
   });
 
-  it("a widget that only taps reports it cannot be held", () => {
+  // test-change-ok: R-50 a hold with no sheet opens the settings, so every widget can be held
+  it("a widget that only taps reports it can be held, since a hold opens its settings", () => {
     const host = hostCtx();
     render(() => (
       <WidgetCtx value={host.ctx}>
         <TapTile />
       </WidgetCtx>
     ));
-    expect(host.reports.at(-1)).toBe(false);
+    expect(host.reports.at(-1)).toBe(true);
   });
 
   it("an empty widget reports it cannot be held, though holding opens its settings", () => {
     const host = hostCtx();
     render(() => (
       <WidgetCtx value={host.ctx}>
-        <Widget emptyState={{ title: "No light entity", message: "Hold to configure" }} />
+        <Widget empty={{ title: "No light entity", message: "Hold to configure" }} />
       </WidgetCtx>
     ));
     expect(host.reports.at(-1)).toBe(false);
@@ -125,7 +123,7 @@ describe("the host hears about holds", () => {
     let opened = 0;
     const view = render(() => (
       <WidgetCtx value={host.ctx}>
-        <PanelRow icon="lucide:lamp" name="Hallway" on={false} onHold={() => opened++} />
+        <Sheet.Row icon="lucide:lamp" name="Hallway" hold={() => opened++} />
       </WidgetCtx>
     ));
     await mouseOn("down", view.getByText("Hallway"));

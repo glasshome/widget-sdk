@@ -1,64 +1,4 @@
 {
-  "sdk.aggregate.all-off": {
-    "source": "7b463024c5d1afb2",
-    "value": "f15d5a3c12869c9f"
-  },
-  "sdk.aggregate.all-on": {
-    "source": "b8f19df9a3879939",
-    "value": "75f7a75f8452e1c9"
-  },
-  "sdk.aggregate.average": {
-    "source": "ac46e4631ccb1bb5",
-    "value": "8810900c79569439"
-  },
-  "sdk.aggregate.latest": {
-    "source": "dba330f7b58a43c4",
-    "value": "7eb2a208be4c38e6"
-  },
-  "sdk.aggregate.maximum": {
-    "source": "2d001b9570320359",
-    "value": "994d51043f7d6951"
-  },
-  "sdk.aggregate.median": {
-    "source": "28a9519437d7fc29",
-    "value": "2b30d652958a5480"
-  },
-  "sdk.aggregate.minimum": {
-    "source": "aefe9be4446c80b3",
-    "value": "5d61b4a122c009e1"
-  },
-  "sdk.aggregate.no-entities": {
-    "source": "ae79fea5b88091a2",
-    "value": "f28bb4f4df77c93e"
-  },
-  "sdk.aggregate.no-numbers": {
-    "source": "ef9dbc4afb02cbd7",
-    "value": "0f80d46f8e4650f0"
-  },
-  "sdk.aggregate.of-count": {
-    "source": "ce314f66bc9fd4f4",
-    "value": "3f0d1f487d4bf5b4"
-  },
-  "sdk.aggregate.product": {
-    "source": "ec49e77276564053",
-    "value": "77b9238931ed566d"
-  },
-  "sdk.aggregate.range": {
-    "source": "0f1bbc7c7a070dbc",
-    "value": "b3255287db980add"
-  },
-  "sdk.aggregate.some-on": {
-    "source": "335049f5371ca942",
-    "value": "440292bd067b416b"
-  },
-  "sdk.aggregate.std-dev": {
-    "source": "97bda2486ab15f7e",
-    "value": "c9d5b9fa3aa15b7b"
-  },
-  "sdk.aggregate.sum": {
-    "source": "40aeb1ccee499bb7",
-    "value": "41ee6f59ca3f414a"
-  },
   "sdk.binary.away": {
     "source": "af0babfb98666a85",
     "value": "6b4b8c3daa0e456e"
@@ -143,6 +83,22 @@
     "source": "bcd62ac40ab82a20",
     "value": "be6ba969a39d7f61"
   },
+  "sdk.control.decrease": {
+    "source": "d991749ae2c67438",
+    "value": "67a54b7e0446781e"
+  },
+  "sdk.control.increase": {
+    "source": "6a4bd510de5ea60c",
+    "value": "5febaf164fa19463"
+  },
+  "sdk.control.pause": {
+    "source": "6e89fa9e9d9c8c72",
+    "value": "cd25ee5b1db8f5b0"
+  },
+  "sdk.control.play": {
+    "source": "238fd2b5db22f33d",
+    "value": "ec6e6405bf90d5c6"
+  },
   "sdk.debug.area": {
     "source": "3e042926de5877ab",
     "value": "7c6cbc5826d44674"
@@ -151,9 +107,17 @@
     "source": "8cc75d480f233235",
     "value": "d6436ac4f798dad7"
   },
+  "sdk.debug.busy": {
+    "source": "ec07817f5b698eae",
+    "value": "227421cc51da8cec"
+  },
   "sdk.debug.changed": {
     "source": "069b8f25ef0477dd",
     "value": "0532eecb782cf2f4"
+  },
+  "sdk.debug.commands": {
+    "source": "e56100d48f6b52a8",
+    "value": "4b8731e4eac25e37"
   },
   "sdk.debug.configuration": {
     "source": "d84641944cdc8ee9",
@@ -163,10 +127,6 @@
     "source": "e4eb5c29b60484a5",
     "value": "07239f189b62bca3"
   },
-  "sdk.debug.data": {
-    "source": "e3e2eec653dfc2d4",
-    "value": "497907e56c4fe734"
-  },
   "sdk.debug.device-class": {
     "source": "84379e439b12bd9f",
     "value": "074a50d00c1f2944"
@@ -174,14 +134,6 @@
   "sdk.debug.domain": {
     "source": "84383e5828e2a310",
     "value": "5199d835a3f9ede2"
-  },
-  "sdk.debug.empty-description": {
-    "source": "3b80613e1ea85059",
-    "value": "a561d2c816898483"
-  },
-  "sdk.debug.empty-title": {
-    "source": "0809f6e7c9afbe3a",
-    "value": "0d3015764ea8cf56"
   },
   "sdk.debug.none": {
     "source": "38582616fbb0a810",
@@ -191,13 +143,17 @@
     "source": "1639ea42ab0b19b6",
     "value": "cbe31e802861ea15"
   },
+  "sdk.debug.show-more": {
+    "source": "6c711aadd03a7bfe",
+    "value": "5c18768bc2710b24"
+  },
   "sdk.debug.updated": {
     "source": "69afaf497880bd4c",
     "value": "8b0062fa48c50d13"
   },
-  "sdk.dialog.controls": {
-    "source": "b2eabdaf246bd91f",
-    "value": "80b26f920e37575b"
+  "sdk.dialog.check-failed": {
+    "source": "fd2c054292fa3331",
+    "value": "4b350bef2e62704a"
   },
   "sdk.dialog.copied": {
     "source": "b9ac58251a0105cf",
@@ -215,17 +171,9 @@
     "source": "b4319a6ce990005f",
     "value": "aa65b01053c1dc3d"
   },
-  "sdk.dialog.delete": {
-    "source": "9b3d949c5147d3c3",
-    "value": "c9894cf002f90bd0"
-  },
   "sdk.dialog.edit": {
-    "source": "aadce3374a597204",
-    "value": "2eba946b2e1ee4b6"
-  },
-  "sdk.dialog.no-controls": {
-    "source": "d01981c78d6d81cf",
-    "value": "88d92d54adc0f662"
+    "source": "859ce9efa1bfe2c8",
+    "value": "4f2debbbf4fab6c9"
   },
   "sdk.dialog.no-edit-options": {
     "source": "112c2dbafa2fa4b1",
@@ -235,122 +183,29 @@
     "source": "8d7687b779a29a17",
     "value": "13e51a210f45ed1b"
   },
-  "sdk.dialog.shown-as-is": {
-    "source": "a847fafb9959464b",
-    "value": "66ad82cfe151a182"
+  "sdk.empty.setup": {
+    "source": "2adf71447b728006",
+    "value": "63a9e2ec6c398cac"
   },
-  "sdk.interpret.acceptable": {
-    "source": "799f4ed1111f1147",
-    "value": "159e52eb672288e6"
+  "sdk.option.direction-forward": {
+    "source": "a5e9c0df79c9960a",
+    "value": "fa244127aafb164a"
   },
-  "sdk.interpret.bright": {
-    "source": "46a906962bac3aa7",
-    "value": "2fe128498fd44396"
+  "sdk.option.direction-reverse": {
+    "source": "4d274d4fa76cd2a6",
+    "value": "f9618693ab0e05f9"
   },
-  "sdk.interpret.cold": {
-    "source": "ed20d4d6798c441f",
-    "value": "cde938374b07984c"
+  "sdk.option.repeat-all": {
+    "source": "52f3b04550b35424",
+    "value": "baedb63122660203"
   },
-  "sdk.interpret.comfortable": {
-    "source": "1dd7408f89995da1",
-    "value": "35e74b4f7ddc9440"
+  "sdk.option.repeat-off": {
+    "source": "597ea32f8215307d",
+    "value": "e252efe6974743f6"
   },
-  "sdk.interpret.cool": {
-    "source": "46ab24b63262086b",
-    "value": "afe3c50b38945c97"
-  },
-  "sdk.interpret.dark": {
-    "source": "ef565f9a5aa7f479",
-    "value": "1b1c27c397aee60c"
-  },
-  "sdk.interpret.dim": {
-    "source": "7c2921aece2758ed",
-    "value": "f31abace545ca2c3"
-  },
-  "sdk.interpret.excellent": {
-    "source": "93647c5a671ffcde",
-    "value": "3f16c644774c196c"
-  },
-  "sdk.interpret.good": {
-    "source": "5d89b664d6c0eaa1",
-    "value": "ebc1a24373390447"
-  },
-  "sdk.interpret.hazardous": {
-    "source": "84d51c8c16a9ef47",
-    "value": "4dc1cdad1c6b96c6"
-  },
-  "sdk.interpret.high": {
-    "source": "acb8d2906c60a5d0",
-    "value": "85e2adef7edee9e0"
-  },
-  "sdk.interpret.hot": {
-    "source": "bf4967705fc656b1",
-    "value": "d2e51b6a97a18d3a"
-  },
-  "sdk.interpret.loud": {
-    "source": "4956abaa03460d89",
-    "value": "20cf94e5cedc9c05"
-  },
-  "sdk.interpret.low": {
-    "source": "5a2489e9bb72c212",
-    "value": "ece6db80e37700b7"
-  },
-  "sdk.interpret.mediocre": {
-    "source": "a1a001f9d6f79dad",
-    "value": "005253b72dc86299"
-  },
-  "sdk.interpret.medium": {
-    "source": "c4800ffdb8f45f25",
-    "value": "da26d4f11244518e"
-  },
-  "sdk.interpret.moderate": {
-    "source": "54666daeb7ff5ac4",
-    "value": "1370c13187a12b44"
-  },
-  "sdk.interpret.poor": {
-    "source": "ac0af6120a84d5c0",
-    "value": "9f36560670deb29a"
-  },
-  "sdk.interpret.quiet": {
-    "source": "d72efa61ee2923b0",
-    "value": "f1dd829441674ed7"
-  },
-  "sdk.interpret.unhealthy": {
-    "source": "d58ad04f6af933ad",
-    "value": "c600492aeaf74c1c"
-  },
-  "sdk.interpret.unhealthy-sensitive": {
-    "source": "c114adc4b4d77634",
-    "value": "b50e195544a297cc"
-  },
-  "sdk.interpret.very-bright": {
-    "source": "0cc09471d1dc8f16",
-    "value": "c225ae836add3c2a"
-  },
-  "sdk.interpret.very-high": {
-    "source": "7094534fa46eda96",
-    "value": "2d24ed4768df5c89"
-  },
-  "sdk.interpret.very-loud": {
-    "source": "5e3b081126a6d2e3",
-    "value": "e88632dd105ed476"
-  },
-  "sdk.interpret.very-low": {
-    "source": "cabd0dc29e16ab5a",
-    "value": "fe52964d529d43fe"
-  },
-  "sdk.interpret.very-quiet": {
-    "source": "53964d547531d762",
-    "value": "3e6106233796add6"
-  },
-  "sdk.interpret.very-unhealthy": {
-    "source": "0e5e58f2c16f3d05",
-    "value": "beeb11513a6be102",
-    "pinned": true
-  },
-  "sdk.interpret.warm": {
-    "source": "9d8da6e32602d8bd",
-    "value": "c4b518ff22959afe"
+  "sdk.option.repeat-one": {
+    "source": "c038dd04404b9621",
+    "value": "22a6aae094e2b10b"
   },
   "sdk.panel.never-pressed": {
     "source": "2c82d078c11c878b",
@@ -376,6 +231,22 @@
     "source": "b9ad6156afeb2fc0",
     "value": "021df95bc73acb07"
   },
+  "sdk.sheet.back": {
+    "source": "93730b74e9521b8a",
+    "value": "f9618693ab0e05f9"
+  },
+  "sdk.sheet.failed": {
+    "source": "487989d8b1bcf024",
+    "value": "53dacb9b359baf65"
+  },
+  "sdk.sheet.group": {
+    "source": "559de7ba0a0d3ef1",
+    "value": "2cd26ef50dffed54"
+  },
+  "sdk.sheet.refused": {
+    "source": "38c114cd8f0f1359",
+    "value": "ee3937bb98c04cdd"
+  },
   "sdk.slider.lower": {
     "source": "cff45841cfcc9b2b",
     "value": "2974868d8c6d2937"
@@ -383,6 +254,10 @@
   "sdk.slider.raise": {
     "source": "4e42924934a581fd",
     "value": "b3aad4488f3aae00"
+  },
+  "sdk.state.refused": {
+    "source": "0cec470f9e0ce287",
+    "value": "8884fa51e347927d"
   },
   "sdk.state.unavailable": {
     "source": "13c32c656e14af44",

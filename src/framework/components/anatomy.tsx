@@ -1,77 +1,105 @@
-import {
-  Badge,
-  Button,
-  ButtonGroup,
-  Icon,
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@glasshome/ui/solid";
+import { Badge, Button, Icon, Select, ToggleGroup, ToggleGroupItem } from "@glasshome/ui/solid";
 import {
   children,
   createEffect,
   createMemo,
   createSignal,
   For,
+  omit,
   onCleanup,
   Show,
   useContext,
 } from "solid-js";
-import { type JSX } from "@solidjs/web";
+import { type ComponentProps, type JSX } from "@solidjs/web";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
+import { ON_MEANING } from "@glasshome/widget-contract";
+import { useEntities } from "@glasshome/sync-layer/solid";
+import { DefinitionContext } from "../definition-context";
+import { firstEntityKey } from "../first-entity-key";
+import type { EntityCommand } from "../hooks/use-entity-command";
 import { WidgetCtx } from "../hooks/use-widget-context";
+import { InSheet } from "../sheet/in-sheet";
+import { widgetNameOf } from "../hooks/widget-name";
 import { widgetRegistry } from "../hooks/widget-registry";
-import { sdkI18n } from "../i18n/sdk-text";
 import { cn } from "../utils/cn";
 import { WidgetIcon } from "./WidgetIcon";
 
 const CHECK = "mdi:check";
+const isThenable = (v: unknown): v is PromiseLike<unknown> =>
+  typeof v === "object" && v !== null && typeof (v as { then?: unknown }).then === "function";
 const ACTION_DONE_MS = 1_600;
 
 export function WidgetHead(props: {
-  /** Iconify name; also the icon the widget's sheet wears. */
+  /** Iconify name; defaults to the manifest's icon, and is the icon the widget's sheet wears. */
   icon?: string;
+  /** The large faint icon a compact tile shows in place of the pill; defaults to `icon`, and `""` hides it. */
+  glyph?: string;
   /** Small line above the name: a state, a count, a reading. Hidden when it repeats the name. */
   eyebrow?: JSX.Element;
-  name: JSX.Element;
-  /** The name is one the home chose (a title, an entity's name): a long one is cut by design. A word the widget's own catalog supplies stays checked. */
-  homeName?: boolean;
+  /** Defaults to the widget's name: the home's own, else its area's or its one entity's name, else the manifest's. */
+  name?: JSX.Element;
   /** Chips at the head's end, on tiles tall enough. */
   aside?: JSX.Element;
-  /** Draws the icon in the widget's colour instead of muted. */
+  /** Draws the icon in the widget's colour instead of muted; defaults to any entity of the first entity setting being on. */
   active?: boolean;
   /** Entities behind the tile; 2 and 3 stack the icon. */
   count?: number;
 }): JSX.Element {
   const registry = widgetRegistry(useContext(WidgetCtx));
+  const definition = useContext(DefinitionContext);
+  const entityKey = definition ? firstEntityKey(definition.settings) : undefined;
+  const entities = entityKey
+    ? useEntities(() => (definition?.config()[entityKey] as readonly string[] | undefined) ?? [])
+    : undefined;
+  const ctx = useContext(WidgetCtx);
+  const name = (): JSX.Element => props.name ?? widgetNameOf(ctx, definition);
+  const icon = () => props.icon ?? definition?.icon;
+  const active = () => props.active ?? entities?.().some((e) => e.on) ?? false;
+  // `active` is the icon's look; the shell reports pressed only for a tap on an entity with an on/off meaning.
+  const pressed = (): boolean | undefined => {
+    const first = entities?.()[0];
+    return first && first.kind && first.kind in ON_MEANING
+      ? entities?.().some((e) => e.on)
+      : undefined;
+  };
   const confirmed = () => registry?.pressed() ?? false;
   createEffect(
-    () => props.icon,
-    (icon) => {
-      registry?.setIcon(icon);
+    () => {
+      const n = name();
+      return [icon(), pressed(), typeof n === "string" ? n : undefined] as const;
+    },
+    ([iconName, on, plain]) => {
+      registry?.setIcon(iconName);
+      registry?.setActive(on);
+      registry?.setName(plain);
     },
   );
   onCleanup(() => {
-    if (registry?.icon() === props.icon) registry?.setIcon(undefined);
+    registry?.setIcon(undefined);
+    registry?.setActive(undefined);
+    if (registry?.name() === name()) registry?.setName(undefined);
   });
   // Resolved once: reading a JSX prop twice (Show + body) rebuilds its DOM on every change.
   const eyebrow = children(() => props.eyebrow);
   const aside = children(() => props.aside);
   const repeatsName = () => {
     const e = eyebrow();
+    const n = name();
     return (
       typeof e === "string" &&
-      typeof props.name === "string" &&
-      e.trim().toLowerCase() === props.name.trim().toLowerCase()
+      typeof n === "string" &&
+      e.trim().toLowerCase() === n.trim().toLowerCase()
     );
   };
+  const glyph = () => props.glyph ?? icon();
   return (
-    <div class="glasshome-widget-head">
-      <Show when={props.icon}>
-        {(icon) => (
+    <div class="glasshome-widget-head" data-part="">
+      <Show when={icon()}>
+        {(name) => (
           <WidgetIcon
-            icon={<Icon icon={confirmed() ? CHECK : icon()} />}
+            icon={<Icon icon={confirmed() ? CHECK : name()} />}
             entityCount={props.count}
-            color={props.active || confirmed() ? undefined : "var(--muted-foreground)"}
+            color={active() || confirmed() ? undefined : "var(--muted-foreground)"}
             class="glasshome-widget-head-icon"
           />
         )}
@@ -80,15 +108,19 @@ export function WidgetHead(props: {
         <Show when={eyebrow() && !repeatsName()}>
           <span class="glasshome-widget-eyebrow">{eyebrow()}</span>
         </Show>
-        <span
-          class="glasshome-widget-name"
-          data-truncate={props.homeName ? "a name the home chose" : undefined}
-        >
-          {props.name}
+        <span class="glasshome-widget-name" data-truncate="a name the home chose">
+          {name()}
         </span>
       </div>
       <Show when={aside()}>
         <div class="glasshome-widget-head-aside">{aside()}</div>
+      </Show>
+      <Show when={glyph()}>
+        {(name) => (
+          <div class="glasshome-widget-glyph" aria-hidden="true">
+            <Icon icon={confirmed() ? CHECK : name()} />
+          </div>
+        )}
       </Show>
     </div>
   );
@@ -124,6 +156,7 @@ export function WidgetHero(props: {
   return (
     <div
       class={cn("glasshome-widget-hero", props.class)}
+      data-part=""
       data-art={art() ? "" : undefined}
       data-empty={props.value === "" && !sub() ? "" : undefined}
     >
@@ -152,106 +185,145 @@ export function WidgetHero(props: {
 }
 
 /** The tile's control row: beside the value on a wide tile, under it on a narrow one, hidden on a short one.
-    A press here belongs to the row's controls; the widget only takes a hold from it. */
+    Neighbouring actions join into one group. A press here belongs to the row's controls; the widget only takes a hold from it. */
 export function WidgetControls(props: { children: JSX.Element }): JSX.Element {
-  return <div class="glasshome-widget-controls">{props.children}</div>;
-}
-
-export function WidgetStepper(props: {
-  label: string;
-  onStep: (direction: -1 | 1) => void;
-}): JSX.Element {
-  const { text } = sdkI18n();
   return (
-    <ButtonGroup aria-label={props.label} class="glasshome-widget-stepper">
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={text("sdk.slider.lower")}
-        class="glasshome-widget-control"
-        onClick={() => props.onStep(-1)}
-      >
-        <Icon icon="mdi:minus" />
-      </Button>
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={text("sdk.slider.raise")}
-        class="glasshome-widget-control"
-        onClick={() => props.onStep(1)}
-      >
-        <Icon icon="mdi:plus" />
-      </Button>
-    </ButtonGroup>
+    <div class="glasshome-widget-controls" data-part="" role="group">
+      {props.children}
+    </div>
   );
 }
 
+/** Past this many options a pick-one opens as a list instead of a row of segments; swatches stay a row. */
+const CHOICE_INLINE_MAX = 6;
+
+// ui's ToggleGroup marks its items aria-pressed; a pick-one is a radio group.
+const RadioGroupBox = (p: ComponentProps<"div">) => <div {...omit(p, "role")} role="radiogroup" />;
+const RadioItem = (p: ComponentProps<"button">) => (
+  <button
+    {...omit(p, "aria-pressed")}
+    type="button"
+    role="radio"
+    aria-checked={p["aria-pressed"]}
+  />
+);
+
+type ChoiceOption = { value: string; label: string; icon?: string; swatch?: string };
+
+const choiceKind = (o: ChoiceOption) => (o.swatch ? "swatch" : o.icon ? undefined : "label");
+
+// A tile shows an icon alone, named by aria-label; a sheet has room for the label beside it.
+const choiceContent = (o: ChoiceOption, inSheet: boolean): JSX.Element => (
+  <>
+    {o.icon ? <Icon icon={o.icon} /> : null}
+    {!o.swatch && (inSheet || !o.icon) ? <span>{o.label}</span> : null}
+  </>
+);
+
 export function WidgetChoice(props: {
-  label: string;
+  /** Names the control for screen readers. */
+  label?: string;
+  /** Defaults to the widget's tone. */
   tone?: string;
-  value: string;
-  options: { value: string; icon: string; label: string }[];
+  /** The picked option; unset marks none. */
+  value?: string;
+  options: readonly { value: string; label: string; icon?: string; swatch?: string }[];
   onChange: (value: string) => void;
 }): JSX.Element {
+  const ctx = useContext(WidgetCtx);
+  const inSheet = useContext(InSheet);
   return (
-    <ToggleGroup
-      aria-label={props.label}
-      tone={props.tone}
-      value={props.value}
-      onChange={(v: string | null) => v && props.onChange(v)}
-      class="glasshome-widget-choice"
+    <Show
+      when={props.options.length <= CHOICE_INLINE_MAX || props.options.every((o) => o.swatch)}
+      fallback={
+        <Select
+          aria-label={props.label}
+          options={props.options}
+          value={props.value}
+          onChange={props.onChange}
+        />
+      }
     >
-      <For keyed={false} each={props.options}>
-        {(o) => (
-          <ToggleGroupItem
-            value={o().value}
-            aria-label={o().label}
-            class="glasshome-widget-control"
-            data-optional={o().value === props.value ? undefined : ""}
-          >
-            <Icon icon={o().icon} />
-          </ToggleGroupItem>
-        )}
-      </For>
-    </ToggleGroup>
+      <ToggleGroup
+        as={RadioGroupBox}
+        aria-label={props.label}
+        tone={props.tone ?? widgetRegistry(ctx)?.tone()}
+        value={props.value ?? null}
+        onChange={(v: string | null) => v && props.onChange(v)}
+        class="glasshome-widget-choice"
+      >
+        <For keyed={false} each={props.options}>
+          {(o) => (
+            <ToggleGroupItem
+              as={RadioItem}
+              value={o().value}
+              aria-label={o().label}
+              class="glasshome-widget-choice-item"
+              data-kind={choiceKind(o())}
+              style={o().swatch ? { "background-color": o().swatch } : undefined}
+              data-optional={o().value === props.value ? undefined : ""}
+            >
+              {choiceContent(o(), inSheet)}
+            </ToggleGroupItem>
+          )}
+        </For>
+      </ToggleGroup>
+    </Show>
   );
 }
 
 /** A control for an action that leaves no state to show (run a scene, press a button, stop a blind): it ticks after the call succeeds. */
 export function WidgetAction(props: {
-  icon: string;
+  icon?: string;
   /** Visible label; without one the action is a square icon control named by `aria-label`. */
   children?: JSX.Element;
   "aria-label"?: string;
-  run: () => unknown;
+  /** Pressed: drawn in the widget's colour and announced as pressed. */
+  active?: boolean;
+  /** Presses do nothing; the control keeps focus. */
+  disabled?: boolean;
+  /** A function, or a command with no value (`press`, `stop`): a command shows its own busy and done; a function's check shows once the promise it returns resolves, and never for a plain function. */
+  run: (() => unknown) | EntityCommand<undefined>;
   class?: string;
 }): JSX.Element {
-  const [done, setDone] = createSignal(false);
+  const [ticked, setTicked] = createSignal(false);
   let timer: TimerHandle | undefined;
   onCleanup(() => systemClock.clearTimeout(timer));
+  const command = () => (typeof props.run === "function" ? undefined : props.run);
+  const done = () => ticked() || (command()?.done() ?? false);
   const press = async () => {
+    if (props.disabled) return;
+    const run = props.run;
+    let result: unknown;
     try {
-      await props.run();
+      result = typeof run === "function" ? run() : run.run();
+      await result;
     } catch {
       return;
     }
-    setDone(true);
+    // A command shows its own done; a toggle shows its state; only work that was awaited ticks.
+    if (typeof run !== "function" || props.active !== undefined || !isThenable(result)) return;
+    setTicked(true);
     systemClock.clearTimeout(timer);
-    timer = systemClock.setTimeout(() => setDone(false), ACTION_DONE_MS);
+    timer = systemClock.setTimeout(() => setTicked(false), ACTION_DONE_MS);
   };
   return (
     <Button
       variant="outline"
       size={props.children ? "md" : "icon"}
       aria-label={props["aria-label"]}
+      aria-pressed={props.active === undefined ? undefined : props.active ? "true" : "false"}
+      aria-disabled={props.disabled ? "true" : undefined}
+      busy={command()?.busy() ?? false}
       class={cn(
         props.children ? "glasshome-widget-control-wide" : "glasshome-widget-control",
         props.class,
       )}
+      data-action=""
       data-confirmed={done() || undefined}
       onClick={() => void press()}
     >
-      <Icon icon={done() ? CHECK : props.icon} />
+      {props.icon ? <Icon icon={done() ? CHECK : props.icon} /> : null}
       {props.children}
     </Button>
   );
@@ -272,21 +344,27 @@ export function WidgetChip(props: {
 
 /** A layer over the whole tile, edge to edge and behind the words: a picture, a scene, a chart band. */
 export function WidgetLayer(props: { class?: string; children: JSX.Element }): JSX.Element {
-  return <div class={cn("glasshome-widget-layer", props.class)}>{props.children}</div>;
+  return (
+    <div class={cn("glasshome-widget-layer", props.class)} data-part="">
+      {props.children}
+    </div>
+  );
 }
 
 /** A picture behind the whole tile, under a scrim that keeps the words readable. */
-export function WidgetBackdrop(props: { children: JSX.Element }): JSX.Element {
-  return <div class="glasshome-widget-backdrop">{props.children}</div>;
-}
-
-/** The icon large and faint in the corner: all a compact tile shows, and a big tile without art. */
-export function WidgetGlyph(props: { icon: string }): JSX.Element {
+export function WidgetBackdrop(props: { src?: string; children?: JSX.Element }): JSX.Element {
   const registry = widgetRegistry(useContext(WidgetCtx));
-  const confirmed = () => registry?.pressed() ?? false;
+  createEffect(
+    () => props.src,
+    (src) => {
+      registry?.setBackdrop(src);
+    },
+  );
+  onCleanup(() => registry?.setBackdrop(undefined));
   return (
-    <div class="glasshome-widget-glyph" aria-hidden="true">
-      <Icon icon={confirmed() ? CHECK : props.icon} />
+    <div class="glasshome-widget-backdrop" data-part="">
+      <Show when={props.src}>{(src) => <img src={src()} alt="" />}</Show>
+      {props.children}
     </div>
   );
 }

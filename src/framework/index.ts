@@ -6,19 +6,13 @@
  *
  * @example
  * ```tsx
- * import {
- *   Widget,
- *   useWidgetGestures,
- * } from "@glasshome/widget-sdk";
+ * import { Widget } from "@glasshome/widget-sdk";
  *
  * export function MyWidget(props) {
- *   const gestures = useWidgetGestures(() => ({ tap: handleTap }));
- *
  *   return (
- *     <Widget>
- *       <Widget.Icon icon={<Power />} color="blue" />
- *       <Widget.Title>My Widget</Widget.Title>
- *       <Widget.Status>Active</Widget.Status>
+ *     <Widget tap={handleTap}>
+ *       <Widget.Head icon="mdi:power" name="My Widget" />
+ *       <Widget.Hero value="Active" />
  *     </Widget>
  *   );
  * }
@@ -30,86 +24,28 @@
 // ============================================================================
 
 export { Widget } from "./core/Widget";
-
-// ============================================================================
-// Slot Components (also available via Widget.Icon etc.)
-// ============================================================================
-
-export { WidgetContent } from "./components/WidgetContent";
-export { WidgetIcon } from "./components/WidgetIcon";
-export { WidgetStatus } from "./components/WidgetStatus";
-export { WidgetTitle } from "./components/WidgetTitle";
-export { WidgetValue } from "./components/WidgetValue";
-export {
-  WidgetAction,
-  WidgetBackdrop,
-  WidgetChip,
-  WidgetChoice,
-  WidgetControls,
-  WidgetGlyph,
-  WidgetHead,
-  WidgetHero,
-  WidgetLayer,
-  WidgetStepper,
-} from "./components/anatomy";
-
-// ============================================================================
-// Background Components
-// ============================================================================
-
-export { WidgetSliderFill } from "./backgrounds/WidgetSliderFill";
+export type { PlainSlide, WidgetSlide } from "./gestures/widget-slide";
 
 // ============================================================================
 // Sheet parts (what a held tile opens)
 // ============================================================================
 
-export {
-  type PanelFact,
-  PanelFacts,
-  PanelRow,
-  type PanelRowProps,
-  PanelRows,
-  PanelSection,
-  type PanelSlide,
-} from "./panel/panel";
-export { PanelEntityRow } from "./panel/panel-entity";
-
-// ============================================================================
-// Dialog Components
-// ============================================================================
-
-export {
-  buildDebugData,
-  type WidgetDebugData,
-  type WidgetDebugEntity,
-  WidgetDialog,
-  type SheetTile,
-  type WidgetDialogProps,
-  type WidgetDialogTab,
-} from "./dialogs";
+export { Sheet, type SheetFact } from "./sheet/sheet";
 
 // ============================================================================
 // Hooks
 // ============================================================================
 
 export {
-  type AggregationPreset,
-  type ServiceCallFn,
-  type UseWidgetEntityGroupOptions,
-  type UseWidgetEntityGroupResult,
   type EntityCommand,
   useEntityCommand,
   useWidget,
-  useWidgetState,
-  useWidgetDialog,
-  useWidgetEntityGroup,
   type WidgetDashboard,
   type WidgetMaterial,
-  type WidgetViewer,
-  type WidgetStateStore,
+  type WidgetStateSetter,
   type WidgetStateVerdict,
-  type WidgetDialogReturn,
-  type WidgetDimensions,
+  type SheetAction,
+  type SheetPage,
   type WidgetHandle,
   type WidgetMember,
 } from "./hooks";
@@ -138,7 +74,7 @@ export {
 // Gestures
 // ============================================================================
 
-export { type GestureHandlers, useWidgetGestures } from "./gestures/use-widget-gestures";
+export { useWidgetGestures } from "./gestures/use-widget-gestures";
 
 // ============================================================================
 // Theming
@@ -151,12 +87,11 @@ export type { Tone } from "./theming";
 // ============================================================================
 
 export {
-  type ConfigShape,
-  defineConfig,
   field,
   type Field,
   type ImagePresetSource,
   type Infer,
+  type SettingsShape,
 } from "./config";
 export { imageSrc } from "./image-src";
 
@@ -164,4 +99,4 @@ export { imageSrc } from "./image-src";
 // Types (re-export all)
 // ============================================================================
 
-export type { EntityView, WidgetStyles, WidgetVariantConfig } from "./types";
+export type { EntityView, JsonValue } from "./types";

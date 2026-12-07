@@ -1,4 +1,4 @@
-import { cachedIntl, formattingOf, type I18nScope, i18nScope } from "./context";
+import { cachedIntl, formattingOf, type I18nScope } from "./context";
 
 /** Text made for display. Service calls refuse it: send the number, never its formatted text. */
 export type FormattedText = string & { readonly __formatted: true };
@@ -124,37 +124,6 @@ export function formattersOf(scope: I18nScope): Formatters {
     formatRelative: (value, unit, options) => relativeIn(formattingOf(scope), value, unit, options),
     formatTemperature: (value, options) => temperatureIn(formattingOf(scope), value, options),
   };
-}
-
-export function formatNumber(n: number, options?: Intl.NumberFormatOptions): FormattedText {
-  return numberIn(formattingOf(i18nScope("formatNumber")), n, options);
-}
-
-export function formatDate(
-  value: Date | number,
-  options?: Intl.DateTimeFormatOptions,
-): FormattedText {
-  return dateIn(formattingOf(i18nScope("formatDate")), value, options);
-}
-
-export function formatDateParts(
-  value: Date | number,
-  options?: Intl.DateTimeFormatOptions,
-): FormattedPart[] {
-  return datePartsIn(formattingOf(i18nScope("formatDateParts")), value, options);
-}
-
-export function formatRelative(
-  value: number,
-  unit: Intl.RelativeTimeFormatUnit,
-  options?: Intl.RelativeTimeFormatOptions,
-): FormattedText {
-  return relativeIn(formattingOf(i18nScope("formatRelative")), value, unit, options);
-}
-
-/** Writes `value` in `unit` (default `°C`) as given; it never converts between units. */
-export function formatTemperature(value: number, options?: TemperatureOptions): FormattedText {
-  return temperatureIn(formattingOf(i18nScope("formatTemperature")), value, options);
 }
 
 /** `T` with every `FormattedText` inside it, at any depth, turned to a type that names the fix. */

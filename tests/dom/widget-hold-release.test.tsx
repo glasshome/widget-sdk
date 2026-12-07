@@ -5,7 +5,6 @@ import { userEvent } from "vitest/browser";
 import { Cell } from "./harness/cell";
 import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
 import { useFakeTime } from "@glasshome/ui/testing";
 
 describe("a held tile", () => {
@@ -13,9 +12,8 @@ describe("a held tile", () => {
     useFakeTime();
     const counts = { held: 0, chip: 0 };
     function Tile() {
-      const gestures = useWidgetGestures(() => ({ hold: { action: () => counts.held++ } }));
       return (
-        <Widget gestures={gestures}>
+        <Widget hold={() => counts.held++}>
           <button type="button" onClick={() => counts.chip++}>
             Scene
           </button>
