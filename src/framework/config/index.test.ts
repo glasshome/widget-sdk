@@ -18,8 +18,6 @@ function parity(built: Field<unknown, boolean>, raw: z.ZodType) {
 }
 
 describe("field.* JSON-schema + default parity vs raw zod", () => {
-  const rawTitle = () =>
-    z.string().optional().meta({ title: "Title", description: "Optional display name override" });
   const rawArea = () => z.string().optional().meta({ formType: "area-picker", title: "Area" });
   const rawEntities = (domain: string, deviceClass?: string) =>
     z
@@ -36,10 +34,6 @@ describe("field.* JSON-schema + default parity vs raw zod", () => {
         singleSelect: true,
         ...(deviceClass ? { deviceClass } : {}),
       });
-
-  test("title matches raw zod", () => {
-    parity(field.title(), rawTitle());
-  });
 
   test("area matches raw zod", () => {
     parity(field.area(), rawArea());
@@ -124,13 +118,10 @@ describe("field.* JSON-schema + default parity vs raw zod", () => {
 });
 
 describe("settings shape whole-schema parity", () => {
-  test("area widget schema (title + area)", () => {
-    const built = { title: field.title(), areaId: field.area() };
+  test("area widget schema (name + area)", () => {
+    const built = { name: field.text({ title: "Name" }), areaId: field.area() };
     const raw = z.object({
-      title: z
-        .string()
-        .optional()
-        .meta({ title: "Title", description: "Optional display name override" }),
+      name: z.string().optional().meta({ title: "Name" }),
       areaId: z.string().optional().meta({ formType: "area-picker", title: "Area" }),
     });
     expect(toFormSchema(built)).toEqual(z.toJSONSchema(raw, { unrepresentable: "any" }));
@@ -146,9 +137,9 @@ type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 type Expect<T extends true> = T;
 
-const areaSchema = { title: field.title(), areaId: field.area() };
+const areaSchema = { name: field.text({ title: "Name" }), areaId: field.area() };
 type _AreaMatchesRawZod = Expect<
-  Equal<Infer<typeof areaSchema>, { title?: string | undefined; areaId?: string | undefined }>
+  Equal<Infer<typeof areaSchema>, { name?: string | undefined; areaId?: string | undefined }>
 >;
 
 const mixedSchema = {

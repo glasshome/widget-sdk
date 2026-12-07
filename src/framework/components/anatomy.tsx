@@ -27,8 +27,8 @@ import { firstEntityKey } from "../first-entity-key";
 import type { EntityCommand } from "../hooks/use-entity-command";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { InSheet } from "../sheet/in-sheet";
+import { widgetNameOf } from "../hooks/widget-name";
 import { widgetRegistry } from "../hooks/widget-registry";
-import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
 import { cn } from "../utils/cn";
 import { WidgetIcon } from "./WidgetIcon";
@@ -43,10 +43,8 @@ export function WidgetHead(props: {
   glyph?: string;
   /** Small line above the name: a state, a count, a reading. Hidden when it repeats the name. */
   eyebrow?: JSX.Element;
-  /** Defaults to the widget's own name from its manifest. */
+  /** Defaults to the widget's name: the home's own, else its entities' or area's name, else the manifest's. */
   name?: JSX.Element;
-  /** The name is one the home chose (a title, an entity's name): a long one is cut by design. A word the widget's own catalog supplies stays checked. */
-  homeName?: boolean;
   /** Chips at the head's end, on tiles tall enough. */
   aside?: JSX.Element;
   /** Draws the icon in the widget's colour instead of muted; defaults to any entity of the first entity setting being on. */
@@ -61,8 +59,7 @@ export function WidgetHead(props: {
     ? useEntities(() => (definition?.config()[entityKey] as readonly string[] | undefined) ?? [])
     : undefined;
   const ctx = useContext(WidgetCtx);
-  const name = (): JSX.Element =>
-    props.name ?? catalogLookup(ctx?.i18n?.())?.("manifest.name") ?? definition?.name;
+  const name = (): JSX.Element => props.name ?? widgetNameOf(ctx, definition);
   const icon = () => props.icon ?? definition?.icon;
   const active = () => props.active ?? entities?.().some((e) => e.on) ?? false;
   // `active` is the icon's look; the shell reports pressed only for a tap on an entity with an on/off meaning.
@@ -118,10 +115,7 @@ export function WidgetHead(props: {
         <Show when={eyebrow() && !repeatsName()}>
           <span class="glasshome-widget-eyebrow">{eyebrow()}</span>
         </Show>
-        <span
-          class="glasshome-widget-name"
-          data-truncate={props.homeName ? "a name the home chose" : undefined}
-        >
+        <span class="glasshome-widget-name" data-truncate="a name the home chose">
           {name()}
         </span>
       </div>

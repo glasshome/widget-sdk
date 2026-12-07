@@ -59,12 +59,6 @@ function meta(entries: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
-function title(): Field<string, true> {
-  return markField(
-    z.string().optional().meta({ title: "Title", description: "Optional display name override" }),
-  );
-}
-
 function text(o: TextOpts & { default: string }): Field<string>;
 function text(o: TextOpts): Field<string, true>;
 function text(o: TextOpts): Field<string, boolean> {
@@ -463,7 +457,6 @@ const entity = <K extends Kind>(kind: K, o?: EntitiesOpts): Field<EntityRef<K>> 
   markField(zodOf(domainEntity(kind, o)));
 
 export const field = {
-  title,
   text,
   number,
   toggle,

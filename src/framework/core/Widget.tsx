@@ -20,7 +20,7 @@ import {
   useContext,
 } from "solid-js";
 import { Icon } from "@glasshome/ui/solid";
-import { useConnection, useEntities } from "@glasshome/sync-layer/solid";
+import { useConnection, useEntities, useHome } from "@glasshome/sync-layer/solid";
 import { type JSX } from "@solidjs/web";
 import {
   WidgetSliderFill,
@@ -31,19 +31,19 @@ import { useGestureBag } from "../gestures/use-widget-gestures";
 import { createWidgetSlide, type WidgetSlide } from "../gestures/widget-slide";
 import { DefinitionContext } from "../definition-context";
 import { listsAsGroup } from "../commands/table";
-import { allEntityIds, entityKeys, firstEntityIds } from "../first-entity-key";
+import { allEntityIds, entityKeys, firstAreaKey, firstEntityIds } from "../first-entity-key";
 import { dialogOpeners, sheetState } from "../hooks/sheet-state";
 import { type SheetScope, WidgetDialog } from "../dialogs/WidgetDialog";
 import { warmSheets } from "../dialogs/warm-dialogs";
 import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import { slotState } from "../hooks/use-widget";
+import { widgetNameOf } from "../hooks/widget-name";
 import { hostContextOf, REGISTRY_KEY, widgetRegistry } from "../hooks/widget-registry";
 import type { JsonValue } from "../types";
 import * as Anatomy from "../components/anatomy";
 import { TONES, type Tone } from "../theming";
 import { injectTokens } from "../theming/tokens";
-import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
 import { cn } from "../utils/cn";
 
@@ -97,7 +97,7 @@ interface WidgetComponent {
 const resolveTone = (tone: string): string =>
   (TONES as readonly string[]).includes(tone) ? `var(--tone-${tone})` : tone;
 
-function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.Element {
+function WidgetBase(props: WidgetProps): JSX.Element {
   const parentCtx = useContext(WidgetCtx);
   const openSettings = () => dialogOpeners.get(hostContextOf(parentCtx ?? contextValue))?.("edit");
   const emptyGestures = useGestureBag(() => ({
@@ -149,6 +149,22 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
     });
   }
   const dialogTitle = () => registry?.name() ?? "";
+  const areaKey = reportsHold && definition ? firstAreaKey(definition.settings) : undefined;
+  const home = areaKey ? useHome() : undefined;
+  const fieldName = createMemo(() => {
+    const first = new Set(firstEntityIds(definition));
+    const entities = (fieldViews?.() ?? [])
+      .filter((e) => first.has(e.id))
+      .map((e) => e.friendlyName)
+      .join(", ");
+    const areaId = areaKey ? definition?.config()[areaKey] : undefined;
+    return entities || (typeof areaId === "string" ? home?.().area(areaId)?.name : undefined) || "";
+  });
+  if (reportsHold) {
+    createEffect(fieldName, (name) => {
+      registry?.setFieldName(name || undefined);
+    });
+  }
   const slide = createWidgetSlide(() => props.slide);
   // A widget that wires no gestures still holds: to its sheet, or to its settings.
   const wired = useGestureBag(() => ({
@@ -365,11 +381,7 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
             style={{ "z-index": WIDGET_Z.CONTENT }}
           >
             {isEmpty() ? (
-              <WidgetEmptyStateInner
-                title={emptyText()?.title}
-                message={emptyText()?.message}
-                fallbackName={props["data-sheet-name"]}
-              />
+              <WidgetEmptyStateInner title={emptyText()?.title} message={emptyText()?.message} />
             ) : waiting() ? null : (
               props.children
             )}
@@ -395,7 +407,6 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
               sheet={props.sheet}
               group={group()}
               sheetSize={props.sheetSize}
-              fallbackName={props["data-sheet-name"]}
               debug={props.debug}
               activeTab={state().tab()}
               onActiveTabChange={state().setTab}
@@ -407,22 +418,13 @@ function WidgetBase(props: WidgetProps & { "data-sheet-name"?: string }): JSX.El
   );
 }
 
-function WidgetEmptyStateInner(props: {
-  title?: string;
-  message?: string;
-  fallbackName?: string;
-}): JSX.Element {
+function WidgetEmptyStateInner(props: { title?: string; message?: string }): JSX.Element {
   const { text } = sdkI18n();
   const ctx = useContext(WidgetCtx);
   const definition = useContext(DefinitionContext);
   const registry = widgetRegistry(ctx);
   const icon = () => definition?.icon ?? registry?.icon();
-  const name = () =>
-    props.title ||
-    registry?.name() ||
-    props.fallbackName ||
-    catalogLookup(ctx?.i18n?.())?.("manifest.name") ||
-    definition?.name;
+  const name = () => props.title || widgetNameOf(ctx, definition);
   return (
     <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-center">
       <Show when={icon()}>

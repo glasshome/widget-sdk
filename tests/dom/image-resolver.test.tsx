@@ -15,7 +15,7 @@ const manifest = {
 };
 
 const settings = {
-  title: field.title(),
+  caption: field.text({ title: "Caption" }),
   pictures: field.list(
     field.group(
       {

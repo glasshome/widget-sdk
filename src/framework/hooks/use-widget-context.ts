@@ -73,6 +73,8 @@ export interface HostWidgetContext {
   canRun?: (rpc: Omit<EntityCommandRpc, "value">) => boolean;
   /** The dashboard this instance sits on. */
   dashboard: () => WidgetDashboard | null;
+  /** The name the home gave this placed widget; null when it has none. */
+  name?: () => string | null;
   /** Who is looking. */
   viewer: () => WidgetViewer;
   /** The material the home wears. */

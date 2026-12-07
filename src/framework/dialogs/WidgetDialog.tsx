@@ -30,6 +30,7 @@ import { type ComponentProps, type JSX } from "@solidjs/web";
 import { getEntityView } from "@glasshome/sync-layer";
 import { useEntities } from "@glasshome/sync-layer/solid";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
+import { widgetNameOf } from "../hooks/widget-name";
 import { type CommandReading, hostContextOf, widgetRegistry } from "../hooks/widget-registry";
 import type { SheetPage } from "../hooks/sheet-state";
 import { WidgetCtx } from "../hooks/use-widget-context";
@@ -76,8 +77,6 @@ export interface WidgetDialogProps {
   sheetSize?: "sm" | "md" | "full";
   /** The first entity field names several entities worth listing: the sheet draws their rows. */
   group?: boolean;
-  /** The name a widget with no Head gives its sheet. */
-  fallbackName?: string;
   /** A page `openSheet(page)` named; it replaces the widget's own `sheet` view while it shows. */
   page?: SheetPage;
   debug?: JsonValue;
@@ -218,13 +217,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
   const lookup = (key: string): string | undefined => catalogLookup(ctx?.i18n?.())?.(key);
   const definition = useContext(DefinitionContext);
   const shape = () => definition?.settings;
-  const title = () =>
-    props.page?.title ||
-    props.title ||
-    props.fallbackName ||
-    lookup("manifest.name") ||
-    definition?.name ||
-    "";
+  const title = () => props.page?.title || props.title || widgetNameOf(ctx, definition);
 
   // A widget with no settings has an empty shape, which is still truthy.
   const schemaMode = () => Object.keys(shape() ?? {}).length > 0;

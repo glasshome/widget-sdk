@@ -184,11 +184,11 @@ describe("a widget with a sheet", () => {
 });
 
 describe("Widget.Head's name", () => {
-  it("marks designed truncation only for a name the home chose", () => {
+  it("marks designed truncation on every name", () => {
     render(() => (
       <>
         <Widget>
-          <Widget.Head name="Kitchen Window" homeName />
+          <Widget.Head name="Kitchen Window" />
         </Widget>
         <Widget>
           <Widget.Head name="Batterien" />
@@ -196,6 +196,9 @@ describe("Widget.Head's name", () => {
       </>
     ));
     const names = [...document.querySelectorAll<HTMLElement>(".glasshome-widget-name")];
-    expect(names.map((n) => n.dataset.truncate)).toEqual(["a name the home chose", undefined]);
+    expect(names.map((n) => n.dataset.truncate)).toEqual([
+      "a name the home chose",
+      "a name the home chose",
+    ]);
   });
 });

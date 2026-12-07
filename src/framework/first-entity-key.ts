@@ -16,6 +16,14 @@ export function entityKeys(shape: SettingsShape): readonly string[] {
   return found;
 }
 
+/** The settings key of the first area field, whose area names a widget the home never named. */
+export function firstAreaKey(shape: SettingsShape): string | undefined {
+  const properties = (
+    toFormSchema(shape) as { properties?: Record<string, { formType?: unknown }> }
+  ).properties;
+  return Object.entries(properties ?? {}).find(([, node]) => node.formType === "area-picker")?.[0];
+}
+
 /** The settings key of the first entity field, which a sheet's `scope` and the Head's `active` read. */
 export const firstEntityKey = (shape: SettingsShape): string | undefined => entityKeys(shape)[0];
 

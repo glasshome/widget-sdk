@@ -1,5 +1,6 @@
 import { FROSTED, type MaterialTerms, materialTerms } from "@glasshome/ui/tokens";
 import { type Accessor, createSignal, type Setter, useContext } from "solid-js";
+import { DefinitionContext } from "../definition-context";
 import { htmlHasClass, isDark } from "../../theme";
 import { assetUrl } from "../i18n/assets";
 import {
@@ -9,6 +10,7 @@ import {
   type WidgetMaterial,
 } from "./use-widget-context";
 import { type SheetPage, sheetState } from "./sheet-state";
+import { widgetNameOf } from "./widget-name";
 import { REGISTRY_KEY } from "./widget-registry";
 
 /** Who is looking: a signed-in person. */
@@ -26,6 +28,8 @@ export interface WidgetHandle {
   member: Accessor<WidgetMember | null>;
   /** The material the home wears, by id with its terms. Style from `--material-*`; read this to decide, never to paint. */
   material: Accessor<{ id: string; terms: Readonly<MaterialTerms> }>;
+  /** What this widget is called: the name the home gave it, else its entities' or area's name, else its localized manifest name. */
+  name: Accessor<string>;
   /** The shell's box in CSS px; 0 by 0 until `<Widget>` has measured it. */
   size: Accessor<{ width: number; height: number }>;
   /** False while the shell is scrolled out of view; true before it mounts. */
@@ -94,6 +98,7 @@ function buildHandle(ctx: HostWidgetContext): WidgetHandle {
   let material: { id: string; terms: Readonly<MaterialTerms> } | undefined;
   let member: WidgetMember | undefined;
   const sheet = sheetState(ctx);
+  const definition = useContext(DefinitionContext);
   return Object.freeze({
     updateConfig: (config: object) => ctx.updateConfig(config as Record<string, unknown>),
     dashboard: () => host.dashboard?.() ?? null,
@@ -111,6 +116,7 @@ function buildHandle(ctx: HostWidgetContext): WidgetHandle {
       }
       return material;
     },
+    name: () => widgetNameOf(ctx, definition),
     size: state.size,
     visible: state.visible,
     reducedMotion: () => deviceReduced() || htmlHasClass("reduce-motion"),

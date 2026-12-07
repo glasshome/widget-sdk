@@ -17,6 +17,9 @@ export interface WidgetRegistry {
   /** The head's name, when it is plain text. */
   name: Accessor<string | undefined>;
   setName: Setter<string | undefined>;
+  /** What a widget the home never named wears: its first entity field's friendly names joined, else its area's name. */
+  fieldName: Accessor<string | undefined>;
+  setFieldName: Setter<string | undefined>;
   /** A press command under this widget ran a moment ago: the head and glyph read as a check. */
   pressed: Accessor<boolean>;
   /** Adds a press command's `done`; returns its removal. */
@@ -53,6 +56,7 @@ export function widgetRegistry(ctx: object | null | undefined): WidgetRegistry |
     const [active, setActive] = createSignal<boolean>();
     const [icon, setIcon] = createSignal<string>();
     const [name, setName] = createSignal<string>();
+    const [fieldName, setFieldName] = createSignal<string>();
     // A press command joins as its widget sets up, which is a write inside that owner.
     const [presses, setPresses] = createSignal<readonly (() => boolean)[]>([], {
       ownedWrite: true,
@@ -69,6 +73,8 @@ export function widgetRegistry(ctx: object | null | undefined): WidgetRegistry |
       setIcon,
       name,
       setName,
+      fieldName,
+      setFieldName,
       pressed: () => presses().some((done) => done()),
       addPress: (done) => {
         setPresses((all) => [...all, done]);

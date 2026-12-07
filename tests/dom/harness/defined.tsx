@@ -10,7 +10,7 @@ import { type HostWidgetContext, WidgetCtx } from "../../../src/framework/hooks/
 import type { WidgetDefinitionInput } from "../../../src/types";
 import { Cell } from "./cell";
 
-type ShellProps = Omit<Parameters<typeof Widget>[0], "children"> & { "data-sheet-name"?: string };
+type ShellProps = Omit<Parameters<typeof Widget>[0], "children">;
 
 /** A host that keeps the opener the widget registers and counts the configs it is asked to save. */
 export function hostProbe(extra: Partial<HostWidgetContext> = {}) {
