@@ -68,7 +68,6 @@ describe("useWidget().openSheet and closeSheet", () => {
     expectTypeOf<WidgetHandle["openSheet"]>().parameter(0).toEqualTypeOf<SheetPage | undefined>();
   });
 
-  // test-change-ok: R-60 stacks a second page over the first, which stays mounted out of sight
   it("opens another page over the first: its view, title, line and size show in its place", async () => {
     let widget: WidgetHandle | undefined;
     const pageB: SheetPage = {
@@ -103,6 +102,7 @@ describe("useWidget().openSheet and closeSheet", () => {
     const sheet = screen.getByRole("dialog");
     expect(sheet.textContent).toContain("page b");
     expect(sheet.textContent).toContain("One door");
+    // test-change-ok: R-60 stacks a second page over the first, which stays mounted out of sight
     expect(screen.queryByRole("button", { name: "go" })).toBeNull();
     expect(sheet.textContent).not.toContain("Two lamps");
     expect(within(sheet).getByRole("heading").textContent).toBe("Garage");
