@@ -43,7 +43,6 @@ function guard(schemaFields: string, examples: string) {
   return runSchemaGuard({
     introspect: inProcessIntrospector,
     outFile,
-    hashFile: join(tmpDir, `hash-${fixtureCount}.json`),
     widgetName: "config-test",
   });
 }
@@ -107,7 +106,6 @@ describe("example configs are parsed against the widget's own validate", () => {
       runSchemaGuard({
         introspect: inProcessIntrospector,
         outFile,
-        hashFile: join(tmpDir, "no-schema.json"),
         widgetName: "config-test",
       }),
     ).resolves.toBeUndefined();
@@ -125,7 +123,6 @@ export default { manifest: { name: "config-test" }, schema: z.toJSONSchema(s), c
       runSchemaGuard({
         introspect: inProcessIntrospector,
         outFile,
-        hashFile: join(tmpDir, "no-examples.json"),
         widgetName: "config-test",
       }),
     ).resolves.toBeUndefined();

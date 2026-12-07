@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, rmSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { resolve } from "node:path";
 import type { InlineConfig, Plugin } from "vite";
 import { catalogImportPlugin } from "./catalog-import";
 import { discoverWidgets, generateRegistry } from "./discover";
@@ -11,15 +11,14 @@ import {
   uiImportGuard,
 } from "./import-guards";
 import type { IntrospectSession } from "./introspect-session";
+import { installedSdk, writePublishedManifest } from "./published-manifest";
 import { checkBuiltWidget } from "./schema-guard";
-import {
-  buildOnlyTailwind,
-  createWidgetBuildEntry,
-  readSdkRange,
-  widgetCssConfig,
-} from "./tailwind-entry";
+import { buildOnlyTailwind, createWidgetBuildEntry, widgetCssConfig } from "./tailwind-entry";
+import { assertWorkspaceDistsFresh } from "./workspace-dists";
 
 export interface BuildWidgetsOptions {
+  /** Project root the other paths resolve against (default: the working directory) */
+  root?: string;
   /** Directory containing widget subdirectories (default: "src") */
   srcDir?: string;
   /** Output directory for built bundles and registry (default: "dist") */
@@ -36,12 +35,13 @@ export interface BuildWidgetsOptions {
 
 /**
  * Build each widget as a separate Vite invocation so shared code is inlined
- * into each bundle (no chunk splitting).
+ * into each bundle (no chunk splitting), then write its published manifest to
+ * `<outDir>/<w>/manifest.json`.
  */
 export async function buildWidgets(options?: BuildWidgetsOptions): Promise<void> {
   const { build } = await import("vite");
 
-  const root = process.cwd();
+  const root = resolve(options?.root ?? process.cwd());
   const srcDir = resolve(root, options?.srcDir ?? "src");
   const outDir = resolve(root, options?.outDir ?? "dist");
 
@@ -56,6 +56,9 @@ export async function buildWidgets(options?: BuildWidgetsOptions): Promise<void>
     widgets = widgets.filter((w) => subset.has(w.name));
   }
 
+  const sdk = installedSdk(root);
+  assertWorkspaceDistsFresh(root, sdk.dir);
+
   // Full clean only when building everything; incremental keeps existing bundles
   if (!options?.only) {
     if (existsSync(outDir)) {
@@ -69,7 +72,6 @@ export async function buildWidgets(options?: BuildWidgetsOptions): Promise<void>
   // Shared by every build below: a file that N widgets import is warned about once.
   const uiImportWarned = new Set<string>();
 
-  // Build each widget independently
   for (const widget of widgets) {
     await build({
       configFile: false,
@@ -80,20 +82,14 @@ export async function buildWidgets(options?: BuildWidgetsOptions): Promise<void>
         catalogImportPlugin(),
         syncLayerImportGuard(),
         hostImportGuard(),
-        uiImportGuard(uiImportWarned, readSdkRange(join(dirname(widget.entry), "manifest.json"))),
+        uiImportGuard(uiImportWarned, sdk.version),
         guestSurfaceGuard(),
       ],
       ...options?.viteConfig,
       css: { ...options?.viteConfig?.css, ...widgetCssConfig() },
       build: {
         lib: {
-          entry: createWidgetBuildEntry(
-            root,
-            widget.name,
-            widget.entry,
-            srcDir,
-            join(dirname(widget.entry), "manifest.json"),
-          ),
+          entry: createWidgetBuildEntry(root, widget.name, widget.entry, srcDir, sdk.version),
           formats: ["es"],
           fileName: widget.name,
           // Widget CSS ships as a separate asset (adopted by the host's
@@ -110,15 +106,13 @@ export async function buildWidgets(options?: BuildWidgetsOptions): Promise<void>
       },
       logLevel: "warn",
     });
-    await checkBuiltWidget({
+    const definition = await checkBuiltWidget({
       outDir,
       name: widget.name,
-      hashFile: join(dirname(widget.entry), ".schema-hash"),
-      manifestPath: join(dirname(widget.entry), "manifest.json"),
       session: options?.session,
     });
+    if (definition) writePublishedManifest({ root, outDir, name: widget.name, sdk, definition });
   }
 
-  // Generate registry
   generateRegistry(srcDir, outDir);
 }

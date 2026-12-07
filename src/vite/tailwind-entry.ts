@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
@@ -11,9 +11,9 @@ import { normalizePath } from "./normalize-path";
 const BUILD_CACHE_DIR = "node_modules/.cache/glasshome-widgets";
 
 /** Resolve an exported subpath to its on-disk file; null when not installed. */
-function resolveExported(specifier: string): string | null {
+function resolveExported(root: string, specifier: string): string | null {
   try {
-    const require = createRequire(join(process.cwd(), "package.json"));
+    const require = createRequire(join(root, "package.json"));
     return require.resolve(specifier);
   } catch {
     return null;
@@ -36,18 +36,10 @@ export function widgetProjectScanDirs(srcDir: string, widgetEntry: string): stri
 
 const HOST_UI_SHEET_SDK = "1.24.0";
 
-/** True when every host the range admits adopts ui's compiled CSS into each widget root, so the widget's sheet need not carry ui. */
+/** True when every host the SDK range or version admits adopts ui's compiled CSS into each widget root, so the widget's sheet need not carry ui. */
 export function hostStylesUi(sdkRange: string | undefined): boolean {
   if (!sdkRange || validRange(sdkRange) === null) return false;
   return !intersects(sdkRange, `<${HOST_UI_SHEET_SDK}`, { includePrerelease: true });
-}
-
-export function readSdkRange(manifestPath: string): string | undefined {
-  if (!existsSync(manifestPath)) return undefined;
-  const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf-8"));
-  if (typeof manifest !== "object" || manifest === null || !("sdkVersion" in manifest))
-    return undefined;
-  return typeof manifest.sdkVersion === "string" ? manifest.sdkVersion : undefined;
 }
 
 /** The Tailwind entry a widget's CSS compiles from: its own and the SDK's classes, plus all of ui while an older host it admits does not style ui itself. */
@@ -79,27 +71,25 @@ export function createWidgetBuildEntry(
   name: string,
   widgetEntry: string,
   srcDir: string,
-  manifestPath: string,
+  sdkVersion: string,
 ): string {
   const cacheDir = resolve(root, BUILD_CACHE_DIR);
   mkdirSync(cacheDir, { recursive: true });
 
-  const uiStyles = resolveExported("@glasshome/ui/styles");
+  const uiStyles = resolveExported(root, "@glasshome/ui/styles");
   if (!uiStyles) {
     throw new Error(
       "[widget-sdk] @glasshome/ui is required to build widgets (it provides the theme " +
         "every GlassHome widget ships with). Add it to your widget's dependencies.",
     );
   }
-  const sdkSources = resolveExported("@glasshome/widget-sdk/tailwind-sources");
+  const sdkSources = resolveExported(root, "@glasshome/widget-sdk/tailwind-sources");
   const sdkDir = sdkSources ? dirname(sdkSources) : null;
   const scanDirs = [
     ...(sdkDir ? [join(sdkDir, "src"), join(sdkDir, "dist")] : []),
     ...widgetProjectScanDirs(srcDir, widgetEntry),
   ];
-  const uiDir = hostStylesUi(readSdkRange(manifestPath))
-    ? null
-    : resolve(dirname(uiStyles), "../..");
+  const uiDir = hostStylesUi(sdkVersion) ? null : resolve(dirname(uiStyles), "../..");
 
   const cssPath = resolve(cacheDir, `${name}.tailwind.css`);
   writeFileSync(cssPath, widgetTailwindEntry(scanDirs, uiDir));

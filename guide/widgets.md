@@ -21,7 +21,7 @@ Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory an
 - Never `@glasshome/ui` (unchecked version, dead tile on mismatch) or `@glasshome/sync-layer` (second store). Keep `@glasshome/ui` installed; the build reads its CSS.
 - Home data and control only via SDK hooks (`useEntity`, `useEntities`, `useEntityCommand(target, command)`, …). Declare every read/controlled domain in manifest capabilities.
 - SDK too old for the docs: `bun widget upgrade`.
-- Edit the inline `manifest` in `defineWidget`; build copies it into `manifest.json` (name, icon, sizes, capabilities, examples, schema). `version` and `sdkVersion` live only in `manifest.json`.
+- The inline `manifest` in `defineWidget` is the manifest. The build writes `dist/<name>/manifest.json` from it, adding the settings schema, defaults, `configVersion` (the highest `migrate` key) and the `sdkVersion` floor from what the bundle imports.
 - Config: `defineConfig` + `field.*`. `field.entity(domain)` stores a one-item array: read `config.entityIds[0]`.
 
 ## Tile

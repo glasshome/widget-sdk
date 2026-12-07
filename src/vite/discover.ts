@@ -7,49 +7,43 @@ interface DiscoveredWidget {
   entry: string;
 }
 
-/** Scan srcDir for subdirectories containing index.tsx + manifest.json. */
+/** `common` and any `_`-prefixed folder hold code the widgets share. */
+const isSharedFolder = (name: string) => name === "common" || name.startsWith("_");
+
+/** A widget is `src/<w>/index.tsx`. */
 export function discoverWidgets(srcDir: string): DiscoveredWidget[] {
-  const widgets: DiscoveredWidget[] = [];
-  if (!existsSync(srcDir)) return widgets;
-
-  for (const dir of readdirSync(srcDir)) {
-    const dirPath = resolve(srcDir, dir);
-    if (!statSync(dirPath).isDirectory()) continue;
-    const entry = resolve(dirPath, "index.tsx");
-    const manifest = resolve(dirPath, "manifest.json");
-    if (existsSync(entry) && existsSync(manifest)) {
-      widgets.push({ name: dir, entry });
-    }
-  }
-  return widgets;
-}
-
-function registryEntries(srcDir: string, outDir: string): unknown[] {
   if (!existsSync(srcDir)) return [];
   return readdirSync(srcDir).flatMap((dir) => {
-    if (!statSync(join(srcDir, dir)).isDirectory()) return [];
-    const manifestPath = join(srcDir, dir, "manifest.json");
+    if (isSharedFolder(dir)) return [];
+    const entry = resolve(srcDir, dir, "index.tsx");
+    if (!statSync(resolve(srcDir, dir)).isDirectory() || !existsSync(entry)) return [];
+    return [{ name: dir, entry }];
+  });
+}
+
+/** The published manifest of every discovered widget the build has written. */
+function registryEntries(srcDir: string, outDir: string): unknown[] {
+  return discoverWidgets(srcDir).flatMap(({ name }) => {
+    const manifestPath = join(outDir, name, "manifest.json");
     if (!existsSync(manifestPath)) return [];
-    const raw: Record<string, unknown> = JSON.parse(readFileSync(manifestPath, "utf-8"));
-    const parsed = widgetManifestSchema.safeParse(raw);
+    const parsed = widgetManifestSchema.safeParse(JSON.parse(readFileSync(manifestPath, "utf-8")));
     if (!parsed.success) {
       throw new Error(
-        `[registry] Invalid manifest for "${dir}": ${formatSchemaError(parsed.error)}`,
+        `[registry] Invalid manifest for "${name}": ${formatSchemaError(parsed.error)}`,
       );
     }
-    const hasCss = existsSync(join(outDir, `${dir}.css`));
+    const hasCss = existsSync(join(outDir, `${name}.css`));
     return [
       {
-        ...raw,
         ...parsed.data,
-        bundleUrl: `./${dir}.js`,
-        ...(hasCss ? { cssUrl: `./${dir}.css` } : {}),
+        bundleUrl: `./${name}.js`,
+        ...(hasCss ? { cssUrl: `./${name}.css` } : {}),
       },
     ];
   });
 }
 
-/** Generate registry.json from widget manifests, validated against the contract schema. */
+/** Generate registry.json from the published manifests in outDir. */
 export function generateRegistry(srcDir: string, outDir: string): void {
   const widgets = registryEntries(srcDir, outDir);
   const registry = {

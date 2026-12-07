@@ -19,7 +19,7 @@ async function bundle(fixture: string, root = FIXTURES): Promise<string> {
     build: {
       write: false,
       minify: false,
-      lib: { entry: join(root, fixture, "entry.ts"), formats: ["es"], fileName: "out" },
+      lib: { entry: join(root, fixture, "index.tsx"), formats: ["es"], fileName: "out" },
     },
   });
   const outputs = Array.isArray(result)
@@ -64,9 +64,8 @@ const NESTED = JSON.stringify({ greeting: { morning: "Hello" } });
 describe("locale files that are not the widget's catalog", () => {
   test("a dependency's locales json passes through as plain JSON", async () => {
     const root = project("dependency", {
-      "manifest.json": '{ "name": "dependency" }',
-      "entry.ts": 'import en from "./node_modules/dep/locales/en.json";\nexport default en;\n',
-      "node_modules/dep/manifest.json": '{ "name": "dep" }',
+      "index.tsx": 'import en from "./node_modules/dep/locales/en.json";\nexport default en;\n',
+      "node_modules/dep/index.tsx": "export {};\n",
       "node_modules/dep/locales/en.json": NESTED,
     });
     const code = await bundle("dependency", root);
@@ -74,10 +73,9 @@ describe("locale files that are not the widget's catalog", () => {
     expect(code).not.toContain("messages");
   });
 
-  test("a widget's own locales json away from its manifest passes through", async () => {
+  test("a widget's own locales json away from its index.tsx passes through", async () => {
     const root = project("homegrown", {
-      "manifest.json": '{ "name": "homegrown" }',
-      "entry.ts": 'import en from "./lib/locales/en.json";\nexport default en;\n',
+      "index.tsx": 'import en from "./lib/locales/en.json";\nexport default en;\n',
       "lib/locales/en.json": NESTED,
     });
     const code = await bundle("homegrown", root);

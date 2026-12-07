@@ -6,7 +6,7 @@
  * GLASSHOME_WIDGET_NO_WORKER fallback.
  *
  * Usage: bun --conditions browser introspect.js <bundle.js>
- * Prints: { manifest, jsonSchema, exampleConfigIssues } on stdout, or exits
+ * Prints: { manifest, schema, defaultConfig, configVersion, exampleConfigIssues } on stdout, or exits
  * non-zero with a reason.
  */
 

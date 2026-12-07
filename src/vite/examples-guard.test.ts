@@ -30,7 +30,6 @@ function guard(examples: string) {
   return runSchemaGuard({
     introspect: inProcessIntrospector,
     outFile,
-    hashFile: join(tmpDir, `hash-${fixtureCount}.json`),
     widgetName: "examples-test",
   });
 }
@@ -51,7 +50,6 @@ describe("examples guard", () => {
       runSchemaGuard({
         introspect: inProcessIntrospector,
         outFile,
-        hashFile: join(tmpDir, "h.json"),
         widgetName: "examples-test",
       }),
     ).resolves.toBeUndefined();

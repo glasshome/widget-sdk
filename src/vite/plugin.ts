@@ -12,13 +12,9 @@ import {
   uiImportGuard,
 } from "./import-guards";
 import { normalizePath } from "./normalize-path";
+import { installedSdk } from "./published-manifest";
 import { checkBuiltWidget } from "./schema-guard";
-import {
-  buildOnlyTailwind,
-  createWidgetBuildEntry,
-  readSdkRange,
-  widgetCssConfig,
-} from "./tailwind-entry";
+import { buildOnlyTailwind, createWidgetBuildEntry, widgetCssConfig } from "./tailwind-entry";
 
 export interface GlasshomeWidgetOptions {
   /** Entry file for the widget (default: "src/index.tsx") */
@@ -60,7 +56,7 @@ export function glasshomeWidget(options?: GlasshomeWidgetOptions): Plugin[] {
               "index",
               resolve(root, entry),
               dirname(resolve(root, entry)),
-              resolve(root, "manifest.json"),
+              installedSdk(root).version,
             ),
             formats: ["es"] as const,
             fileName: "index",
@@ -140,8 +136,6 @@ export function glasshomeWidget(options?: GlasshomeWidgetOptions): Plugin[] {
       await checkBuiltWidget({
         outDir: resolve(process.cwd(), "dist"),
         name: "index",
-        hashFile: resolve(process.cwd(), ".schema-hash"),
-        manifestPath: resolve(process.cwd(), "manifest.json"),
       });
     },
   };
@@ -152,7 +146,7 @@ export function glasshomeWidget(options?: GlasshomeWidgetOptions): Plugin[] {
     catalogImportPlugin(),
     syncLayerImportGuard(),
     hostImportGuard(),
-    uiImportGuard(undefined, readSdkRange(resolve(process.cwd(), "manifest.json"))),
+    uiImportGuard(undefined, installedSdk(process.cwd()).version),
     guestSurfaceGuard(),
     schemaPlugin,
     devPlugin,

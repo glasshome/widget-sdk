@@ -11,6 +11,7 @@
 
 import { copyFileSync, rmSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import type { CapabilityGrant } from "@glasshome/widget-contract";
 
 export interface ExampleConfigIssue {
   index: number;
@@ -20,10 +21,16 @@ export interface ExampleConfigIssue {
 
 export interface WidgetIntrospection {
   manifest:
-    | ({ name?: string; configVersion?: number; examples?: unknown } & Record<string, unknown>)
+    | ({ name?: string; examples?: unknown; capabilities?: CapabilityGrant[] } & Record<
+        string,
+        unknown
+      >)
     | null;
   /** JSON Schema derived from the widget's settings, when it declares any. */
-  jsonSchema: object | null;
+  schema: object | null;
+  defaultConfig: Record<string, unknown>;
+  /** The highest `migrate` key, else 1. */
+  configVersion: number;
   /** Examples whose config the widget's own validate rejects. */
   exampleConfigIssues: ExampleConfigIssue[];
 }
@@ -144,18 +151,11 @@ export async function introspectBundle(
   const def = mod.default;
 
   const hasSettings = Object.keys(def?.schema?.properties ?? {}).length > 0;
-  const jsonSchema = hasSettings && def?.schema ? def.schema : null;
-  const configVersion = def?.configVersion;
-
   return {
-    manifest: def?.manifest
-      ? {
-          ...def.manifest,
-          ...(def.defaultConfig && { defaultConfig: def.defaultConfig }),
-          ...(configVersion !== undefined && { configVersion }),
-        }
-      : null,
-    jsonSchema,
+    manifest: def?.manifest ?? null,
+    schema: hasSettings && def?.schema ? def.schema : null,
+    defaultConfig: def?.defaultConfig ?? {},
+    configVersion: def?.configVersion ?? 1,
     exampleConfigIssues: collectExampleConfigIssues(def?.validate, def?.manifest?.examples),
   };
 }

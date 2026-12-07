@@ -10,10 +10,10 @@ import { normalizePath } from "./normalize-path";
 const LOCALE_FILE = /[\\/]locales[\\/][a-z]{2}(?:-[A-Za-z]+)?\.json$/u;
 const CATALOG_QUERY = "?glasshome-catalog";
 
-/** A widget's own catalog: `locales/<tag>.json` beside its manifest, outside node_modules. */
+/** A widget's own catalog: `locales/<tag>.json` beside its `index.tsx`, outside node_modules. */
 export function isWidgetCatalogFile(file: string): boolean {
   if (!LOCALE_FILE.test(file) || normalizePath(file).includes("/node_modules/")) return false;
-  return existsSync(join(dirname(dirname(file)), "manifest.json"));
+  return existsSync(join(dirname(dirname(file)), "index.tsx"));
 }
 
 /**
