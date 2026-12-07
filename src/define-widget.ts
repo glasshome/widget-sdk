@@ -21,7 +21,7 @@ import type { MigrateStep, ValidateResult, WidgetDefinition, WidgetDefinitionInp
 
 const wrapped = new WeakSet<object>();
 
-function wrapComponent<C>(definition: WidgetDefinition<C, never>, settings: SettingsShape): void {
+function wrapComponent<C>(definition: WidgetDefinition<C>, settings: SettingsShape): void {
   const presets = imagePresetsOf(settings);
   const messages = definition.messages !== undefined ? readBundled(definition.messages) : undefined;
   const base = {

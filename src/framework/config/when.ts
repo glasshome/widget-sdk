@@ -133,10 +133,12 @@ const MAX_CHAIN = 64;
 function chainProblems(settings: Map<string, Setting>, readable: Set<string>): string[] {
   const depth = new Map<string, number>();
   const problems: string[] = [];
-  const visit = (path: string, trail: readonly string[]): number => {
+  const trail: string[] = [];
+  const onTrail = new Set<string>();
+  const visit = (path: string): number => {
     const known = depth.get(path);
     if (known !== undefined) return known;
-    if (trail.includes(path)) {
+    if (onTrail.has(path)) {
       const loop = [...trail.slice(trail.indexOf(path)), path].map((p) => `"${p}"`).join(", ");
       problems.push(`conditions wait on each other in a loop: ${loop}`);
       return Number.POSITIVE_INFINITY;
@@ -145,12 +147,17 @@ function chainProblems(settings: Map<string, Setting>, readable: Set<string>): s
     const reads =
       setting?.when && readable.has(path) ? leavesOf(setting.when).map((test) => test.key) : [];
     const next = [...(setting?.parent ? [setting.parent] : []), ...reads];
-    const own = 1 + Math.max(0, ...next.map((key) => visit(key, [...trail, path])));
-    depth.set(path, own);
-    return own;
+    trail.push(path);
+    onTrail.add(path);
+    let longest = 0;
+    for (const key of next) longest = Math.max(longest, visit(key));
+    trail.pop();
+    onTrail.delete(path);
+    depth.set(path, 1 + longest);
+    return 1 + longest;
   };
   for (const path of settings.keys()) {
-    const length = visit(path, []);
+    const length = visit(path);
     if (problems.length > 0) return problems;
     if (length > MAX_CHAIN) return [`"${path}" ends a chain of more than ${MAX_CHAIN} conditions`];
   }

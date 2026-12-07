@@ -61,11 +61,11 @@ export type WidgetProps<S extends SettingsShape> = { config: Infer<S> };
  *
  * @template C - Widget configuration type
  */
-export interface WidgetDefinition<C = Record<string, unknown>, Shown = Partial<C>> {
+export interface WidgetDefinition<C = Record<string, unknown>, Shown = never> {
   manifest: WidgetManifest<C>;
   /** Steps keyed by the config version each one produces; the highest key is `configVersion`. */
   migrate?: Readonly<Record<number, MigrateStep>>;
-  /** Reads the shown settings only: `validate` removes hidden ones first. */
+  /** Reads the shown settings only, so only `validate` calls it; through `WidgetDefinition<C>` it cannot be called. */
   check?: (config: Shown) => readonly CheckIssue<C>[];
   component: (props: { config: C }) => JSX.Element;
   /**

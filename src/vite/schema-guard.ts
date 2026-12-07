@@ -93,6 +93,14 @@ async function assertExamplesValid(examples: unknown, widgetName: string): Promi
   );
 }
 
+function assertConditionsHold(schema: object | null, widgetName: string): void {
+  const problems = schema ? conditionProblems(schema) : [];
+  if (problems.length === 0) return;
+  throw new Error(
+    `[widget-sdk] "${widgetName}" states settings conditions that cannot hold:\n${problems.map((p) => `  settings: ${p}`).join("\n")}`,
+  );
+}
+
 /**
  * Fail the build when an example's config does not satisfy the widget's own
  * settings. The check happens in the introspection subprocess, which is
@@ -102,14 +110,6 @@ async function assertExamplesValid(examples: unknown, widgetName: string): Promi
  * preview publishes anyway, so the storefront shows a picture of the widget not
  * working. A wrong preview is worse than no preview.
  */
-function assertConditionsHold(schema: object | null, widgetName: string): void {
-  const problems = schema ? conditionProblems(schema) : [];
-  if (problems.length === 0) return;
-  throw new Error(
-    `[widget-sdk] "${widgetName}" states settings conditions that cannot hold:\n${problems.map((p) => `  settings: ${p}`).join("\n")}`,
-  );
-}
-
 function assertExampleConfigsValid(
   issues: ExampleConfigIssue[] | undefined,
   widgetName: string,
