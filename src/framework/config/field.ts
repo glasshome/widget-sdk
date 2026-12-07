@@ -38,8 +38,13 @@ export type Infer<S extends SettingsShape> = Flat<
   }
 >;
 
+// A hand-typed `Field<T>` may carry a when, so it counts as one.
 type Hideable<S> = {
-  [K in keyof S]: [OwnWhen<S[K]>] extends [never] ? never : K;
+  [K in keyof S]: S[K] extends Field<unknown, boolean, infer W>
+    ? [W] extends [never]
+      ? never
+      : K
+    : never;
 }[keyof S];
 type CheckedValue<F> = [InnerOf<F>] extends [never] ? ValueOf<F> : Checked<InnerOf<F>>;
 

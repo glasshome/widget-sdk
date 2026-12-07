@@ -125,3 +125,24 @@ test("check reads a conditioned setting as possibly missing, inside groups too",
     });
   expectTypeOf(typesOnly).toBeFunction();
 });
+
+test("check reads a hand-typed Field<T> as possibly missing, since it may carry a when", () => {
+  const end: Field<number> = field.number({
+    title: "End",
+    default: 1,
+    when: { key: "timed", eq: true },
+  });
+  const typesOnly = (define: Define) =>
+    define({
+      manifest,
+      settings: { timed: field.toggle({ title: "Timed" }), end },
+      check: (c) => {
+        expectTypeOf(c.end).toEqualTypeOf<number | undefined>();
+        // @ts-expect-error end may be hidden, so it may be missing
+        c.end.toFixed();
+        return [];
+      },
+      component: () => null,
+    });
+  expectTypeOf(typesOnly).toBeFunction();
+});

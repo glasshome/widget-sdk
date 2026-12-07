@@ -1,4 +1,4 @@
-import { type ConditionProblem, parseShowCondition, settingShown } from "@glasshome/ui/solid";
+import { type ConditionProblem, parseShowCondition, showRules } from "@glasshome/ui";
 import { z, type ZodType } from "zod";
 import {
   type Field,
@@ -75,14 +75,14 @@ function carriesWhen(node: Node): boolean {
   return below.some(carriesWhen);
 }
 
-function settingsOf(node: Node, out: Map<string, Setting>, parent?: string): void {
+function settingsOf(node: Node, out: Map<string, Setting>, problems: string[], parent?: string) {
   for (const [key, sub] of Object.entries(node.properties ?? {})) {
     const path = parent === undefined ? key : `${parent}.${key}`;
     out.set(path, { path, when: sub.when, parent, node: sub });
-    if (isGroup(sub)) settingsOf(sub, out, path);
+    if (isGroup(sub)) settingsOf(sub, out, problems, path);
     else if (carriesWhen({ ...sub, when: undefined }))
-      throw new Error(
-        `settings: a field inside "${path}" states when; only settings outside field.list and field.variants can`,
+      problems.push(
+        `a field inside "${path}" states when; only settings outside field.list and field.variants can`,
       );
   }
 }
@@ -97,23 +97,26 @@ function leavesOf(when: WhenInput): Extract<WhenInput, { key: string }>[] {
 const scalarType = (node: Node) =>
   node.type === "integer" ? "number" : typeof node.type === "string" ? node.type : undefined;
 
-function assertTest(owner: string, test: Extract<WhenInput, { key: string }>, target?: Setting) {
+function testProblem(
+  owner: string,
+  test: Extract<WhenInput, { key: string }>,
+  target?: Setting,
+): string | undefined {
   const type = target ? scalarType(target.node) : undefined;
   if (!target || isGroup(target.node) || !["string", "number", "boolean"].includes(type ?? "")) {
-    throw new Error(`settings: "${owner}" shows when "${test.key}", which names no setting`);
+    return `"${owner}" shows when "${test.key}", which names no setting`;
   }
   const values = "eq" in test ? [test.eq] : "oneOf" in test ? test.oneOf : [];
   const never = values.find(
     (v) => typeof v !== type || (target.node.enum !== undefined && !target.node.enum.includes(v)),
   );
   if (never !== undefined) {
-    throw new Error(
-      `settings: "${owner}" shows when "${test.key}" is ${JSON.stringify(never)}, which it never holds`,
-    );
+    return `"${owner}" shows when "${test.key}" is ${JSON.stringify(never)}, which it never holds`;
   }
   if ("range" in test && type !== "number") {
-    throw new Error(`settings: "${owner}" tests a range on "${test.key}", which holds no number`);
+    return `"${owner}" tests a range on "${test.key}", which holds no number`;
   }
+  return undefined;
 }
 
 const UNREADABLE: Record<ConditionProblem, string> = {
@@ -125,46 +128,72 @@ const UNREADABLE: Record<ConditionProblem, string> = {
   "too-large": "states a when of more than 256 nodes",
 };
 
-function assertNoLoop(settings: Map<string, Setting>): void {
-  const done = new Set<string>();
-  const visit = (path: string, trail: readonly string[]): void => {
-    if (done.has(path)) return;
+const MAX_CHAIN = 64;
+
+function chainProblems(settings: Map<string, Setting>, readable: Set<string>): string[] {
+  const depth = new Map<string, number>();
+  const problems: string[] = [];
+  const visit = (path: string, trail: readonly string[]): number => {
+    const known = depth.get(path);
+    if (known !== undefined) return known;
     if (trail.includes(path)) {
       const loop = [...trail.slice(trail.indexOf(path)), path].map((p) => `"${p}"`).join(", ");
-      throw new Error(`settings: conditions wait on each other in a loop: ${loop}`);
+      problems.push(`conditions wait on each other in a loop: ${loop}`);
+      return Number.POSITIVE_INFINITY;
     }
     const setting = settings.get(path);
-    const next = [
-      ...(setting?.parent ? [setting.parent] : []),
-      ...(setting?.when ? leavesOf(setting.when).map((test) => test.key) : []),
-    ];
-    for (const key of next) visit(key, [...trail, path]);
-    done.add(path);
+    const reads =
+      setting?.when && readable.has(path) ? leavesOf(setting.when).map((test) => test.key) : [];
+    const next = [...(setting?.parent ? [setting.parent] : []), ...reads];
+    const own = 1 + Math.max(0, ...next.map((key) => visit(key, [...trail, path])));
+    depth.set(path, own);
+    return own;
   };
-  for (const path of settings.keys()) visit(path, []);
+  for (const path of settings.keys()) {
+    const length = visit(path, []);
+    if (problems.length > 0) return problems;
+    if (length > MAX_CHAIN) return [`"${path}" ends a chain of more than ${MAX_CHAIN} conditions`];
+  }
+  return [];
 }
 
-/** The settings a form schema lets a condition name, checked; throws naming the first condition that cannot hold. */
-export function conditionedSettings(schema: object): string[] {
+/** Every reason a settings schema's conditions cannot hold, each naming its setting; author time only. */
+export function conditionProblems(schema: object): string[] {
   const settings = new Map<string, Setting>();
-  settingsOf(schema as Node, settings);
+  const problems: string[] = [];
+  settingsOf(schema as Node, settings, problems);
+  const readable = new Set<string>();
   for (const { path, when } of settings.values()) {
     if (when === undefined) continue;
     const parsed = parseShowCondition(when);
-    if (!parsed.ok) throw new Error(`settings: "${path}" ${UNREADABLE[parsed.problem]}`);
-    for (const test of leavesOf(when)) assertTest(path, test, settings.get(test.key));
+    if (!parsed.ok) {
+      problems.push(`"${path}" ${UNREADABLE[parsed.problem]}`);
+      continue;
+    }
+    readable.add(path);
+    for (const test of leavesOf(when)) {
+      const problem = testProblem(path, test, settings.get(test.key));
+      if (problem) problems.push(problem);
+    }
   }
-  assertNoLoop(settings);
+  return [...problems, ...chainProblems(settings, readable)];
+}
+
+/** The settings that state a condition, outside lists and variants. */
+export function conditionedPaths(schema: object): string[] {
+  const settings = new Map<string, Setting>();
+  settingsOf(schema as Node, settings, []);
   return [...settings.values()].filter((s) => s.when !== undefined).map((s) => s.path);
 }
 
-/** The conditioned settings a config hides. */
+/** The conditioned settings a config hides, decided once for the draft as the form decides it. */
 export function hiddenSettings(
   schema: object,
   conditioned: readonly string[],
   config: unknown,
 ): string[] {
-  return conditioned.filter((path) => !settingShown(schema, config, path.split(".")));
+  const rules = showRules(schema, config);
+  return conditioned.filter((path) => !rules.shown(path.split(".")));
 }
 
 /** A parser that keeps a hidden setting's stored value whatever it holds, and checks the rest. */

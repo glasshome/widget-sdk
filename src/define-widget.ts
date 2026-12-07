@@ -11,7 +11,7 @@ import {
 } from "./framework/config/field";
 import { extractDefaults, imagePresetsOf, toFormSchema } from "./framework/to-form-schema";
 import {
-  conditionedSettings,
+  conditionedPaths,
   hiddenSettings,
   parserFor,
   withoutHidden,
@@ -21,7 +21,7 @@ import type { MigrateStep, ValidateResult, WidgetDefinition, WidgetDefinitionInp
 
 const wrapped = new WeakSet<object>();
 
-function wrapComponent<C>(definition: WidgetDefinition<C>, settings: SettingsShape): void {
+function wrapComponent<C>(definition: WidgetDefinition<C, never>, settings: SettingsShape): void {
   const presets = imagePresetsOf(settings);
   const messages = definition.messages !== undefined ? readBundled(definition.messages) : undefined;
   const base = {
@@ -99,18 +99,19 @@ function issueText(
  * `settings` is a shape of `field.*` values; the config type, the form schema and the defaults
  * derive from it. `check` reports rules that span fields, each by an issue id the field's
  * `issues` text names. A setting whose `when` fails is hidden: it keeps its stored value, and
- * neither its field nor `check` judges it. `migrate` holds one step per config version, keyed by the version it makes.
+ * neither its field nor `check` sees it; a `when` this SDK cannot read shows its setting, and the
+ * widget build refuses one. `migrate` holds one step per config version, keyed by the version it makes.
  * When `messages` is provided, the component renders with them as its English.
  * The built-in pictures its `field.image` settings declare resolve through `imageSrc()`.
  */
 export function defineWidget<S extends SettingsShape = Record<never, never>>(
   input: WidgetDefinitionInput<S>,
-): WidgetDefinition<Infer<S>> {
+): WidgetDefinition<Infer<S>, Checked<S>> {
   type C = Infer<S>;
   const { settings = {} as S, ...rest } = input;
   const compiled = compileShape(settings);
   const schema = toFormSchema(settings);
-  const conditioned = conditionedSettings(schema);
+  const conditioned = conditionedPaths(schema);
   const check = rest.check;
   const validate = (
     config: unknown,
@@ -140,10 +141,8 @@ export function defineWidget<S extends SettingsShape = Record<never, never>>(
       })),
     };
   };
-  const definition: WidgetDefinition<C> = {
+  const definition: WidgetDefinition<C, Checked<S>> = {
     ...rest,
-    // Sound: every C is a Checked<S>; the generic form is beyond the checker.
-    check: rest.check as WidgetDefinition<C>["check"],
     configVersion: versionOf(rest.migrate),
     validate,
     schema,

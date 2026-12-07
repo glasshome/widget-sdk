@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { type CapabilityGrant, matchesRead } from "@glasshome/widget-contract";
 import { sdkImportsOf } from "@glasshome/widget-contract/sdk-floor";
 import { intersects, validRange } from "semver";
+import { conditionProblems } from "../framework/config/when";
 import { assertNoHostThemeVars } from "./css-guard";
 import type { ExampleConfigIssue, WidgetIntrospection } from "./introspect-core";
 import {
@@ -101,6 +102,14 @@ async function assertExamplesValid(examples: unknown, widgetName: string): Promi
  * preview publishes anyway, so the storefront shows a picture of the widget not
  * working. A wrong preview is worse than no preview.
  */
+function assertConditionsHold(schema: object | null, widgetName: string): void {
+  const problems = schema ? conditionProblems(schema) : [];
+  if (problems.length === 0) return;
+  throw new Error(
+    `[widget-sdk] "${widgetName}" states settings conditions that cannot hold:\n${problems.map((p) => `  settings: ${p}`).join("\n")}`,
+  );
+}
+
 function assertExampleConfigsValid(
   issues: ExampleConfigIssue[] | undefined,
   widgetName: string,
@@ -284,6 +293,7 @@ async function assertDefinitionValid(
   // Shape first, or a malformed entry reads as a schema rejection.
   await assertExamplesValid(def.manifest?.examples, declaredName);
   assertExampleConfigsValid(def.exampleConfigIssues, declaredName);
+  assertConditionsHold(def.jsonSchema, declaredName);
 
   const manifestFile =
     args.manifestPath && existsSync(args.manifestPath) ? args.manifestPath : null;

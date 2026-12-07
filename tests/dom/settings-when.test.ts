@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { defineWidget } from "../../src/define-widget";
 import { type Field, field } from "../../src/framework/config";
+import { conditionProblems } from "../../src/testing";
 
 const manifest = { minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } };
 
@@ -93,9 +94,41 @@ describe("check sees only shown settings", () => {
   });
 });
 
-describe("defineWidget refuses a condition that cannot hold", () => {
-  const define = (settings: Parameters<typeof defineWidget>[0]["settings"]) => () =>
-    defineWidget({ manifest, settings, component: () => null });
+describe("a widget with a when this SDK cannot read", () => {
+  test("loads, and the setting shows, so check sees it", () => {
+    const future = defineWidget({
+      manifest,
+      settings: {
+        s: field.toggle({ title: "S" }),
+        a: field.text({ title: "A", when: { key: "s", empty: true } as never }),
+      },
+      check: (c) => (c.a === undefined ? [{ field: "a", issue: "unset" }] : []),
+      component: () => null,
+    });
+    expect(future.validate({ s: false })).toMatchObject({ ok: false, issues: [{ path: ["a"] }] });
+    expect(conditionProblems(future.schema)).toEqual([
+      '"a" states a when node without exactly one of eq, oneOf, range, not, all, any',
+    ]);
+  });
+});
+
+// test-change-ok: the refusal moved from defineWidget to author time (the build and conditionProblems)
+describe("the widget build refuses a condition that cannot hold", () => {
+  const define = (settings: Parameters<typeof defineWidget>[0]["settings"]) => () => {
+    const { schema } = defineWidget({ manifest, settings, component: () => null });
+    const problems = conditionProblems(schema);
+    if (problems.length > 0) throw new Error(problems.map((p) => `settings: ${p}`).join("\n"));
+  };
+
+  test("a chain of more than 64 conditions fails", () => {
+    const chain: Record<string, Field<boolean>> = { s0: field.toggle({ title: "0" }) };
+    for (let i = 1; i < 70; i++)
+      chain[`s${i}`] = field.toggle({
+        title: String(i),
+        when: { key: `s${i - 1}`, eq: false } as never,
+      });
+    expect(define(chain)).toThrow("a chain of more than 64 conditions");
+  });
 
   test("a key that names no setting fails, naming the key and the setting", () => {
     expect(
@@ -197,6 +230,7 @@ describe("defineWidget refuses a condition that cannot hold", () => {
         } as never,
       });
     const def = defineWidget({ manifest, settings: diamond, component: () => null });
+    expect(conditionProblems(def.schema)).toEqual([]);
     expect(def.validate({ s0: false })).toMatchObject({ ok: true });
   });
 });

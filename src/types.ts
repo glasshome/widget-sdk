@@ -61,11 +61,12 @@ export type WidgetProps<S extends SettingsShape> = { config: Infer<S> };
  *
  * @template C - Widget configuration type
  */
-export interface WidgetDefinition<C = Record<string, unknown>> {
+export interface WidgetDefinition<C = Record<string, unknown>, Shown = Partial<C>> {
   manifest: WidgetManifest<C>;
   /** Steps keyed by the config version each one produces; the highest key is `configVersion`. */
   migrate?: Readonly<Record<number, MigrateStep>>;
-  check?: (config: C) => readonly CheckIssue<C>[];
+  /** Reads the shown settings only: `validate` removes hidden ones first. */
+  check?: (config: Shown) => readonly CheckIssue<C>[];
   component: (props: { config: C }) => JSX.Element;
   /**
    * The widget's English: `import en from "./locales/en.json"`. TypeScript sees the file's own
