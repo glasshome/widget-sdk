@@ -47,6 +47,7 @@
   "sdk.debug.empty-title": "Nada que inspeccionar",
   "sdk.debug.none": "Ninguno",
   "sdk.debug.nothing-set": "Nada definido",
+  "sdk.debug.show-more": "Mostrar más",
   "sdk.debug.updated": "Actualizado",
   "sdk.dialog.check-failed": "No se pudieron comprobar estos ajustes.",
   "sdk.dialog.copied": "Copiado",
