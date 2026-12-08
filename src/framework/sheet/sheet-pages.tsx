@@ -14,8 +14,10 @@ import { vouched, withinPress } from "./press-turn";
 
 const CHECK = "mdi:check";
 
-const variantOf = (action: SheetAction, primary: boolean) =>
-  action.tone === "danger" ? "destructive" : primary ? "default" : "outline";
+const variantOf = (action: SheetAction, primary: boolean) => {
+  if (!primary) return "outline";
+  return action.tone === "danger" ? "destructive" : "default";
+};
 
 /** What an action needs from the sheet: the stack as last written, and a way to take its page off. */
 export interface PageRunner {

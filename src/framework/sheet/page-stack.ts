@@ -7,7 +7,7 @@ export interface SheetAction {
   label: string;
   /** A function, or a command with no value: the footer stays busy until it settles, and the page closes when it resolves. */
   run: (() => unknown) | EntityCommand<void>;
-  /** `danger` for an action that deletes or discards: it draws red. */
+  /** `danger` for an action that deletes or discards: drawn red when it is the last action, the primary. */
   tone?: "danger";
 }
 

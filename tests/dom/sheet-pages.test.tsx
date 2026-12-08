@@ -155,7 +155,7 @@ describe("sheet pages", () => {
     await userEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByRole("dialog").dataset.size).toBe("md");
   });
-  it("draws a danger action as ui's danger button, in a page footer and in a confirm", async () => {
+  it("draws a danger action as ui's danger button when it is the primary, in a page footer and in a confirm", async () => {
     let widget: WidgetHandle | undefined;
     const Body = () => {
       widget = useWidget();
@@ -191,12 +191,15 @@ describe("sheet pages", () => {
         </Cell>
         <Button variant="destructive" data-testid="danger" />
         <Button variant="default" data-testid="primary" />
+        <Button variant="outline" data-testid="secondary" />
       </WidgetCtx>
     ));
     const danger = screen.getByTestId("danger").className;
 
     await userEvent.click(shell());
-    expect(screen.getByRole("button", { name: "Remove" }).className).toBe(danger);
+    expect(screen.getByRole("button", { name: "Remove" }).className).toBe(
+      screen.getByTestId("secondary").className,
+    );
     expect(screen.getByRole("button", { name: "Save" }).className).toBe(
       screen.getByTestId("primary").className,
     );
