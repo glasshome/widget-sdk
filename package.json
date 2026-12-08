@@ -25,6 +25,7 @@
   "files": [
     "dist",
     "tailwind-sources.css",
+    "tsconfig.base.json",
     "guide"
   ],
   "type": "module",
@@ -64,6 +65,7 @@
     },
     "./export-history": "./dist/export-history.json",
     "./tailwind-sources": "./tailwind-sources.css",
+    "./tsconfig": "./tsconfig.base.json",
     "./package.json": "./package.json"
   },
   "publishConfig": {

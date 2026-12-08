@@ -168,16 +168,6 @@
       "what": "`migrate config` turns raw zod into `defineConfig`"
     },
     {
-      "id": "L-C-043",
-      "targets": ["widget-sdk@2.0.0", "widget-contract@1.0.0"],
-      "what": "scaffold ships `defineConfig`, the dialog bag, `setShowDialog`, `variant=\"classic-glass\"`, inline `sdkVersion`, `configSchema`"
-    },
-    {
-      "id": "L-C-044",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0", "widget-cli@1.0.0"],
-      "what": "scaffold takes `@solidjs/vite-plugin` with `^` and the SDK as `SDK_RANGE`"
-    },
-    {
       "id": "L-C-055",
       "targets": ["widget-sdk@2.0.0", "widget-cli@1.0.0"],
       "what": "the installed guide teaches the dialog-part spread, `useMaterial().terms` and a build warning that no longer exists"

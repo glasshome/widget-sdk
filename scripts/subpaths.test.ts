@@ -18,6 +18,7 @@ test("the package serves the block 22 subpaths and no others", () => {
     "./tailwind-sources",
     "./testing",
     "./testing/tools",
+    "./tsconfig",
   ]);
 });
 
