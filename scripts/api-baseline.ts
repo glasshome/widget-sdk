@@ -31,11 +31,17 @@ interface Binding {
   source: string;
   imported: string;
 }
+interface ExportRef {
+  local?: string;
+  from?: string;
+  name?: string;
+  ns?: string;
+}
 interface Parsed {
   src: string;
   decls: Map<string, Decl[]>;
   imports: Map<string, Binding>;
-  exports: Map<string, { local?: string; from?: string; name?: string; ns?: string }>;
+  exports: Map<string, ExportRef>;
   stars: string[];
 }
 
@@ -72,33 +78,50 @@ function addDecl(parsed: Parsed, file: string, name: string, node: Node): void {
   parsed.decls.set(name, decls);
 }
 
-function collectExport(parsed: Parsed, file: string, node: Node): void {
+type Collector = (parsed: Parsed, file: string, node: Node) => void;
+
+function collectNamed(parsed: Parsed, file: string, node: Node): void {
   const declaration = field(node, "declaration");
   const source = field(node, "source");
-  if (node.type === "ExportNamedDeclaration" && declaration) {
+  if (declaration) {
     for (const name of declaredNames(declaration)) {
       addDecl(parsed, file, name, declaration);
       parsed.exports.set(name, { local: name });
     }
-  } else if (node.type === "ExportNamedDeclaration") {
-    for (const spec of list(node, "specifiers")) {
-      const exported = nameOf(field(spec, "exported"));
-      const local = nameOf(field(spec, "local"));
-      parsed.exports.set(exported, source ? { from: text(source.value), name: local } : { local });
-    }
-  } else if (node.type === "ExportAllDeclaration") {
-    const exported = field(node, "exported");
-    if (exported) parsed.exports.set(nameOf(exported), { ns: text(source?.value) });
-    else parsed.stars.push(text(source?.value));
-  } else if (node.type === "ExportDefaultDeclaration") {
-    const declaration = field(node, "declaration");
-    const local =
-      declaration?.type === "Identifier"
-        ? nameOf(declaration)
-        : nameOf(field(declaration ?? node, "id")) || "default";
-    if (declaration && declaration.type !== "Identifier") addDecl(parsed, file, local, declaration);
-    parsed.exports.set("default", { local });
+    return;
   }
+  for (const spec of list(node, "specifiers")) {
+    const exported = nameOf(field(spec, "exported"));
+    const local = nameOf(field(spec, "local"));
+    parsed.exports.set(exported, source ? { from: text(source.value), name: local } : { local });
+  }
+}
+
+function collectAll(parsed: Parsed, _file: string, node: Node): void {
+  const source = field(node, "source");
+  const exported = field(node, "exported");
+  if (exported) parsed.exports.set(nameOf(exported), { ns: text(source?.value) });
+  else parsed.stars.push(text(source?.value));
+}
+
+function collectDefault(parsed: Parsed, file: string, node: Node): void {
+  const declaration = field(node, "declaration");
+  const local =
+    declaration?.type === "Identifier"
+      ? nameOf(declaration)
+      : nameOf(field(declaration ?? node, "id")) || "default";
+  if (declaration && declaration.type !== "Identifier") addDecl(parsed, file, local, declaration);
+  parsed.exports.set("default", { local });
+}
+
+const COLLECTORS = new Map<string, Collector>([
+  ["ExportNamedDeclaration", collectNamed],
+  ["ExportAllDeclaration", collectAll],
+  ["ExportDefaultDeclaration", collectDefault],
+]);
+
+function collectExport(parsed: Parsed, file: string, node: Node): void {
+  COLLECTORS.get(node.type)?.(parsed, file, node);
 }
 
 function parseFile(file: string, src: string): Parsed {
@@ -168,31 +191,28 @@ class Program {
     const file = this.file(path);
     if (!file || seen.has(path)) return out;
     seen.add(path);
-    for (const star of file.stars) {
-      const target = star.startsWith(".") ? this.resolve(path, star) : null;
-      if (target)
-        for (const [name, decls] of this.exportsOf(target, seen))
-          if (name !== "default") out.set(name, decls);
-    }
+    for (const star of file.stars) this.addStar(out, path, star, seen);
     for (const [name, ref] of file.exports) {
-      const decls =
-        ref.local !== undefined
-          ? this.local(path, ref.local, seen)
-          : ref.from !== undefined
-            ? this.fromModule(path, ref.from, ref.name ?? name, seen)
-            : [];
-      if (decls.length > 0) out.set(name, decls);
-      else out.set(name, [this.opaque(path, file, name, ref)]);
+      const decls = this.refDecls(path, name, ref, seen);
+      out.set(name, decls.length > 0 ? decls : [this.opaque(path, file, name, ref)]);
     }
     return out;
   }
 
-  private opaque(
-    file: string,
-    parsed: Parsed,
-    name: string,
-    ref: { local?: string; from?: string; name?: string; ns?: string },
-  ): Decl {
+  private addStar(out: Map<string, Decl[]>, path: string, star: string, seen: Set<string>): void {
+    const target = star.startsWith(".") ? this.resolve(path, star) : null;
+    if (!target) return;
+    for (const [name, decls] of this.exportsOf(target, seen))
+      if (name !== "default") out.set(name, decls);
+  }
+
+  private refDecls(path: string, name: string, ref: ExportRef, seen: Set<string>): Decl[] {
+    if (ref.local !== undefined) return this.local(path, ref.local, seen);
+    if (ref.from !== undefined) return this.fromModule(path, ref.from, ref.name ?? name, seen);
+    return [];
+  }
+
+  private opaque(file: string, parsed: Parsed, name: string, ref: ExportRef): Decl {
     const binding = ref.local === undefined ? undefined : parsed.imports.get(ref.local);
     const source = ref.from ?? ref.ns ?? binding?.source ?? "";
     const imported = ref.ns ? "*" : (ref.name ?? binding?.imported ?? ref.local ?? name);
@@ -299,26 +319,36 @@ export function apiMembers(
   return out;
 }
 
+const headName = (expr: Node | null | undefined): string =>
+  expr?.type === "Identifier"
+    ? nameOf(expr)
+    : expr
+      ? headName(field(expr, "left") ?? field(expr, "object"))
+      : "";
+
+const REFERENCES = new Map<string, (node: Node) => string>([
+  ["TSTypeReference", (n) => headName(field(n, "typeName"))],
+  ["TSTypeQuery", (n) => headName(field(n, "exprName"))],
+  ["TSInterfaceHeritage", (n) => headName(field(n, "expression"))],
+  ["TSClassImplements", (n) => headName(field(n, "expression"))],
+  ["ClassDeclaration", (n) => headName(field(n, "superClass"))],
+  [
+    "TSImportType",
+    (n) => `import:${text(field(n, "source")?.value)}:${nameOf(field(n, "qualifier"))}`,
+  ],
+]);
+
 function referencedNames(node: unknown, found = new Set<string>()): Set<string> {
-  if (Array.isArray(node)) for (const item of node) referencedNames(item, found);
-  else if (node && typeof node === "object") {
-    const n = node as Node;
-    const head = (expr: Node | null | undefined): string =>
-      expr?.type === "Identifier"
-        ? nameOf(expr)
-        : expr
-          ? head(field(expr, "left") ?? field(expr, "object"))
-          : "";
-    if (n.type === "TSTypeReference") found.add(head(field(n, "typeName")));
-    if (n.type === "TSTypeQuery") found.add(head(field(n, "exprName")));
-    if (n.type === "TSInterfaceHeritage" || n.type === "TSClassImplements")
-      found.add(head(field(n, "expression")));
-    if (n.type === "ClassDeclaration") found.add(head(field(n, "superClass")));
-    if (n.type === "TSImportType")
-      found.add(`import:${text(field(n, "source")?.value)}:${nameOf(field(n, "qualifier"))}`);
-    for (const value of Object.values(n))
-      if (value && typeof value === "object") referencedNames(value, found);
+  if (Array.isArray(node)) {
+    for (const item of node) referencedNames(item, found);
+    return found;
   }
+  if (!node || typeof node !== "object") return found;
+  const n = node as Node;
+  const ref = REFERENCES.get(n.type)?.(n);
+  if (ref !== undefined) found.add(ref);
+  for (const value of Object.values(n))
+    if (value && typeof value === "object") referencedNames(value, found);
   return found;
 }
 
@@ -352,19 +382,20 @@ export function reach(from: Record<string, string>, readDts: Reader): Map<string
     if (entry && isOwned(specifier) && !done.has(`${specifier}#${name}`))
       queue.push({ specifier, entry, name });
   };
+  const follow = (specifier: string, exported: Map<string, Decl[]>, decl: Decl, ref: string) => {
+    if (ref.startsWith("import:")) {
+      const [, source, qualifier] = ref.split(":");
+      if (source && qualifier) request(source, qualifier);
+      return;
+    }
+    const binding = program.file(decl.file)?.imports.get(ref);
+    if (binding && isOwned(binding.source)) request(binding.source, binding.imported);
+    else if (exported.has(ref) && !Object.hasOwn(from, specifier)) request(specifier, ref);
+  };
   const scan = (specifier: string, entry: string, decls: Decl[]) => {
     const exported = program.exportsOf(entry);
     for (const decl of decls)
-      for (const ref of referencedNames(decl.node)) {
-        if (ref.startsWith("import:")) {
-          const [, source, qualifier] = ref.split(":");
-          if (source && qualifier) request(source, qualifier);
-          continue;
-        }
-        const binding = program.file(decl.file)?.imports.get(ref);
-        if (binding && isOwned(binding.source)) request(binding.source, binding.imported);
-        else if (exported.has(ref) && !Object.hasOwn(from, specifier)) request(specifier, ref);
-      }
+      for (const ref of referencedNames(decl.node)) follow(specifier, exported, decl, ref);
   };
   for (const [specifier, entry] of Object.entries(from))
     for (const [, decls] of program.exportsOf(entry)) scan(specifier, entry, decls);
@@ -438,6 +469,54 @@ function sorted<T>(record: Record<string, T>): Record<string, T> {
   );
 }
 
+function readBaseline(file: string): Baseline | null {
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf-8")) as Baseline) : null;
+}
+
+function acceptDiffs(
+  file: string,
+  taken: Baseline,
+  live: Map<string, ApiMember>,
+  diffs: ApiDiff[],
+  reason: string | undefined,
+): number {
+  if (!reason) throw new Error("--accept needs a reason");
+  for (const { key } of diffs) {
+    const now = live.get(key);
+    if (now) taken.members[key] = now;
+    else delete taken.members[key];
+    taken.accepted.push({ key, reason, at: new Date().toISOString() });
+  }
+  writeFileSync(file, `${JSON.stringify({ ...taken, members: sorted(taken.members) }, null, 2)}\n`);
+  console.log(`accepted ${diffs.length} change${diffs.length === 1 ? "" : "s"}`);
+  return 0;
+}
+
+function reportDiffs(diffs: ApiDiff[]): number {
+  for (const diff of diffs) console.error(`${diff.kind}: ${diff.key}`);
+  console.error(
+    "a public type changed beyond an addition; bun scripts/api-baseline.ts --accept <reason> records it (see the api-baseline gate)",
+  );
+  return 1;
+}
+
+function writeBaseline(
+  file: string,
+  taken: Baseline,
+  live: Map<string, ApiMember>,
+  pkg: { name: string; version: string },
+  isSdk: boolean,
+): void {
+  if (!isSdk) throw new Error("write runs in widget-sdk, which reaches every public type");
+  for (const [key, member] of live) if (!(key in taken.members)) taken.members[key] = member;
+  const versions = { ...taken.versions, [pkg.name]: pkg.version };
+  writeFileSync(
+    file,
+    `${JSON.stringify({ ...taken, takenAt: new Date().toISOString(), versions, members: sorted(taken.members) }, null, 2)}\n`,
+  );
+  console.log(`api-baseline.json holds ${Object.keys(taken.members).length} members`);
+}
+
 function main(argv: string[], root: string): number {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf-8")) as {
     name: string;
@@ -448,9 +527,7 @@ function main(argv: string[], root: string): number {
   const file = join(root, BASELINE_FILE);
   const accept = argv.indexOf("--accept");
   const command = argv.includes("write") ? "write" : "check";
-  const baseline: Baseline | null = existsSync(file)
-    ? (JSON.parse(readFileSync(file, "utf-8")) as Baseline)
-    : null;
+  const baseline = readBaseline(file);
   const entries = ownEntries(pkg);
   const isSdk = pkg.name === "@glasshome/widget-sdk";
   const wide = isSdk && (command === "write" || accept >= 0);
@@ -461,39 +538,9 @@ function main(argv: string[], root: string): number {
   }
   const taken: Baseline = baseline ?? { takenAt: "", versions: {}, members: {}, accepted: [] };
   const diffs = apiDiff(taken.members, live, wide ? "@glasshome" : pkg.name);
-  if (accept >= 0) {
-    const reason = argv[accept + 1];
-    if (!reason) throw new Error("--accept needs a reason");
-    for (const { key } of diffs) {
-      const now = live.get(key);
-      if (now) taken.members[key] = now;
-      else delete taken.members[key];
-      taken.accepted.push({ key, reason, at: new Date().toISOString() });
-    }
-    writeFileSync(
-      file,
-      `${JSON.stringify({ ...taken, members: sorted(taken.members) }, null, 2)}\n`,
-    );
-    console.log(`accepted ${diffs.length} change${diffs.length === 1 ? "" : "s"}`);
-    return 0;
-  }
-  if (diffs.length > 0) {
-    for (const diff of diffs) console.error(`${diff.kind}: ${diff.key}`);
-    console.error(
-      "a public type changed beyond an addition; bun scripts/api-baseline.ts --accept <reason> records it (see the api-baseline gate)",
-    );
-    return 1;
-  }
-  if (command === "write") {
-    if (!isSdk) throw new Error("write runs in widget-sdk, which reaches every public type");
-    for (const [key, member] of live) if (!(key in taken.members)) taken.members[key] = member;
-    const versions = { ...taken.versions, [pkg.name]: pkg.version };
-    writeFileSync(
-      file,
-      `${JSON.stringify({ ...taken, takenAt: new Date().toISOString(), versions, members: sorted(taken.members) }, null, 2)}\n`,
-    );
-    console.log(`api-baseline.json holds ${Object.keys(taken.members).length} members`);
-  }
+  if (accept >= 0) return acceptDiffs(file, taken, live, diffs, argv[accept + 1]);
+  if (diffs.length > 0) return reportDiffs(diffs);
+  if (command === "write") writeBaseline(file, taken, live, pkg, isSdk);
   return 0;
 }
 
