@@ -8,16 +8,6 @@
       "what": "Host-only exports; useWidgetContext host hooks"
     },
     {
-      "id": "D-12",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
-      "what": "z re-export"
-    },
-    {
-      "id": "D-14",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Data ownership"
-    },
-    {
       "id": "D-2",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Duplicates and dead exports"
@@ -223,19 +213,9 @@
       "what": "widget-sdk-2-0.mdx migration page is part of the major's release gate"
     },
     {
-      "id": "L-W-032",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "sdkVersion leaves the hand-authored surface"
-    },
-    {
       "id": "L-W-040",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Major stops reading authored `src/<w>/manifest.json`; the file \"should not exist\" (:456, :767)"
-    },
-    {
-      "id": "L-W-041",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Remove defineConfig"
     },
     {
       "id": "L-W-043",
@@ -293,19 +273,9 @@
       "what": "WidgetDialog defaults its parts; props stay as optional overrides"
     },
     {
-      "id": "L-W-083",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Inline WidgetManifest.sdkVersion becomes optional, deprecated, removed in 2.0"
-    },
-    {
       "id": "L-W-084",
       "targets": ["widget-sdk@2.0.0"],
       "what": "SDK camera stream API returns a MediaStream; peer connection and ICE servers live in the host"
-    },
-    {
-      "id": "L-W-092",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
-      "what": "SDK re-exports full z; zod mini is no drop-in; SDK 2.0 material"
     },
     {
       "id": "L-W-119",
