@@ -173,11 +173,6 @@
       "what": "WidgetManifest derives from contract widgetManifestSchema"
     },
     {
-      "id": "L-W-123",
-      "targets": ["ui@2.0.1", "widget-sdk@2.0.0"],
-      "what": "Phase 4.B seats Slider, Toggle, ToggleGroup, Tabs, Widget.Choice, shell popover; props pass strip schemas, failing value refuses the seat"
-    },
-    {
       "id": "L-W-126",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Preview worker sweeps the catalog against the RC; blocked on multi-SDK previews, parked until 2.0"
