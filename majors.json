@@ -48,11 +48,6 @@
       "what": "Hub preview queue on one SDK"
     },
     {
-      "id": "D-4",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Widget props and variant"
-    },
-    {
       "id": "D-41",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Stage refuses a mount with no man"
@@ -66,16 +61,6 @@
       "id": "D-44",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Worker smoke and sealed walk cover both majors"
-    },
-    {
-      "id": "D-5",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Widget.X vs standalone parts"
-    },
-    {
-      "id": "L-C-008",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "`--widget-blur`, `--widget-shadow`, `--widget-bg` variant cssVars go at the major"
     },
     {
       "id": "L-C-015",
@@ -121,11 +106,6 @@
       "id": "L-C-057",
       "targets": ["widget-sdk@2.0.0"],
       "what": "`widgetFields` and raw `z.object` configs removed in 2.0.0"
-    },
-    {
-      "id": "L-C-058",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "`WidgetVariantConfig` fields removed in 2.0"
     },
     {
       "id": "L-C-060",
@@ -196,11 +176,6 @@
       "id": "L-W-078",
       "targets": ["widget-sdk@2.0.0"],
       "what": "WidgetManifest derives from contract widgetManifestSchema"
-    },
-    {
-      "id": "L-W-080",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetVariantConfig.layout and layout types kept as deprecated aliases with removeIn 2.0.0"
     },
     {
       "id": "L-W-119",
