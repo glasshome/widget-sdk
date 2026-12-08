@@ -43,11 +43,6 @@
       "what": "Public .d.ts diff gate"
     },
     {
-      "id": "D-28",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Authored manifest.json"
-    },
-    {
       "id": "D-29",
       "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
       "what": "Author manifest vs published manifest"
