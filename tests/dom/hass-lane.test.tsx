@@ -127,6 +127,30 @@ describe("widget-sdk/hass", () => {
     expect(view.getByTestId("media").textContent).toBe(`${HASS_URL}/api/image/a.png`);
   });
 
+  it("an entity's raw view carries no unique id, which can hold a radio address", () => {
+    seedKitchen();
+    setState((s) => {
+      s.entityRegistry["light.kitchen"] = {
+        entity_id: "light.kitchen",
+        unique_id: "00:17:88:01:02:03:04:05-11",
+      } as never;
+    });
+    flush();
+    function Probe() {
+      const hass = useHass();
+      const kitchen = useEntity(() => "light.kitchen");
+      return <output data-testid="keys">{Object.keys(hass.raw(kitchen()) ?? {}).join(",")}</output>;
+    }
+    const view = render(() => (
+      <WidgetCtx value={{ ...STANDALONE_HOST, updateConfig: () => {} }}>
+        <Probe />
+      </WidgetCtx>
+    ));
+    expect(view.getByTestId("keys").textContent).toBe(
+      "attributes,entityCategory,translationKey,iconSource,context",
+    );
+  });
+
   it("field takes a kind; hassField takes any domain word", () => {
     // @ts-expect-error script is not a Kind
     field.entity("script");

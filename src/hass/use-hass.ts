@@ -14,10 +14,9 @@ import type { EntityView } from "../framework/types";
 
 /** What only Home Assistant keeps of an entity. */
 export type HassView = Readonly<
-  Pick<
-    RawEntityView,
-    "uniqueId" | "entityCategory" | "translationKey" | "iconSource" | "context"
-  > & { attributes: Readonly<RawEntityView["attributes"]> }
+  Pick<RawEntityView, "entityCategory" | "translationKey" | "iconSource" | "context"> & {
+    attributes: Readonly<RawEntityView["attributes"]>;
+  }
 >;
 
 function kindOf(cause: unknown): ServiceCallFailureKind {
@@ -51,8 +50,8 @@ export function useHass(): Hass {
     raw: (e) => {
       const raw = e && rawEntityView(e);
       if (!raw) return undefined;
-      const { attributes, uniqueId, entityCategory, translationKey, iconSource, context } = raw;
-      return { attributes, uniqueId, entityCategory, translationKey, iconSource, context };
+      const { attributes, entityCategory, translationKey, iconSource, context } = raw;
+      return { attributes, entityCategory, translationKey, iconSource, context };
     },
     mediaUrl: (path) => hassMediaUrl(path),
   };
