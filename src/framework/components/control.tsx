@@ -303,7 +303,7 @@ function PlayPause(p: Drawn): JSX.Element {
 }
 
 function ChoiceOf(p: Drawn): JSX.Element {
-  const parts = commandParts(p.command);
+  const parts = untrack(() => commandParts(p.command));
   return (
     <WidgetChoice
       label={p.label}
@@ -487,16 +487,18 @@ function PlainTrack(props: Ranged & { label?: string; tone?: string }): JSX.Elem
   );
 }
 
-function Control(props: ControlProps<Command>, place: Place): JSX.Element {
-  const tone = () => (props.tone ? toneCss(props.tone) : undefined);
-  const form = untrack(() =>
-    "command" in props ? "command" : "options" in props ? "options" : "ranged",
-  );
-  if (form === "command") {
+type Form = "command" | "options" | "ranged";
+type ToneOf = () => string | undefined;
+
+const FORMS: Record<
+  Form,
+  (props: ControlProps<Command>, place: Place, tone: ToneOf) => JSX.Element
+> = {
+  command: (props, place, tone) => {
     const p = props as { command: AnyCommand; label?: string };
     return <CommandControl command={p.command} label={p.label} tone={tone()} place={place} />;
-  }
-  if (form === "options") {
+  },
+  options: (props, _place, tone) => {
     const p = props as Picked & { label?: string };
     return (
       <WidgetChoice
@@ -507,9 +509,19 @@ function Control(props: ControlProps<Command>, place: Place): JSX.Element {
         onChange={(v) => p.onChange(v)}
       />
     );
-  }
-  const p = props as Ranged & { label?: string };
-  return place === "face" ? <PlainStepper {...p} /> : <PlainTrack {...p} tone={tone()} />;
+  },
+  ranged: (props, place, tone) => {
+    const p = props as Ranged & { label?: string };
+    return place === "face" ? <PlainStepper {...p} /> : <PlainTrack {...p} tone={tone()} />;
+  },
+};
+
+function Control(props: ControlProps<Command>, place: Place): JSX.Element {
+  const tone = () => (props.tone ? toneCss(props.tone) : undefined);
+  const form = untrack((): Form =>
+    "command" in props ? "command" : "options" in props ? "options" : "ranged",
+  );
+  return FORMS[form](props, place, tone);
 }
 
 /** One control on the widget's face: a pill, a stepper, a pick-one or an action, by its command's word; or a plain value or pick-one. */
