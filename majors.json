@@ -88,11 +88,6 @@
       "what": "two manifests: the authored `manifest.json` wins \"until\" each field moves into `defineWidget`; `version` and `sdkVersion` stay file-owned"
     },
     {
-      "id": "L-C-041",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "duplicates `useCamera`, `useCurrency`, `useUnitSystem`, `useToggle`, `useTurnOff`, `useTurnOn`"
-    },
-    {
       "id": "L-C-042",
       "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
       "what": "`migrate config` turns raw zod into `defineConfig`"
