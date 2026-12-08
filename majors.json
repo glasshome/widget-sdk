@@ -33,11 +33,6 @@
       "what": "Author manifest vs published manifest"
     },
     {
-      "id": "D-3",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetDialog bag, sizes, content props"
-    },
-    {
       "id": "D-35",
       "targets": ["sync-layer@1.0.0", "widget-sdk@2.0.0"],
       "what": "Hook semantics"
@@ -108,16 +103,6 @@
       "what": "two manifests: the authored `manifest.json` wins \"until\" each field moves into `defineWidget`; `version` and `sdkVersion` stay file-owned"
     },
     {
-      "id": "L-C-033",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "`maxWidth` `2xl`/`3xl`/`4xl` are \"deprecated aliases\""
-    },
-    {
-      "id": "L-C-034",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "injected parts bag; zod `configSchema`, `config`, `onConfigSave`; stale `keep` comment; \"a widget built against the older bag still mounts\""
-    },
-    {
       "id": "L-C-041",
       "targets": ["widget-sdk@2.0.0"],
       "what": "duplicates `useCamera`, `useCurrency`, `useUnitSystem`, `useToggle`, `useTurnOff`, `useTurnOn`"
@@ -158,29 +143,9 @@
       "what": "Composer reads built manifest.json/registry.json and stored manifest_json for schema, defaultConfig, examples, configVersion; propose schema-checks configs against it (:355)"
     },
     {
-      "id": "L-W-007",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Host renders the settings dialog; defineWidget gains optional controls"
-    },
-    {
-      "id": "L-W-008",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetDialog and useWidgetDialog deprecated; removal is a 2.0 owner decision"
-    },
-    {
-      "id": "L-W-019",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Error-path mapping needs a SchemaForm errors prop shape change"
-    },
-    {
       "id": "L-W-021",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Remove the raw-zod config path; item says z itself stays"
-    },
-    {
-      "id": "L-W-025",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetDialog defaults its parts; props stay as optional overrides, never disappear"
     },
     {
       "id": "L-W-027",
@@ -223,11 +188,6 @@
       "what": "sanitizeConfig keeps only config keys its manifest JSON Schema proves safe; publish and hub re-sanitize against stored manifest schema (README.md:56, plan:543)"
     },
     {
-      "id": "L-W-057",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Content size=\"sm\\|md\\|lg\\|xl\\|full\" union replaces ad-hoc sizing"
-    },
-    {
       "id": "L-W-067",
       "targets": ["widget-sdk@2.0.0"],
       "what": "JS accessor so drawing widgets resolve the material foreground colour"
@@ -241,11 +201,6 @@
       "id": "L-W-080",
       "targets": ["widget-sdk@2.0.0"],
       "what": "WidgetVariantConfig.layout and layout types kept as deprecated aliases with removeIn 2.0.0"
-    },
-    {
-      "id": "L-W-082",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetDialog defaults its parts; props stay as optional overrides"
     },
     {
       "id": "L-W-119",
