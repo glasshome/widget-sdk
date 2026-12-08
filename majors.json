@@ -3,21 +3,6 @@
   "package": "widget-sdk",
   "open": [
     {
-      "id": "D-1",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Host-only exports; useWidgetContext host hooks"
-    },
-    {
-      "id": "D-12",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
-      "what": "z re-export"
-    },
-    {
-      "id": "D-14",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Data ownership"
-    },
-    {
       "id": "D-2",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Duplicates and dead exports"
@@ -43,19 +28,9 @@
       "what": "Public .d.ts diff gate"
     },
     {
-      "id": "D-28",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Authored manifest.json"
-    },
-    {
       "id": "D-29",
       "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
       "what": "Author manifest vs published manifest"
-    },
-    {
-      "id": "D-3",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetDialog bag, sizes, content props"
     },
     {
       "id": "D-35",
@@ -73,11 +48,6 @@
       "what": "Hub preview queue on one SDK"
     },
     {
-      "id": "D-4",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Widget props and variant"
-    },
-    {
       "id": "D-41",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Stage refuses a mount with no man"
@@ -93,21 +63,6 @@
       "what": "Worker smoke and sealed walk cover both majors"
     },
     {
-      "id": "D-5",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Widget.X vs standalone parts"
-    },
-    {
-      "id": "D-9",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
-      "what": "Pins"
-    },
-    {
-      "id": "L-C-008",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "`--widget-blur`, `--widget-shadow`, `--widget-bg` variant cssVars go at the major"
-    },
-    {
       "id": "L-C-015",
       "targets": ["widget-sdk@2.0.0"],
       "what": "hub docs owe a migration page per row before the tag"
@@ -116,21 +71,6 @@
       "id": "L-C-017",
       "targets": ["widget-sdk@2.0.0"],
       "what": "`previews-mount-sealed` lists `WidgetCtx` as a guarded load"
-    },
-    {
-      "id": "L-C-019",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "camera source host functions on the root entry"
-    },
-    {
-      "id": "L-C-020",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "\"legacy re-exports\" `formatSchemaError`, `WidgetManifestSchema`"
-    },
-    {
-      "id": "L-C-021",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "deprecation registry on the root entry"
     },
     {
       "id": "L-C-022",
@@ -148,34 +88,9 @@
       "what": "two manifests: the authored `manifest.json` wins \"until\" each field moves into `defineWidget`; `version` and `sdkVersion` stay file-owned"
     },
     {
-      "id": "L-C-033",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "`maxWidth` `2xl`/`3xl`/`4xl` are \"deprecated aliases\""
-    },
-    {
-      "id": "L-C-034",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "injected parts bag; zod `configSchema`, `config`, `onConfigSave`; stale `keep` comment; \"a widget built against the older bag still mounts\""
-    },
-    {
-      "id": "L-C-041",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "duplicates `useCamera`, `useCurrency`, `useUnitSystem`, `useToggle`, `useTurnOff`, `useTurnOn`"
-    },
-    {
       "id": "L-C-042",
       "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
       "what": "`migrate config` turns raw zod into `defineConfig`"
-    },
-    {
-      "id": "L-C-043",
-      "targets": ["widget-sdk@2.0.0", "widget-contract@1.0.0"],
-      "what": "scaffold ships `defineConfig`, the dialog bag, `setShowDialog`, `variant=\"classic-glass\"`, inline `sdkVersion`, `configSchema`"
-    },
-    {
-      "id": "L-C-044",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0", "widget-cli@1.0.0"],
-      "what": "scaffold takes `@solidjs/vite-plugin` with `^` and the SDK as `SDK_RANGE`"
     },
     {
       "id": "L-C-055",
@@ -186,16 +101,6 @@
       "id": "L-C-057",
       "targets": ["widget-sdk@2.0.0"],
       "what": "`widgetFields` and raw `z.object` configs removed in 2.0.0"
-    },
-    {
-      "id": "L-C-058",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "`WidgetVariantConfig` fields removed in 2.0"
-    },
-    {
-      "id": "L-C-059",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "registry exports on the entry; `WidgetContext` \"removed in 2.0.0\""
     },
     {
       "id": "L-C-060",
@@ -213,29 +118,9 @@
       "what": "Composer reads built manifest.json/registry.json and stored manifest_json for schema, defaultConfig, examples, configVersion; propose schema-checks configs against it (:355)"
     },
     {
-      "id": "L-W-007",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Host renders the settings dialog; defineWidget gains optional controls"
-    },
-    {
-      "id": "L-W-008",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetDialog and useWidgetDialog deprecated; removal is a 2.0 owner decision"
-    },
-    {
-      "id": "L-W-019",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Error-path mapping needs a SchemaForm errors prop shape change"
-    },
-    {
       "id": "L-W-021",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Remove the raw-zod config path; item says z itself stays"
-    },
-    {
-      "id": "L-W-025",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetDialog defaults its parts; props stay as optional overrides, never disappear"
     },
     {
       "id": "L-W-027",
@@ -243,19 +128,9 @@
       "what": "widget-sdk-2-0.mdx migration page is part of the major's release gate"
     },
     {
-      "id": "L-W-032",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "sdkVersion leaves the hand-authored surface"
-    },
-    {
       "id": "L-W-040",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Major stops reading authored `src/<w>/manifest.json`; the file \"should not exist\" (:456, :767)"
-    },
-    {
-      "id": "L-W-041",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Remove defineConfig"
     },
     {
       "id": "L-W-043",
@@ -288,11 +163,6 @@
       "what": "sanitizeConfig keeps only config keys its manifest JSON Schema proves safe; publish and hub re-sanitize against stored manifest schema (README.md:56, plan:543)"
     },
     {
-      "id": "L-W-057",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Content size=\"sm\\|md\\|lg\\|xl\\|full\" union replaces ad-hoc sizing"
-    },
-    {
       "id": "L-W-067",
       "targets": ["widget-sdk@2.0.0"],
       "what": "JS accessor so drawing widgets resolve the material foreground colour"
@@ -301,41 +171,6 @@
       "id": "L-W-078",
       "targets": ["widget-sdk@2.0.0"],
       "what": "WidgetManifest derives from contract widgetManifestSchema"
-    },
-    {
-      "id": "L-W-080",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetVariantConfig.layout and layout types kept as deprecated aliases with removeIn 2.0.0"
-    },
-    {
-      "id": "L-W-082",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetDialog defaults its parts; props stay as optional overrides"
-    },
-    {
-      "id": "L-W-083",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Inline WidgetManifest.sdkVersion becomes optional, deprecated, removed in 2.0"
-    },
-    {
-      "id": "L-W-084",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "SDK camera stream API returns a MediaStream; peer connection and ICE servers live in the host"
-    },
-    {
-      "id": "L-W-092",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
-      "what": "SDK re-exports full z; zod mini is no drop-in; SDK 2.0 material"
-    },
-    {
-      "id": "L-W-119",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetDialog seat: host owns open and close, guest cannot veto a close, opening needs observed activation, host draws manifest identity"
-    },
-    {
-      "id": "L-W-123",
-      "targets": ["ui@2.0.1", "widget-sdk@2.0.0"],
-      "what": "Phase 4.B seats Slider, Toggle, ToggleGroup, Tabs, Widget.Choice, shell popover; props pass strip schemas, failing value refuses the seat"
     },
     {
       "id": "L-W-126",
@@ -383,24 +218,9 @@
       "what": "Deprecate glasshomeWidget() dev preview in 1.x, remove in 2.0"
     },
     {
-      "id": "L-W-162",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Bound the debug view: paged, deferred, or rendered on the host as a seat"
-    },
-    {
       "id": "L-W-167",
       "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
       "what": "In the Worker a useWidgetState write returns provisional ok; page refusal rolls back one round trip later"
-    },
-    {
-      "id": "L-W-174",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Held tile's WidgetDialog sheet stays mounted and dormant between opens (warm set, cap 3); mount and cleanup semantics change"
-    },
-    {
-      "id": "L-W-177",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "useSheetDormant() exported from the SDK"
     },
     {
       "id": "L-W-178",

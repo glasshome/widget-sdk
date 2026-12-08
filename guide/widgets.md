@@ -7,10 +7,10 @@ Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory an
 1. `bun widget add --name <name>`: `src/<name>/index.tsx`, a working sensor widget.
 2. Write it. Preview renders the manifest's `examples`. Demo entity ids: `node_modules/@glasshome/sync-layer/dist/demo/ids.d.ts`; a wrong id renders the empty state. No demo entity of a kind: a stand-in and config show each state.
 3. `bun widget build`: typecheck, bundle, validate. Fix every error.
-4. `bun widget preview <name> --sizes grid`: every example at common sizes, light and dark, into `preview/sweep/` with a contact sheet each. Look at the images. First run: `bun add -d playwright && bunx playwright install chromium`.
+4. `bun widget dev --png --name <name> --sizes grid`: every example at common sizes, light and dark, into `preview/sweep/`. First run: `bun add -d playwright && bunx playwright install chromium`.
    - Narrow, change state or inspect: `--sizes 150x156,340x242`, `--theme`, `--example`, `--config`, `--service`, `--at`, `--click`, `--eval` (`bun widget help`).
 5. Repeat 3-4 until 1×1, 2×2 and a big size read right in both themes.
-6. Live: `bun widget connect <dashboard-url>`.
+6. Live: `bun widget dev --dash <dashboard-url>`.
 7. Ship: `bun widget publish --name <name> --bump patch|minor|major`.
 
 ## Imports
@@ -80,7 +80,7 @@ Pictures: `imageSrc(value)` turns a `field.image` value into a URL. Call it insi
 
 ## Sealed engine
 
-Every SDK 2 widget runs in one sealed engine: QuickJS, no page access. `bun widget preview` renders in the page and proves nothing about sealed; test with `bun widget connect`.
+Every SDK 2 widget runs in one sealed engine: QuickJS, no page access. `bun widget dev --png` renders in the page, not sealed; test with `bun widget dev --dash <url>`.
 
 - No `fetch`, `XMLHttpRequest`, WebSocket, cookies, Capacitor. `localStorage` and `sessionStorage` are in memory, shared by every copy of a widget, empty on reload, and no security boundary. Keep what must last with `const [value, set] = useWidget().state(key, fallback, accept?)`: a string, number, boolean or list of strings needs no `accept`; any other value passes a guard that returns it or `undefined`. The host keeps it per widget, board and person (8 KB a value, 32 keys). Built-ins are frozen: no global patches.
 - DOM is mirrored through an allowlist: no `<style>`, `<link>`, `<script>`, no `el.click()`; images only `data:image/…`, same-origin `blob:` or `/ha-proxy/media`.
@@ -97,7 +97,7 @@ Full page, with every limit: https://glasshome.app/md/widgets/widget-sealed-engi
 - Formatted text is for display: never `parseFloat` it or send it to a command (the types refuse it).
 - No `toLocaleString()`, `new Intl.NumberFormat()` or `localeCompare()` without a locale; the build warns. Use the helpers, or pass `locale()`.
 - `manifest.name`, `manifest.description`, `manifest.examples.N.label` and `manifest.config.*` join the English catalog at build; never write them in `en.json`.
-- Other languages: `fr.json`, `de.json` beside `en.json`. `bun widget validate` checks them and every literal `t("key")`.
+- Other languages: `fr.json`, `de.json` beside `en.json`. `bun widget build` checks them and every literal `t("key")`.
 
 Full page: https://glasshome.app/md/widgets/widget-translations.
 
