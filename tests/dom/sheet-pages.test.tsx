@@ -1,3 +1,4 @@
+import { Button } from "@glasshome/ui/solid";
 import { render, screen, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
@@ -153,5 +154,56 @@ describe("sheet pages", () => {
     expect(screen.getByRole("dialog").dataset.size).toBe("md");
     await userEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByRole("dialog").dataset.size).toBe("md");
+  });
+  it("draws a danger action as ui's danger button, in a page footer and in a confirm", async () => {
+    let widget: WidgetHandle | undefined;
+    const Body = () => {
+      widget = useWidget();
+      const confirm = () =>
+        widget?.openSheet({
+          title: "Delete event?",
+          actions: [
+            { label: "Keep", run: () => {} },
+            { label: "Delete it", run: () => {}, tone: "danger" },
+          ],
+        });
+      return (
+        <Widget
+          tap={() =>
+            widget?.openSheet({
+              title: "Dentist",
+              actions: [
+                { label: "Remove", run: confirm, tone: "danger" },
+                { label: "Save", run: () => {} },
+              ],
+              view: () => <p>event</p>,
+            })
+          }
+        >
+          <Widget.Head />
+        </Widget>
+      );
+    };
+    render(() => (
+      <WidgetCtx value={{ ...STANDALONE_HOST, updateConfig: () => {} }}>
+        <Cell>
+          <Body />
+        </Cell>
+        <Button variant="destructive" data-testid="danger" />
+        <Button variant="default" data-testid="primary" />
+      </WidgetCtx>
+    ));
+    const danger = screen.getByTestId("danger").className;
+
+    await userEvent.click(shell());
+    expect(screen.getByRole("button", { name: "Remove" }).className).toBe(danger);
+    expect(screen.getByRole("button", { name: "Save" }).className).toBe(
+      screen.getByTestId("primary").className,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    const dialog = within(screen.getByRole("alertdialog"));
+    expect(dialog.getByRole("button", { name: "Delete it" }).className).toBe(danger);
+    expect(dialog.getByRole("button", { name: "Keep" }).className).not.toBe(danger);
   });
 });

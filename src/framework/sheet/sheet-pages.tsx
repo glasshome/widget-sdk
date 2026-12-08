@@ -14,6 +14,9 @@ import { vouched, withinPress } from "./press-turn";
 
 const CHECK = "mdi:check";
 
+const variantOf = (action: SheetAction, primary: boolean) =>
+  action.tone === "danger" ? "destructive" : primary ? "default" : "outline";
+
 /** What an action needs from the sheet: the stack as last written, and a way to take its page off. */
 export interface PageRunner {
   ctx: object;
@@ -65,7 +68,7 @@ export function SheetActions(props: {
       <For each={props.actions}>
         {(action, i) => (
           <Button
-            variant={i() === props.actions.length - 1 ? "default" : "outline"}
+            variant={variantOf(action, i() === props.actions.length - 1)}
             busy={running().has(action) || (commandOf(action)?.busy() ?? false)}
             onClick={(event) => void press(action, event)}
           >
