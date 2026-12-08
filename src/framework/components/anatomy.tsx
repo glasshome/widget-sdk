@@ -44,6 +44,7 @@ export function WidgetHead(props: {
   active?: boolean;
   /** Entities behind the tile; 2 and 3 stack the icon. */
   count?: number;
+  class?: string;
 }): JSX.Element {
   const registry = widgetRegistry(useContext(WidgetCtx));
   const definition = useContext(DefinitionContext);
@@ -93,7 +94,7 @@ export function WidgetHead(props: {
   };
   const glyph = () => props.glyph ?? icon();
   return (
-    <div class="glasshome-widget-head" data-part="">
+    <div class={cn("glasshome-widget-head", props.class)} data-part="">
       <Show when={icon()}>
         {(name) => (
           <WidgetIcon
@@ -134,6 +135,8 @@ export function WidgetHero(props: {
   /** The tile's object art, bottom right, behind the words. */
   art?: JSX.Element;
   class?: string;
+  /** A class on the value's text, for a widget that sets its own type (a phrase that wraps, say). */
+  valueClass?: string;
 }): JSX.Element {
   const sub = children(() => props.sub);
   const art = children(() => props.art);
@@ -165,7 +168,7 @@ export function WidgetHero(props: {
           <span class="glasshome-widget-sub">{sub()}</span>
         </Show>
         <span
-          class="glasshome-widget-reading-value"
+          class={cn("glasshome-widget-reading-value", props.valueClass)}
           data-turn={turn()}
           style={{ "--value-len": length() }}
         >
@@ -186,9 +189,21 @@ export function WidgetHero(props: {
 
 /** The tile's control row: beside the value on a wide tile, under it on a narrow one, hidden on a short one.
     Neighbouring actions join into one group. A press here belongs to the row's controls; the widget only takes a hold from it. */
-export function WidgetControls(props: { children: JSX.Element }): JSX.Element {
+export function WidgetControls(props: {
+  children: JSX.Element;
+  /** Always on its own full-width row under the value, on a wide tile too. */
+  wide?: boolean;
+  /** Stays on a tile two rows tall, where the row is otherwise hidden. */
+  keep?: boolean;
+}): JSX.Element {
   return (
-    <div class="glasshome-widget-controls" data-part="" role="group">
+    <div
+      class="glasshome-widget-controls"
+      data-part=""
+      data-wide={props.wide ? "" : undefined}
+      data-keep={props.keep ? "" : undefined}
+      role="group"
+    >
       {props.children}
     </div>
   );
@@ -352,7 +367,12 @@ export function WidgetLayer(props: { class?: string; children: JSX.Element }): J
 }
 
 /** A picture behind the whole tile, under a scrim that keeps the words readable. */
-export function WidgetBackdrop(props: { src?: string; children?: JSX.Element }): JSX.Element {
+export function WidgetBackdrop(props: {
+  src?: string;
+  /** A class on the backdrop; the picture is its `img` child. */
+  class?: string;
+  children?: JSX.Element;
+}): JSX.Element {
   const registry = widgetRegistry(useContext(WidgetCtx));
   createEffect(
     () => props.src,
@@ -362,7 +382,7 @@ export function WidgetBackdrop(props: { src?: string; children?: JSX.Element }):
   );
   onCleanup(() => registry?.setBackdrop(undefined));
   return (
-    <div class="glasshome-widget-backdrop" data-part="">
+    <div class={cn("glasshome-widget-backdrop", props.class)} data-part="">
       <Show when={props.src}>{(src) => <img src={src()} alt="" />}</Show>
       {props.children}
     </div>

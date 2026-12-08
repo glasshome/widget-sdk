@@ -535,6 +535,28 @@
     );
   }
 }
+@container widget (max-height: 229px) and (min-height: 130px) {
+  .glasshome-widget-controls[data-keep] {
+    display: flex;
+  }
+}
+@container widget (max-height: 229px) and (min-height: 130px) and (max-width: 519px) {
+  .glasshome-widget-grid:has(> .glasshome-widget-controls[data-keep]) {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+}
+@container widget (min-width: 520px) and (min-height: 230px) {
+  .glasshome-widget-grid:has(> .glasshome-widget-controls[data-wide]) {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+  .glasshome-widget-grid:has(> .glasshome-widget-controls[data-wide]) > .glasshome-widget-hero {
+    grid-column: 1 / -1;
+  }
+  .glasshome-widget-controls[data-wide] {
+    grid-row: 4;
+    grid-column: 1 / -1;
+  }
+}
 @container widget (max-width: 179px) {
   .glasshome-widget-art {
     display: none;

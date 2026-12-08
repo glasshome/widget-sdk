@@ -20,3 +20,11 @@ test("Widget.Camera takes a camera view, a transport and muted", () => {
     muted?: boolean;
   }>();
 });
+
+test("parts take the widget's own class and the control row's layout flags", () => {
+  expectTypeOf<ComponentProps<typeof Widget.Head>>().toHaveProperty("class");
+  expectTypeOf<ComponentProps<typeof Widget.Hero>>().toHaveProperty("valueClass");
+  expectTypeOf<ComponentProps<typeof Widget.Backdrop>>().toHaveProperty("class");
+  expectTypeOf<ComponentProps<typeof Widget.Controls>>().toHaveProperty("wide");
+  expectTypeOf<ComponentProps<typeof Widget.Controls>>().toHaveProperty("keep");
+});
