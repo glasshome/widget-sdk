@@ -98,11 +98,6 @@
       "what": "Widget.X vs standalone parts"
     },
     {
-      "id": "D-9",
-      "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
-      "what": "Pins"
-    },
-    {
       "id": "L-C-008",
       "targets": ["widget-sdk@2.0.0"],
       "what": "`--widget-blur`, `--widget-shadow`, `--widget-bg` variant cssVars go at the major"
