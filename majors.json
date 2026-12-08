@@ -98,21 +98,6 @@
       "what": "`previews-mount-sealed` lists `WidgetCtx` as a guarded load"
     },
     {
-      "id": "L-C-019",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "camera source host functions on the root entry"
-    },
-    {
-      "id": "L-C-020",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "\"legacy re-exports\" `formatSchemaError`, `WidgetManifestSchema`"
-    },
-    {
-      "id": "L-C-021",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "deprecation registry on the root entry"
-    },
-    {
       "id": "L-C-022",
       "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
       "what": "raw `z` stays as the \"advanced escape hatch\", and the lint steers authors to it"
@@ -161,11 +146,6 @@
       "id": "L-C-058",
       "targets": ["widget-sdk@2.0.0"],
       "what": "`WidgetVariantConfig` fields removed in 2.0"
-    },
-    {
-      "id": "L-C-059",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "registry exports on the entry; `WidgetContext` \"removed in 2.0.0\""
     },
     {
       "id": "L-C-060",
@@ -273,11 +253,6 @@
       "what": "WidgetDialog defaults its parts; props stay as optional overrides"
     },
     {
-      "id": "L-W-084",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "SDK camera stream API returns a MediaStream; peer connection and ICE servers live in the host"
-    },
-    {
       "id": "L-W-119",
       "targets": ["widget-sdk@2.0.0"],
       "what": "WidgetDialog seat: host owns open and close, guest cannot veto a close, opening needs observed activation, host draws manifest identity"
@@ -346,11 +321,6 @@
       "id": "L-W-174",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Held tile's WidgetDialog sheet stays mounted and dormant between opens (warm set, cap 3); mount and cleanup semantics change"
-    },
-    {
-      "id": "L-W-177",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "useSheetDormant() exported from the SDK"
     },
     {
       "id": "L-W-178",

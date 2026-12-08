@@ -51,7 +51,6 @@ export const deprecations: readonly DeprecationEntry[] = [
 /** Format a registry entry into the one-line notice shared by every channel. */
 export function formatDeprecation(d: DeprecationEntry): string {
   const removal =
-    // major: L-C-021
     d.removeIn === "SDK 1 end" ? "removed when SDK 1 ends" : `removed in ${d.removeIn}`;
   return `[@glasshome/widget-sdk] ${d.id} is deprecated since ${d.since}, ${removal}. Use ${d.replacement}. See ${d.docsUrl}`;
 }
