@@ -18,8 +18,6 @@ export interface DeprecationEntry {
   sourcePattern?: string;
 }
 
-const DOCS_URL = "https://glasshome.app/docs/widget-sdk/config";
-
 export const deprecations: readonly DeprecationEntry[] = [
   {
     // No wrappable runtime symbol: the host serves @glasshome/ui/solid through its
@@ -31,7 +29,7 @@ export const deprecations: readonly DeprecationEntry[] = [
     removeIn: "SDK 1 end",
     replacement:
       'the same export from "@glasshome/widget-sdk" (keep @glasshome/ui installed: its styles stay in the build)',
-    docsUrl: "https://glasshome.app/docs/widget-styling#importing-ui-components",
+    docsUrl: "https://glasshome.app/md/widgets/widget-sdk-2-0#sdk-ui-import",
     sourcePattern: "from\\s+[\"']@glasshome/ui(/[^\"']*)?[\"']",
   },
   {
@@ -43,7 +41,7 @@ export const deprecations: readonly DeprecationEntry[] = [
     // major: L-C-002
     removeIn: "SDK 1 end",
     replacement: '<Icon icon="prefix:name" /> from "@glasshome/widget-sdk"',
-    docsUrl: DOCS_URL,
+    docsUrl: "https://glasshome.app/md/widgets/widget-sdk-2-0#sdk-iconify",
     sourcePattern: "(?:from|import)\\s+[\"']@?iconify-icon(/solid)?[\"']",
   },
 ];
