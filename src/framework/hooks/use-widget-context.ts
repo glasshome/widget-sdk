@@ -62,6 +62,8 @@ export interface HostWidgetContext {
   dashboard: () => WidgetDashboard | null;
   /** The name the home gave this placed widget; null when it has none. */
   name?: () => string | null;
+  /** The name the widget's published manifest carries, as the host installed it. */
+  manifestName?: () => string;
   /** Who is looking. */
   viewer: () => WidgetViewer;
   /** The material the home wears. */

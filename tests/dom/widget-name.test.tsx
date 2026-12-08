@@ -43,10 +43,11 @@ function mount(
   empty = false,
   config: Record<string, unknown> = {},
   settings: Record<string, unknown> = { lights: field.entities("light") },
+  over: { bundleName?: string; manifestName?: () => string } = { bundleName: "Porch" },
 ) {
   let widget: WidgetHandle | undefined;
   const definition = defineWidget({
-    manifest: { name: "Porch", minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } },
+    manifest: { name: over.bundleName, minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } },
     settings: settings as never,
     component: () => {
       widget = useWidget();
@@ -58,7 +59,11 @@ function mount(
     },
   });
   const Component = definition.component;
-  const host: HostWidgetContext = { ...STANDALONE_HOST, name: hostName };
+  const host: HostWidgetContext = {
+    ...STANDALONE_HOST,
+    name: hostName,
+    ...(over.manifestName ? { manifestName: over.manifestName } : {}),
+  };
   render(() => (
     <WidgetCtx value={host}>
       <Cell>
@@ -79,6 +84,18 @@ describe("the widget name", () => {
 
     expect(head()).toContain("Porch lights");
     expect(widget.name()).toBe("Porch lights");
+  });
+
+  it("falls back to the published manifest's name the host holds, over the bundle's or without one", () => {
+    for (const bundleName of ["Porch", undefined]) {
+      const { widget, head } = mount(() => null, [], false, {}, undefined, {
+        bundleName,
+        manifestName: () => "Front porch",
+      });
+      expect(head()).toContain("Front porch");
+      expect(widget.name()).toBe("Front porch");
+      document.body.innerHTML = "";
+    }
   });
 
   it("falls back to the manifest name when the host has none or an empty one", () => {
