@@ -22,6 +22,7 @@ jobs:
           node-version: "24"
       - run: bun install --frozen-lockfile
       - run: bun run build
+      - run: bun run check:api
       - run: bun run lint
       # `bun run test` = logic suite (bun test src) + mount suite (vitest in
       # Chromium, tests/dom). Plain `bun test` would collect the JSX files it cannot compile.
