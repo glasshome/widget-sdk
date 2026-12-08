@@ -542,6 +542,7 @@ const entity = <K extends Kind, const W extends WhenInput = never>(
   o?: EntitiesOpts & When<W>,
 ): Field<EntityRef<K>, false, NoInfer<W>> => markField(zodOf(domainEntity(kind, o)));
 
+/** The setting kinds a widget declares, one builder per control the household sees. */
 export const field = {
   text,
   number,

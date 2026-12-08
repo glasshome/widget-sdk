@@ -65,6 +65,7 @@ function SheetFacts(props: { items: readonly SheetFact[] }): JSX.Element {
   );
 }
 
+/** The parts of a widget's sheet: sections, rows, facts and controls. */
 export const Sheet = {
   Section: SheetSection,
   Row: SheetRow,
