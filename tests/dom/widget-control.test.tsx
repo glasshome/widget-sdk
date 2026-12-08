@@ -1,6 +1,6 @@
 import { setState } from "@glasshome/sync-layer/guest";
 import { useFakeTime } from "@glasshome/ui/testing";
-import { render, screen } from "@solidjs/testing-library";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from "vitest";
@@ -55,13 +55,14 @@ describe("Widget.Control over a command", () => {
       <Widget.Control command={useEntityCommand(() => "climate.hall", "setpoint")} label="Target" />
     ));
     const up = screen.getByRole("button", { name: "Increase Target" });
-    for (let i = 0; i < 4; i++) await userEvent.click(up);
+    // A browser-mode click runs the fake clock while it waits; fireEvent leaves it still.
+    for (let i = 0; i < 4; i++) fireEvent.click(up);
     expect(route).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(400);
     expect(route).toHaveBeenCalledTimes(2);
     expect(route).toHaveBeenLastCalledWith(expect.objectContaining({ value: 23 }));
-    await userEvent.click(up);
-    await userEvent.click(up);
+    fireEvent.click(up);
+    fireEvent.click(up);
     unmount();
     expect(route).toHaveBeenLastCalledWith(expect.objectContaining({ value: 24 }));
   });
