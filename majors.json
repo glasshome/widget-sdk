@@ -228,11 +228,6 @@
       "what": "Deprecate glasshomeWidget() dev preview in 1.x, remove in 2.0"
     },
     {
-      "id": "L-W-162",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Bound the debug view: paged, deferred, or rendered on the host as a seat"
-    },
-    {
       "id": "L-W-167",
       "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
       "what": "In the Worker a useWidgetState write returns provisional ok; page refusal rolls back one round trip later"
