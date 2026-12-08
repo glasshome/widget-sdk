@@ -3,11 +3,6 @@
   "package": "widget-sdk",
   "open": [
     {
-      "id": "D-1",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Host-only exports; useWidgetContext host hooks"
-    },
-    {
       "id": "D-2",
       "targets": ["widget-sdk@2.0.0"],
       "what": "Duplicates and dead exports"
