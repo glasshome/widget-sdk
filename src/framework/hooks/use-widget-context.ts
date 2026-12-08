@@ -1,22 +1,9 @@
 import type { EntityCommandRpc } from "@glasshome/sync-layer/guest";
 import type { MaterialTerms } from "@glasshome/ui/tokens";
 import type { WidgetStateVerdict } from "@glasshome/widget-contract/state";
-import { createContext, useContext } from "solid-js";
+import { createContext } from "solid-js";
 import type { WidgetI18n } from "../i18n/context";
 import type { NoFormattedFields } from "../i18n/format";
-
-/**
- * Reactive widget context.
- *
- * Visual scale (icon size, text size, padding, layout direction) lives in
- * CSS via container queries on `.glasshome-widget`. This context only
- * carries host RPC (updateConfig, dialog opener, service calls); a widget
- * reads it through `useWidget()`.
- */
-export interface WidgetDimensions {
-  width: number;
-  height: number;
-}
 
 export interface WidgetDashboard {
   name: string;
@@ -59,7 +46,7 @@ export interface WidgetStateStore {
 /** What a host provides a mounted widget: dash's slot, the realm's guest and the preview host. */
 export interface HostWidgetContext {
   updateConfig: (config: Record<string, unknown>) => void;
-  /** Host RPC: `useWidgetDialog` registers its opener here so the host can
+  /** Host RPC: `<Widget>` registers its opener here so the host can
       open the widget's dialog on a chosen tab. Called with `null` on cleanup. */
   registerDialogOpener?: (open: ((tab?: string) => void) | null) => void;
   /** Present when the host mounts the widget; the service hooks route
@@ -73,6 +60,8 @@ export interface HostWidgetContext {
   canRun?: (rpc: Omit<EntityCommandRpc, "value">) => boolean;
   /** The dashboard this instance sits on. */
   dashboard: () => WidgetDashboard | null;
+  /** The name the home gave this placed widget; null when it has none. */
+  name?: () => string | null;
   /** Who is looking. */
   viewer: () => WidgetViewer;
   /** The material the home wears. */
@@ -98,11 +87,3 @@ export interface HostWidgetContext {
 }
 
 export const WidgetCtx = createContext<HostWidgetContext | null>(null);
-
-export function useWidgetContext(): HostWidgetContext {
-  const context = useContext(WidgetCtx);
-  if (!context) {
-    throw new Error("useWidgetContext must be used within a Widget component");
-  }
-  return context;
-}

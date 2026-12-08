@@ -3,7 +3,6 @@ import { HOLD_MS } from "@glasshome/ui";
 import { render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { Cell } from "./harness/cell";
@@ -36,8 +35,7 @@ describe("every widget answers a hold", () => {
     useFakeTime();
     const host = hostCtx();
     function Tile() {
-      const gestures = useWidgetGestures(() => ({ hold: { action: () => {} } }));
-      return <Widget gestures={gestures}>Lamp</Widget>;
+      return <Widget hold={() => {}}>Lamp</Widget>;
     }
     render(() => (
       <WidgetCtx value={host.ctx}>
@@ -54,7 +52,8 @@ describe("every widget answers a hold", () => {
     await release(shell());
   });
 
-  it("a widget with nothing more to open shakes once, says nothing, and the tour does not count it", async () => {
+  // test-change-ok: R-50 a hold with no sheet opens the settings, and the shake is gone
+  it("a widget with no sheet opens its settings when held, and the tour counts it", async () => {
     useFakeTime();
     const host = hostCtx();
     render(() => (
@@ -64,36 +63,23 @@ describe("every widget answers a hold", () => {
         </Cell>
       </WidgetCtx>
     ));
-    expect(host.reports.at(-1)).toBe(false);
+    expect(host.reports.at(-1)).toBe(true);
     const frame = shell().closest<HTMLElement>(".glasshome-widget-frame");
     if (!frame) throw new Error("frame did not render");
 
     await press(shell());
     await vi.advanceTimersByTimeAsync(HOLD_MS);
     await release(shell());
-    expect(frame.hasAttribute("data-nothing-more")).toBe(true);
-    expect(document.querySelector("[data-expanded]")).toBeNull();
-
-    const [shake] = frame.getAnimations();
-    expect(shake).toBeDefined();
-    const ended = new Promise((resolve) =>
-      frame.addEventListener("animationend", resolve, { once: true }),
-    );
-    shake?.finish();
-    await ended;
     expect(frame.hasAttribute("data-nothing-more")).toBe(false);
+    expect(screen.getByRole("dialog").textContent).toContain("No edit options available");
   });
 
   it("holds from a control row, while a short press there stays the control's", async () => {
     useFakeTime();
     const counts = { tap: 0, held: 0, button: 0 };
     function Tile() {
-      const gestures = useWidgetGestures(() => ({
-        tap: () => counts.tap++,
-        hold: { action: () => counts.held++ },
-      }));
       return (
-        <Widget gestures={gestures}>
+        <Widget tap={() => counts.tap++} hold={() => counts.held++}>
           <Widget.Controls>
             <button type="button" onClick={() => counts.button++}>
               Press

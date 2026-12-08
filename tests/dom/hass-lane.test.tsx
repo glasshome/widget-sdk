@@ -4,6 +4,7 @@ import { type CapabilityGrant, matchesCapability } from "@glasshome/widget-contr
 import { render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { compileShape } from "../../src/framework/config/field";
 import { field } from "../../src/framework/config";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { useEntity } from "../../src/data";
@@ -129,7 +130,10 @@ describe("widget-sdk/hass", () => {
   it("field takes a kind; hassField takes any domain word", () => {
     // @ts-expect-error script is not a Kind
     field.entity("script");
-    expect(hassField.entity("script").parse(["script.night"])).toEqual(["script.night"]);
-    expect(hassField.entities("automation").parse(undefined)).toEqual([]);
+    const shape = { one: hassField.entity("script"), many: hassField.entities("automation") };
+    expect(compileShape(shape).parse({ one: ["script.night"] })).toEqual({
+      one: ["script.night"],
+      many: [],
+    });
   });
 });

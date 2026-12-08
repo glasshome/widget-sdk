@@ -1,104 +1,106 @@
 # GlassHome widgets
 
-Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory and older docs, which may describe SDK 1 on Solid 1. Moving a widget from SDK 1: https://glasshome.app/md/widgets/widget-sdk-2-0.
+Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory and older docs, which may describe SDK 1 on Solid 1. Moving a widget from SDK 1: run `bunx @glasshome/widget-cli@1 upgrade`, then read https://glasshome.app/md/widgets/widget-sdk-2-0.
 
 ## Loop
 
-1. `bun widget add --name <name>`: `src/<name>/` with a working sensor tile (`index.tsx`, `manifest.json`). Start from it.
-2. Write it. `examples` in `defineWidget` (label, size, config) are what preview renders. Demo entity ids: `node_modules/@glasshome/sync-layer/dist/demo/ids.d.ts`; a wrong id renders the empty state. Missing a kind of entity: use a stand-in and config to show each state.
-3. `bun widget build`: typecheck, bundle, validate. Fix every error before previewing.
-4. `bun widget preview <name> --sizes grid`: every example at common tile sizes, light and dark, into `preview/sweep/` with a contact sheet each. Open the images and look. First run: `bun add -d playwright && bunx playwright install chromium`. A crash fails the render with its error.
-   - Narrow: `--sizes 150x156,340x242`, `--theme dark`, `--example 0`.
-   - Change state: `--config '<json>'`, `--service '<domain.service>|<entity_id>|<json>'`, `--at 2026-06-15T21:00:00`, `--click '<selector>'`.
-   - Inspect: `--eval '<expr>'` prints per render (`root` = shadow root).
-5. Repeat 3-4 until 1×1, 2×2 and a big tile read right in both themes.
-6. Live: `bun widget connect <dashboard-url>`.
-7. Ship: `bun widget publish --name <name> --bump patch|minor|major`. Version lives in `manifest.json`.
+1. `bun widget add --name <name>`: `src/<name>/index.tsx`, a working sensor widget.
+2. Write it. Preview renders the manifest's `examples`. Demo entity ids: `node_modules/@glasshome/sync-layer/dist/demo/ids.d.ts`; a wrong id renders the empty state. No demo entity of a kind: a stand-in and config show each state.
+3. `bun widget build`: typecheck, bundle, validate. Fix every error.
+4. `bun widget dev --png --name <name> --sizes grid`: every example at common sizes, light and dark, into `preview/sweep/`. First run: `bun add -d playwright && bunx playwright install chromium`.
+   - Narrow, change state or inspect: `--sizes 150x156,340x242`, `--theme`, `--example`, `--config`, `--service`, `--at`, `--click`, `--eval` (`bun widget help`).
+5. Repeat 3-4 until 1×1, 2×2 and a big size read right in both themes.
+6. Live: `bun widget dev --dash <dashboard-url>`.
+7. Ship: `bun widget publish --name <name> --bump patch|minor|major`.
 
 ## Imports
 
-- Everything from `@glasshome/widget-sdk`, UI primitives included.
-- Never `@glasshome/ui` (unchecked version, dead tile on mismatch) or `@glasshome/sync-layer` (second store). Keep `@glasshome/ui` installed; the build reads its CSS.
-- Home data and control only via SDK hooks (`useEntity`, `useEntities`, `useEntityCommand(target, command)`, …). Declare every read/controlled domain in manifest capabilities.
-- SDK too old for something in the docs: `bun widget upgrade`.
-- Edit the inline `manifest` in `defineWidget`; build copies it into `manifest.json` (name, icon, sizes, capabilities, examples, schema). `version` and `sdkVersion` live only in `manifest.json`.
-- Config: `defineConfig` + `field.*`. `field.entity(domain)` stores a one-item array: read `config.entityIds[0]`.
+- Only `@glasshome/widget-sdk`, `solid-js` and `@solidjs/web`; the build fails on any other host module and on a name the engine withholds. Home Assistant's own lane is `@glasshome/widget-sdk/hass`: `useHass().raw(e)`, `.mediaUrl(path)`, `.callService`.
+- Never `@glasshome/ui` (unchecked version) or `@glasshome/sync-layer` (second store). Keep `@glasshome/ui` installed; the build reads its CSS.
+- Home data and control only via SDK hooks (`useEntity`, `useEntities({ kind })`, `useEntityCommand(target, command)`, …). Declare every domain read or controlled in the manifest's `capabilities`. A view `e` has `e.kind`, `e.on`, `e.reach`; `e.state !== null` means a reading.
+- SDK too old for the docs: `bun widget upgrade`.
+- `manifest` in `defineWidget` is the only manifest. The build adds the settings schema, defaults, `configVersion` (the highest `migrate` key) and the `sdkVersion` floor its imports need.
+- Settings: `settings` in `defineWidget`, a shape of `field.*`. `field.entity(kind)` stores a one-item array: read `config.entityIds[0]`. `check` reports rules that span fields. `migrate` holds one step per config version, keyed by the version it makes.
 
-## Tile
+## Widget
 
-Parts inside `Widget.Content`; they lay out and resize themselves. Never measure to lay out.
+Parts go straight inside `Widget`; they lay out and resize themselves. Never measure to lay out. Gestures are props: `<Widget sheet tap hold slide>`; on your own element, `ref={useWidgetGestures(…)}`.
 
 | Need | Part |
 |---|---|
-| Colour | `tone` (`accent info success warning danger neutral`) or `color` on `Widget`; `accent` on `Widget.Content` for state colour |
-| Icon, name, eyebrow, chips | `Widget.Head` (`active`, `count`, `aside`) |
+| Colour | `tone` on `Widget`: a tone name (`accent info success warning danger neutral`) or any CSS colour |
+| Icon, name, eyebrow, chips, faint corner icon | `Widget.Head` (`icon` defaults to the manifest's, `glyph`, `active`, `count`, `aside`) |
 | Big value, unit, art | `Widget.Hero` |
-| Control row | `Widget.Controls` with `Widget.Stepper`, `Widget.Choice`, `Widget.Action` |
-| Stateless action | `Widget.Action`; a `useEntityCommand(target, "press")` that ran marks the head with a check |
+| Control row | `Widget.Controls` with `Widget.Control` (a command draws its own pill, stepper, pick-one or action), `Widget.Choice`, `Widget.Action` (a `useEntityCommand(target, "press")` that ran checks the head) |
+| Reading in a range | `Widget.Meter` |
+| Text, date or time field | `Widget.Input` |
+| One picture or item at a time | `Widget.Slides` (`autoplay` in ms, `dots`) |
 | Small fact | `Widget.Chip` |
-| Photo behind tile | `Widget.Backdrop` |
+| Photo behind the widget | `Widget.Backdrop` (`src`; the sheet wears it too) |
+| Camera | `Widget.Camera` (`entity`; `via` follows the camera when omitted) |
 | Own full-bleed layer | `Widget.Layer` |
-| Faint corner icon | `Widget.Glyph` |
 | Controllable continuous value | `Widget.SliderFill` |
 
 ## Sizes
 
-1×1 to 8×8. Under 130px tall or 140px wide the tile is compact: `eyebrow` and `sub` hide, so carry state in `tone` and the icon. Tokens, never px: `--widget-text-value`, `--widget-text-name`, `--widget-text-meta`, `--widget-text-sub`, `--widget-text-caption`, `--widget-control-h`, `--widget-grid-pad`, `--widget-grid-gap`, `--widget-icon-box`, `--widget-icon-glyph`. Layout by container query (`@[150px]:…`, `@container widget (…)`). What renders by `widget.size()`.
+1×1 to 8×8. Under 130px tall or 140px wide the widget is compact: `eyebrow` and `sub` hide, so carry state in `tone` and the icon. Tokens, never px: `--widget-text-value`, `--widget-text-name`, `--widget-text-meta`, `--widget-text-sub`, `--widget-text-caption`, `--widget-control-h`, `--widget-grid-pad`, `--widget-grid-gap`, `--widget-icon-box`, `--widget-icon-glyph`. Layout by container query (`@[150px]:…`, `@container widget (…)`). What renders by `widget.size()`.
 
 ## Sheet
 
-Render `<WidgetDialog>` next to `<Widget>`, spreading the dialog parts (`ResponsiveDialog*`, `Button`, `Tabs*`, see the scaffold) and `useWidgetDialog().dialogProps`. Hold opens the sheet on its own once `sheet` is passed; no gesture wiring. Only what the tile lacks (group members, colours, modes, forecast). Pass `sheet` only when there is something: `{...(extras() ? { sheet: () => <MySheet /> } : {})}`. Build from `PanelSection`, `PanelRows`, `PanelRow`, `PanelEntityRow`, `PanelFacts`, `ToggleGroup`, `SwatchPicker`, `TemperatureBar`, `ColorDisc`. Never repeat the tile's value, name or art. Widget CSS does not reach it. The sheet's content mounts only while it is open.
+`<Widget sheet={() => <MySheet />}>`: a hold opens it, wide as `sheetSize` says (`"sm"` by default, `"md"`, `"full"`). With no `sheet` a hold opens the settings, drawn from `settings`; `check` issues show there in the field's own text. It holds only what the widget lacks (group members, colours, modes, forecast): `sheet={extras() ? () => <MySheet /> : undefined}`. A Developer Mode home also sees `debug`. Build from `Sheet.Section` (`label`, and `rows` for entities), `Sheet.Row`, `Sheet.Facts`, `Sheet.Control` (draws the switch, slider, colour disc or pick-one its command needs), `Widget.Choice` (`swatch` options for colours), `Widget.Action`. Never repeat the widget's value, name or art. Widget CSS does not reach it. It mounts only while open and scrolls for you: no own `overflow`/`max-height`.
+
+A press can open a page with `useWidget().openSheet(page?)` (`title`, `line`, `size`, `actions`, `view`); on an open sheet it stacks with Back.
+
+Every `field.*` takes `when`, for a setting only some choices need: `{ key: "style", eq: "analog" }`, `oneOf`, `range: { min, max }` on a number, and `not`, `all`, `any` of those. `key` names any setting outside a list or variant, a group's by dotted path (`"analog.border"`). A hidden setting keeps its value and `check` skips it; a group hides everything in it.
 
 ## Primitives
 
-`Badge`, `Button`, `ButtonGroup`, `CountPill`, `Icon`, `Input`, `Label`, `Progress`, `Select`, `Slider`, `Switch`, `Tabs`, `Toggle`, `ToggleGroup`, `Carousel`, `ColorDisc`, `ResponsiveDialog` + parts. `Icon`, never `iconify-icon`. Never restyle with own classes.
+`Icon`, never `iconify-icon`. Every other control is a `Widget` or `Sheet` part: no hand-rolled sliders, steppers, dialogs, sheets, hold gestures or loading/error states.
+
+Hooks: the home through `useEntity`, `useEntities`, `useEntityCommand`, `useHistory`, `useForecast`, `useCalendarEvents`, `useHome` (`connection`, `daylight`, `areas`, `time`); the slot through `useTranslation` and `useWidget` (`const widget = useWidget()`: `name`, `size`, `member`, `dashboard`, `asset(name)`).
+
+Pictures: `imageSrc(value)` turns a `field.image` value into a URL. Call it inside the widget's tree (a memo, effect or child component, sheet bodies included).
 
 ## Rules
 
-- No hand-rolling what the SDK has: sliders, steppers, dialogs, sheets, hold gestures, loading/error states.
 - Theme vars only (`--foreground`, `--muted-foreground`, `--card`, `--primary`, `--border`, `--success`, `--warning`, `--destructive`, `--radius`). Never declare them on `:host`; no own colour/radius tokens; no `--color-*`.
-- Material: a part you draw follows the home's material through `--material-*` (`--material-accent`, `--material-face`, `--material-well`, `--material-raised`, `--material-pressed`, `--material-control-track|fill|knob`, `--material-blur`, `--material-clarity`, `--material-tint`, `--material-glow`) and its own color through `--surface-tone`, `--surface-wash`. `widget.material()` to decide (`terms.face`, `terms.glow`), never to paint. Never read `--glass-*` or `--_*`; the build warns, and names the retired `--material-*` ones.
-- Own CSS = layout and bespoke art. No custom panel/row/chip/button chrome.
+- Material: a part you draw follows the home's material through `--material-*` (`--material-accent`, `--material-face`, `--material-well`, `--material-raised`, `--material-pressed`, `--material-control-track|fill|knob`, `--material-blur`, `--material-clarity`, `--material-tint`, `--material-glow`) and its own color through `--surface-tone`, `--surface-wash`. `useWidget().material()` to decide (`terms.face`, `terms.glow`), never to paint. Never read `--glass-*` or `--_*`; the build warns, and names the retired `--material-*` ones.
+- Own CSS = layout and bespoke art, no custom panel/row/chip/button chrome.
 - Tailwind classes literal in source, never concatenated.
-- Dark mode: style with `dark:` and theme vars, which follow the home everywhere. `widget.colorScheme()` for logic, reactive in a memo or effect. `prefers-color-scheme` is the device's setting, not the home's mode.
-- No dot status lamps. No thin vertical bars (read as a text caret). No all-caps. Separator ` · `.
+- Dark mode: `dark:` and theme vars follow the home. `widget.colorScheme()` for logic, in a memo or effect. `prefers-color-scheme` is the device's setting.
+- No dot status lamps. No thin vertical bars. No all-caps. Separator ` · `.
 - One icon per item, not per line. Icons, fills and pictures before text.
-- Lead with the answer (value + unit, or a verdict); one small line explains it. Never show a value twice. States per device class (Open/Closed, Detected/Clear).
-- Continuous values keep the full-tile slider; buttons beside it. A stepper never stands alone.
-- A `slide` answers the scroll wheel with no code: a notch moves it a twentieth of its range. Set `scrollWheelStep` (slide units) when the value has a natural step, like a setpoint or a fan speed; `0` where a stray turn could do harm (doors, gates, shutters).
-- Dialog content scrolls in `ResponsiveDialogBody`; no own `overflow`/`max-height` in a dialog.
+- Lead with the answer (value + unit, or a verdict) and one small line. Never show a value twice. States per device class (Open/Closed, Detected/Clear).
+- Continuous values keep the full-widget slider; buttons beside it. A stepper never stands alone.
+- A `slide` answers the scroll wheel. `scrollWheelStep` (slide units) sets the notch; `0` where a stray turn could do harm (doors, gates, shutters).
 - Groups: one tap brings all members to one state; locks never unlock in one tap; doors, gates, garage doors never join bulk actions.
-- Readings update text in place; never rebuild DOM. `<For keyed={false}>` for lists of readings. Over 20 s of changing demo data a widget adds and removes no DOM nodes.
-- Everything sits on an edge; text left, values/actions right. One accent per view; defaults quiet. No card in a card.
-- Motion: colours morph, never snap; time transitions with `--duration-state` / `--ease-morph` (zeroed under reduced motion). Decorative loops scale by `var(--motion-ambient, 0)`. Gate on `widget.reducedMotion()` (the device's setting or the home's Reduce motion); pause offscreen on `!widget.visible()`. `const widget = useWidget()` is the one door to the slot: `size`, `member`, `dashboard`, `asset(name)`.
+- Readings update text in place; never rebuild DOM. `<For keyed={false}>` for lists of readings.
+- Everything sits on an edge; text left, values/actions right. One accent per view. No card in a card.
+- Motion: colours morph, never snap; time transitions with `--duration-state` / `--ease-morph` (zeroed under reduced motion). Decorative loops scale by `var(--motion-ambient, 0)`. Gate on `widget.reducedMotion()`; pause offscreen on `!widget.visible()`.
 
 ## Sealed engine
 
-Dash 1.5 previews the engine every widget will run in: QuickJS, no page access. Test there before publishing: Settings, Developer Mode, Sealed widgets (preview), reload, then `bun widget connect`. `bun widget preview` still renders in the page, so it does not prove a widget runs sealed.
+Every SDK 2 widget runs in one sealed engine: QuickJS, no page access. `bun widget dev --png` renders in the page, not sealed; test with `bun widget dev --dash <url>`.
 
-- Import only `@glasshome/widget-sdk`, `solid-js` and `@solidjs/web`. The build fails on any other host module and on a name the engine withholds.
-- No `fetch`, `XMLHttpRequest`, WebSocket, cookies, Capacitor. `localStorage` and `sessionStorage` are in memory, one pair per widget (every copy of a widget shares it), and empty on reload. They keep widgets apart but are no security boundary: widgets in one engine share its memory. Module top-level code uses its widget's store; a timer or listener set up there runs for no widget, so storage throws a catchable SecurityError in it and the engine runs on. Keep what must last with `useWidgetState(key, schema, fallback)`: for this widget on its board and this person, kept by the host (8 KB a value, 32 keys); config stays for settings the homeowner chooses. Built-ins are frozen: no `z.config`, no global patches.
+- No `fetch`, `XMLHttpRequest`, WebSocket, cookies, Capacitor. `localStorage` and `sessionStorage` are in memory, shared by every copy of a widget, empty on reload, and no security boundary. Keep what must last with `const [value, set] = useWidget().state(key, fallback, accept?)`: a string, number, boolean or list of strings needs no `accept`; any other value passes a guard that returns it or `undefined`. The host keeps it per widget, board and person (8 KB a value, 32 keys). Built-ins are frozen: no global patches.
 - DOM is mirrored through an allowlist: no `<style>`, `<link>`, `<script>`, no `el.click()`; images only `data:image/…`, same-origin `blob:` or `/ha-proxy/media`.
-- Limits: CPU 250 ms per second, setup 1.5 s per 10 s (both stop the widget until the homeowner turns it back on), 500 ms per run and 256 MB (both crash it), 20,000 elements, 512 timers, 128 observers.
-- Refusals and CPU use: Settings > Sealed widgets (Developer Mode). Each refusal has a sentence and a code; fix every one.
+- Limits on CPU, setup time, memory, elements, timers and observers stop or crash a widget. Refusals and CPU use: Settings > Sealed widgets (Developer Mode). Fix every refusal; each has a sentence and a code.
 
-Full page: https://glasshome.app/md/widgets/widget-sealed-engine.
+Full page, with every limit: https://glasshome.app/md/widgets/widget-sealed-engine.
 
 ## Translations
 
-Words in a widget go through the SDK so each member reads their own language.
-
 - `locales/en.json` is a flat object of key to message. Keys: lowercase words, `-` or `_` inside a word, `.` between groups; never `manifest.*`. Plurals: `{count, plural, one {# light} other {# lights}}`, `other` always present.
-- `import en from "./locales/en.json"`, then `defineWidget({ manifest, component, messages: en })`. The build compiles it; no parser ships.
-- `const { t, formatNumber, formatDate, formatRelative, formatTemperature, translateState, language, locale } = useTranslation()`. Take the hook once at the top of the component; it also works in handlers and after `await`. `t("key", { count: 3 })` falls back to the English, then to the key.
-- `formatTemperature(value, { unit?, digits? })` writes the unit given, never converts. `translateState(entity, { field?, value? })` (`field` is `"mode"`, `"preset"`, `"fanMode"` or `"activity"`) is Home Assistant's word for a state in the member's language.
-- Formatted text is for display only: never `parseFloat` it, never send it to `callService` (the types refuse it). Send the raw number.
-- No bare `toLocaleString()`, `new Intl.NumberFormat()` or `localeCompare()` without a locale; the build warns. Use the helpers, or pass `locale()`.
-- `manifest.name`, `manifest.description`, `manifest.examples.N.label` and `manifest.config.*` are added to the English catalog by the build; never write them in `en.json`. A `fr.json` may carry a translated `manifest.name`.
-- Other languages: `fr.json`, `es.json`, `de.json` beside `en.json`. `bun widget validate` checks parsing, every literal `t("key")` against `en.json`, and stray keys. `bun widget connect` pushes the catalogs to the local dash.
+- `import en from "./locales/en.json"`, then `defineWidget({ manifest, component, messages: en })`.
+- `const { t, formatNumber, formatDate, formatRelative, formatTemperature, translateState, language, locale } = useTranslation()`. Take the hook once at the top; it works in handlers and after `await`. `t("key", { count: 3 })` falls back to English, then the key.
+- `formatTemperature(value, { unit?, digits? })` writes the unit given, never converts. `translateState(entity, { field?, value? })` is Home Assistant's word for a state in the member's language.
+- Formatted text is for display: never `parseFloat` it or send it to a command (the types refuse it).
+- No `toLocaleString()`, `new Intl.NumberFormat()` or `localeCompare()` without a locale; the build warns. Use the helpers, or pass `locale()`.
+- `manifest.name`, `manifest.description`, `manifest.examples.N.label` and `manifest.config.*` join the English catalog at build; never write them in `en.json`.
+- Other languages: `fr.json`, `de.json` beside `en.json`. `bun widget build` checks them and every literal `t("key")`.
 
 Full page: https://glasshome.app/md/widgets/widget-translations.
 
 ## More
 
-Docs as markdown: https://glasshome.app/llms.txt, `https://glasshome.app/md/widgets/<page>` (`widget-sheets`, `widget-styling`, `widget-sdk`, `widget-sdk/materials`, `widget-api-reference`, `widget-capabilities`, `widget-previews`). Official widgets as worked examples: https://github.com/glasshome/widgets (`src/button`, `src/sensor`); where they differ from this guide, the guide wins.
+Docs as markdown: https://glasshome.app/llms.txt and `https://glasshome.app/md/widgets/<page>` (`widget-sheets`, `widget-styling`, `widget-sdk`, `widget-sdk/materials`, `widget-api-reference`, `widget-capabilities`, `widget-previews`). Official widgets as examples: https://github.com/glasshome/widgets (`src/button`, `src/sensor`); where they differ, this guide wins.

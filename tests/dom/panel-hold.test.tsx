@@ -4,18 +4,16 @@ import { render, screen } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import "../../src/framework/theming/tokens.css";
-import { PanelRow } from "../../src/framework/panel/panel";
+import { Sheet } from "../../src/framework/sheet/sheet";
 import { mouseOn } from "./harness/press";
 
-describe("PanelRow hold", () => {
+describe("Sheet.Row hold", () => {
   it("holds with the handler it has now, given after the row mounted", async () => {
     useFakeTime();
     const onTap = vi.fn();
     const onHold = vi.fn();
     const [hold, setHold] = createSignal<{ run: () => void }>();
-    render(() => (
-      <PanelRow icon="mdi:lightbulb" name="Ceiling" on={false} onTap={onTap} onHold={hold()?.run} />
-    ));
+    render(() => <Sheet.Row icon="mdi:lightbulb" name="Ceiling" tap={onTap} hold={hold()?.run} />);
     setHold({ run: onHold });
     flush();
     const row = screen.getByRole("button", { name: /Ceiling/ });

@@ -4,16 +4,12 @@ import { describe, expect, it } from "vitest";
 import { Cell } from "./harness/cell";
 import { touchOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
 
 function mountSlider() {
   const [value, setValue] = createSignal(50);
   function Dimmer() {
-    const gestures = useWidgetGestures(() => ({
-      slide: { value: value(), onChange: setValue, orientation: "horizontal" },
-    }));
     return (
-      <Widget gestures={gestures}>
+      <Widget slide={{ value: value(), onChange: setValue, orientation: "horizontal" }}>
         <span>Lamp</span>
       </Widget>
     );

@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { z } from "zod";
 import { toFormSchema } from "../to-form-schema";
-import { defineConfig, field } from "./index";
+import { compileShape, type SettingsShape } from "./field";
+import { field } from "./index";
 
 /**
  * Serialization spike (sdk-contract-hardening.md D.2, plan step 2): does `.meta()` survive zod's
@@ -19,7 +20,7 @@ import { defineConfig, field } from "./index";
  *    - `defineWidget` calls `toFormSchema` (the override wrapper in
  *      ../to-form-schema.ts) to fill `manifest.schema`, which dash's
  *      SchemaForm consumes directly.
- *    - the vite build's introspection step (`src/vite/introspect-core.ts`) calls raw
+ *    - the vite build's introspection step (`widget-cli/src/build/vite/introspect-core.ts`) calls raw
  *      `z.toJSONSchema(schema, { unrepresentable: "any" })` for the manifest
  *      payload the Hub stores.
  *
@@ -50,7 +51,7 @@ function flowConfig() {
       shared: { label: field.text({ title: "Label" }) },
     },
   );
-  return defineConfig({
+  return {
     nodes: field.list(node, {
       title: "Flow nodes",
       min: 2,
@@ -58,12 +59,12 @@ function flowConfig() {
       addLabel: "Add node",
       labelField: "label",
     }),
-  });
+  };
 }
 
-/** The introspect serializer, verbatim from src/vite/introspect-core.ts. */
-function introspectSerialize(schema: z.ZodType): object {
-  return z.toJSONSchema(schema, { unrepresentable: "any" });
+/** The introspect serializer, verbatim from widget-cli/src/build/vite/introspect-core.ts. */
+function introspectSerialize(shape: SettingsShape): object {
+  return z.toJSONSchema(compileShape(shape), { unrepresentable: "any" });
 }
 
 const sharedLabel = { title: "Label", type: "string" };
@@ -139,7 +140,7 @@ describe("wire format (spec D.2)", () => {
   });
 
   test("top-level variants field (conditional-visibility shape)", () => {
-    const config = defineConfig({
+    const config = {
       mode: field.variants(
         "kind",
         {
@@ -148,7 +149,7 @@ describe("wire format (spec D.2)", () => {
         },
         { title: "Mode", labels: { simple: "Simple", advanced: "Advanced" } },
       ),
-    });
+    };
     const wire = toFormSchema(config) as {
       properties: { mode: Record<string, unknown> };
     };
@@ -166,13 +167,13 @@ describe("wire format (spec D.2)", () => {
   });
 
   test("field.choices serialises as an array of enum with labels", () => {
-    const schema = defineConfig({
+    const schema = {
       chips: field.choices(["lights", "locks"], {
         title: "Show",
         default: ["lights"],
         labels: { lights: "Lights", locks: "Locks" },
       }),
-    });
+    };
     const wire = toFormSchema(schema) as { properties: Record<string, Record<string, unknown>> };
     expect(wire.properties.chips).toMatchObject({
       type: "array",
@@ -184,13 +185,13 @@ describe("wire format (spec D.2)", () => {
   });
 
   test("field.choice carries its labels to the wire", () => {
-    const schema = defineConfig({
+    const schema = {
       scope: field.choice(["dashboard", "home"], {
         title: "Where",
         default: "dashboard",
         labels: { dashboard: "This dashboard's area", home: "The whole home" },
       }),
-    });
+    };
     const wire = toFormSchema(schema) as { properties: Record<string, Record<string, unknown>> };
     expect(wire.properties.scope).toMatchObject({
       enum: ["dashboard", "home"],
@@ -199,13 +200,13 @@ describe("wire format (spec D.2)", () => {
   });
 
   test("field.choice carries its icons to the wire", () => {
-    const schema = defineConfig({
+    const schema = {
       lamp: field.choice(["table", "floor"], {
         title: "Lamp",
         default: "table",
         icons: { table: "mdi:lamp", floor: "mdi:floor-lamp" },
       }),
-    });
+    };
     const wire = toFormSchema(schema) as { properties: Record<string, Record<string, unknown>> };
     expect(wire.properties.lamp).toMatchObject({
       enum: ["table", "floor"],
@@ -214,17 +215,60 @@ describe("wire format (spec D.2)", () => {
   });
 
   test("field.image sends each preset's label and thumb, never its full picture", () => {
-    const schema = defineConfig({
+    const schema = {
       photo: field.image({
         title: "Photo",
         presets: { dog: { label: "Dog", src: "full.webp", thumb: "thumb.webp" } },
       }),
-    });
+    };
     const wire = toFormSchema(schema) as { properties: Record<string, Record<string, unknown>> };
     expect(wire.properties.photo).toMatchObject({
       formType: "image-picker",
       presets: { dog: { label: "Dog", thumb: "thumb.webp" } },
     });
     expect(JSON.stringify(wire)).not.toContain("full.webp");
+  });
+
+  test("a when travels as written on the field it hides, in both serializers, a group's included", () => {
+    const shape = {
+      style: field.choice(["digital", "analog"], { title: "Style", default: "digital" }),
+      layout: field.choice(["auto", "stacked"], {
+        title: "Layout",
+        default: "auto",
+        when: { key: "style", eq: "digital" },
+      }),
+      analog: field.group(
+        {
+          border: field.toggle({ title: "Border" }),
+          size: field.number({
+            title: "Size",
+            when: {
+              all: [
+                { key: "analog.border", eq: true },
+                { not: { key: "style", oneOf: ["digital"] } },
+              ],
+            },
+          }),
+        },
+        { title: "Analog", when: { key: "style", eq: "analog" } },
+      ),
+      gap: field.number({ title: "Gap", when: { key: "analog.size", range: { min: 2, max: 9 } } }),
+    };
+    type Wire = {
+      properties: Record<
+        string,
+        { when?: unknown; properties?: Record<string, { when?: unknown }> }
+      >;
+    };
+    for (const wire of [toFormSchema(shape), introspectSerialize(shape)] as Wire[]) {
+      expect(wire.properties.layout?.when).toEqual({ key: "style", eq: "digital" });
+      expect(wire.properties.analog?.when).toEqual({ key: "style", eq: "analog" });
+      expect(wire.properties.analog?.properties?.size?.when).toEqual({
+        all: [{ key: "analog.border", eq: true }, { not: { key: "style", oneOf: ["digital"] } }],
+      });
+      expect(wire.properties.gap?.when).toEqual({ key: "analog.size", range: { min: 2, max: 9 } });
+      expect(wire.properties.style?.when).toBeUndefined();
+      expect(JSON.parse(JSON.stringify(wire))).toEqual(wire);
+    }
   });
 });

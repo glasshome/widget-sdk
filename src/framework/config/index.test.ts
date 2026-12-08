@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import type { EntityList } from "@glasshome/sync-layer";
 import { z } from "zod";
 import { extractDefaults, toFormSchema } from "../to-form-schema";
-import { defineConfig, field, type Infer } from "./index";
+import { type Field, field, type Infer } from "./index";
 
 /**
  * Parity gate: every `field.*` must produce byte-identical JSON Schema + defaults
@@ -10,14 +11,13 @@ import { defineConfig, field, type Infer } from "./index";
  * the two pipeline outputs SchemaForm/defineWidget actually consume.
  */
 
-function parity(built: z.ZodType, raw: z.ZodType) {
-  expect(toFormSchema(built)).toEqual(toFormSchema(raw));
-  expect(extractDefaults(z.object({ x: built }))).toEqual(extractDefaults(z.object({ x: raw })));
+function parity(built: Field<unknown, boolean>, raw: z.ZodType) {
+  const rawObject = z.object({ x: raw });
+  expect(toFormSchema({ x: built })).toEqual(z.toJSONSchema(rawObject, { unrepresentable: "any" }));
+  expect(extractDefaults({ x: built })).toEqual(rawObject.parse({}));
 }
 
 describe("field.* JSON-schema + default parity vs raw zod", () => {
-  const rawTitle = () =>
-    z.string().optional().meta({ title: "Title", description: "Optional display name override" });
   const rawArea = () => z.string().optional().meta({ formType: "area-picker", title: "Area" });
   const rawEntities = (domain: string, deviceClass?: string) =>
     z
@@ -34,10 +34,6 @@ describe("field.* JSON-schema + default parity vs raw zod", () => {
         singleSelect: true,
         ...(deviceClass ? { deviceClass } : {}),
       });
-
-  test("title matches raw zod", () => {
-    parity(field.title(), rawTitle());
-  });
 
   test("area matches raw zod", () => {
     parity(field.area(), rawArea());
@@ -121,18 +117,15 @@ describe("field.* JSON-schema + default parity vs raw zod", () => {
   });
 });
 
-describe("defineConfig whole-schema parity", () => {
-  test("area widget schema (title + area)", () => {
-    const built = defineConfig({ title: field.title(), areaId: field.area() });
+describe("settings shape whole-schema parity", () => {
+  test("area widget schema (name + area)", () => {
+    const built = { name: field.text({ title: "Name" }), areaId: field.area() };
     const raw = z.object({
-      title: z
-        .string()
-        .optional()
-        .meta({ title: "Title", description: "Optional display name override" }),
+      name: z.string().optional().meta({ title: "Name" }),
       areaId: z.string().optional().meta({ formType: "area-picker", title: "Area" }),
     });
-    expect(toFormSchema(built)).toEqual(toFormSchema(raw));
-    expect(extractDefaults(built)).toEqual(extractDefaults(raw));
+    expect(toFormSchema(built)).toEqual(z.toJSONSchema(raw, { unrepresentable: "any" }));
+    expect(extractDefaults(built)).toEqual(raw.parse({}));
   });
 });
 
@@ -144,26 +137,18 @@ type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 type Expect<T extends true> = T;
 
-const areaSchema = defineConfig({ title: field.title(), areaId: field.area() });
+const areaSchema = { name: field.text({ title: "Name" }), areaId: field.area() };
 type _AreaMatchesRawZod = Expect<
-  Equal<
-    Infer<typeof areaSchema>,
-    z.infer<
-      z.ZodObject<{
-        title: z.ZodOptional<z.ZodString>;
-        areaId: z.ZodOptional<z.ZodString>;
-      }>
-    >
-  >
+  Equal<Infer<typeof areaSchema>, { name?: string | undefined; areaId?: string | undefined }>
 >;
 
-const mixedSchema = defineConfig({
+const mixedSchema = {
   name: field.text({ title: "Name" }),
   count: field.number({ title: "Count", default: 3 }),
   enabled: field.toggle({ title: "On" }),
   style: field.choice(["a", "b", "c"], { title: "Style", default: "a" }),
   ids: field.entities("light"),
-});
+};
 type _MixedExact = Expect<
   Equal<
     Infer<typeof mixedSchema>,
@@ -172,7 +157,7 @@ type _MixedExact = Expect<
       count: number;
       enabled: boolean;
       style: "a" | "b" | "c";
-      ids: string[];
+      ids: EntityList<"light">;
     }
   >
 >;
@@ -181,7 +166,7 @@ type _MixedExact = Expect<
 type _ChoiceLiteral = Expect<Equal<Infer<typeof mixedSchema>["style"], "a" | "b" | "c">>;
 
 // number without a default is optional; with a default it is required
-const optNum = defineConfig({ n: field.number({ title: "N" }) });
+const optNum = { n: field.number({ title: "N" }) };
 type _OptionalNumber = Expect<Equal<Infer<typeof optNum>["n"], number | undefined>>;
 
 // Each `type _X = Expect<Equal<...>>` above is `true` only when inference matches;

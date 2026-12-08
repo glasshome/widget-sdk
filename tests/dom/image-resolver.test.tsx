@@ -1,7 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { type JSX } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { defineConfig, field } from "../../src/framework/config";
+import { field } from "../../src/framework/config";
 import { imageSrc } from "../../src/framework/image-src";
 import { defineWidget } from "../../src/define-widget";
 import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
@@ -14,8 +14,8 @@ const manifest = {
   sdkVersion: "^2.0.0",
 };
 
-const settings = defineConfig({
-  title: field.title(),
+const settings = {
+  caption: field.text({ title: "Caption" }),
   pictures: field.list(
     field.group(
       {
@@ -28,34 +28,53 @@ const settings = defineConfig({
     ),
     { title: "Pictures", max: 4, addLabel: "Add" },
   ),
-});
+};
 
-function mountProbe(read: () => (string | undefined)[]) {
+function mountProbe(read: () => (string | undefined)[], nested = false) {
+  const seen: (string | undefined)[] = [];
+  const Child = () => {
+    seen.push(...read());
+    return <p>child</p>;
+  };
+  const Layer = () => (
+    <div>
+      <Child />
+    </div>
+  );
   const widget = defineWidget({
     manifest: { ...manifest },
-    configSchema: settings,
-    component: () => <p data-testid="read">{JSON.stringify(read())}</p>,
+    settings,
+    component: () => (nested ? <Layer /> : <Child />),
   });
   const Component = widget.component;
-  const { container } = render(() => (
+  render(() => (
     <WidgetCtx value={{ ...STANDALONE_HOST, updateConfig: () => {} }}>
       {(<Component config={{ pictures: [] }} />) as JSX.Element}
     </WidgetCtx>
   ));
-  return JSON.parse(container.querySelector("p")?.textContent ?? "[]") as (string | undefined)[];
+  return seen;
 }
 
 describe("imageSrc", () => {
+  const reads = () => [
+    imageSrc("preset:porch"),
+    imageSrc("preset:attic"),
+    imageSrc("preset:constructor"),
+    imageSrc(undefined),
+    imageSrc(null),
+  ];
+
   it("resolves a preset the widget's settings declare, and nothing else", () => {
-    const read = mountProbe(() => [
-      imageSrc("preset:porch"),
-      imageSrc("preset:attic"),
-      imageSrc("preset:constructor"),
-      imageSrc(undefined),
-      imageSrc(null),
-    ]);
+    const read = mountProbe(reads);
     expect(read[0]).toBe("/p.webp");
-    expect(read.slice(1)).toEqual([null, null, null, null]);
+    expect(read.slice(1).every((value) => value === undefined)).toBe(true);
+    expect(read).toHaveLength(5);
+  });
+
+  it("resolves from a component nested under the widget, as a sheet's body is", () => {
+    const read = mountProbe(reads, true);
+    expect(read[0]).toBe("/p.webp");
+    expect(read[1]).toBeUndefined();
   });
 
   it("takes one argument", () => {

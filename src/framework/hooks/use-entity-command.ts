@@ -66,11 +66,27 @@ export type EntityCommand<V, C extends Command = Command> = {
 };
 
 const holds = new WeakMap<object, (value: unknown) => void>();
+const sendsHeld = new WeakMap<object, (value: unknown) => Promise<void>>();
+const views = new WeakMap<object, () => EntityView | undefined>();
+const allViews = new WeakMap<object, () => readonly EntityView[]>();
 
 /** Shows a value while a finger is still moving; nothing is sent until `run`. */
 export function holdCommand<V>(command: EntityCommand<V>, value: V): void {
   holds.get(command)?.(value);
 }
+
+/** Sends a value while a finger still holds the command: it stays dragging until `run` ends the drag. */
+export function sendHeld<V>(command: EntityCommand<V>, value: V): Promise<void> {
+  return sendsHeld.get(command)?.(value) ?? Promise.resolve();
+}
+
+/** Every target of a command the home reports. */
+export const commandViews = <V>(command: EntityCommand<V>): readonly EntityView[] =>
+  allViews.get(command)?.() ?? [];
+
+/** The first target of a command as the home reports it now. */
+export const commandView = <V>(command: EntityCommand<V>): EntityView | undefined =>
+  views.get(command)?.();
 
 const asArray = (t: CommandTarget): readonly (EntityView | string)[] =>
   t === undefined
@@ -154,6 +170,12 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
   const ctx = useContext(WidgetCtx);
   if (!ctx) throw new Error("useEntityCommand must be used within a Widget component");
   const first = createMemo(() => viewOf(asArray(target())[0]));
+  const every = createMemo(() =>
+    asArray(target()).flatMap((item) => {
+      const view = viewOf(item);
+      return view ? [view] : [];
+    }),
+  );
   const reported = (): V | undefined => {
     const e = first();
     return e ? (REPORTED[command](e) as V | undefined) : undefined;
@@ -213,6 +235,29 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
     if (remove) onCleanup(remove);
   }
 
+  const runAs = async (value: V | undefined, midDrag: boolean): Promise<void> => {
+    // An action holds the writes its caller made in the same tick, so the drag ends before it starts.
+    if (!midDrag) setDragging(false);
+    flush();
+    const mine = drags;
+    const items = asArray(untrack(target));
+    if (items.length === 0) return;
+    const groups = byKind(command, items);
+    const door = ctx.runCommand;
+    if (!groups || !door) {
+      if (mine === drags) setHeld(undefined);
+      throw serviceCallError("refused");
+    }
+    try {
+      await send(door, value, groups, judgeOf(command, items, value));
+      if (COMMANDS[command].value === "none") markDone(items.map(idOf));
+    } catch (cause) {
+      throw serviceCallError(failureOf(cause), cause);
+    } finally {
+      if (mine === drags) setHeld(undefined);
+    }
+  };
+
   const result: EntityCommand<V, C> = {
     command,
     value: () => {
@@ -222,29 +267,18 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
     busy,
     dragging,
     done,
-    run: async (value) => {
-      // An action holds the writes its caller made in the same tick, so the drag ends before it starts.
-      setDragging(false);
-      flush();
-      const mine = drags;
-      const items = asArray(untrack(target));
-      if (items.length === 0) return;
-      const groups = byKind(command, items);
-      const door = ctx.runCommand;
-      if (!groups || !door) {
-        if (mine === drags) setHeld(undefined);
-        throw serviceCallError("refused");
-      }
-      try {
-        await send(door, value, groups, judgeOf(command, items, value));
-        if (COMMANDS[command].value === "none") markDone(items.map(idOf));
-      } catch (cause) {
-        throw serviceCallError(failureOf(cause), cause);
-      } finally {
-        if (mine === drags) setHeld(undefined);
-      }
-    },
+    run: (value) => runAs(value, false),
   };
+
+  const removeReading = widgetRegistry(ctx)?.addCommand(() => ({
+    command,
+    value: result.value(),
+    busy: busy(),
+  }));
+  if (removeReading) onCleanup(removeReading);
+  views.set(result, first);
+  allViews.set(result, every);
+  sendsHeld.set(result, (value) => runAs(value as V, true));
   holds.set(result, (value) => {
     drags++;
     setHeld({ value: value as V });

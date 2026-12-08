@@ -23,6 +23,21 @@ const SEEDS: Record<string, Seed> = {
   "lock.door": { state: "locked" },
   "media_player.den": { state: "paused", attributes: { supported_features: 16384 | 1 } },
   "scene.evening": { state: "2026-12-06T00:00:00+00:00" },
+  "climate.hall": {
+    state: "heat",
+    attributes: { temperature: 21, min_temp: 7, max_temp: 30, target_temp_step: 0.5 },
+  },
+  "climate.band": {
+    state: "heat_cool",
+    attributes: {
+      target_temp_low: 19,
+      target_temp_high: 23,
+      min_temp: 7,
+      max_temp: 30,
+      target_temp_step: 0.5,
+    },
+  },
+  "cover.gate": { state: "open", attributes: { supported_features: 15, current_position: 40 } },
   "cover.porch": { state: "closed", attributes: { supported_features: 15, current_position: 0 } },
 };
 
