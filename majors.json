@@ -178,11 +178,6 @@
       "what": "WidgetManifest derives from contract widgetManifestSchema"
     },
     {
-      "id": "L-W-119",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "WidgetDialog seat: host owns open and close, guest cannot veto a close, opening needs observed activation, host draws manifest identity"
-    },
-    {
       "id": "L-W-123",
       "targets": ["ui@2.0.1", "widget-sdk@2.0.0"],
       "what": "Phase 4.B seats Slider, Toggle, ToggleGroup, Tabs, Widget.Choice, shell popover; props pass strip schemas, failing value refuses the seat"
@@ -241,11 +236,6 @@
       "id": "L-W-167",
       "targets": ["widget-contract@1.0.0", "widget-sdk@2.0.0"],
       "what": "In the Worker a useWidgetState write returns provisional ok; page refusal rolls back one round trip later"
-    },
-    {
-      "id": "L-W-174",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Held tile's WidgetDialog sheet stays mounted and dormant between opens (warm set, cap 3); mount and cleanup semantics change"
     },
     {
       "id": "L-W-178",
