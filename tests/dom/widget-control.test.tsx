@@ -43,7 +43,7 @@ describe("Widget.Control over a command", () => {
     const { route } = mount(() => (
       <Widget.Control command={useEntityCommand(() => "climate.hall", "setpoint")} label="Target" />
     ));
-    await userEvent.click(screen.getByRole("button", { name: "Increase Target" }));
+    fireEvent.click(screen.getByRole("button", { name: "Increase Target" }));
     expect(route).toHaveBeenLastCalledWith(
       expect.objectContaining({ command: "setpoint", value: 21.5 }),
     );
@@ -72,7 +72,7 @@ describe("Widget.Control over a command", () => {
     const { route } = mount(() => (
       <Widget.Control command={useEntityCommand(() => "climate.band", "setpoint")} label="Range" />
     ));
-    await userEvent.click(screen.getByRole("button", { name: "Decrease Range" }));
+    fireEvent.click(screen.getByRole("button", { name: "Decrease Range" }));
     expect(route).toHaveBeenLastCalledWith(
       expect.objectContaining({ value: { low: 18.5, high: 22.5 } }),
     );
@@ -308,7 +308,7 @@ describe("Widget.Action's check", () => {
   it("never shows for a plain function", async () => {
     useFakeTime();
     mount(() => <Widget.Action icon="mdi:chevron-right" aria-label="More" run={() => {}} />);
-    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
     await vi.advanceTimersByTimeAsync(0);
     expect(confirmed("More")).toBe(false);
   });
@@ -325,8 +325,8 @@ describe("Widget.Action's check", () => {
         />
       </>
     ));
-    await userEvent.click(screen.getByRole("button", { name: "Go" }));
-    await userEvent.click(screen.getByRole("button", { name: "Fail" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fail" }));
     await vi.advanceTimersByTimeAsync(0);
     expect(confirmed("Go")).toBe(true);
     expect(confirmed("Fail")).toBe(false);

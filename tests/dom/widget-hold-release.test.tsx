@@ -1,7 +1,6 @@
 import { HOLD_MS } from "@glasshome/ui";
 import { render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
 import { Cell } from "./harness/cell";
 import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
@@ -33,7 +32,8 @@ describe("a held tile", () => {
     expect(counts).toEqual({ held: 1, chip: 0 });
 
     await vi.runAllTimersAsync();
-    await userEvent.click(chip);
+    await mouseOn("down", chip);
+    await mouseOn("up", chip);
     expect(counts).toEqual({ held: 1, chip: 1 });
   });
 });

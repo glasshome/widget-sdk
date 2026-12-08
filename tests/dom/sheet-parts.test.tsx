@@ -1,6 +1,6 @@
 import { setState } from "@glasshome/sync-layer/guest";
 import { useFakeTime } from "@glasshome/ui/testing";
-import { render, screen } from "@solidjs/testing-library";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -244,7 +244,8 @@ describe("Widget.Action", () => {
       </WidgetCtx>
     ));
     const run = () => screen.getByRole("button", { name: "Run" });
-    await userEvent.click(run());
+    fireEvent.click(run());
+    await vi.advanceTimersByTimeAsync(0);
     flush();
     expect(iconOf(run())).toBe("mdi:check");
     await vi.advanceTimersByTimeAsync(1_600);
@@ -267,7 +268,7 @@ describe("Widget.Action", () => {
     useFakeTime();
     render(() => <Widget.Action icon="mdi:pause" aria-label="Play" active run={async () => {}} />);
     const button = screen.getByRole("button", { name: "Play" });
-    await userEvent.click(button);
+    fireEvent.click(button);
     await vi.advanceTimersByTimeAsync(0);
     expect(iconOf(button)).toBe("mdi:pause");
     expect(button.hasAttribute("data-confirmed")).toBe(false);
