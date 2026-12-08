@@ -7,9 +7,8 @@ import {
   state,
 } from "@glasshome/sync-layer/host";
 import { screen, within } from "@solidjs/testing-library";
-import { flush } from "solid-js";
+import { flush, untrack } from "solid-js";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { userEvent } from "vitest/browser";
 import { field } from "../../src/framework/config";
 import { useEntityCommand } from "../../src/framework/hooks/use-entity-command";
 import type { SheetScope } from "../../src/framework/dialogs/WidgetDialog";
@@ -61,7 +60,10 @@ const shell = () => {
 };
 
 function Count(props: { scope: SheetScope }) {
-  const power = useEntityCommand(props.scope, "power");
+  const power = useEntityCommand(
+    untrack(() => props.scope),
+    "power",
+  );
   return (
     <button data-testid="count" onClick={() => void power.run(false)}>
       {props.scope().length}
@@ -169,7 +171,8 @@ describe("the SDK draws a group's rows", () => {
 
     expect(within(sheet).getByTestId("count")).toBe(count);
     expect(count.textContent).toBe("1");
-    await userEvent.click(count);
+    await mouseOn("down", count);
+    await mouseOn("up", count);
     expect(host.route).toHaveBeenLastCalledWith({
       kind: "light",
       command: "power",
@@ -178,7 +181,9 @@ describe("the SDK draws a group's rows", () => {
     });
 
     // test-change-ok: R-60 makes the held row a page of the sheet's stack, so the head's Back returns to all
-    await userEvent.click(within(sheet).getByRole("button", { name: "Back" }));
+    const back = within(sheet).getByRole("button", { name: "Back" });
+    await mouseOn("down", back);
+    await mouseOn("up", back);
     expect(count.textContent).toBe("2");
   });
 });

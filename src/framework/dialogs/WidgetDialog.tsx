@@ -192,7 +192,7 @@ function DebugTab(props: {
   commands: () => readonly CommandReading[];
   notes: () => readonly string[];
 }) {
-  const views = useEntities(props.ids);
+  const views = useEntities(untrack(() => props.ids));
   const data = createMemo(() => debugData(props.config(), views(), props.commands(), props.extras));
   return <WidgetDebugTab data={data()} notes={props.notes()} />;
 }

@@ -1,9 +1,8 @@
 import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { HOLD_MS } from "@glasshome/ui";
-import { render, screen } from "@solidjs/testing-library";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
 import { Cell } from "./harness/cell";
 import { commandHost } from "./harness/command-host";
 import { mouseOn } from "./harness/press";
@@ -112,8 +111,8 @@ describe("Widget.Action", () => {
     ));
     const stop = screen.getByLabelText("Stop");
     const fail = screen.getByLabelText("Fail");
-    await userEvent.click(stop);
-    await userEvent.click(fail);
+    fireEvent.click(stop);
+    fireEvent.click(fail);
     await vi.advanceTimersByTimeAsync(0);
     expect(stop.hasAttribute("data-confirmed")).toBe(true);
     expect(fail.hasAttribute("data-confirmed")).toBe(false);

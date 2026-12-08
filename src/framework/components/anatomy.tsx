@@ -219,7 +219,7 @@ const RadioItem = (p: ComponentProps<"button">) => (
     {...omit(p, "aria-pressed")}
     type="button"
     role="radio"
-    aria-checked={p["aria-pressed"]}
+    aria-checked={p["aria-pressed"] === "true" ? "true" : "false"}
   />
 );
 

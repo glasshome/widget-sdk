@@ -1,6 +1,6 @@
 import { setState } from "@glasshome/sync-layer/guest";
 import { useFakeTime } from "@glasshome/ui/testing";
-import { render, screen } from "@solidjs/testing-library";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from "vitest";
@@ -43,7 +43,7 @@ describe("Widget.Control over a command", () => {
     const { route } = mount(() => (
       <Widget.Control command={useEntityCommand(() => "climate.hall", "setpoint")} label="Target" />
     ));
-    await userEvent.click(screen.getByRole("button", { name: "Increase Target" }));
+    fireEvent.click(screen.getByRole("button", { name: "Increase Target" }));
     expect(route).toHaveBeenLastCalledWith(
       expect.objectContaining({ command: "setpoint", value: 21.5 }),
     );
@@ -55,13 +55,14 @@ describe("Widget.Control over a command", () => {
       <Widget.Control command={useEntityCommand(() => "climate.hall", "setpoint")} label="Target" />
     ));
     const up = screen.getByRole("button", { name: "Increase Target" });
-    for (let i = 0; i < 4; i++) await userEvent.click(up);
+    // A browser-mode click runs the fake clock while it waits; fireEvent leaves it still.
+    for (let i = 0; i < 4; i++) fireEvent.click(up);
     expect(route).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(400);
     expect(route).toHaveBeenCalledTimes(2);
     expect(route).toHaveBeenLastCalledWith(expect.objectContaining({ value: 23 }));
-    await userEvent.click(up);
-    await userEvent.click(up);
+    fireEvent.click(up);
+    fireEvent.click(up);
     unmount();
     expect(route).toHaveBeenLastCalledWith(expect.objectContaining({ value: 24 }));
   });
@@ -71,7 +72,7 @@ describe("Widget.Control over a command", () => {
     const { route } = mount(() => (
       <Widget.Control command={useEntityCommand(() => "climate.band", "setpoint")} label="Range" />
     ));
-    await userEvent.click(screen.getByRole("button", { name: "Decrease Range" }));
+    fireEvent.click(screen.getByRole("button", { name: "Decrease Range" }));
     expect(route).toHaveBeenLastCalledWith(
       expect.objectContaining({ value: { low: 18.5, high: 22.5 } }),
     );
@@ -307,7 +308,7 @@ describe("Widget.Action's check", () => {
   it("never shows for a plain function", async () => {
     useFakeTime();
     mount(() => <Widget.Action icon="mdi:chevron-right" aria-label="More" run={() => {}} />);
-    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
     await vi.advanceTimersByTimeAsync(0);
     expect(confirmed("More")).toBe(false);
   });
@@ -324,8 +325,8 @@ describe("Widget.Action's check", () => {
         />
       </>
     ));
-    await userEvent.click(screen.getByRole("button", { name: "Go" }));
-    await userEvent.click(screen.getByRole("button", { name: "Fail" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fail" }));
     await vi.advanceTimersByTimeAsync(0);
     expect(confirmed("Go")).toBe(true);
     expect(confirmed("Fail")).toBe(false);
