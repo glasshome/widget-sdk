@@ -3,11 +3,6 @@
   "package": "widget-sdk",
   "open": [
     {
-      "id": "D-26",
-      "targets": ["widget-sdk@2.0.0"],
-      "what": "Public .d.ts diff gate"
-    },
-    {
       "id": "L-C-055",
       "targets": ["widget-sdk@2.0.0", "widget-cli@1.0.0"],
       "what": "the installed guide teaches the dialog-part spread, `useMaterial().terms` and a build warning that no longer exists"

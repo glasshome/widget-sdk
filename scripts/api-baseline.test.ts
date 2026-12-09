@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import { apiDiff, apiMembers, reach } from "./api-baseline";
+import { HASS_SURFACE, SDK_2_SURFACE } from "./sdk-2-surface";
 
 const OWNER = "@glasshome/widget-sdk";
 const dts = (files: Record<string, string>) => (path: string) => files[path] ?? "";
@@ -139,4 +142,46 @@ describe("reach", () => {
     );
     expect(live.get("@glasshome/ui/tokens#MaterialTerms.accent")?.text).toBe("accent: string");
   });
+});
+
+test("the baseline taken at the 2.0 cut freezes the SDK 2 surface and the types it reaches, ./host left out", () => {
+  const baseline = JSON.parse(
+    readFileSync(join(import.meta.dir, "..", "api-baseline.json"), "utf8"),
+  );
+  expect(baseline.versions).toEqual({
+    "@glasshome/widget-sdk": "2.0.0",
+    "@glasshome/ui": "2.0.1",
+    "@glasshome/sync-layer": "1.0.0",
+    "@glasshome/widget-contract": "1.0.0",
+  });
+  const keys = Object.keys(baseline.members);
+  expect(keys.some((k) => k.startsWith("@glasshome/ui/tokens#MaterialTerms."))).toBe(true);
+  expect(keys.some((k) => k.startsWith("@glasshome/widget-sdk/host"))).toBe(false);
+  for (const name of SDK_2_SURFACE)
+    expect(baseline.members).toHaveProperty([`@glasshome/widget-sdk#${name}`]);
+  for (const name of HASS_SURFACE)
+    expect(baseline.members).toHaveProperty([`@glasshome/widget-sdk/hass#${name}`]);
+  const parts = (ns: string) =>
+    keys
+      .filter((k) => k.startsWith(`@glasshome/widget-sdk#${ns}.`))
+      .map((k) => k.slice(k.indexOf(".") + 1).split(/[.(]/)[0])
+      .filter((v, i, a) => a.indexOf(v) === i)
+      .sort();
+  expect(parts("Widget")).toEqual([
+    "Action",
+    "Backdrop",
+    "Camera",
+    "Chip",
+    "Choice",
+    "Control",
+    "Controls",
+    "Head",
+    "Hero",
+    "Input",
+    "Layer",
+    "Meter",
+    "SliderFill",
+    "Slides",
+  ]);
+  expect(parts("Sheet")).toEqual(["Control", "Facts", "Row", "Section"]);
 });

@@ -1,0 +1,1912 @@
+{
+  "takenAt": "2026-12-09T17:17:42.307Z",
+  "versions": {
+    "@glasshome/widget-sdk": "2.0.0",
+    "@glasshome/ui": "2.0.1",
+    "@glasshome/sync-layer": "1.0.0",
+    "@glasshome/widget-contract": "1.0.0"
+  },
+  "members": {
+    "@glasshome/sync-layer#AreaId": {
+      "text": "type AreaId = string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView": {
+      "text": "interface AreaView",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.aliases": {
+      "text": "aliases: string[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.deviceIds": {
+      "text": "deviceIds: DeviceId[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.devices": {
+      "text": "devices: DeviceView[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.entities": {
+      "text": "entities: EntityView[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.entityIds": {
+      "text": "entityIds: EntityId[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.floorId": {
+      "text": "floorId: FloorId | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.humidityEntityId": {
+      "text": "humidityEntityId: EntityId | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.icon": {
+      "text": "icon: string | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.id": {
+      "text": "id: AreaId",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.labels": {
+      "text": "labels: LabelId[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.name": {
+      "text": "name: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.normalizedName": {
+      "text": "normalizedName: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.picture": {
+      "text": "picture: string | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#AreaView.temperatureEntityId": {
+      "text": "temperatureEntityId: EntityId | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEvent": {
+      "text": "interface CalendarEvent",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEvent.description": {
+      "text": "description?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#CalendarEvent.end": {
+      "text": "end: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEvent.location": {
+      "text": "location?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#CalendarEvent.recurrence_id": {
+      "text": "recurrence_id?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#CalendarEvent.rrule": {
+      "text": "rrule?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#CalendarEvent.start": {
+      "text": "start: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEvent.summary": {
+      "text": "summary: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEvent.uid": {
+      "text": "uid?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#CalendarEventsData": {
+      "text": "interface CalendarEventsData",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEventsData.end": {
+      "text": "end: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEventsData.entityId": {
+      "text": "entityId: EntityId",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEventsData.error": {
+      "text": "error: WatchError | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEventsData.events": {
+      "text": "events: CalendarEvent[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEventsData.loading": {
+      "text": "loading: boolean",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarEventsData.start": {
+      "text": "start: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarWindowOptions": {
+      "text": "interface CalendarWindowOptions",
+      "optional": false
+    },
+    "@glasshome/sync-layer#CalendarWindowOptions.daysAhead": {
+      "text": "daysAhead?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#CalendarWindowOptions.daysBehind": {
+      "text": "daysBehind?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#ConnectionState": {
+      "text": "type ConnectionState = \"connecting\" | \"connected\" | \"disconnected\" | \"reconnecting\" | \"error\"",
+      "optional": false
+    },
+    "@glasshome/sync-layer#DeviceId": {
+      "text": "type DeviceId = string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#DeviceView": {
+      "text": "interface DeviceView",
+      "optional": false
+    },
+    "@glasshome/sync-layer#DeviceView.areaId": {
+      "text": "areaId: AreaId | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#DeviceView.id": {
+      "text": "id: DeviceId",
+      "optional": false
+    },
+    "@glasshome/sync-layer#DeviceView.manufacturer": {
+      "text": "manufacturer: string | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#DeviceView.model": {
+      "text": "model: string | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#DeviceView.name": {
+      "text": "name: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#DeviceView.swVersion": {
+      "text": "swVersion: string | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#EntityId": {
+      "text": "type EntityId = string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#EntityList": {
+      "text": "type EntityList<K extends Kind> = readonly string[] & { readonly __kind?: K; }",
+      "optional": false
+    },
+    "@glasshome/sync-layer#EntityRef": {
+      "text": "type EntityRef<K extends Kind> = (readonly [] | readonly [string]) & { readonly __kind?: K; }",
+      "optional": false
+    },
+    "@glasshome/sync-layer#EntityView": {
+      "text": "type EntityView<K extends Kind = Kind> = [Kind] extends [K] ? KindEntityView<Kind> | OtherEntityView : KindEntityView<K>",
+      "optional": false
+    },
+    "@glasshome/sync-layer#ForecastType": {
+      "text": "type ForecastType = \"hourly\" | \"daily\" | \"twice_daily\"",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView": {
+      "text": "type KindEntityView<K extends Kind> =",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.activity": {
+      "text": "activity?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.aliases": {
+      "text": "aliases: readonly string[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.areaId": {
+      "text": "areaId: AreaId | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.battery": {
+      "text": "battery?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.brand": {
+      "text": "brand?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.can": {
+      "text": "can: Readonly<Partial<Record<CommandOf<K>, boolean>>>",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.color": {
+      "text": "color?: { h: number; s: number; }",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.colorTemp": {
+      "text": "colorTemp?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.current": {
+      "text": "current?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.deviceClass": {
+      "text": "deviceClass: Exclude<DeviceClassOf<K>, undefined> | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.deviceId": {
+      "text": "deviceId: DeviceId | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.direction": {
+      "text": "direction?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.effect": {
+      "text": "effect?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.fanMode": {
+      "text": "fanMode?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.feelsLike": {
+      "text": "feelsLike?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.friendlyName": {
+      "text": "friendlyName: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.humidity": {
+      "text": "humidity?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.icon": {
+      "text": "icon: string | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.id": {
+      "text": "id: EntityId",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.kind": {
+      "text": "kind: K",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.labels": {
+      "text": "labels: readonly string[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.lastChanged": {
+      "text": "lastChanged: Date",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.lastUpdated": {
+      "text": "lastUpdated: Date",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.level": {
+      "text": "level?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.locked": {
+      "text": "locked?: boolean",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.media": {
+      "text": "media?: { title?: string; artist?: string; album?: string; duration?: number; position?: number; positionAt?: Date; }",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.members": {
+      "text": "members?: readonly string[]",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.mode": {
+      "text": "mode?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.model": {
+      "text": "model?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.motionDetection": {
+      "text": "motionDetection?: boolean",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.muted": {
+      "text": "muted?: boolean",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.name": {
+      "text": "name: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.on": {
+      "text": "on: boolean",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.open": {
+      "text": "open?: boolean",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.option": {
+      "text": "option?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.options": {
+      "text": "options: Readonly<Partial<Record<CommandOf<K>, readonly string[]>>>",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.oscillating": {
+      "text": "oscillating?: boolean",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.picture": {
+      "text": "picture?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.playing": {
+      "text": "playing?: boolean",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.position": {
+      "text": "position?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.preset": {
+      "text": "preset?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.pressure": {
+      "text": "pressure?: { value: number; unit: string; }",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.range": {
+      "text": "range: Readonly<Partial<Record<CommandOf<K>, CommandRange>>>",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.reach": {
+      "text": "reach: Reach",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.repeat": {
+      "text": "repeat?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.setpoint": {
+      "text": "setpoint?: number | { low: number; high: number; }",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.shuffle": {
+      "text": "shuffle?: boolean",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.soundMode": {
+      "text": "soundMode?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.source": {
+      "text": "source?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.state": {
+      "text": "state: StateOf<K> | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.stream": {
+      "text": "stream?: { snapshot: string; mjpeg?: string; live?: \"webrtc\" | \"hls\"; }",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.tilt": {
+      "text": "tilt?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.unitOfMeasurement": {
+      "text": "unitOfMeasurement: string | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer#KindEntityView.uvIndex": {
+      "text": "uvIndex?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.value": {
+      "text": "value?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.visibility": {
+      "text": "visibility?: { value: number; unit: string; }",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.volume": {
+      "text": "volume?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#KindEntityView.wind": {
+      "text": "wind?: { speed: number; bearing?: number; unit: string; }",
+      "optional": true
+    },
+    "@glasshome/sync-layer#OtherEntityView": {
+      "text": "type OtherEntityView = Omit<KindEntityView<Kind>, \"kind\" | \"state\" | \"on\" | \"deviceClass\" | \"can\" | \"options\" | \"range\"> & { kind: string; state: string | null; on: false; deviceClass: null; can: Readonly<Partial<Record<Command, never>>>; options: Readonly<Partial<Record<Command, never>>>; range: Readonly<Partial<Record<Command, never>>>; }",
+      "optional": false
+    },
+    "@glasshome/sync-layer#WatchError": {
+      "text": "type WatchError =",
+      "optional": false
+    },
+    "@glasshome/sync-layer#WatchError.kind": {
+      "text": "kind: \"refused\" | \"failed\" | (string & {})",
+      "optional": false
+    },
+    "@glasshome/sync-layer#WeatherForecast": {
+      "text": "interface WeatherForecast",
+      "optional": false
+    },
+    "@glasshome/sync-layer#WeatherForecast.cloud_coverage": {
+      "text": "cloud_coverage?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.condition": {
+      "text": "condition?: Condition",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.datetime": {
+      "text": "datetime: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer#WeatherForecast.humidity": {
+      "text": "humidity?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.precipitation": {
+      "text": "precipitation?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.precipitation_probability": {
+      "text": "precipitation_probability?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.pressure": {
+      "text": "pressure?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.temp_high": {
+      "text": "temp_high?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.temp_low": {
+      "text": "temp_low?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.temperature": {
+      "text": "temperature?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.uv_index": {
+      "text": "uv_index?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.wind_bearing": {
+      "text": "wind_bearing?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer#WeatherForecast.wind_speed": {
+      "text": "wind_speed?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer/guest#RawEntityView": {
+      "text": "interface RawEntityView",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.aliases": {
+      "text": "aliases: string[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.areaId": {
+      "text": "areaId: AreaId | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.attributes": {
+      "text": "attributes: Omit<Record<string, any>, \"device_class\" | \"unit_of_measurement\" | \"friendly_name\" | \"icon\">",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.context": {
+      "text": "context: { id: string; parentId: string | null; userId: string | null; }",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.deviceClass": {
+      "text": "deviceClass?: string | null",
+      "optional": true
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.deviceId": {
+      "text": "deviceId: DeviceId | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.domain": {
+      "text": "domain: EntityDomain",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.entityCategory": {
+      "text": "entityCategory: EntityCategory | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.friendlyName": {
+      "text": "friendlyName: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.icon": {
+      "text": "icon: string | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.iconSource": {
+      "text": "iconSource: \"registry\" | \"attribute\" | \"default\"",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.id": {
+      "text": "id: EntityId",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.isDisabled": {
+      "text": "isDisabled: boolean",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.isHidden": {
+      "text": "isHidden: boolean",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.labels": {
+      "text": "labels: LabelId[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.lastChanged": {
+      "text": "lastChanged: Date",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.lastUpdated": {
+      "text": "lastUpdated: Date",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.name": {
+      "text": "name: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.platform": {
+      "text": "platform: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.state": {
+      "text": "state: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.supportedFeatures": {
+      "text": "supportedFeatures?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.translationKey": {
+      "text": "translationKey?: string | null",
+      "optional": true
+    },
+    "@glasshome/sync-layer/guest#RawEntityView.unitOfMeasurement": {
+      "text": "unitOfMeasurement?: string | null",
+      "optional": true
+    },
+    "@glasshome/sync-layer/solid#Daylight": {
+      "text": "type Daylight =",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#Daylight.phase": {
+      "text": "phase: DaylightPhase",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#Daylight.progress": {
+      "text": "progress?: number",
+      "optional": true
+    },
+    "@glasshome/sync-layer/solid#DaylightPhase": {
+      "text": "type DaylightPhase = \"day\" | \"dusk\" | \"night\" | \"dawn\"",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#EntityQuery": {
+      "text": "type EntityQuery<K extends Kind = Kind> =",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#EntityQuery.area": {
+      "text": "area?: string",
+      "optional": true
+    },
+    "@glasshome/sync-layer/solid#EntityQuery.kind": {
+      "text": "kind?: K",
+      "optional": true
+    },
+    "@glasshome/sync-layer/solid#EntityTarget": {
+      "text": "type EntityTarget<K extends Kind> = EntityList<K> | readonly string[] | EntityQuery<K>",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HistoryEvery": {
+      "text": "type HistoryEvery = StatisticsPeriod",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HistoryView": {
+      "text": "type HistoryView =",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HistoryView.error": {
+      "text": "error: WatchError | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HistoryView.loading": {
+      "text": "loading: boolean",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HistoryView.timeline": {
+      "text": "timeline: readonly TimelinePoint[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HistoryView.window": {
+      "text": "window: { startTime: Date; endTime: Date | null; }",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HistoryWindow": {
+      "text": "type HistoryWindow =",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HistoryWindow.endTime": {
+      "text": "endTime?: Date",
+      "optional": true
+    },
+    "@glasshome/sync-layer/solid#HistoryWindow.startTime": {
+      "text": "startTime?: Date",
+      "optional": true
+    },
+    "@glasshome/sync-layer/solid#HomeFacts": {
+      "text": "type HomeFacts =",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HomeFacts.area": {
+      "text": "area(id: string): AreaView | undefined",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HomeFacts.areas": {
+      "text": "areas: readonly AreaView[]",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HomeFacts.connection": {
+      "text": "connection: ConnectionState",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HomeFacts.country": {
+      "text": "country: string | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HomeFacts.currency": {
+      "text": "currency: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HomeFacts.daylight": {
+      "text": "daylight: Daylight",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HomeFacts.time": {
+      "text": "time(value: Date | number | string, timeZone?: string): ZonedTime",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HomeFacts.timeZone": {
+      "text": "timeZone: string",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#HomeFacts.units": {
+      "text": "units: { length: string; mass: string; temperature: string; volume: string; }",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#StatisticsResource": {
+      "text": "interface StatisticsResource",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#StatisticsResource.(call)": {
+      "text": "(): StatisticValue[] | undefined",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#StatisticsResource.error": {
+      "text": "readonly error: WatchError | null",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#StatisticsResource.latest": {
+      "text": "readonly latest: StatisticValue[] | undefined",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#StatisticsResource.loading": {
+      "text": "readonly loading: boolean",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#StatisticsResource.refresh": {
+      "text": "refresh(): void",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#StatisticsResource.state": {
+      "text": "readonly state: \"pending\" | \"ready\" | \"refreshing\" | \"errored\"",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#TimelinePoint": {
+      "text": "type TimelinePoint = Omit<TimelineState, \"attributes\" | \"state\"> & { state: string | null; }",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#ZonedTime": {
+      "text": "type ZonedTime =",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#ZonedTime.day": {
+      "text": "day: number",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#ZonedTime.hour": {
+      "text": "hour: number",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#ZonedTime.minute": {
+      "text": "minute: number",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#ZonedTime.month": {
+      "text": "month: number",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#ZonedTime.second": {
+      "text": "second: number",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#ZonedTime.weekday": {
+      "text": "weekday: number",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#ZonedTime.year": {
+      "text": "year: number",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#useCalendarEvents": {
+      "text": "function useCalendarEvents(target: Accessor<string | EntityRef<\"calendar\"> | undefined>, options?: CalendarWindowOptions): Accessor<CalendarEventsData | undefined>",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#useEntities": {
+      "text": "function useEntities<K extends Kind = Kind>(target: EntityTarget<K> | Accessor<EntityTarget<K> | undefined>): Accessor<readonly EntityView<K>[]>",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#useEntity": {
+      "text": "function useEntity<K extends Kind>(ref: Accessor<string | EntityRef<K> | undefined>): Accessor<EntityView<K> | undefined>",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#useForecast": {
+      "text": "function useForecast(target: Accessor<string | EntityRef<\"weather\"> | undefined>, types: readonly ForecastType[]): Accessor<WeatherForecastsData | undefined>",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#useHistory": {
+      "text": "function useHistory(target: Target, options?: Options<HistoryWindow & { every?: undefined; }>): Accessor<HistoryView | undefined> ; function useHistory(target: Target, options: Options<HistoryWindow & { every: HistoryEvery; }>): StatisticsResource",
+      "optional": false
+    },
+    "@glasshome/sync-layer/solid#useHome": {
+      "text": "function useHome(): Accessor<HomeFacts>",
+      "optional": false
+    },
+    "@glasshome/ui/solid#Icon": {
+      "text": "function Icon(props: IconProps): JSX.Element",
+      "optional": false
+    },
+    "@glasshome/ui/solid#IconProps": {
+      "text": "interface IconProps extends Omit<JSX.SvgSVGAttributes<SVGSVGElement>, \"width\" | \"height\" | \"children\">",
+      "optional": false
+    },
+    "@glasshome/ui/solid#IconProps.height": {
+      "text": "height?: number | string",
+      "optional": true
+    },
+    "@glasshome/ui/solid#IconProps.icon": {
+      "text": "icon: string",
+      "optional": false
+    },
+    "@glasshome/ui/solid#IconProps.width": {
+      "text": "width?: number | string",
+      "optional": true
+    },
+    "@glasshome/ui/tokens#GlowPosition": {
+      "text": "type GlowPosition = \"outside\" | \"inside\"",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialDials": {
+      "text": "interface MaterialDials",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialDials.blur": {
+      "text": "blur: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialDials.clarity": {
+      "text": "clarity: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialDials.depth": {
+      "text": "depth: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialDials.glow": {
+      "text": "glow: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialDials.ink": {
+      "text": "ink: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialDials.tint": {
+      "text": "tint: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialFace": {
+      "text": "type MaterialFace = \"flat\" | \"raised\"",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms": {
+      "text": "interface MaterialTerms extends MaterialDials",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.accent": {
+      "text": "accent: string",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.darkScale": {
+      "text": "darkScale: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.edge": {
+      "text": "edge: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.face": {
+      "text": "face: MaterialFace",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.fill": {
+      "text": "fill: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.glowAt": {
+      "text": "glowAt: GlowPosition",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.grain": {
+      "text": "grain: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.innerGlow": {
+      "text": "innerGlow: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.innerGlowHue": {
+      "text": "innerGlowHue: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.inset": {
+      "text": "inset: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.lightFrom": {
+      "text": "lightFrom: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.relief": {
+      "text": "relief: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.rim": {
+      "text": "rim: RimPosition",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.shadow": {
+      "text": "shadow: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.sheen": {
+      "text": "sheen: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.vibrancy": {
+      "text": "vibrancy: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.washAngle": {
+      "text": "washAngle: number",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#MaterialTerms.washStyle": {
+      "text": "washStyle: WashStyle",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#RimPosition": {
+      "text": "type RimPosition = \"top\" | \"top-bottom\" | \"around\"",
+      "optional": false
+    },
+    "@glasshome/ui/tokens#WashStyle": {
+      "text": "type WashStyle = \"flat\" | \"fade\" | \"two-tone\"",
+      "optional": false
+    },
+    "@glasshome/widget-contract#COMMANDS": {
+      "text": "const COMMANDS: Readonly<{ readonly power: { readonly kinds: readonly [\"light\", \"switch\", \"fan\", \"humidifier\", \"siren\", \"remote\", \"media_player\", \"climate\", \"water_heater\"]; readonly value: \"boolean\"; readonly tolerance: 0; }; readonly locked: { readonly kinds: readonly [\"lock\"]; readonly value: \"boolean\"; readonly tolerance: 0; }; readonly open: { readonly kinds: readonly [\"cover\", \"valve\"]; readonly value: \"boolean\"; readonly tolerance: 0; }; readonly stop: { readonly kinds: readonly [\"cover\", \"valve\"]; readonly value: \"none\"; readonly tolerance: null; }; readonly position: { readonly kinds: readonly [\"cover\", \"valve\"]; readonly value: \"number\"; readonly tolerance: 1; }; readonly tilt: { readonly kinds: readonly [\"cover\"]; readonly value: \"number\"; readonly tolerance: 1; }; readonly level: { readonly kinds: readonly [\"light\", \"fan\"]; readonly value: \"number\"; readonly tolerance: 1; }; readonly volume: { readonly kinds: readonly [\"media_player\"]; readonly value: \"number\"; readonly tolerance: 1; }; readonly muted: { readonly kinds: readonly [\"media_player\"]; readonly value: \"boolean\"; readonly tolerance: 0; }; readonly playing: { readonly kinds: readonly [\"media_player\"]; readonly value: \"boolean\"; readonly tolerance: 0; }; readonly next: { readonly kinds: readonly [\"media_player\"]; readonly value: \"none\"; readonly tolerance: null; }; readonly previous: { readonly kinds: readonly [\"media_player\"]; readonly value: \"none\"; readonly tolerance: null; }; readonly seek: { readonly kinds: readonly [\"media_player\"]; readonly value: \"number\"; readonly tolerance: null; }; readonly source: { readonly kinds: readonly [\"media_player\"]; readonly value: \"string\"; readonly tolerance: 0; }; readonly shuffle: { readonly kinds: readonly [\"media_player\"]; readonly value: \"boolean\"; readonly tolerance: 0; }; readonly repeat: { readonly kinds: readonly [\"media_player\"]; readonly value: \"string\"; readonly tolerance: 0; readonly options: readonly [\"off\", \"all\", \"one\"]; }; readonly soundMode: { readonly kinds: readonly [\"media_player\"]; readonly value: \"string\"; readonly tolerance: 0; }; readonly setpoint: { readonly kinds: readonly [\"climate\", \"water_heater\", \"humidifier\"]; readonly value: \"setpoint\"; readonly tolerance: 0.5; }; readonly value: { readonly kinds: readonly [\"number\"]; readonly value: \"number\"; readonly tolerance: 0; }; readonly color: { readonly kinds: readonly [\"light\"]; readonly value: \"color\"; readonly tolerance: 3; }; readonly colorTemp: { readonly kinds: readonly [\"light\"]; readonly value: \"number\"; readonly tolerance: 50; }; readonly effect: { readonly kinds: readonly [\"light\"]; readonly value: \"string\"; readonly tolerance: 0; }; readonly mode: { readonly kinds: readonly [\"climate\", \"humidifier\", \"water_heater\"]; readonly value: \"string\"; readonly tolerance: 0; }; readonly preset: { readonly kinds: readonly [\"climate\", \"fan\"]; readonly value: \"string\"; readonly tolerance: 0; }; readonly fanMode: { readonly kinds: readonly [\"climate\"]; readonly value: \"string\"; readonly tolerance: 0; }; readonly oscillating: { readonly kinds: readonly [\"fan\"]; readonly value: \"boolean\"; readonly tolerance: 0; }; readonly direction: { readonly kinds: readonly [\"fan\"]; readonly value: \"string\"; readonly tolerance: 0; readonly options: readonly [\"forward\", \"reverse\"]; }; readonly arm: { readonly kinds: readonly [\"alarm_control_panel\"]; readonly value: \"arm\"; readonly tolerance: null; }; readonly option: { readonly kinds: readonly [\"select\"]; readonly value: \"string\"; readonly tolerance: 0; }; readonly press: { readonly kinds: readonly [\"button\", \"scene\"]; readonly value: \"none\"; readonly tolerance: null; }; }>",
+      "optional": false
+    },
+    "@glasshome/widget-contract#CONDITIONS": {
+      "text": "const CONDITIONS: readonly [\"clear-night\", \"cloudy\", \"exceptional\", \"fog\", \"hail\", \"lightning\", \"lightning-rainy\", \"partlycloudy\", \"pouring\", \"rainy\", \"snowy\", \"snowy-rainy\", \"sunny\", \"windy\", \"windy-variant\"]",
+      "optional": false
+    },
+    "@glasshome/widget-contract#CapabilityGrant": {
+      "text": "type CapabilityGrant = z.infer<typeof capabilityGrantSchema>",
+      "optional": false
+    },
+    "@glasshome/widget-contract#Command": {
+      "text": "type Command = keyof typeof COMMANDS",
+      "optional": false
+    },
+    "@glasshome/widget-contract#CommandOf": {
+      "text": "type CommandOf<K extends Kind> = { [C in Command]: K extends KindsOf<C> ? C : never; }[Command]",
+      "optional": false
+    },
+    "@glasshome/widget-contract#Condition": {
+      "text": "type Condition = (typeof CONDITIONS)[number]",
+      "optional": false
+    },
+    "@glasshome/widget-contract#DEVICE_CLASSES": {
+      "text": "const DEVICE_CLASSES: Readonly<{ readonly binary_sensor: readonly [\"battery\", \"battery_charging\", \"carbon_monoxide\", \"cold\", \"connectivity\", \"door\", \"garage_door\", \"gas\", \"heat\", \"light\", \"lock\", \"moisture\", \"motion\", \"moving\", \"occupancy\", \"opening\", \"plug\", \"power\", \"presence\", \"problem\", \"running\", \"safety\", \"smoke\", \"sound\", \"tamper\", \"update\", \"vibration\", \"window\"]; readonly button: readonly [\"identify\", \"restart\", \"update\"]; readonly cover: readonly [\"awning\", \"blind\", \"curtain\", \"damper\", \"door\", \"garage\", \"gate\", \"shade\", \"shutter\", \"window\"]; readonly humidifier: readonly [\"humidifier\", \"dehumidifier\"]; readonly media_player: readonly [\"tv\", \"speaker\", \"receiver\"]; readonly number: (\"absolute_humidity\" | \"apparent_power\" | \"aqi\" | \"area\" | \"atmospheric_pressure\" | \"battery\" | \"blood_glucose_concentration\" | \"carbon_dioxide\" | \"carbon_monoxide\" | \"conductivity\" | \"current\" | \"data_rate\" | \"data_size\" | \"distance\" | \"duration\" | \"energy\" | \"energy_distance\" | \"energy_storage\" | \"frequency\" | \"gas\" | \"humidity\" | \"illuminance\" | \"irradiance\" | \"moisture\" | \"monetary\" | \"nitrogen_dioxide\" | \"nitrogen_monoxide\" | \"nitrous_oxide\" | \"ozone\" | \"ph\" | \"pm1\" | \"pm10\" | \"pm25\" | \"pm4\" | \"power\" | \"power_factor\" | \"precipitation\" | \"precipitation_intensity\" | \"pressure\" | \"reactive_energy\" | \"reactive_power\" | \"signal_strength\" | \"sound_pressure\" | \"speed\" | \"sulphur_dioxide\" | \"temperature\" | \"temperature_delta\" | \"volatile_organic_compounds\" | \"volatile_organic_compounds_parts\" | \"voltage\" | \"volume\" | \"volume_flow_rate\" | \"volume_storage\" | \"water\" | \"weight\" | \"wind_direction\" | \"wind_speed\")[]; readonly sensor: readonly [\"date\", \"enum\", \"timestamp\", \"absolute_humidity\", \"apparent_power\", \"aqi\", \"area\", \"atmospheric_pressure\", \"battery\", \"blood_glucose_concentration\", \"carbon_monoxide\", \"carbon_dioxide\", \"conductivity\", \"current\", \"data_rate\", \"data_size\", \"distance\", \"duration\", \"energy\", \"energy_distance\", \"energy_storage\", \"frequency\", \"gas\", \"humidity\", \"illuminance\", \"irradiance\", \"moisture\", \"monetary\", \"nitrogen_dioxide\", \"nitrogen_monoxide\", \"nitrous_oxide\", \"ozone\", \"ph\", \"pm1\", \"pm10\", \"pm25\", \"pm4\", \"power_factor\", \"power\", \"precipitation\", \"precipitation_intensity\", \"pressure\", \"reactive_energy\", \"reactive_power\", \"signal_strength\", \"sound_pressure\", \"speed\", \"sulphur_dioxide\", \"temperature\", \"temperature_delta\", \"volatile_organic_compounds\", \"volatile_organic_compounds_parts\", \"voltage\", \"volume\", \"volume_storage\", \"volume_flow_rate\", \"water\", \"weight\", \"wind_direction\", \"wind_speed\"]; readonly switch: readonly [\"outlet\", \"switch\"]; readonly valve: readonly [\"water\", \"gas\"]; }>",
+      "optional": false
+    },
+    "@glasshome/widget-contract#DeviceClassOf": {
+      "text": "type DeviceClassOf<K extends Kind> = K extends keyof typeof DEVICE_CLASSES ? (typeof DEVICE_CLASSES)[K][number] : undefined",
+      "optional": false
+    },
+    "@glasshome/widget-contract#KINDS": {
+      "text": "const KINDS: readonly [\"alarm_control_panel\", \"binary_sensor\", \"button\", \"calendar\", \"camera\", \"climate\", \"cover\", \"fan\", \"humidifier\", \"light\", \"lock\", \"media_player\", \"number\", \"remote\", \"scene\", \"select\", \"sensor\", \"siren\", \"sun\", \"switch\", \"vacuum\", \"valve\", \"water_heater\", \"weather\"]",
+      "optional": false
+    },
+    "@glasshome/widget-contract#Kind": {
+      "text": "type Kind = (typeof KINDS)[number]",
+      "optional": false
+    },
+    "@glasshome/widget-contract#KindsOf": {
+      "text": "type KindsOf<C extends Command> = (typeof COMMANDS)[C][\"kinds\"][number]",
+      "optional": false
+    },
+    "@glasshome/widget-contract#REACH": {
+      "text": "const REACH: readonly [\"online\", \"asleep\", \"offline\"]",
+      "optional": false
+    },
+    "@glasshome/widget-contract#Reach": {
+      "text": "type Reach = (typeof REACH)[number]",
+      "optional": false
+    },
+    "@glasshome/widget-contract#STATE_WORDS": {
+      "text": "const STATE_WORDS: Readonly<{ readonly alarm_control_panel: readonly [\"disarmed\", \"armed_home\", \"armed_away\", \"armed_night\", \"armed_vacation\", \"armed_custom_bypass\", \"pending\", \"arming\", \"disarming\", \"triggered\"]; readonly binary_sensor: readonly [\"on\", \"off\"]; readonly button: null; readonly calendar: readonly [\"on\", \"off\"]; readonly camera: readonly [\"idle\", \"recording\", \"streaming\"]; readonly climate: readonly [\"off\", \"heat\", \"cool\", \"heat_cool\", \"auto\", \"dry\", \"fan_only\"]; readonly cover: readonly [\"open\", \"closed\", \"opening\", \"closing\"]; readonly fan: readonly [\"on\", \"off\"]; readonly humidifier: readonly [\"on\", \"off\"]; readonly light: readonly [\"on\", \"off\"]; readonly lock: readonly [\"locked\", \"unlocked\", \"locking\", \"unlocking\", \"opening\", \"open\", \"jammed\"]; readonly media_player: readonly [\"off\", \"on\", \"idle\", \"playing\", \"paused\", \"standby\", \"buffering\"]; readonly number: null; readonly remote: readonly [\"on\", \"off\"]; readonly scene: null; readonly select: null; readonly sensor: null; readonly siren: readonly [\"on\", \"off\"]; readonly sun: readonly [\"above_horizon\", \"below_horizon\"]; readonly switch: readonly [\"on\", \"off\"]; readonly vacuum: readonly [\"cleaning\", \"docked\", \"idle\", \"paused\", \"returning\", \"error\"]; readonly valve: readonly [\"open\", \"closed\", \"opening\", \"closing\"]; readonly water_heater: null; readonly weather: readonly [\"clear-night\", \"cloudy\", \"exceptional\", \"fog\", \"hail\", \"lightning\", \"lightning-rainy\", \"partlycloudy\", \"pouring\", \"rainy\", \"snowy\", \"snowy-rainy\", \"sunny\", \"windy\", \"windy-variant\"]; }>",
+      "optional": false
+    },
+    "@glasshome/widget-contract#ServiceCallFailureKind": {
+      "text": "type ServiceCallFailureKind = \"failed\" | \"refused\" | \"unsupported\" | \"timeout\" | \"declined\" | (string & {})",
+      "optional": false
+    },
+    "@glasshome/widget-contract#StateOf": {
+      "text": "type StateOf<K extends Kind> = (typeof STATE_WORDS)[K] extends readonly (infer W)[] ? W : string",
+      "optional": false
+    },
+    "@glasshome/widget-contract#ValueOf": {
+      "text": "type ValueOf<C extends Command> = (typeof COMMANDS)[C] extends { readonly options: readonly (infer O)[]; } ? O : ValueTypes[(typeof COMMANDS)[C][\"value\"]]",
+      "optional": false
+    },
+    "@glasshome/widget-contract#capabilityGrantSchema": {
+      "text": "const capabilityGrantSchema: z.ZodObject<{ domain: z.ZodString; access: z.ZodEnum<{ control: \"control\"; read: \"read\"; }>; entities: z.ZodOptional<z.ZodArray<z.ZodString>>; services: z.ZodOptional<z.ZodArray<z.ZodString>>; }, z.core.$strip>",
+      "optional": false
+    },
+    "@glasshome/widget-contract/i18n-format#BundledCatalog": {
+      "text": "type BundledCatalog =",
+      "optional": false
+    },
+    "@glasshome/widget-contract/i18n-format#BundledCatalog.messages": {
+      "text": "messages: CompiledCatalog",
+      "optional": false
+    },
+    "@glasshome/widget-contract/i18n-format#BundledCatalog.v": {
+      "text": "v: 1",
+      "optional": false
+    },
+    "@glasshome/widget-contract/i18n-format#CompiledCatalog": {
+      "text": "type CompiledCatalog = Readonly<Record<string, CompiledMessage>>",
+      "optional": false
+    },
+    "@glasshome/widget-contract/i18n-format#CompiledMessage": {
+      "text": "type CompiledMessage = readonly MessagePart[]",
+      "optional": false
+    },
+    "@glasshome/widget-contract/i18n-format#MessagePart": {
+      "text": "type MessagePart = string | { arg: string; } | { pound: true; } | { plural: string; branches: Readonly<Record<string, readonly MessagePart[]>>; } | { select: string; branches: Readonly<Record<string, readonly MessagePart[]>>; }",
+      "optional": false
+    },
+    "@glasshome/widget-contract/state#WidgetStateKind": {
+      "text": "type WidgetStateKind = \"ok\" | \"key\" | \"value\" | \"keys\" | \"instance\" | \"off\"",
+      "optional": false
+    },
+    "@glasshome/widget-contract/state#WidgetStateVerdict": {
+      "text": "type WidgetStateVerdict =",
+      "optional": false
+    },
+    "@glasshome/widget-contract/state#WidgetStateVerdict.kind": {
+      "text": "kind: WidgetStateKind | (string & {})",
+      "optional": false
+    },
+    "@glasshome/widget-contract/state-texts#StateGroup": {
+      "text": "type StateGroup = Readonly<Record<string, string>>",
+      "optional": false
+    },
+    "@glasshome/widget-contract/state-texts#StateTexts": {
+      "text": "interface StateTexts",
+      "optional": false
+    },
+    "@glasshome/widget-contract/state-texts#StateTexts.component": {
+      "text": "component: Readonly<Record<string, Readonly<Record<string, StateWords>>>>",
+      "optional": false
+    },
+    "@glasshome/widget-contract/state-texts#StateTexts.entity": {
+      "text": "entity: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, StateWords>>>>>>",
+      "optional": false
+    },
+    "@glasshome/widget-contract/state-texts#StateWords": {
+      "text": "interface StateWords",
+      "optional": false
+    },
+    "@glasshome/widget-contract/state-texts#StateWords.attributes": {
+      "text": "attributes?: Readonly<Record<string, StateGroup>>",
+      "optional": true
+    },
+    "@glasshome/widget-contract/state-texts#StateWords.state": {
+      "text": "state?: StateGroup",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#AreaView": {
+      "text": "AreaView from \"@glasshome/sync-layer\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#BundledCatalog": {
+      "text": "BundledCatalog from \"@glasshome/widget-contract/i18n-format\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#CalendarEvent": {
+      "text": "CalendarEvent from \"@glasshome/sync-layer\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#CalendarEventsData": {
+      "text": "CalendarEventsData from \"@glasshome/sync-layer\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#CalendarWindowOptions": {
+      "text": "CalendarWindowOptions from \"@glasshome/sync-layer\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#CheckIssue": {
+      "text": "interface CheckIssue<C>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#CheckIssue.field": {
+      "text": "field: keyof C & string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#CheckIssue.issue": {
+      "text": "issue: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#ConnectionState": {
+      "text": "ConnectionState from \"@glasshome/sync-layer\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Daylight": {
+      "text": "Daylight from \"@glasshome/sync-layer/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#DaylightPhase": {
+      "text": "DaylightPhase from \"@glasshome/sync-layer/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#EntityCommand": {
+      "text": "type EntityCommand<V, C extends Command = Command> =",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#EntityCommand.busy": {
+      "text": "busy: Accessor<boolean>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#EntityCommand.command": {
+      "text": "command: C",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#EntityCommand.done": {
+      "text": "done: (key?: string) => boolean",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#EntityCommand.dragging": {
+      "text": "dragging: Accessor<boolean>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#EntityCommand.run": {
+      "text": "run: CommandRun<V>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#EntityCommand.value": {
+      "text": "value: Accessor<V | undefined>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#EntityList": {
+      "text": "EntityList from \"@glasshome/sync-layer\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#EntityRef": {
+      "text": "EntityRef from \"@glasshome/sync-layer\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#EntityView": {
+      "text": "EntityView from \"@glasshome/sync-layer\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Field": {
+      "text": "interface Field<T, Optional extends boolean = false, When = unknown>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Field.[brand]": {
+      "text": "readonly [brand]: readonly [T, Optional, When]",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#ForecastType": {
+      "text": "ForecastType from \"@glasshome/sync-layer\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#FormattedPart": {
+      "text": "type FormattedPart =",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#FormattedPart.type": {
+      "text": "type: Intl.DateTimeFormatPartTypes",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#FormattedPart.value": {
+      "text": "value: FormattedText",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#FormattedText": {
+      "text": "type FormattedText = string & { readonly __formatted: true; }",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Formatters": {
+      "text": "interface Formatters",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Formatters.formatDate": {
+      "text": "formatDate: (value: Date | number, options?: Intl.DateTimeFormatOptions) => FormattedText",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Formatters.formatDateParts": {
+      "text": "formatDateParts: (value: Date | number, options?: Intl.DateTimeFormatOptions) => FormattedPart[]",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Formatters.formatNumber": {
+      "text": "formatNumber: (n: number, options?: Intl.NumberFormatOptions) => FormattedText",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Formatters.formatRelative": {
+      "text": "formatRelative: (value: number, unit: Intl.RelativeTimeFormatUnit, options?: Intl.RelativeTimeFormatOptions) => FormattedText",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Formatters.formatTemperature": {
+      "text": "formatTemperature: (value: number, options?: TemperatureOptions) => FormattedText",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#GridSize": {
+      "text": "interface GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#GridSize.h": {
+      "text": "h: number",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#GridSize.w": {
+      "text": "w: number",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#HomeFacts": {
+      "text": "HomeFacts from \"@glasshome/sync-layer/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Icon": {
+      "text": "Icon from \"@glasshome/ui/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#ImagePresetSource": {
+      "text": "interface ImagePresetSource",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#ImagePresetSource.label": {
+      "text": "label: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#ImagePresetSource.src": {
+      "text": "src: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#ImagePresetSource.thumb": {
+      "text": "thumb: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Infer": {
+      "text": "type Infer<S extends SettingsShape> = Flat<{ [K in Exclude<keyof S, OptionalKeys<S>>]: ValueOf<S[K]>; } & { [K in OptionalKeys<S>]?: ValueOf<S[K]>; }>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#JsonValue": {
+      "text": "type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue; }",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Kind": {
+      "text": "Kind from \"@glasshome/widget-contract\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#MaterialTerms": {
+      "text": "MaterialTerms from \"@glasshome/ui/tokens\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#MigrateStep": {
+      "text": "type MigrateStep = (config: Record<string, unknown>) => Record<string, unknown>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#NoFormatted": {
+      "text": "type NoFormatted<T> = T extends FormattedText ? \"send the number, never formatted text\" : T extends (...args: never[]) => unknown ? T : T extends object ? { [K in keyof T]: NoFormatted<T[K]>; } : T",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#NoFormattedFields": {
+      "text": "type NoFormattedFields<D> = { [K in keyof D]: NoFormatted<D[K]>; }",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#PlainSlide": {
+      "text": "type PlainSlide =",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#PlainSlide.onChange": {
+      "text": "onChange: (value: number) => void",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#PlainSlide.onCommit": {
+      "text": "onCommit?: (value: number) => void",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#PlainSlide.orientation": {
+      "text": "orientation?: \"auto\" | \"horizontal\" | \"vertical\"",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#PlainSlide.range": {
+      "text": "range?: Range",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#PlainSlide.scrollWheelStep": {
+      "text": "scrollWheelStep?: number",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#PlainSlide.value": {
+      "text": "value: number",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#SettingsShape": {
+      "text": "type SettingsShape = Readonly<Record<string, Field<unknown, boolean, unknown>>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Sheet": {
+      "text": "const Sheet: { Section: typeof SheetSection; Row: typeof SheetRow; Facts: typeof SheetFacts; Control: typeof SheetControl; }",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Sheet.Control": {
+      "text": "Control: typeof SheetControl",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Sheet.Facts": {
+      "text": "Facts: typeof SheetFacts",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Sheet.Row": {
+      "text": "Row: typeof SheetRow",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Sheet.Section": {
+      "text": "Section: typeof SheetSection",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#SheetAction": {
+      "text": "interface SheetAction",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#SheetAction.label": {
+      "text": "label: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#SheetAction.run": {
+      "text": "run: (() => unknown) | EntityCommand<undefined>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#SheetAction.tone": {
+      "text": "tone?: \"danger\"",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#SheetFact": {
+      "text": "interface SheetFact",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#SheetFact.icon": {
+      "text": "icon?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#SheetFact.label": {
+      "text": "label: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#SheetFact.value": {
+      "text": "value: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#SheetPage": {
+      "text": "interface SheetPage",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#SheetPage.actions": {
+      "text": "actions?: readonly SheetAction[]",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#SheetPage.line": {
+      "text": "line?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#SheetPage.size": {
+      "text": "size?: \"sm\" | \"md\" | \"full\"",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#SheetPage.title": {
+      "text": "title: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#SheetPage.view": {
+      "text": "view?: () => JSX.Element",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#StateEntity": {
+      "text": "type StateEntity = Pick<EntityView, \"kind\" | \"state\" | \"reach\" | \"deviceClass\">",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#TemperatureOptions": {
+      "text": "interface TemperatureOptions",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#TemperatureOptions.digits": {
+      "text": "digits?: number",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#TemperatureOptions.unit": {
+      "text": "unit?: \"°C\" | \"°F\"",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#Tone": {
+      "text": "type Tone = (typeof TONES)[number]",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Translate": {
+      "text": "type Translate = (key: string, args?: TranslateArgs) => string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#TranslateArgs": {
+      "text": "type TranslateArgs = Readonly<Record<string, string | number>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#TranslateState": {
+      "text": "type TranslateState = (entity: StateEntity, options?: TranslateStateOptions) => string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#TranslationTools": {
+      "text": "type TranslationTools = ReturnType<typeof useTranslation>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WeatherForecast": {
+      "text": "WeatherForecast from \"@glasshome/sync-layer\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget": {
+      "text": "const Widget: WidgetComponent ; (props: WidgetProps): JSX.Element",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Action": {
+      "text": "Action: typeof Anatomy.WidgetAction",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Backdrop": {
+      "text": "Backdrop: typeof Anatomy.WidgetBackdrop",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Camera": {
+      "text": "Camera: typeof Camera",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Chip": {
+      "text": "Chip: typeof Anatomy.WidgetChip",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Choice": {
+      "text": "Choice: typeof Anatomy.WidgetChoice",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Control": {
+      "text": "Control: typeof WidgetControl",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Controls": {
+      "text": "Controls: typeof Anatomy.WidgetControls",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Head": {
+      "text": "Head: typeof Anatomy.WidgetHead",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Hero": {
+      "text": "Hero: typeof Anatomy.WidgetHero",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Input": {
+      "text": "Input: typeof WidgetInput",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Layer": {
+      "text": "Layer: typeof Anatomy.WidgetLayer",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Meter": {
+      "text": "Meter: typeof WidgetMeter",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.SliderFill": {
+      "text": "SliderFill: typeof WidgetSliderFillType",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#Widget.Slides": {
+      "text": "Slides: typeof WidgetSlides",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetDashboard": {
+      "text": "interface WidgetDashboard",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetDashboard.areaId": {
+      "text": "areaId: string | null",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetDashboard.icon": {
+      "text": "icon: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetDashboard.name": {
+      "text": "name: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetDefinition": {
+      "text": "interface WidgetDefinition<C = Record<string, unknown>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetDefinition.[sealed]": {
+      "text": "readonly [sealed]: { readonly config: C; }",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetExample": {
+      "text": "interface WidgetExample<C = Record<string, unknown>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetExample.config": {
+      "text": "config: C",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetExample.label": {
+      "text": "label?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#WidgetExample.size": {
+      "text": "size: GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle": {
+      "text": "interface WidgetHandle",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.asset": {
+      "text": "asset(name: string): string | null",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.closeSheet": {
+      "text": "closeSheet(): void",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.colorScheme": {
+      "text": "colorScheme: Accessor<\"light\" | \"dark\">",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.dashboard": {
+      "text": "dashboard: Accessor<WidgetDashboard | null>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.material": {
+      "text": "material: Accessor<{ id: string; terms: Readonly<MaterialTerms>; }>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.member": {
+      "text": "member: Accessor<WidgetMember | null>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.name": {
+      "text": "name: Accessor<string>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.openSheet": {
+      "text": "openSheet(page?: SheetPage): void",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.reducedMotion": {
+      "text": "reducedMotion: Accessor<boolean>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.size": {
+      "text": "size: Accessor<{ width: number; height: number; }>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.state": {
+      "text": "state: WidgetStateDoor",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.updateConfig": {
+      "text": "updateConfig(config: object): void",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetHandle.visible": {
+      "text": "visible: Accessor<boolean>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetManifest": {
+      "text": "interface WidgetManifest<C = Record<string, unknown>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetManifest.capabilities": {
+      "text": "capabilities?: CapabilityGrant[]",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#WidgetManifest.defaultSize": {
+      "text": "defaultSize?: GridSize",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#WidgetManifest.description": {
+      "text": "description?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#WidgetManifest.examples": {
+      "text": "examples?: WidgetExample<C>[]",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#WidgetManifest.icon": {
+      "text": "icon?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#WidgetManifest.maxSize": {
+      "text": "maxSize: GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetManifest.minSize": {
+      "text": "minSize: GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetManifest.name": {
+      "text": "name?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk#WidgetMaterial": {
+      "text": "interface WidgetMaterial",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetMaterial.id": {
+      "text": "id: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetMaterial.terms": {
+      "text": "terms: MaterialTerms",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetMember": {
+      "text": "interface WidgetMember",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetMember.name": {
+      "text": "name: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetProps": {
+      "text": "type WidgetProps<S extends SettingsShape> =",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetProps.config": {
+      "text": "config: Infer<S>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetSlide": {
+      "text": "type WidgetSlide = CommandSlide | PlainSlide",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetStateSetter": {
+      "text": "type WidgetStateSetter<T> = (next: T | ((prev: T) => T)) => WidgetStateVerdict",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#WidgetStateVerdict": {
+      "text": "WidgetStateVerdict from \"@glasshome/widget-contract/state\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#ZonedTime": {
+      "text": "ZonedTime from \"@glasshome/sync-layer/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#defineWidget": {
+      "text": "function defineWidget<S extends SettingsShape = Record<never, never>>(input: WidgetDefinitionInput<S>): WidgetDefinition<Infer<S>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field": {
+      "text": "const field: { text: typeof text; number: typeof number; toggle: typeof toggle; choice: typeof choice; choices: typeof choices; entities: typeof entities; entity: typeof entity; area: typeof area; icon: typeof icon; image: typeof image; stringList: typeof stringList; group: typeof group; list: typeof list; variants: typeof variants; }",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.area": {
+      "text": "area: typeof area",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.choice": {
+      "text": "choice: typeof choice",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.choices": {
+      "text": "choices: typeof choices",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.entities": {
+      "text": "entities: typeof entities",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.entity": {
+      "text": "entity: typeof entity",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.group": {
+      "text": "group: typeof group",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.icon": {
+      "text": "icon: typeof icon",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.image": {
+      "text": "image: typeof image",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.list": {
+      "text": "list: typeof list",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.number": {
+      "text": "number: typeof number",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.stringList": {
+      "text": "stringList: typeof stringList",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.text": {
+      "text": "text: typeof text",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.toggle": {
+      "text": "toggle: typeof toggle",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#field.variants": {
+      "text": "variants: typeof variants",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#imageSrc": {
+      "text": "function imageSrc(value: string | null | undefined): string | undefined",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#useCalendarEvents": {
+      "text": "useCalendarEvents from \"@glasshome/sync-layer/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#useEntities": {
+      "text": "useEntities from \"@glasshome/sync-layer/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#useEntity": {
+      "text": "useEntity from \"@glasshome/sync-layer/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#useEntityCommand": {
+      "text": "function useEntityCommand<T extends CommandTarget, C extends CommandFor<T>>(target: Accessor<T>, command: C): EntityCommand<ValueOf<C>, C>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#useForecast": {
+      "text": "useForecast from \"@glasshome/sync-layer/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#useHistory": {
+      "text": "useHistory from \"@glasshome/sync-layer/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#useHome": {
+      "text": "useHome from \"@glasshome/sync-layer/solid\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#useTranslation": {
+      "text": "function useTranslation(): Formatters & { t: Translate; /** The language this widget's words resolved to: the member's when the widget has that catalog, else `en`. */ language: () => string; /** The locale numbers and dates take. */ locale: () => string; translateState: TranslateState; }",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#useWidget": {
+      "text": "function useWidget(): WidgetHandle",
+      "optional": false
+    },
+    "@glasshome/widget-sdk#useWidgetGestures": {
+      "text": "function useWidgetGestures(config: () => WidgetGestures, orientation?: () => GestureOrientation): (el: HTMLElement) => void",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/deprecations#DeprecationEntry": {
+      "text": "interface DeprecationEntry",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/deprecations#DeprecationEntry.docsUrl": {
+      "text": "docsUrl: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/deprecations#DeprecationEntry.id": {
+      "text": "id: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/deprecations#DeprecationEntry.removeIn": {
+      "text": "removeIn: `${number}.${number}.${number}` | \"SDK 1 end\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/deprecations#DeprecationEntry.replacement": {
+      "text": "replacement: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/deprecations#DeprecationEntry.since": {
+      "text": "since: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/deprecations#DeprecationEntry.sourcePattern": {
+      "text": "sourcePattern?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/deprecations#deprecations": {
+      "text": "const deprecations: readonly DeprecationEntry[]",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/deprecations#formatDeprecation": {
+      "text": "function formatDeprecation(d: DeprecationEntry): string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/hass#Hass": {
+      "text": "interface Hass",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/hass#Hass.callService": {
+      "text": "callService: ServiceCallFn",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/hass#Hass.mediaUrl": {
+      "text": "mediaUrl(path: string | undefined): string | undefined",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/hass#Hass.raw": {
+      "text": "raw<K extends Kind>(e: EntityView<K> | undefined): HassView | undefined",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/hass#Hass.version": {
+      "text": "version: Accessor<string | null>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/hass#HassView": {
+      "text": "type HassView = Readonly<Pick<RawEntityView, \"entityCategory\" | \"translationKey\" | \"iconSource\" | \"context\"> & { attributes: Readonly<RawEntityView[\"attributes\"]>; }>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/hass#ServiceCallFailureKind": {
+      "text": "ServiceCallFailureKind from \"@glasshome/widget-contract\"",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/hass#hassField": {
+      "text": "const hassField: Readonly<{ entity: typeof domainEntity; entities: typeof domainEntities; }>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/hass#useHass": {
+      "text": "function useHass(): Hass",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#TestLanguage": {
+      "text": "interface TestLanguage",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#TestLanguage.catalog": {
+      "text": "catalog: CompiledCatalog | null",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#TestLanguage.english": {
+      "text": "english: CompiledCatalog | null",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#TestLanguage.formatting": {
+      "text": "formatting: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#TestLanguage.language": {
+      "text": "language: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#TestLanguage.states": {
+      "text": "states?: StateTexts | null",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#WidgetLanguage": {
+      "text": "function WidgetLanguage(props: TestLanguage & { children: JSX.Element; }): JSX.Element",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#conditionProblems": {
+      "text": "function conditionProblems(schema: object): string[]",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#languageTools": {
+      "text": "function languageTools(language: TestLanguage): TranslationTools",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing/tools#TestLanguage": {
+      "text": "interface TestLanguage",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing/tools#TestLanguage.catalog": {
+      "text": "catalog: CompiledCatalog | null",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing/tools#TestLanguage.english": {
+      "text": "english: CompiledCatalog | null",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing/tools#TestLanguage.formatting": {
+      "text": "formatting: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing/tools#TestLanguage.language": {
+      "text": "language: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing/tools#TestLanguage.states": {
+      "text": "states?: StateTexts | null",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing/tools#i18nOf": {
+      "text": "function i18nOf(language: TestLanguage): WidgetI18n",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing/tools#languageTools": {
+      "text": "function languageTools(language: TestLanguage): TranslationTools",
+      "optional": false
+    }
+  },
+  "accepted": []
+}
