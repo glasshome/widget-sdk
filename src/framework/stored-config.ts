@@ -1,9 +1,14 @@
-import type { DefinitionFields } from "../types";
+import type { DefinitionFields, WidgetDefinition } from "../types";
 
 type StoredConfigDefinition = Pick<
   DefinitionFields<unknown>,
   "configVersion" | "migrate" | "validate" | "defaultConfig"
 >;
+
+/** The host's one view inside a definition: the object `defineWidget` built, unchanged. */
+export function readDefinition<C>(definition: WidgetDefinition<C>): DefinitionFields<C> {
+  return definition as unknown as DefinitionFields<C>;
+}
 
 /** Why a stored config fell to the defaults: the step that threw, the issues that refused it, or a validate that threw. */
 export type StoredConfigFailure =

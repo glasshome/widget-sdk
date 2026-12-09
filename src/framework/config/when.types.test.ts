@@ -1,6 +1,6 @@
 import { expectTypeOf, test } from "bun:test";
 import type { defineWidget } from "../../define-widget";
-import { readDefinition } from "../../host/read-definition";
+import { readDefinition } from "../stored-config";
 import type { WidgetDefinition } from "../../types";
 import { type Field, field } from "./index";
 
