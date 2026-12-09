@@ -1,8 +1,7 @@
 import { STANDALONE_HOST } from "../hooks/standalone-host";
 import { describe, expect, test } from "bun:test";
 import type { StateTexts } from "@glasshome/widget-contract/state-texts";
-import { getEntityView } from "@glasshome/sync-layer";
-import { setState } from "@glasshome/sync-layer/guest";
+import { getEntityView, setState } from "@glasshome/sync-layer/guest";
 import { children, createComponent, createRoot, flush } from "solid-js";
 import { type HostWidgetContext, WidgetCtx } from "../hooks/use-widget-context";
 import type { EntityView } from "../types";
