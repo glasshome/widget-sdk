@@ -424,21 +424,31 @@ function resolveRef(program: Program, decl: Decl, ref: TypeRef): Decl[] {
 }
 
 // Types an export's signature names, exported or not, are part of its shape: each is recorded under `<export>:<Name>`.
+function constSeeds(program: Program, roots: Decl[]): Decl[] {
+  return roots.flatMap((root) =>
+    root.node.type === "VariableDeclaration"
+      ? list(root.node, "declarations").flatMap((d) => constTypeDecls(program, root, d))
+      : [],
+  );
+}
+
+function namedShapes(program: Program, decl: Decl): Array<[string, Decl]> {
+  return typeRefs(decl.node).flatMap((ref) =>
+    resolveRef(program, decl, ref)
+      .filter((target) => DECLARATIONS.has(target.node.type))
+      .map((target): [string, Decl] => [ref.tail ?? ref.head, target]),
+  );
+}
+
 function addShapes(program: Program, out: Map<string, ApiMember>, base: string, roots: Decl[]) {
-  const queue = [...roots];
-  for (const root of roots)
-    if (root.node.type === "VariableDeclaration")
-      for (const declarator of list(root.node, "declarations"))
-        queue.push(...constTypeDecls(program, root, declarator));
+  const queue = [...roots, ...constSeeds(program, roots)];
   const seen = new Set<Node>(queue.map((d) => d.node));
   for (let decl = queue.shift(); decl; decl = queue.shift()) {
-    for (const ref of typeRefs(decl.node)) {
-      for (const target of resolveRef(program, decl, ref)) {
-        if (seen.has(target.node) || !DECLARATIONS.has(target.node.type)) continue;
-        seen.add(target.node);
-        addDeclaration(program, out, `${base}:${ref.tail ?? ref.head}`, target);
-        queue.push(target);
-      }
+    for (const [name, target] of namedShapes(program, decl)) {
+      if (seen.has(target.node)) continue;
+      seen.add(target.node);
+      addDeclaration(program, out, `${base}:${name}`, target);
+      queue.push(target);
     }
   }
 }
