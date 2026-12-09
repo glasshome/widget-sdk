@@ -18,13 +18,13 @@ test("a target admits the words every kind in it takes", () => {
     useEntityCommand(() => "light.a", "tap");
     expectTypeOf(useEntityCommand(lamps, "effect").run)
       .parameter(0)
-      .toEqualTypeOf<string | undefined>();
+      .toEqualTypeOf<string>();
     useEntityCommand(mixed, "power");
     // @ts-expect-error a switch has no level
     useEntityCommand(mixed, "level");
     expectTypeOf(useEntityCommand(scope, "effect").run)
       .parameter(0)
-      .toEqualTypeOf<string | undefined>();
+      .toEqualTypeOf<string>();
     expectTypeOf(useEntityCommand(() => "climate.hall", "setpoint").value).toEqualTypeOf<
       Accessor<number | { low: number; high: number } | undefined>
     >();
