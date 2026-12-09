@@ -13,7 +13,7 @@ describe("useWidgetGestures", () => {
     const tap = vi.fn();
     const hold = vi.fn();
     const { unmount } = render(() => {
-      const g = useWidgetGestures(() => ({ tap, hold: { action: hold } }));
+      const g = useWidgetGestures(() => ({ tap, hold }));
       expectTypeOf(g).toEqualTypeOf<(el: HTMLElement) => void>();
       return (
         <Cell>
@@ -43,7 +43,7 @@ describe("useWidgetGestures", () => {
     useFakeTime();
     const hold = vi.fn();
     render(() => {
-      const g = useWidgetGestures(() => ({ hold: { action: hold } }));
+      const g = useWidgetGestures(() => ({ hold }));
       return (
         <Cell>
           <div ref={g} data-testid="root" style={{ width: "100px", height: "100px" }} />

@@ -4,6 +4,10 @@ import { userEvent } from "vitest/browser";
 import "../../src/framework/theming/tokens.css";
 import { Sheet } from "../../src/framework/sheet/sheet";
 import { mouseOn } from "./harness/press";
+import { commandHost, HARNESS_DEADLINE_MS } from "./harness/command-host";
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
+import { useEntityCommand } from "../../src/framework/hooks/use-entity-command";
+import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 
 /** Presses at `from` of the row's width and lets go at `to`, once the row has finished its press feedback. */
 async function press(el: HTMLElement, from: number, to = from) {
@@ -54,7 +58,7 @@ describe("Sheet.Row", () => {
         icon="mdi:thermostat"
         name="Thermostat"
         active
-        slide={{ value: 20, min: 10, max: 30, step: 0.5, onChange, onCommit }}
+        slide={{ value: 20, range: { min: 10, max: 30, step: 0.5 }, onChange, onCommit }}
       />
     ));
 
@@ -71,13 +75,11 @@ describe("Sheet.Row", () => {
         icon="mdi:thermostat"
         name="Thermostat"
         state="Heat · 21°"
+        aria-label="Thermostat, Target"
         active
         slide={{
           value: 21,
-          min: 7,
-          max: 35,
-          step: 0.5,
-          label: "Target",
+          range: { min: 7, max: 35, step: 0.5 },
           onChange: () => {},
           onCommit,
         }}
@@ -91,6 +93,35 @@ describe("Sheet.Row", () => {
     expect(onCommit).toHaveBeenCalledWith(21.5);
     expect(slider.getAttribute("aria-valuenow")).toBe("21");
     expect(slider.getAttribute("aria-valuetext")).toBe("Heat · 21°");
+  });
+
+  it("slides a command, and its release sends the level the drag ended on", async () => {
+    const host = commandHost();
+    host.report("light.a", { level: 10 });
+    const sent: unknown[] = [];
+    const ctx = {
+      ...STANDALONE_HOST,
+      updateConfig: () => {},
+      runCommand: async (rpc: { value?: unknown }) => {
+        sent.push(rpc.value);
+        return { deadlineMs: HARNESS_DEADLINE_MS };
+      },
+    };
+    function Dimmer() {
+      const level = useEntityCommand(() => "light.a", "level");
+      return <Sheet.Row icon="mdi:lightbulb" name="Ceiling" active slide={level} />;
+    }
+    render(() => (
+      <WidgetCtx value={ctx}>
+        <Dimmer />
+      </WidgetCtx>
+    ));
+    const slider = screen.getByRole("slider", { name: "Ceiling" });
+    expect(slider.getAttribute("aria-valuenow")).toBe("10");
+
+    await press(slider, 0.1, 0.75);
+
+    expect(Math.abs((sent.at(-1) as number) - 75)).toBeLessThanOrEqual(1);
   });
 
   it("is not a button when there is nothing to press", () => {
