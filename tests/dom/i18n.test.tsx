@@ -11,8 +11,7 @@ import { userEvent } from "vitest/browser";
 import { defineWidget } from "../../src/define-widget";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks";
 import { useTranslation, type WidgetI18n } from "../../src/framework/i18n";
-import { getEntityView } from "@glasshome/sync-layer";
-import { setState } from "@glasshome/sync-layer/guest";
+import { getEntityView, setState } from "@glasshome/sync-layer/guest";
 
 const messages: BundledCatalog = {
   v: 1,
