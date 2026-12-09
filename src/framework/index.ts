@@ -1,24 +1,3 @@
-/**
- * Widget Framework - Main Barrel Export
- *
- * A SolidJS framework for building GlassHome widgets with minimal boilerplate.
- * This is the single entry point for the entire framework module.
- *
- * @example
- * ```tsx
- * import { Widget } from "@glasshome/widget-sdk";
- *
- * export function MyWidget(props) {
- *   return (
- *     <Widget tap={handleTap}>
- *       <Widget.Head icon="mdi:power" name="My Widget" />
- *       <Widget.Hero value="Active" />
- *     </Widget>
- *   );
- * }
- * ```
- */
-
 // ============================================================================
 // Core Components
 // ============================================================================
@@ -27,7 +6,7 @@ export { Widget } from "./core/Widget";
 export type { PlainSlide, WidgetSlide } from "./gestures/widget-slide";
 
 // ============================================================================
-// Sheet parts (what a held tile opens)
+// Sheet parts (what a held widget opens)
 // ============================================================================
 
 export { Sheet, type SheetFact } from "./sheet/sheet";

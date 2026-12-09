@@ -4,8 +4,8 @@ Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory an
 
 ## Loop
 
-1. `bun widget add --name <name>` writes `src/<name>/index.tsx`, a working sensor widget.
-2. Preview renders the manifest's `examples` with demo ids from `node_modules/@glasshome/sync-layer/dist/demo/ids.d.ts`.
+1. `bun widget add --name <name>` writes `src/<name>/index.tsx`, a working light widget.
+2. Preview renders the manifest's `examples` with demo ids from `node_modules/@glasshome/widget-contract/dist/demo-home.mjs`; the build refuses any other id.
 3. `bun widget build`: typecheck, bundle, check. Fix every error.
 4. `bun widget dev --png --name <name> --sizes grid`: every example at common sizes, light and dark, into `preview/sweep/`. First run: `bun add -d playwright && bunx playwright install chromium`. Narrow with `--sizes 150x156`, `--theme`, `--example`, `--config`, `--click` (`bun widget --help`).
 5. Repeat 3 and 4 until 1×1, 2×2 and a big size read right in both themes.
@@ -15,14 +15,14 @@ Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory an
 
 - Only `@glasshome/widget-sdk`, `solid-js` and `@solidjs/web`; the build fails on any other host module. Home Assistant's own lane is `@glasshome/widget-sdk/hass`: `useHass().raw(e)`, `.mediaUrl(path)`, `.callService`.
 - Never `@glasshome/ui` or `@glasshome/sync-layer`. Keep `@glasshome/ui` installed; the build reads its CSS.
-- Home data only through `useEntity`, `useEntities`, `useEntityCommand`, `useHistory`, `useForecast`, `useCalendarEvents` and `useHome` (`connection`, `daylight`, `areas`, `time`); words through `useTranslation`; the slot through `useWidget`. Declare every domain read or controlled in the manifest's `capabilities`. A view `e` has `e.kind`, `e.on`, `e.reach`; `e.state !== null` means a reading.
+- Home data only through `useEntity`, `useEntities`, `useEntityCommand`, `useHistory`, `useForecast`, `useCalendarEvents` and `useHome` (`connection`, `daylight`, `areas`, `time`); words through `useTranslation`; the slot through `useWidget`. The build derives the manifest's `capabilities` from your settings, queries and commands; write one only for a kind your code picks at runtime or a `useHass().callService`. A view `e` has `e.kind`, `e.on`, `e.reach`; `e.state !== null` means a reading.
 - `manifest` in `defineWidget` is the only manifest. The build adds the settings schema, defaults, `configVersion` and the `sdkVersion` floor.
-- `settings` is a shape of `field.*`. `field.entity(kind)` stores a one-item array: read `config.entityIds[0]`. `check` reports rules across fields. `migrate` holds one step per config version, keyed by the version it makes.
+- `settings` is a shape of `field.*`. `field.entity(kind)` holds no id or one; pass it whole: `useEntity(() => props.config.lamp)`. `field.entities(kind)` goes to `useEntities` the same way. `check` reports rules across fields. `migrate` holds one step per config version, keyed by the version it makes.
 - Every `field.*` takes `when` (`eq`, `oneOf`, `range`, `not`, `all`, `any`). A hidden setting keeps its value.
 
 ## Widget
 
-Parts go straight inside `Widget` and size themselves; never measure to lay out. Gestures are props: `<Widget sheet tap hold slide>`; on your own element, `ref={useWidgetGestures(…)}`.
+Parts go straight inside `Widget` and size themselves; never measure to lay out. Gestures are props: `<Widget sheet tap hold slide>`; on your own element, `ref={useWidgetGestures(() => ({ tap, hold, slide }))}` with the same shapes. `slide` is a command or `{ value, onChange, range }`, on `Sheet.Row` too.
 
 | Need | Part |
 |---|---|
@@ -74,7 +74,7 @@ Every SDK 2 widget runs sealed in QuickJS. `dev --png` renders unsealed; test se
 ## Translations
 
 - `locales/en.json` maps keys to messages: lowercase words, `.` between groups, never `manifest.*`. Plurals: `{count, plural, one {# light} other {# lights}}`.
-- `defineWidget({ manifest, component, messages: en })` with `import en from "./locales/en.json"`.
+- The build loads `locales/en.json`, shared keys included; import nothing and pass no `messages`.
 - `const { t, formatNumber, formatDate, translateState, locale } = useTranslation()` at the top of the component. Never parse formatted text or send it to a command; no `toLocaleString()` without `locale()`.
 - `fr.json` and `de.json` sit beside `en.json`; `bun widget build` checks them. Page: https://glasshome.app/md/widgets/widget-translations.
 

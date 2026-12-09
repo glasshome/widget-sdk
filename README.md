@@ -25,19 +25,17 @@ The whole widget API: `defineWidget` with its `settings`, `check` and `migrate`,
 ```tsx
 import { defineWidget, field, useEntity, Widget } from "@glasshome/widget-sdk";
 
-const settings = { entityIds: field.entity("light") };
+const settings = { lamp: field.entity("light") };
 
 export default defineWidget({
   manifest: {
-    name: "My Widget",
     icon: "mdi:lightbulb",
     minSize: { w: 1, h: 1 },
     maxSize: { w: 4, h: 4 },
-    capabilities: [{ domain: "light", access: "read" }],
   },
   settings,
   component: (props) => {
-    const light = useEntity(() => props.config.entityIds);
+    const light = useEntity(() => props.config.lamp);
     return (
       <Widget tone={light()?.on ? "warning" : "neutral"}>
         <Widget.Head />
@@ -47,6 +45,8 @@ export default defineWidget({
 });
 ```
 
+The build derives the name from the folder, the capabilities from the settings and commands, and the messages from `locales/en.json`.
+
 Small values a widget keeps across reloads (recent picks, the last tab) go through `useWidget().state(key, fallback, accept?)`, kept by the host for this widget and this person. `localStorage` is in memory and empty after a reload.
 
 ### `@glasshome/widget-sdk/hass`: Home Assistant's Own Lane
@@ -55,7 +55,7 @@ Small values a widget keeps across reloads (recent picks, the last tab) go throu
 
 ### `@glasshome/widget-sdk/host`: Host Names
 
-`HostWidgetContext`, `WidgetCtx`, `injectTokens`, `HostI18nContext`, the camera source, `SDK_VERSION` and `loadSdkCatalog`, for the app that mounts widgets. It carries no semver promise: dash and the realm pin the SDK exact. A widget never imports it.
+`HostWidgetContext`, `WidgetCtx`, `injectTokens`, `HostI18nContext` with its `WidgetI18n`, the camera source, `SDK_VERSION` and `loadSdkCatalog`, for the app that mounts widgets. It carries no semver promise: dash and the realm pin the SDK exact. A widget never imports it.
 
 ### `@glasshome/widget-sdk/testing` and `/testing/tools`: Test Helpers
 
@@ -107,16 +107,18 @@ If your widget needs full visual control (a chart, a video stream, a custom anim
 
 ## Troubleshooting
 
-| Variable                     | Effect                                                                                                                             |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `GLASSHOME_WIDGET_NO_WORKER` | Set to `1` to make `bun widget connect` check each rebuild in a fresh process again, instead of reusing one worker for the session. |
+| Variable                     | Effect                                                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `GLASSHOME_WIDGET_NO_WORKER` | Set to `1` to make `bun widget dev` check each rebuild in a fresh process again, instead of reusing one worker for the session. |
 
 ## Peer Dependencies
 
-| Package        | Required | Notes                       |
-| -------------- | -------- | --------------------------- |
-| `solid-js`     | Yes      | SolidJS reactive primitives |
-| `@solidjs/web` | Yes      | SolidJS JSX runtime         |
+| Package                 | Required | Notes                                                                  |
+| ----------------------- | -------- | ---------------------------------------------------------------------- |
+| `solid-js`              | Yes      | SolidJS reactive primitives                                            |
+| `@solidjs/web`          | Yes      | SolidJS JSX runtime                                                    |
+| `@glasshome/sync-layer` | Yes      | The home's store; the host serves one copy                             |
+| `@glasshome/ui`         | Yes      | Parts and styles; the host serves one copy and the build reads its CSS |
 
 ## License
 

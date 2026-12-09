@@ -26,7 +26,7 @@ export interface SheetRowProps {
 }
 
 /**
- * One device: a small tile made of button glass. Tap switches it, drag sets its level.
+ * One device: a small row of button glass. Tap switches it, drag sets its level.
  * A row with nothing to press (no tap, slide or hold) wears the same glass but is not a button.
  */
 export function SheetRow(props: SheetRowProps): JSX.Element {

@@ -32,17 +32,17 @@ const ACTION_DONE_MS = 1_600;
 export function WidgetHead(props: {
   /** Iconify name; defaults to the manifest's icon, and is the icon the widget's sheet wears. */
   icon?: string;
-  /** The large faint icon a compact tile shows in place of the pill; defaults to `icon`, and `""` hides it. */
+  /** The large faint icon a compact widget shows in place of the pill; defaults to `icon`, and `""` hides it. */
   glyph?: string;
   /** Small line above the name: a state, a count, a reading. Hidden when it repeats the name. */
   eyebrow?: JSX.Element;
   /** Defaults to the widget's name: the home's own, else its area's or its one entity's name, else the manifest's. */
   name?: JSX.Element;
-  /** Chips at the head's end, on tiles tall enough. */
+  /** Chips at the head's end, on widgets tall enough. */
   aside?: JSX.Element;
   /** Draws the icon in the widget's colour instead of muted; defaults to any entity of the first entity setting being on. */
   active?: boolean;
-  /** Entities behind the tile; 2 and 3 stack the icon. */
+  /** Entities behind the widget; 2 and 3 stack the icon. */
   count?: number;
   class?: string;
 }): JSX.Element {
@@ -132,7 +132,7 @@ export function WidgetHero(props: {
   unit?: string;
   /** Small line above the value. */
   sub?: JSX.Element;
-  /** The tile's object art, bottom right, behind the words. */
+  /** The widget's object art, bottom right, behind the words. */
   art?: JSX.Element;
   class?: string;
   /** A class on the value's text, for a widget that sets its own type (a phrase that wraps, say). */
@@ -187,13 +187,13 @@ export function WidgetHero(props: {
   );
 }
 
-/** The tile's control row: beside the value on a wide tile, under it on a narrow one, hidden on a short one.
+/** The widget's control row: beside the value on a wide widget, under it on a narrow one, hidden on a short one.
     Neighbouring actions join into one group. A press here belongs to the row's controls; the widget only takes a hold from it. */
 export function WidgetControls(props: {
   children: JSX.Element;
-  /** Always on its own full-width row under the value, on a wide tile too. */
+  /** Always on its own full-width row under the value, on a wide widget too. */
   wide?: boolean;
-  /** Stays on a tile two rows tall, where the row is otherwise hidden. */
+  /** Stays on a widget two rows tall, where the row is otherwise hidden. */
   keep?: boolean;
 }): JSX.Element {
   return (
@@ -227,7 +227,7 @@ type ChoiceOption = { value: string; label: string; icon?: string; swatch?: stri
 
 const choiceKind = (o: ChoiceOption) => (o.swatch ? "swatch" : o.icon ? undefined : "label");
 
-// A tile shows an icon alone, named by aria-label; a sheet has room for the label beside it.
+// A widget face shows an icon alone, named by aria-label; a sheet has room for the label beside it.
 const choiceContent = (o: ChoiceOption, inSheet: boolean): JSX.Element => (
   <>
     {o.icon ? <Icon icon={o.icon} /> : null}
@@ -357,7 +357,7 @@ export function WidgetChip(props: {
   );
 }
 
-/** A layer over the whole tile, edge to edge and behind the words: a picture, a scene, a chart band. */
+/** A layer over the whole widget, edge to edge and behind the words: a picture, a scene, a chart band. */
 export function WidgetLayer(props: { class?: string; children: JSX.Element }): JSX.Element {
   return (
     <div class={cn("glasshome-widget-layer", props.class)} data-part="">
@@ -366,7 +366,7 @@ export function WidgetLayer(props: { class?: string; children: JSX.Element }): J
   );
 }
 
-/** A picture behind the whole tile, under a scrim that keeps the words readable. */
+/** A picture behind the whole widget, under a scrim that keeps the words readable. */
 export function WidgetBackdrop(props: {
   src?: string;
   /** A class on the backdrop; the picture is its `img` child. */
