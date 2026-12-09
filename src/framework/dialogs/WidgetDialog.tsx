@@ -468,19 +468,19 @@ export function WidgetDialog(props: WidgetDialogProps) {
               />
               <ResponsiveDialogBody>
                 <div ref={setStackEl}>
+                  <Show when={mounted() && hasOwn() && hasSheetView()}>
+                    <StackedPage shown={ownShown()}>
+                      <SheetBody
+                        sheet={props.sheet}
+                        ids={hasEntityField ? scopeIds : undefined}
+                        rows={props.group === true}
+                        focus={shownFocus()}
+                        onFocus={(id) => props.pages?.push({ own: true, focus: id })}
+                        name={ownTitle()}
+                      />
+                    </StackedPage>
+                  </Show>
                   <Show when={mounted()}>
-                    <Show when={hasOwn() && hasSheetView()}>
-                      <StackedPage shown={ownShown()}>
-                        <SheetBody
-                          sheet={props.sheet}
-                          ids={hasEntityField ? scopeIds : undefined}
-                          rows={props.group === true}
-                          focus={shownFocus()}
-                          onFocus={(id) => props.pages?.push({ own: true, focus: id })}
-                          name={ownTitle()}
-                        />
-                      </StackedPage>
-                    </Show>
                     <For each={pageEntries()}>
                       {(entry) => (
                         <StackedPage shown={entry === shown()}>

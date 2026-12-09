@@ -5,12 +5,11 @@ import {
   createMemo,
   createSignal,
   For,
-  omit,
   onCleanup,
   Show,
   useContext,
 } from "solid-js";
-import { type ComponentProps, type JSX } from "@solidjs/web";
+import { type JSX } from "@solidjs/web";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
 import { ON_MEANING } from "@glasshome/widget-contract";
 import { useEntities } from "@glasshome/sync-layer/solid";
@@ -197,28 +196,22 @@ export function WidgetControls(props: { children: JSX.Element }): JSX.Element {
 /** Past this many options a pick-one opens as a list instead of a row of segments; swatches stay a row. */
 const CHOICE_INLINE_MAX = 6;
 
-// ui's ToggleGroup marks its items aria-pressed; a pick-one is a radio group.
-const RadioGroupBox = (p: ComponentProps<"div">) => <div {...omit(p, "role")} role="radiogroup" />;
-const RadioItem = (p: ComponentProps<"button">) => (
-  <button
-    {...omit(p, "aria-pressed")}
-    type="button"
-    role="radio"
-    aria-checked={p["aria-pressed"]}
-  />
-);
-
 type ChoiceOption = { value: string; label: string; icon?: string; swatch?: string };
 
 const choiceKind = (o: ChoiceOption) => (o.swatch ? "swatch" : o.icon ? undefined : "label");
 
 // A tile shows an icon alone, named by aria-label; a sheet has room for the label beside it.
-const choiceContent = (o: ChoiceOption, inSheet: boolean): JSX.Element => (
-  <>
-    {o.icon ? <Icon icon={o.icon} /> : null}
-    {!o.swatch && (inSheet || !o.icon) ? <span>{o.label}</span> : null}
-  </>
-);
+// An option is plain data, so its parts are read once and the conditionals compile without memos.
+const choiceContent = (o: ChoiceOption, inSheet: boolean): JSX.Element => {
+  const icon = o.icon;
+  const label = !o.swatch && (inSheet || !icon) ? o.label : undefined;
+  return (
+    <>
+      {icon ? <Icon icon={icon} /> : null}
+      {label === undefined ? null : <span>{label}</span>}
+    </>
+  );
+};
 
 export function WidgetChoice(props: {
   /** Names the control for screen readers. */
@@ -245,7 +238,7 @@ export function WidgetChoice(props: {
       }
     >
       <ToggleGroup
-        as={RadioGroupBox}
+        kind="radio"
         aria-label={props.label}
         tone={props.tone ?? widgetRegistry(ctx)?.tone()}
         value={props.value ?? null}
@@ -255,7 +248,6 @@ export function WidgetChoice(props: {
         <For keyed={false} each={props.options}>
           {(o) => (
             <ToggleGroupItem
-              as={RadioItem}
               value={o().value}
               aria-label={o().label}
               class="glasshome-widget-choice-item"
