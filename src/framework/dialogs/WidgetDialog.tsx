@@ -339,6 +339,19 @@ export function WidgetDialog(props: WidgetDialogProps) {
     return () => clearTimeout(timer);
   });
   const mounted = () => isOpen() || !exited();
+  const [bodyReady, setBodyReady] = createSignal(false);
+  // The body mounts in the job after the shell, so a sheet's stack is the deeper half, never the sum.
+  createEffect(isOpen, (open) => {
+    if (!open) return;
+    let live = true;
+    void Promise.resolve().then(() => live && setBodyReady(true));
+    return () => {
+      live = false;
+    };
+  });
+  createEffect(mounted, (on) => {
+    if (!on) setBodyReady(false);
+  });
   onCleanup(() => {
     if (hostKey) warmSheets.drop(hostKey);
   });
@@ -468,7 +481,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
               />
               <ResponsiveDialogBody>
                 <div ref={setStackEl}>
-                  <Show when={mounted() && hasOwn() && hasSheetView()}>
+                  <Show when={bodyReady() && hasOwn() && hasSheetView()}>
                     <StackedPage shown={ownShown()}>
                       <SheetBody
                         sheet={props.sheet}
@@ -480,7 +493,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
                       />
                     </StackedPage>
                   </Show>
-                  <Show when={mounted()}>
+                  <Show when={bodyReady()}>
                     <For each={pageEntries()}>
                       {(entry) => (
                         <StackedPage shown={entry === shown()}>

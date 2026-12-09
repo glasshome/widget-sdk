@@ -29,6 +29,11 @@ function mount(
   return view;
 }
 
+const bodyTurn = async () => {
+  await Promise.resolve();
+  flush();
+};
+
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot="${name}"]`);
 
 const panel = () => {
@@ -180,8 +185,9 @@ describe("the dialog for a homeowner", () => {
     expect(screen.queryByRole("button", { name: "Copy all" })).toBeNull();
   });
 
-  it("opens a held tile's sheet with its title and no tabs", () => {
+  it("opens a held tile's sheet with its title and no tabs", async () => {
     mount({ shell: { sheet: () => <div>the extras</div> } }, { developer: false, tab: "controls" });
+    await bodyTurn();
 
     expect(screen.getByText("the extras")).toBeTruthy();
     expect(screen.getByRole("dialog", { name: "Lamp" })).toBeTruthy();
@@ -189,13 +195,14 @@ describe("the dialog for a homeowner", () => {
     expect(screen.queryByText("Title")).toBeNull();
   });
 
-  it("opens the sheet beside the tile when the host gives the tile's box", () => {
+  it("opens the sheet beside the tile when the host gives the tile's box", async () => {
     const tile = document.createElement("div");
     document.body.appendChild(tile);
     mount(
       { shell: { sheet: () => <div>the extras</div> }, host: { anchor: () => tile } },
       { developer: false, tab: "controls" },
     );
+    await bodyTurn();
 
     expect(panel().textContent).toContain("the extras");
     expect(panel().style.left).not.toBe("");
@@ -225,7 +232,7 @@ describe("the dialog for a homeowner", () => {
     expect(built).toBe(0);
   });
 
-  it("hands the sheet the entities of the first entity setting", () => {
+  it("hands the sheet the entities of the first entity setting", async () => {
     mount(
       {
         settings: { lamps: field.entities("light") },
@@ -234,6 +241,7 @@ describe("the dialog for a homeowner", () => {
       },
       { developer: false, tab: "controls" },
     );
+    await bodyTurn();
 
     expect(document.querySelector("[data-count]")?.textContent).toBe("0");
   });
