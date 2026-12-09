@@ -250,7 +250,7 @@ test("the baseline taken at the 2.0 cut freezes the SDK 2 surface and the types 
       .filter((k) => k.startsWith(`@glasshome/widget-sdk#${ns}.`))
       .map((k) => k.slice(k.indexOf(".") + 1).split(/[.(]/)[0])
       .filter((v, i, a) => a.indexOf(v) === i)
-      .sort();
+      .sort((a = "", b = "") => (a < b ? -1 : a > b ? 1 : 0));
   expect(parts("Widget")).toEqual([
     "Action",
     "Backdrop",
