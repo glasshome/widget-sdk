@@ -1,8 +1,8 @@
 name: Release PR auto-merge
 
 # A green CI on main merges the open release-please PR when it sits right on that
-# commit and bumps a patch or minor (a patch on 0.x); a major always waits for the
-# owner. A merge made with GITHUB_TOKEN starts no push workflow, so this dispatches
+# commit and bumps a patch or minor (a patch on 0.x); a major, and any release PR
+# whose version is a prerelease on either side, waits for the owner. A merge made with GITHUB_TOKEN starts no push workflow, so this dispatches
 # the release workflow itself.
 on:
   workflow_run:
