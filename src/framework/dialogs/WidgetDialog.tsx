@@ -27,7 +27,7 @@ import {
   useContext,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
-import { getEntityView } from "@glasshome/sync-layer";
+import { getEntityView } from "@glasshome/sync-layer/guest";
 import { useEntities, useHome } from "@glasshome/sync-layer/solid";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
 import { widgetNameOf } from "../hooks/widget-name";

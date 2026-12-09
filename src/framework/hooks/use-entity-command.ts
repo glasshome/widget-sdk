@@ -1,4 +1,4 @@
-import { getEntityView } from "@glasshome/sync-layer";
+import { getEntityView } from "@glasshome/sync-layer/guest";
 import {
   type Command,
   COMMANDS,

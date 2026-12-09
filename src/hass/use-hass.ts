@@ -1,5 +1,4 @@
-import { hassMediaUrl } from "@glasshome/sync-layer";
-import { type RawEntityView, rawEntityView } from "@glasshome/sync-layer/guest";
+import { hassMediaUrl, type RawEntityView, rawEntityView } from "@glasshome/sync-layer/guest";
 import { useHassConfig } from "@glasshome/sync-layer/solid";
 import {
   doorFailure,
