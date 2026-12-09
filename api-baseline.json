@@ -1,5 +1,5 @@
 {
-  "takenAt": "2026-12-09T18:46:09.455Z",
+  "takenAt": "2026-12-09T19:03:32.189Z",
   "versions": {
     "@glasshome/widget-sdk": "2.0.0",
     "@glasshome/ui": "2.0.1",
@@ -7611,6 +7611,130 @@
       "text": "type ServiceCallFn = <D extends Record<string, unknown> & NoFormattedFields<D> = Record<string, unknown>>(domain: string, service: string, serviceData?: D, target?: Record<string, unknown>, options?: { returnResponse?: boolean; }) => Promise<unknown>",
       "optional": false
     },
+    "@glasshome/widget-sdk/testing#DefinitionFields": {
+      "text": "interface DefinitionFields<C = Record<string, unknown>, Shown = never>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields.check": {
+      "text": "check?: (config: Shown) => readonly CheckIssue<C>[]",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields.component": {
+      "text": "component: (props: { config: C; }) => JSX.Element",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields.configVersion": {
+      "text": "configVersion: number",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields.defaultConfig": {
+      "text": "defaultConfig: C",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields.manifest": {
+      "text": "manifest: WidgetManifest<C>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields.messages": {
+      "text": "messages?: BundledCatalog | Readonly<Record<string, string>>",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields.migrate": {
+      "text": "migrate?: Readonly<Record<number, MigrateStep>>",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields.schema": {
+      "text": "schema: object",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields.validate": {
+      "text": "validate: (config: unknown, lookup?: (key: string) => string | undefined) => ValidateResult<C>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:CheckIssue": {
+      "text": "interface CheckIssue<C>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:CheckIssue.field": {
+      "text": "field: keyof C & string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:CheckIssue.issue": {
+      "text": "issue: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:GridSize": {
+      "text": "interface GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:GridSize.h": {
+      "text": "h: number",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:GridSize.w": {
+      "text": "w: number",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:MigrateStep": {
+      "text": "type MigrateStep = (config: Record<string, unknown>) => Record<string, unknown>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:ValidateResult": {
+      "text": "type ValidateResult<C> = { ok: true; config: C; } | { ok: false; issues: { path: (string | number)[]; message: string; }[]; }",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetExample": {
+      "text": "interface WidgetExample<C = Record<string, unknown>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetExample.config": {
+      "text": "config: C",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetExample.label": {
+      "text": "label?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetExample.size": {
+      "text": "size: GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetManifest": {
+      "text": "interface WidgetManifest<C = Record<string, unknown>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetManifest.capabilities": {
+      "text": "capabilities?: CapabilityGrant[]",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetManifest.defaultSize": {
+      "text": "defaultSize?: GridSize",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetManifest.description": {
+      "text": "description?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetManifest.examples": {
+      "text": "examples?: WidgetExample<C>[]",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetManifest.icon": {
+      "text": "icon?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetManifest.maxSize": {
+      "text": "maxSize: GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetManifest.minSize": {
+      "text": "minSize: GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#DefinitionFields:WidgetManifest.name": {
+      "text": "name?: string",
+      "optional": true
+    },
     "@glasshome/widget-sdk/testing#TestLanguage": {
       "text": "interface TestLanguage",
       "optional": false
@@ -7786,6 +7910,142 @@
     "@glasshome/widget-sdk/testing#languageTools:useTranslation": {
       "text": "function useTranslation(): Formatters & { t: Translate; /** The language this widget's words resolved to: the member's when the widget has that catalog, else `en`. */ language: () => string; /** The locale numbers and dates take. */ locale: () => string; translateState: TranslateState; }",
       "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition": {
+      "text": "function readDefinition<C>(definition: WidgetDefinition<C>): DefinitionFields<C>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:CheckIssue": {
+      "text": "interface CheckIssue<C>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:CheckIssue.field": {
+      "text": "field: keyof C & string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:CheckIssue.issue": {
+      "text": "issue: string",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:DefinitionFields": {
+      "text": "interface DefinitionFields<C = Record<string, unknown>, Shown = never>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:DefinitionFields.check": {
+      "text": "check?: (config: Shown) => readonly CheckIssue<C>[]",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:DefinitionFields.component": {
+      "text": "component: (props: { config: C; }) => JSX.Element",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:DefinitionFields.configVersion": {
+      "text": "configVersion: number",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:DefinitionFields.defaultConfig": {
+      "text": "defaultConfig: C",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:DefinitionFields.manifest": {
+      "text": "manifest: WidgetManifest<C>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:DefinitionFields.messages": {
+      "text": "messages?: BundledCatalog | Readonly<Record<string, string>>",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:DefinitionFields.migrate": {
+      "text": "migrate?: Readonly<Record<number, MigrateStep>>",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:DefinitionFields.schema": {
+      "text": "schema: object",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:DefinitionFields.validate": {
+      "text": "validate: (config: unknown, lookup?: (key: string) => string | undefined) => ValidateResult<C>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:GridSize": {
+      "text": "interface GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:GridSize.h": {
+      "text": "h: number",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:GridSize.w": {
+      "text": "w: number",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:MigrateStep": {
+      "text": "type MigrateStep = (config: Record<string, unknown>) => Record<string, unknown>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:ValidateResult": {
+      "text": "type ValidateResult<C> = { ok: true; config: C; } | { ok: false; issues: { path: (string | number)[]; message: string; }[]; }",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetDefinition": {
+      "text": "interface WidgetDefinition<C = Record<string, unknown>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetDefinition.[sealed]": {
+      "text": "readonly [sealed]: { readonly config: C; }",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetExample": {
+      "text": "interface WidgetExample<C = Record<string, unknown>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetExample.config": {
+      "text": "config: C",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetExample.label": {
+      "text": "label?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetExample.size": {
+      "text": "size: GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetManifest": {
+      "text": "interface WidgetManifest<C = Record<string, unknown>>",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetManifest.capabilities": {
+      "text": "capabilities?: CapabilityGrant[]",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetManifest.defaultSize": {
+      "text": "defaultSize?: GridSize",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetManifest.description": {
+      "text": "description?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetManifest.examples": {
+      "text": "examples?: WidgetExample<C>[]",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetManifest.icon": {
+      "text": "icon?: string",
+      "optional": true
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetManifest.maxSize": {
+      "text": "maxSize: GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetManifest.minSize": {
+      "text": "minSize: GridSize",
+      "optional": false
+    },
+    "@glasshome/widget-sdk/testing#readDefinition:WidgetManifest.name": {
+      "text": "name?: string",
+      "optional": true
     },
     "@glasshome/widget-sdk/testing/tools#TestLanguage": {
       "text": "interface TestLanguage",

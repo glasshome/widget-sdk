@@ -55,11 +55,11 @@ Small values a widget keeps across reloads (recent picks, the last tab) go throu
 
 ### `@glasshome/widget-sdk/host`: Host Names
 
-`HostWidgetContext`, `WidgetCtx`, `injectTokens`, `HostI18nContext` with its `WidgetI18n`, the camera source, `SDK_VERSION` and `loadSdkCatalog`, for the app that mounts widgets. It carries no semver promise: dash and the realm pin the SDK exact. A widget never imports it.
+`HostWidgetContext`, `WidgetCtx`, `injectTokens`, `HostI18nContext` with its `WidgetI18n`, the camera source, `SDK_VERSION` and `loadSdkCatalog`, for the app that mounts widgets. It carries no semver promise: dash and the realm pin the SDK exact. A widget never imports it, and a widget test reads a definition through `readDefinition` on `/testing`.
 
 ### `@glasshome/widget-sdk/testing` and `/testing/tools`: Test Helpers
 
-`WidgetLanguage` and `languageTools` render a widget in a language of your choice in its own tests.
+`WidgetLanguage` and `languageTools` render a widget in a language of your choice in its own tests. `readDefinition(widget)` opens a `defineWidget` result so a test can call its `validate`, read its `schema` or `manifest`, and pass the schema to `conditionProblems`; it is the one reader of a definition with a semver promise.
 
 ### `@glasshome/widget-sdk/tailwind-sources`: Tailwind v4 CSS Source
 
