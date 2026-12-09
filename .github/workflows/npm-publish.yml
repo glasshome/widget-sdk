@@ -120,7 +120,10 @@ jobs:
         env:
           EXPORT_HISTORY_COMPLETE: "1"
           EXPORT_HISTORY_REQUIRE_TAGS: "1"
-      - run: npm publish --provenance --access public
+      - run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          npm publish --provenance --access public $(case "$VERSION" in *-*) echo --tag next;; esac)
         if: ${{ steps.gate.outputs.go == 'true' }}
 
   # Every tag carries an export history complete through its own release:

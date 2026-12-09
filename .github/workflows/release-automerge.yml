@@ -38,6 +38,7 @@ jobs:
           version() { gh api "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$1" --jq .content | base64 -d | jq -r .version; }
           from=$(version "$SHA")
           to=$(version "$head")
+          case "$from$to" in *-*) echo "::notice::$from -> $to is a prerelease; release PR #$pr waits for the owner"; exit 0;; esac
           IFS=. read -r fmaj fmin _ <<< "$from"
           IFS=. read -r tmaj tmin _ <<< "$to"
           if [ "$fmaj" != "$tmaj" ] || { [ "$fmaj" = 0 ] && [ "$fmin" != "$tmin" ]; }; then
