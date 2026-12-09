@@ -275,9 +275,32 @@ function headerOf(decl: Decl): string {
     const abstract = node.abstract === true ? "abstract " : "";
     return `${abstract}${keyword} ${slice(decl, name?.start ?? node.start, bodyStart)}`;
   }
-  return slice(decl, node.start, node.end)
+  return withoutLiterals(decl)
     .replace(/^(export\s+)?(declare\s+)?/, "")
     .replace(/;$/, "");
+}
+
+const FUNCTIONS = new Set(["TSDeclareFunction", "FunctionDeclaration"]);
+
+// A function's inline props literal is its own members (`<export>.(props).<name>`), so the header names it `{…}`.
+function inlineLiterals(node: Node): { param: string; literal: Node }[] {
+  if (!FUNCTIONS.has(node.type)) return [];
+  return list(node, "params").flatMap((param, index) => {
+    const literal = field(field(param, "typeAnnotation"), "typeAnnotation");
+    return literal?.type === "TSTypeLiteral"
+      ? [{ param: nameOf(param) || `arg${index}`, literal }]
+      : [];
+  });
+}
+
+function withoutLiterals(decl: Decl): string {
+  let from = decl.node.start;
+  let out = "";
+  for (const { literal } of inlineLiterals(decl.node)) {
+    out += `${decl.src.slice(from, literal.start)}{…}`;
+    from = literal.end;
+  }
+  return collapse(out + decl.src.slice(from, decl.node.end));
 }
 
 function putMember(out: Map<string, ApiMember>, key: string, member: ApiMember): void {
@@ -315,7 +338,8 @@ function constTypeDecls(program: Program, decl: Decl, declarator: Node): Decl[] 
 
 function addConst(program: Program, out: Map<string, ApiMember>, base: string, decl: Decl): void {
   for (const declarator of list(decl.node, "declarations")) {
-    if (!base.endsWith(`#${nameOf(field(declarator, "id"))}`)) continue;
+    const own = nameOf(field(declarator, "id"));
+    if (!base.endsWith(`#${own}`) && !base.endsWith(`:${own}`)) continue;
     putMember(out, base, {
       text: `${text(decl.node.kind)} ${slice(decl, declarator.start, declarator.end)}`,
       optional: false,
@@ -337,20 +361,96 @@ function addConst(program: Program, out: Map<string, ApiMember>, base: string, d
   }
 }
 
+function addDeclaration(
+  program: Program,
+  out: Map<string, ApiMember>,
+  base: string,
+  decl: Decl,
+): void {
+  if (decl.node.type === "VariableDeclaration") {
+    addConst(program, out, base, decl);
+    return;
+  }
+  putMember(out, base, { text: headerOf(decl), optional: false });
+  putMembers(out, base, decl, memberNodes(decl.node));
+  for (const { param, literal } of inlineLiterals(decl.node))
+    putMembers(out, `${base}.(${param})`, decl, list(literal, "members"));
+}
+
+interface TypeRef {
+  head: string;
+  tail?: string;
+}
+
+function typeRefOf(name: Node | null | undefined): TypeRef | null {
+  if (!name) return null;
+  if (name.type === "Identifier") return { head: nameOf(name) };
+  const left = field(name, "left");
+  return name.type === "TSQualifiedName" && left?.type === "Identifier"
+    ? { head: nameOf(left), tail: nameOf(field(name, "right")) }
+    : null;
+}
+
+const TYPE_REFS = new Map<string, (node: Node) => TypeRef | null>([
+  ["TSTypeReference", (n) => typeRefOf(field(n, "typeName"))],
+  ["TSTypeQuery", (n) => typeRefOf(field(n, "exprName"))],
+  ["TSInterfaceHeritage", (n) => typeRefOf(field(n, "expression"))],
+  ["TSClassImplements", (n) => typeRefOf(field(n, "expression"))],
+  ["ClassDeclaration", (n) => typeRefOf(field(n, "superClass"))],
+]);
+
+function typeRefs(node: unknown, found: TypeRef[] = []): TypeRef[] {
+  if (Array.isArray(node)) {
+    for (const item of node) typeRefs(item, found);
+    return found;
+  }
+  if (!node || typeof node !== "object") return found;
+  const n = node as Node;
+  const ref = TYPE_REFS.get(n.type)?.(n);
+  if (ref) found.push(ref);
+  for (const value of Object.values(n))
+    if (value && typeof value === "object") typeRefs(value, found);
+  return found;
+}
+
+function resolveRef(program: Program, decl: Decl, ref: TypeRef): Decl[] {
+  const file = program.file(decl.file);
+  if (!file) return [];
+  const binding = ref.tail === undefined ? undefined : file.imports.get(ref.head);
+  if (binding?.imported === "*") {
+    return program.fromModule(decl.file, binding.source, ref.tail ?? "", new Set());
+  }
+  return ref.tail === undefined ? program.local(decl.file, ref.head, new Set()) : [];
+}
+
+// Types an export's signature names, exported or not, are part of its shape: each is recorded under `<export>:<Name>`.
+function addShapes(program: Program, out: Map<string, ApiMember>, base: string, roots: Decl[]) {
+  const queue = [...roots];
+  for (const root of roots)
+    if (root.node.type === "VariableDeclaration")
+      for (const declarator of list(root.node, "declarations"))
+        queue.push(...constTypeDecls(program, root, declarator));
+  const seen = new Set<Node>(queue.map((d) => d.node));
+  for (let decl = queue.shift(); decl; decl = queue.shift()) {
+    for (const ref of typeRefs(decl.node)) {
+      for (const target of resolveRef(program, decl, ref)) {
+        if (seen.has(target.node) || !DECLARATIONS.has(target.node.type)) continue;
+        seen.add(target.node);
+        addDeclaration(program, out, `${base}:${ref.tail ?? ref.head}`, target);
+        queue.push(target);
+      }
+    }
+  }
+}
+
 function addExport(
   program: Program,
   out: Map<string, ApiMember>,
   base: string,
   decls: Decl[],
 ): void {
-  for (const decl of decls) {
-    if (decl.node.type === "VariableDeclaration") {
-      addConst(program, out, base, decl);
-      continue;
-    }
-    putMember(out, base, { text: headerOf(decl), optional: false });
-    putMembers(out, base, decl, memberNodes(decl.node));
-  }
+  for (const decl of decls) addDeclaration(program, out, base, decl);
+  addShapes(program, out, base, decls);
 }
 
 export function apiMembers(

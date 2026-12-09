@@ -82,6 +82,90 @@ describe("apiMembers", () => {
   });
 });
 
+describe("prop shapes", () => {
+  const files = (props: string, head: string) => ({
+    "dist/index.d.ts": [
+      'import * as Anatomy from "./anatomy";',
+      `interface WidgetProps { ${props} }`,
+      'type Tone = "a" | "b";',
+      "export declare const Widget: { (props: WidgetProps): void; Head: typeof Anatomy.WidgetHead };",
+    ].join("\n"),
+    "dist/anatomy.d.ts": [
+      `interface HeadProps { ${head} }`,
+      "export declare function WidgetHead(props: HeadProps): void;",
+    ].join("\n"),
+  });
+  const shape = (props: string, head: string) =>
+    apiMembers({ [OWNER]: "dist/index.d.ts" }, dts(files(props, head)));
+  const BASE_PROPS = "title: string; tone?: Tone";
+  const BASE_HEAD = "label: string; line?: string";
+
+  test("an unexported props type, and one reached through a namespace import, is recorded member by member", () => {
+    const live = shape(BASE_PROPS, BASE_HEAD);
+    expect(live.get(`${OWNER}#Widget:WidgetProps.title`)).toEqual({
+      text: "title: string",
+      optional: false,
+    });
+    expect(live.get(`${OWNER}#Widget:WidgetProps.tone`)?.optional).toBe(true);
+    expect(live.get(`${OWNER}#Widget:Tone`)?.text).toBe('type Tone = "a" | "b"');
+    expect(live.get(`${OWNER}#Widget:WidgetHead`)?.text).toBe(
+      "function WidgetHead(props: HeadProps): void",
+    );
+    expect(live.get(`${OWNER}#Widget:HeadProps.label`)?.text).toBe("label: string");
+    expect([...live.keys()].some((key) => key.startsWith(`${OWNER}#Widget.WidgetProps`))).toBe(
+      false,
+    );
+  });
+
+  test("a removed prop and a changed prop type fail, an added optional prop passes", () => {
+    const base = Object.fromEntries(shape(BASE_PROPS, BASE_HEAD));
+    expect(apiDiff(base, shape(`${BASE_PROPS}; extra?: number`, BASE_HEAD), OWNER)).toEqual([]);
+    expect(apiDiff(base, shape("tone?: Tone", BASE_HEAD), OWNER)).toEqual([
+      { kind: "removed", key: `${OWNER}#Widget:WidgetProps.title` },
+    ]);
+    expect(apiDiff(base, shape("title: number; tone?: Tone", BASE_HEAD), OWNER)).toEqual([
+      { kind: "changed", key: `${OWNER}#Widget:WidgetProps.title` },
+    ]);
+    expect(apiDiff(base, shape(BASE_PROPS, "label: number; line?: string"), OWNER)).toEqual([
+      { kind: "changed", key: `${OWNER}#Widget:HeadProps.label` },
+    ]);
+    expect(apiDiff(base, shape(`${BASE_PROPS}; must: string`, BASE_HEAD), OWNER)).toEqual([
+      { kind: "required-added", key: `${OWNER}#Widget:WidgetProps.must` },
+    ]);
+  });
+});
+
+describe("inline prop literals", () => {
+  const part = (props: string) =>
+    entry(`export declare function WidgetHead(props: { ${props} }, extra?: number): void;`);
+  const base = Object.fromEntries(part("/** The label. */ label: string; line?: string"));
+
+  test("a function's inline props literal splits into members and leaves the header", () => {
+    const live = part("/** The label. */ label: string; line?: string");
+    expect(live.get(`${OWNER}#WidgetHead`)?.text).toBe(
+      "function WidgetHead(props: {…}, extra?: number): void",
+    );
+    expect(live.get(`${OWNER}#WidgetHead.(props).label`)).toEqual({
+      text: "label: string",
+      optional: false,
+    });
+    expect(live.get(`${OWNER}#WidgetHead.(props).line`)?.optional).toBe(true);
+  });
+
+  test("an added optional prop passes; a removed prop, a changed type and a new required prop fail", () => {
+    expect(apiDiff(base, part("label: string; line?: string; tone?: string"), OWNER)).toEqual([]);
+    expect(apiDiff(base, part("label: string"), OWNER)).toEqual([
+      { kind: "removed", key: `${OWNER}#WidgetHead.(props).line` },
+    ]);
+    expect(apiDiff(base, part("label: number; line?: string"), OWNER)).toEqual([
+      { kind: "changed", key: `${OWNER}#WidgetHead.(props).label` },
+    ]);
+    expect(apiDiff(base, part("label: string; line?: string; must: string"), OWNER)).toEqual([
+      { kind: "required-added", key: `${OWNER}#WidgetHead.(props).must` },
+    ]);
+  });
+});
+
 describe("apiDiff", () => {
   const base = Object.fromEntries(entry(BASE));
 
