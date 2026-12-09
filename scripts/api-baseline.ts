@@ -58,7 +58,8 @@ const DECLARATIONS = new Set([
   "TSModuleDeclaration",
 ]);
 
-const field = (node: Node, key: string) => node[key] as Node | null | undefined;
+const field = (node: Node | null | undefined, key: string) =>
+  node?.[key] as Node | null | undefined;
 const list = (node: Node, key: string) => (node[key] as Node[] | undefined) ?? [];
 const collapse = (text: string) => text.replace(/\s+/g, " ").trim();
 const text = (value: unknown) =>
@@ -196,6 +197,7 @@ class Program {
       const decls = this.refDecls(path, name, ref, seen);
       out.set(name, decls.length > 0 ? decls : [this.opaque(path, file, name, ref)]);
     }
+    seen.delete(path);
     return out;
   }
 
@@ -217,7 +219,11 @@ class Program {
     const source = ref.from ?? ref.ns ?? binding?.source ?? "";
     const imported = ref.ns ? "*" : (ref.name ?? binding?.imported ?? ref.local ?? name);
     const text = `${imported} from ${JSON.stringify(source)}`;
-    return { file, src: text, node: { type: "Opaque", start: 0, end: text.length } };
+    return {
+      file,
+      src: text,
+      node: { type: "Opaque", start: 0, end: text.length, source, imported },
+    };
   }
 }
 
@@ -284,26 +290,66 @@ function putMember(out: Map<string, ApiMember>, key: string, member: ApiMember):
   );
 }
 
-function addExport(out: Map<string, ApiMember>, base: string, decls: Decl[]): void {
+function putMembers(out: Map<string, ApiMember>, base: string, decl: Decl, members: Node[]): void {
+  for (const member of members) {
+    const key = memberKey(decl, member);
+    if (key)
+      putMember(out, `${base}.${key}`, {
+        text: memberText(decl, member),
+        optional: member.optional === true,
+      });
+  }
+}
+
+const SIGNATURES = new Set(["TSCallSignatureDeclaration", "TSConstructSignatureDeclaration"]);
+
+// A const's type that its file declares without exporting has no key of its own, so its members go under the const.
+function constTypeDecls(program: Program, decl: Decl, declarator: Node): Decl[] {
+  const type = field(field(field(declarator, "id"), "typeAnnotation"), "typeAnnotation");
+  if (type?.type === "TSTypeLiteral") return [{ ...decl, node: type }];
+  const name = type?.type === "TSTypeReference" ? headName(field(type, "typeName")) : "";
+  const file = name ? program.file(decl.file) : null;
+  if (!file || file.exports.has(name)) return [];
+  return (file.decls.get(name) ?? []).filter((d) => memberNodes(d.node).length > 0);
+}
+
+function addConst(program: Program, out: Map<string, ApiMember>, base: string, decl: Decl): void {
+  for (const declarator of list(decl.node, "declarations")) {
+    if (!base.endsWith(`#${nameOf(field(declarator, "id"))}`)) continue;
+    putMember(out, base, {
+      text: `${text(decl.node.kind)} ${slice(decl, declarator.start, declarator.end)}`,
+      optional: false,
+    });
+    for (const typeDecl of constTypeDecls(program, decl, declarator)) {
+      const members =
+        typeDecl.node.type === "TSTypeLiteral"
+          ? list(typeDecl.node, "members")
+          : memberNodes(typeDecl.node);
+      for (const sig of members.filter((m) => SIGNATURES.has(m.type)))
+        putMember(out, base, { text: memberText(typeDecl, sig), optional: false });
+      putMembers(
+        out,
+        base,
+        typeDecl,
+        members.filter((m) => !SIGNATURES.has(m.type)),
+      );
+    }
+  }
+}
+
+function addExport(
+  program: Program,
+  out: Map<string, ApiMember>,
+  base: string,
+  decls: Decl[],
+): void {
   for (const decl of decls) {
     if (decl.node.type === "VariableDeclaration") {
-      for (const declarator of list(decl.node, "declarations"))
-        if (base.endsWith(`#${nameOf(field(declarator, "id"))}`))
-          putMember(out, base, {
-            text: `${text(decl.node.kind)} ${slice(decl, declarator.start, declarator.end)}`,
-            optional: false,
-          });
+      addConst(program, out, base, decl);
       continue;
     }
     putMember(out, base, { text: headerOf(decl), optional: false });
-    for (const member of memberNodes(decl.node)) {
-      const key = memberKey(decl, member);
-      if (key)
-        putMember(out, `${base}.${key}`, {
-          text: memberText(decl, member),
-          optional: member.optional === true,
-        });
-    }
+    putMembers(out, base, decl, memberNodes(decl.node));
   }
 }
 
@@ -315,7 +361,7 @@ export function apiMembers(
   const out = new Map<string, ApiMember>();
   for (const [specifier, path] of Object.entries(entries))
     for (const [name, decls] of program.exportsOf(path))
-      addExport(out, `${specifier}#${name}`, decls);
+      addExport(program, out, `${specifier}#${name}`, decls);
   return out;
 }
 
@@ -332,6 +378,7 @@ const REFERENCES = new Map<string, (node: Node) => string>([
   ["TSInterfaceHeritage", (n) => headName(field(n, "expression"))],
   ["TSClassImplements", (n) => headName(field(n, "expression"))],
   ["ClassDeclaration", (n) => headName(field(n, "superClass"))],
+  ["Opaque", (n) => `import:${text(n.source)}:${text(n.imported)}`],
   [
     "TSImportType",
     (n) => `import:${text(field(n, "source")?.value)}:${nameOf(field(n, "qualifier"))}`,
@@ -405,7 +452,7 @@ export function reach(from: Record<string, string>, readDts: Reader): Map<string
     done.add(key);
     const decls = program.exportsOf(job.entry).get(job.name);
     if (!decls) continue;
-    addExport(out, key, decls);
+    addExport(program, out, key, decls);
     scan(job.specifier, job.entry, decls);
   }
   return out;
@@ -506,15 +553,23 @@ function writeBaseline(
   live: Map<string, ApiMember>,
   pkg: { name: string; version: string },
   isSdk: boolean,
+  cut: Record<string, string>,
 ): void {
   if (!isSdk) throw new Error("write runs in widget-sdk, which reaches every public type");
   for (const [key, member] of live) if (!(key in taken.members)) taken.members[key] = member;
-  const versions = { ...taken.versions, [pkg.name]: pkg.version };
+  const versions =
+    Object.keys(cut).length > 0 ? cut : { ...taken.versions, [pkg.name]: pkg.version };
   writeFileSync(
     file,
     `${JSON.stringify({ ...taken, takenAt: new Date().toISOString(), versions, members: sorted(taken.members) }, null, 2)}\n`,
   );
   console.log(`api-baseline.json holds ${Object.keys(taken.members).length} members`);
+}
+
+// The baseline is taken before release-please moves package.json, so `write` names the versions it freezes: @scope/name@x.y.z.
+function cutVersions(argv: string[]): Record<string, string> {
+  const named = argv.map((arg) => /^(@[^@/]+\/[^@]+)@(\d+\.\d+\.\d+)$/.exec(arg));
+  return Object.fromEntries(named.flatMap((m) => (m ? [[m[1], m[2]]] : [])));
 }
 
 function main(argv: string[], root: string): number {
@@ -540,7 +595,7 @@ function main(argv: string[], root: string): number {
   const diffs = apiDiff(taken.members, live, wide ? "@glasshome" : pkg.name);
   if (accept >= 0) return acceptDiffs(file, taken, live, diffs, argv[accept + 1]);
   if (diffs.length > 0) return reportDiffs(diffs);
-  if (command === "write") writeBaseline(file, taken, live, pkg, isSdk);
+  if (command === "write") writeBaseline(file, taken, live, pkg, isSdk, cutVersions(argv));
   return 0;
 }
 

@@ -48,6 +48,35 @@ describe("apiMembers", () => {
     expect(live.get(`${OWNER}#Shown.two`)?.text).toBe("two: number");
     expect(live.has(`${OWNER}#Hidden`)).toBe(false);
   });
+
+  test("a re-export reached two ways resolves to its declaration both times", () => {
+    const live = apiMembers(
+      { [OWNER]: "dist/index.d.ts" },
+      dts({
+        "dist/index.d.ts": 'export * from "./a";\nexport type { T } from "./t";',
+        "dist/a.d.ts": 'export type { T as U } from "./t";',
+        "dist/t.d.ts": "export interface T { one: string }",
+      }),
+    );
+    expect(live.get(`${OWNER}#T.one`)?.text).toBe("one: string");
+  });
+
+  test("a const's own object type splits into members, its call signature stays on the const", () => {
+    const live = entry(
+      [
+        "interface Parts { (props: P): Element; Head: typeof Head; Row?: typeof Row }",
+        "export declare const W: Parts;",
+        "export declare const S: { Section: typeof Section };",
+        "export declare const N = 1;",
+      ].join("\n"),
+    );
+    expect(live.get(`${OWNER}#W`)?.text).toBe("const W: Parts ; (props: P): Element");
+    expect(live.get(`${OWNER}#W.Head`)).toEqual({ text: "Head: typeof Head", optional: false });
+    expect(live.get(`${OWNER}#W.Row`)?.optional).toBe(true);
+    expect(live.get(`${OWNER}#S.Section`)?.text).toBe("Section: typeof Section");
+    expect([...live.keys()].some((key) => key.includes("(call)"))).toBe(false);
+    expect(live.get(`${OWNER}#N`)?.text).toBe("const N = 1");
+  });
 });
 
 describe("apiDiff", () => {
@@ -98,5 +127,16 @@ describe("reach", () => {
       optional: false,
     });
     expect(live.has("@glasshome/ui/tokens#Unreached")).toBe(false);
+  });
+
+  test("a type re-exported from an owned package keeps its member keys under that package", () => {
+    const live = reach(
+      { [OWNER]: "dist/index.d.ts" },
+      dts({
+        ...files,
+        "dist/index.d.ts": 'export type { MaterialTerms } from "@glasshome/ui/tokens";',
+      }),
+    );
+    expect(live.get("@glasshome/ui/tokens#MaterialTerms.accent")?.text).toBe("accent: string");
   });
 });
