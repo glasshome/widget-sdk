@@ -18,6 +18,7 @@ import type { GestureConfig } from "../types";
 type GestureOrientation = "horizontal" | "vertical" | "square";
 import { cursors } from "./cursors";
 import { haptics } from "./haptics";
+import { createWidgetSlide, SLIDE_PACE_MS, type WidgetSlide } from "./widget-slide";
 
 /** A press that starts on a control inside a widget belongs to that control. */
 const INTERACTIVE =
@@ -75,8 +76,6 @@ export type BagConfig = Omit<GestureConfig, "slide"> & {
 // Widgets show the server's value again once the home reports, so a slow notch steps from the last target.
 const STEP_GRACE_MS = 1500;
 const NOTCHES_PER_RANGE = 20;
-/** A held slide sends at most once per this long and commits on release; a wheel commits after this much quiet. */
-export const SLIDE_PACE_MS = 400;
 
 type SlideConfig = NonNullable<GestureConfig["slide"]>;
 
@@ -502,12 +501,25 @@ export function useGestureBag(
   };
 }
 
+/** What an element of the widget's own answers: the same tap, hold and slide `<Widget>` takes. */
+export interface WidgetGestures {
+  tap?: () => void;
+  hold?: () => void;
+  slide?: WidgetSlide;
+}
+
 /** Binds tap, hold and slide gestures to an element and returns the ref that wires them. */
 export function useWidgetGestures(
-  config: () => GestureConfig,
+  config: () => WidgetGestures,
   orientation?: () => GestureOrientation,
 ): (el: HTMLElement) => void {
-  return bindGestures(useGestureBag(config, orientation));
+  const slide = createWidgetSlide(() => config().slide);
+  return bindGestures(
+    useGestureBag(() => {
+      const { tap, hold } = config();
+      return { tap, hold: hold && { action: hold }, slide: slide.config() };
+    }, orientation),
+  );
 }
 
 /** The gestures of one sheet row: the same engine as a widget's, with arrow keys on a slide and no fallback hold. */

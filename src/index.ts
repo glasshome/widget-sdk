@@ -11,7 +11,7 @@ export * from "./ui";
 // What a widget material reads
 export type { MaterialTerms } from "@glasshome/ui/tokens";
 export type { BundledCatalog } from "@glasshome/widget-contract/i18n-format";
-// v1.0 Types (original SDK API)
+export type { Kind } from "@glasshome/widget-contract";
 export type {
   CheckIssue,
   GridSize,

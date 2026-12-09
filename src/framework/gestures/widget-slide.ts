@@ -5,7 +5,10 @@ import {
   holdCommand,
   sendHeld,
 } from "../hooks/use-entity-command";
-import { type BagConfig, SLIDE_PACE_MS } from "./use-widget-gestures";
+import type { BagConfig } from "./use-widget-gestures";
+
+/** A held slide sends at most once per this long and commits on release; a wheel commits after this much quiet. */
+export const SLIDE_PACE_MS = 400;
 
 type Band = { low: number; high: number };
 type Range = { min: number; max: number; step?: number };

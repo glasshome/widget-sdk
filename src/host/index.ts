@@ -1,7 +1,7 @@
 // Host-only surface for dash and the realm; no semver promise, so a host pins the SDK exact.
 export { delegateInside } from "./delegate-inside";
 export { loadSdkCatalog } from "./sdk-catalog";
-export { HostI18nContext } from "../framework/i18n";
+export { HostI18nContext, type WidgetI18n } from "../framework/i18n";
 export {
   type HostWidgetContext,
   type ServiceCallFn,

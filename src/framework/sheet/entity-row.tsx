@@ -32,7 +32,7 @@ const ignore = () => {};
 function tapRun(command: EntityCommand<ValueOf<Command>>): Promise<void> {
   return COMMANDS[command.command].value === "boolean"
     ? command.run(!command.value())
-    : command.run();
+    : command.run(undefined);
 }
 
 /**
@@ -93,7 +93,7 @@ export function SheetEntityRow(props: {
           if (!slideCommand || !slidable() || v === undefined) return undefined;
           return {
             value: v,
-            ...bounds(),
+            range: bounds(),
             onChange: (next: number) => holdCommand(slideCommand, next),
             onCommit: (next: number) => void slideCommand.run(next).catch(ignore),
           };

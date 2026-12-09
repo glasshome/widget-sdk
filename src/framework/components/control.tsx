@@ -12,7 +12,7 @@ import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock"
 import { onCleanup, Show, untrack } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { CONTROLS, type ControlRow } from "../commands/table";
-import { SLIDE_PACE_MS } from "../gestures/use-widget-gestures";
+import { SLIDE_PACE_MS } from "../gestures/widget-slide";
 import {
   commandView,
   commandViews,

@@ -67,7 +67,6 @@ export {
   type TranslateState,
   type TranslationTools,
   useTranslation,
-  type WidgetI18n,
 } from "./i18n";
 
 // ============================================================================

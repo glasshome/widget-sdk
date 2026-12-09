@@ -1,22 +1,9 @@
 import { Button, Icon } from "@glasshome/ui/solid";
 import { buttonVariants } from "@glasshome/ui";
-import { Match, Show, Switch } from "solid-js";
+import { createMemo, Match, Show, Switch } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { useRowGestures } from "../gestures/use-widget-gestures";
-
-/** A continuous value a row sets by dragging across it. */
-interface SheetRowSlide {
-  value: number;
-  min?: number;
-  max?: number;
-  onChange: (value: number) => void;
-  /** Fires once when the drag ends, with the last value. */
-  onCommit?: (value: number) => void;
-  /** Names the value for screen readers and the keyboard handle ("Brightness"). */
-  label?: string;
-  /** The value moves in steps of this size, by drag and by keyboard. Unset: the drag reports whole numbers and a key moves 5. */
-  step?: number;
-}
+import { createWidgetSlide, type WidgetSlide } from "../gestures/widget-slide";
 
 export interface SheetRowProps {
   icon: string;
@@ -27,8 +14,8 @@ export interface SheetRowProps {
   tone?: string;
   /** Draws the icon in the tone, and announces a tappable row as pressed. */
   active?: boolean;
-  /** 0-100 fill; dragging across the row sets it. */
-  slide?: SheetRowSlide;
+  /** What dragging across the row sets: the plain form or a command, as on `<Widget slide>`. */
+  slide?: WidgetSlide;
   /** A 0-100 fill for a row that only reads (a battery level, a share of power). */
   fill?: number;
   tap?: () => void;
@@ -45,27 +32,19 @@ export interface SheetRowProps {
 export function SheetRow(props: SheetRowProps): JSX.Element {
   const active = () => props.active ?? false;
   const interactive = () => !!(props.tap || props.slide || props.hold);
+  const slide = createWidgetSlide(() => props.slide);
+  const sliding = createMemo(() => slide.config());
   const gestures = useRowGestures(() => {
-    const slide = props.slide;
+    const config = sliding();
     return {
       tap: props.tap,
       hold: props.hold ? { action: () => props.hold?.() } : undefined,
-      slide: slide && {
-        value: slide.value,
-        onChange: slide.onChange,
-        onCommit: slide.onCommit,
-        range: { min: slide.min ?? 0, max: slide.max ?? 100, step: slide.step },
-        orientation: "horizontal",
-      },
+      slide: config && { ...config, orientation: "horizontal" },
     };
   });
   const fill = () => {
     if (props.fill !== undefined) return props.fill;
-    const s = props.slide;
-    if (!s || !active()) return undefined;
-    const lo = s.min ?? 0;
-    const hi = s.max ?? 100;
-    return ((s.value - lo) / (hi - lo || 1)) * 100;
+    return active() ? slide.fill(false)?.value : undefined;
   };
   const body = () => (
     <>
@@ -103,7 +82,7 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
           </div>
         }
       >
-        <Match when={!props.tap && !props.hold && props.slide}>
+        <Match when={!props.tap && !props.hold && sliding()}>
           {(s) => (
             // Sliding is all this row does, so it is a slider; a row that also taps stays a button.
             <div
@@ -111,11 +90,9 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
               role="slider"
               class={`${glass} glasshome-sheet-row glasshome-sheet-row-slides`}
               style={tone()}
-              aria-label={
-                props["aria-label"] ?? (s().label ? `${props.name}, ${s().label}` : props.name)
-              }
-              aria-valuemin={s().min ?? 0}
-              aria-valuemax={s().max ?? 100}
+              aria-label={props["aria-label"] ?? props.name}
+              aria-valuemin={s().range?.min ?? 0}
+              aria-valuemax={s().range?.max ?? 100}
               aria-valuenow={s().value}
               aria-valuetext={typeof props.state === "string" ? props.state : undefined}
             >

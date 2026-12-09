@@ -54,11 +54,14 @@ export type CommandFor<T> = [Kind] extends [TargetKind<NonNullable<T>>]
   ? Command
   : EveryKindTakes<TargetKind<NonNullable<T>>>;
 
+type CommandRun<V> = [V] extends [undefined] ? () => Promise<void> : (value: V) => Promise<void>;
+
 export type EntityCommand<V, C extends Command = Command> = {
   command: C;
   /** A held drag, else the value sent until the entity reports it, else what the entity reports. */
   value: Accessor<V | undefined>;
-  run: (value?: V) => Promise<void>;
+  /** A word with no value runs bare; every other word takes the value it sets. */
+  run: CommandRun<V>;
   busy: Accessor<boolean>;
   dragging: Accessor<boolean>;
   /** True for a moment after a word with no value ran; given an id, after it ran on that entity. */
@@ -267,7 +270,7 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
     busy,
     dragging,
     done,
-    run: (value) => runAs(value, false),
+    run: ((value?: V) => runAs(value, false)) as CommandRun<V>,
   };
 
   const removeReading = widgetRegistry(ctx)?.addCommand(() => ({
