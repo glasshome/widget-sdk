@@ -73,3 +73,9 @@ test("the definition reader is on ./host and never on the author entry", () => {
     expect(author).not.toContain(name);
   }
 });
+
+test("the testing entry serves readDefinition, so an author's test never imports ./host", () => {
+  expect(declaredNames(resolve(pkgDir, "dist/testing/index.d.ts"))).toEqual(
+    expect.arrayContaining(["readDefinition", "DefinitionFields"]),
+  );
+});
