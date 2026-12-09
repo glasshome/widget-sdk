@@ -1,3 +1,4 @@
+import type { ComponentProps } from "solid-js";
 import { expectTypeOf, test } from "vitest";
 import {
   type Kind,
@@ -66,16 +67,15 @@ test("useWidgetGestures takes the hold and slide <Widget> takes", () => {
 });
 
 test("Sheet.Row slides the plain form with a range, or a command", () => {
+  type RowSlide = ComponentProps<typeof Sheet.Row>["slide"];
   const forms = () => {
     const lamp = useEntity(() => `light.${id()}`);
     const level = useEntityCommand(lamp, "level");
-    const plain = { value: 1, onChange: () => {}, range: { min: 0, max: 10 } };
-    return [
-      <Sheet.Row icon="mdi:lamp" name="Lamp" slide={plain} />,
-      <Sheet.Row icon="mdi:lamp" name="Lamp" slide={level} />,
-      // @ts-expect-error the range is one object, as on <Widget slide>
-      <Sheet.Row icon="mdi:lamp" name="Lamp" slide={{ value: 1, onChange: () => {}, min: 0 }} />,
-    ];
+    const plain: RowSlide = { value: 1, onChange: () => {}, range: { min: 0, max: 10 } };
+    const command: RowSlide = level;
+    // @ts-expect-error the range is one object, as on <Widget slide>
+    const flat: RowSlide = { value: 1, onChange: () => {}, min: 0 };
+    return [plain, command, flat];
   };
   expectTypeOf(forms).returns.toBeArray();
 });
