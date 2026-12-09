@@ -16,15 +16,11 @@ test("a target admits the words every kind in it takes", () => {
     useEntityCommand(() => lockView, "level");
     // @ts-expect-error there is no tap word
     useEntityCommand(() => "light.a", "tap");
-    expectTypeOf(useEntityCommand(lamps, "effect").run)
-      .parameter(0)
-      .toEqualTypeOf<string>();
+    expectTypeOf(useEntityCommand(lamps, "effect").run).parameter(0).toEqualTypeOf<string>();
     useEntityCommand(mixed, "power");
     // @ts-expect-error a switch has no level
     useEntityCommand(mixed, "level");
-    expectTypeOf(useEntityCommand(scope, "effect").run)
-      .parameter(0)
-      .toEqualTypeOf<string>();
+    expectTypeOf(useEntityCommand(scope, "effect").run).parameter(0).toEqualTypeOf<string>();
     expectTypeOf(useEntityCommand(() => "climate.hall", "setpoint").value).toEqualTypeOf<
       Accessor<number | { low: number; high: number } | undefined>
     >();
