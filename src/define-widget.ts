@@ -17,11 +17,17 @@ import {
   withoutHidden,
 } from "./framework/config/when";
 import { localizeManifest } from "@glasshome/widget-contract/catalog-keys";
-import type { MigrateStep, ValidateResult, WidgetDefinition, WidgetDefinitionInput } from "./types";
+import type {
+  DefinitionFields,
+  MigrateStep,
+  ValidateResult,
+  WidgetDefinition,
+  WidgetDefinitionInput,
+} from "./types";
 
 const wrapped = new WeakSet<object>();
 
-function wrapComponent<C>(definition: WidgetDefinition<C>, settings: SettingsShape): void {
+function wrapComponent<C>(definition: DefinitionFields<C>, settings: SettingsShape): void {
   const presets = imagePresetsOf(settings);
   const messages = definition.messages !== undefined ? readBundled(definition.messages) : undefined;
   const base = {
@@ -106,7 +112,7 @@ function issueText(
  */
 export function defineWidget<S extends SettingsShape = Record<never, never>>(
   input: WidgetDefinitionInput<S>,
-): WidgetDefinition<Infer<S>, Checked<S>> {
+): WidgetDefinition<Infer<S>> {
   type C = Infer<S>;
   const { settings = {} as S, ...rest } = input;
   const compiled = compileShape(settings);
@@ -141,7 +147,7 @@ export function defineWidget<S extends SettingsShape = Record<never, never>>(
       })),
     };
   };
-  const definition: WidgetDefinition<C, Checked<S>> = {
+  const definition: DefinitionFields<C, Checked<S>> = {
     ...rest,
     configVersion: versionOf(rest.migrate),
     validate,
@@ -149,5 +155,5 @@ export function defineWidget<S extends SettingsShape = Record<never, never>>(
     defaultConfig: extractDefaults(settings) as C,
   };
   if (!wrapped.has(definition.component)) wrapComponent(definition, settings);
-  return definition;
+  return definition as unknown as WidgetDefinition<C>;
 }

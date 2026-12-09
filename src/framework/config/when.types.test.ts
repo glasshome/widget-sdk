@@ -1,5 +1,6 @@
 import { expectTypeOf, test } from "bun:test";
 import type { defineWidget } from "../../define-widget";
+import { readDefinition } from "../../host/read-definition";
 import type { WidgetDefinition } from "../../types";
 import { type Field, field } from "./index";
 
@@ -153,10 +154,10 @@ test("a definition fits WidgetDefinition<C>, through which check cannot be calle
     const settings = { a: field.number({ title: "A", default: 1 }) };
     const def = define({ manifest, settings, check: () => [], component: () => null });
     const held: WidgetDefinition<{ a: number }> = def;
-    const register = <C>(definition: WidgetDefinition<C>) => definition.manifest;
+    const register = <C>(definition: WidgetDefinition<C>) => readDefinition(definition).manifest;
     register(def);
-    // @ts-expect-error a holder of WidgetDefinition<C> cannot hand check a config
-    held.check?.({ a: 1 });
+    // @ts-expect-error a reader of WidgetDefinition<C> cannot hand check a config
+    readDefinition(held).check?.({ a: 1 });
     return held;
   };
   expectTypeOf(typesOnly).toBeFunction();

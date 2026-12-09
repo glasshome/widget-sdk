@@ -2,7 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { expect, test } from "bun:test";
 import { scanPackage } from "./export-names";
-import { HASS_SURFACE, SDK_2_REMOVED, SDK_2_SURFACE, SDK_2_TYPES } from "./sdk-2-surface";
+import {
+  HASS_SURFACE,
+  HOST_DEFINITION_READER,
+  SDK_2_REMOVED,
+  SDK_2_SURFACE,
+  SDK_2_TYPES,
+} from "./sdk-2-surface";
 
 const pkgDir = resolve(import.meta.dir, "..");
 const history: Record<string, string[]> = JSON.parse(
@@ -57,4 +63,13 @@ test("the built entry declares exactly the SDK 2 surface and types", () => {
   expect(declaredNames(resolve(pkgDir, "dist/index.d.ts")).sort()).toEqual(
     [...SDK_2_SURFACE, ...SDK_2_TYPES].sort(),
   );
+});
+
+test("the definition reader is on ./host and never on the author entry", () => {
+  const host = declaredNames(resolve(pkgDir, "dist/host/index.d.ts"));
+  const author = declaredNames(resolve(pkgDir, "dist/index.d.ts"));
+  for (const name of HOST_DEFINITION_READER) {
+    expect(host).toContain(name);
+    expect(author).not.toContain(name);
+  }
 });

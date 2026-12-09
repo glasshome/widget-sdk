@@ -4,6 +4,7 @@ import { type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
 import { defineWidget } from "../../src/define-widget";
+import { readDefinition } from "../../src/host";
 import { field } from "../../src/framework/config";
 import type { SettingsShape } from "../../src/framework/config/field";
 import { Widget } from "../../src/framework/core/Widget";
@@ -40,15 +41,17 @@ function mount(
   config: { lamp: readonly [string] } = { lamp: ["light.porch"] },
   settings: SettingsShape = { lamp: field.entity("light") },
 ) {
-  const definition = defineWidget({
-    manifest: {
-      icon: "mdi:coach-lamp",
-      minSize: { w: 1, h: 1 },
-      maxSize: { w: 4, h: 4 },
-    },
-    settings,
-    component: body,
-  });
+  const definition = readDefinition(
+    defineWidget({
+      manifest: {
+        icon: "mdi:coach-lamp",
+        minSize: { w: 1, h: 1 },
+        maxSize: { w: 4, h: 4 },
+      },
+      settings,
+      component: body,
+    }),
+  );
   const Component = definition.component;
   const view = render(() => (
     <WidgetCtx value={{ ...STANDALONE_HOST, updateConfig: () => {} }}>

@@ -56,16 +56,24 @@ export type ValidateResult<C> =
 /** What a widget component receives. */
 export type WidgetProps<S extends SettingsShape> = { config: Infer<S> };
 
+declare const sealed: unique symbol;
+
 /**
- * A complete widget definition: manifest metadata, the settings it derives, and a component.
+ * What `defineWidget` returns, for the widget's `export default`. Sealed: only the host reads
+ * inside it, through `readDefinition` on `@glasshome/widget-sdk/host`.
  *
  * @template C - Widget configuration type
  */
-export interface WidgetDefinition<C = Record<string, unknown>, Shown = never> {
+export interface WidgetDefinition<C = Record<string, unknown>> {
+  readonly [sealed]: { readonly config: C };
+}
+
+/** A definition as the host reads it through `readDefinition`; the runtime object `defineWidget` builds. */
+export interface DefinitionFields<C = Record<string, unknown>, Shown = never> {
   manifest: WidgetManifest<C>;
   /** Steps keyed by the config version each one produces; the highest key is `configVersion`. */
   migrate?: Readonly<Record<number, MigrateStep>>;
-  /** Reads the shown settings only, so only `validate` calls it; through `WidgetDefinition<C>` it cannot be called. */
+  /** Reads the shown settings only, so only `validate` calls it; through `DefinitionFields<C>` it cannot be called. */
   check?: (config: Shown) => readonly CheckIssue<C>[];
   component: (props: { config: C }) => JSX.Element;
   /**

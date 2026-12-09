@@ -1,7 +1,7 @@
-import type { WidgetDefinition } from "../types";
+import type { DefinitionFields } from "../types";
 
 type StoredConfigDefinition = Pick<
-  WidgetDefinition<unknown>,
+  DefinitionFields<unknown>,
   "configVersion" | "migrate" | "validate" | "defaultConfig"
 >;
 

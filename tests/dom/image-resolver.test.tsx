@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { field } from "../../src/framework/config";
 import { imageSrc } from "../../src/framework/image-src";
 import { defineWidget } from "../../src/define-widget";
+import { readDefinition } from "../../src/host";
 import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { WidgetCtx } from "../../src/framework/hooks";
 
@@ -41,11 +42,13 @@ function mountProbe(read: () => (string | undefined)[], nested = false) {
       <Child />
     </div>
   );
-  const widget = defineWidget({
-    manifest: { ...manifest },
-    settings,
-    component: () => (nested ? <Layer /> : <Child />),
-  });
+  const widget = readDefinition(
+    defineWidget({
+      manifest: { ...manifest },
+      settings,
+      component: () => (nested ? <Layer /> : <Child />),
+    }),
+  );
   const Component = widget.component;
   render(() => (
     <WidgetCtx value={{ ...STANDALONE_HOST, updateConfig: () => {} }}>

@@ -1,6 +1,6 @@
 import { createContext } from "solid-js";
 import type { SettingsShape } from "./config/field";
-import type { WidgetDefinition } from "../types";
+import type { DefinitionFields } from "../types";
 
 /** What a widget's own tree reads of its definition: its name, settings, stored config and the one validate door. */
 export interface DefinitionInfo {
@@ -11,7 +11,7 @@ export interface DefinitionInfo {
   configVersion: number;
   /** The config this instance stores now. */
   config: () => Record<string, unknown>;
-  validate: WidgetDefinition<unknown>["validate"];
+  validate: DefinitionFields<unknown>["validate"];
 }
 
 export const DefinitionContext = createContext<DefinitionInfo | null>(null);

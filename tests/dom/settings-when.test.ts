@@ -1,30 +1,33 @@
 import { describe, expect, test, vi } from "vitest";
 import { defineWidget } from "../../src/define-widget";
+import { readDefinition } from "../../src/host";
 import { type Field, field } from "../../src/framework/config";
 import { conditionProblems } from "../../src/testing";
 
 const manifest = { minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } };
 
-const def = defineWidget({
-  manifest,
-  settings: {
-    style: field.choice(["digital", "analog"], { title: "Style", default: "digital" }),
-    label: field.text({
-      title: "Label",
-      when: { key: "style", eq: "digital" },
-      issues: { empty: "Name the clock." },
-    }),
-    analog: field.group(
-      {
-        border: field.toggle({ title: "Border" }),
-        size: field.number({ title: "Size", min: 1, max: 5, default: 3 }),
-      },
-      { title: "Analog", when: { key: "style", eq: "analog" } },
-    ),
-  },
-  check: (c) => (c.label ? [] : [{ field: "label", issue: "empty" }]),
-  component: () => null,
-});
+const def = readDefinition(
+  defineWidget({
+    manifest,
+    settings: {
+      style: field.choice(["digital", "analog"], { title: "Style", default: "digital" }),
+      label: field.text({
+        title: "Label",
+        when: { key: "style", eq: "digital" },
+        issues: { empty: "Name the clock." },
+      }),
+      analog: field.group(
+        {
+          border: field.toggle({ title: "Border" }),
+          size: field.number({ title: "Size", min: 1, max: 5, default: 3 }),
+        },
+        { title: "Analog", when: { key: "style", eq: "analog" } },
+      ),
+    },
+    check: (c) => (c.label ? [] : [{ field: "label", issue: "empty" }]),
+    component: () => null,
+  }),
+);
 
 describe("hidden settings", () => {
   test("check never reports a hidden setting, and still reports it once shown", () => {
@@ -45,20 +48,22 @@ describe("hidden settings", () => {
   });
 
   test("a hidden group inside a shown one keeps its value and the shown siblings are still checked", () => {
-    const nested = defineWidget({
-      manifest,
-      settings: {
-        outer: field.group({
-          on: field.toggle({ title: "On" }),
-          n: field.number({ title: "N", max: 5, default: 1 }),
-          inner: field.group(
-            { level: field.number({ title: "Level", max: 10, default: 1 }) },
-            { when: { key: "outer.on", eq: true } },
-          ),
-        }),
-      },
-      component: () => null,
-    });
+    const nested = readDefinition(
+      defineWidget({
+        manifest,
+        settings: {
+          outer: field.group({
+            on: field.toggle({ title: "On" }),
+            n: field.number({ title: "N", max: 5, default: 1 }),
+            inner: field.group(
+              { level: field.number({ title: "Level", max: 10, default: 1 }) },
+              { when: { key: "outer.on", eq: true } },
+            ),
+          }),
+        },
+        component: () => null,
+      }),
+    );
     const stored = { outer: { on: false, n: 2, inner: { level: 50 } } };
     expect(nested.validate(stored)).toEqual({ ok: true, config: stored });
     expect(nested.validate({ outer: { ...stored.outer, n: 9 } })).toMatchObject({
@@ -75,16 +80,18 @@ describe("check sees only shown settings", () => {
         ? [{ field: "start", issue: "late" }]
         : [],
     );
-    const ranged = defineWidget({
-      manifest,
-      settings: {
-        timed: field.toggle({ title: "Timed" }),
-        start: field.number({ title: "Start", default: 5, issues: { late: "Start after end." } }),
-        end: field.number({ title: "End", default: 1, when: { key: "timed", eq: true } }),
-      },
-      check: (c) => seen(c) as never,
-      component: () => null,
-    });
+    const ranged = readDefinition(
+      defineWidget({
+        manifest,
+        settings: {
+          timed: field.toggle({ title: "Timed" }),
+          start: field.number({ title: "Start", default: 5, issues: { late: "Start after end." } }),
+          end: field.number({ title: "End", default: 1, when: { key: "timed", eq: true } }),
+        },
+        check: (c) => seen(c) as never,
+        component: () => null,
+      }),
+    );
     expect(ranged.validate({ timed: false, start: 5, end: 1 })).toMatchObject({ ok: true });
     expect(seen).toHaveBeenLastCalledWith({ timed: false, start: 5 });
     expect(ranged.validate({ timed: true, start: 5, end: 1 })).toMatchObject({
@@ -96,15 +103,17 @@ describe("check sees only shown settings", () => {
 
 describe("a widget with a when this SDK cannot read", () => {
   test("loads, and the setting shows, so check sees it", () => {
-    const future = defineWidget({
-      manifest,
-      settings: {
-        s: field.toggle({ title: "S" }),
-        a: field.text({ title: "A", when: { key: "s", empty: true } as never }),
-      },
-      check: (c) => (c.a === undefined ? [{ field: "a", issue: "unset" }] : []),
-      component: () => null,
-    });
+    const future = readDefinition(
+      defineWidget({
+        manifest,
+        settings: {
+          s: field.toggle({ title: "S" }),
+          a: field.text({ title: "A", when: { key: "s", empty: true } as never }),
+        },
+        check: (c) => (c.a === undefined ? [{ field: "a", issue: "unset" }] : []),
+        component: () => null,
+      }),
+    );
     expect(future.validate({ s: false })).toMatchObject({ ok: false, issues: [{ path: ["a"] }] });
     expect(conditionProblems(future.schema)).toEqual([
       '"a" states a when node without exactly one of eq, oneOf, range, not, all, any',
@@ -115,7 +124,7 @@ describe("a widget with a when this SDK cannot read", () => {
 // test-change-ok: the refusal moved from defineWidget to author time (the build and conditionProblems)
 describe("the widget build refuses a condition that cannot hold", () => {
   const define = (settings: Parameters<typeof defineWidget>[0]["settings"]) => () => {
-    const { schema } = defineWidget({ manifest, settings, component: () => null });
+    const { schema } = readDefinition(defineWidget({ manifest, settings, component: () => null }));
     const problems = conditionProblems(schema);
     if (problems.length > 0) throw new Error(problems.map((p) => `settings: ${p}`).join("\n"));
   };
@@ -229,7 +238,9 @@ describe("the widget build refuses a condition that cannot hold", () => {
           ],
         } as never,
       });
-    const def = defineWidget({ manifest, settings: diamond, component: () => null });
+    const def = readDefinition(
+      defineWidget({ manifest, settings: diamond, component: () => null }),
+    );
     expect(conditionProblems(def.schema)).toEqual([]);
     expect(def.validate({ s0: false })).toMatchObject({ ok: true });
   });

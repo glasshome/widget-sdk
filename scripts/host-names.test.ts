@@ -24,6 +24,8 @@ test("widget-sdk/host serves the host names", () => {
       "loadSdkCatalog",
       "catalogLookup",
       "provideCameraSource",
+      // test-change-ok: the host entry serves readDefinition, the one reader of a sealed definition
+      "readDefinition",
       "resolveStoredConfig",
       "useCameraSource",
     ].sort(),

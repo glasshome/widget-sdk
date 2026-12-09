@@ -1,6 +1,8 @@
 import type { ComponentProps } from "solid-js";
 import { expectTypeOf, test } from "vitest";
 import {
+  defineWidget,
+  field,
   type Kind,
   Sheet,
   type SheetAction,
@@ -11,7 +13,9 @@ import {
 } from "../../src/index";
 // @ts-expect-error the host's catalogs live on ./host, never on the author entry
 import type { WidgetI18n as EntryI18n } from "../../src/index";
-import type { WidgetI18n } from "../../src/host";
+// @ts-expect-error the host reads a definition through ./host, never through the author entry
+import type { DefinitionFields as EntryFields } from "../../src/index";
+import { type DefinitionFields, readDefinition, type WidgetI18n } from "../../src/host";
 
 declare const id: () => string;
 
@@ -84,4 +88,27 @@ test("the entry names a kind, and the host names its catalogs", () => {
   expectTypeOf<"light">().toMatchTypeOf<Kind>();
   expectTypeOf<WidgetI18n>().toHaveProperty("catalog");
   expectTypeOf<EntryI18n>().toBeAny();
+});
+
+test("an author exports a sealed definition, and the host reads it through readDefinition", () => {
+  const forms = () => {
+    const def = defineWidget({
+      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 2, h: 2 } },
+      settings: { on: field.toggle({ title: "On", default: true }) },
+      component: () => null,
+    });
+    // @ts-expect-error the defaults are the host's to read
+    const defaults = def.defaultConfig;
+    // @ts-expect-error so is validate
+    const validate = def.validate;
+    // @ts-expect-error and the schema and config version
+    const read = [def.schema, def.configVersion];
+    const fields = readDefinition(def);
+    expectTypeOf(fields.defaultConfig).toEqualTypeOf<{ on: boolean }>();
+    expectTypeOf(fields).toExtend<DefinitionFields<{ on: boolean }>>();
+    expectTypeOf(fields.configVersion).toBeNumber();
+    return [defaults, validate, read];
+  };
+  expectTypeOf(forms).returns.toBeArray();
+  expectTypeOf<EntryFields>().toBeAny();
 });

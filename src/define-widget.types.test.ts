@@ -3,7 +3,7 @@ import type { BundledCatalog } from "@glasshome/widget-contract/i18n-format";
 import type { JSX } from "@solidjs/web";
 import type { defineWidget } from "./define-widget";
 import { field, type Infer } from "./framework/config";
-import type { WidgetDefinition, WidgetProps } from "./types";
+import type { DefinitionFields, WidgetProps } from "./types";
 
 const manifest = {
   name: "hello",
@@ -16,15 +16,15 @@ test("messages takes a plain locale JSON import as TypeScript sees it", () => {
     define({ manifest, messages: en, component: () => null });
   expectTypeOf(typesOnly).toBeFunction();
   expectTypeOf<Readonly<Record<string, string>>>().toExtend<
-    NonNullable<WidgetDefinition["messages"]>
+    NonNullable<DefinitionFields["messages"]>
   >();
   expectTypeOf<{ hi: string; "rooms.count": string }>().toExtend<
-    NonNullable<WidgetDefinition["messages"]>
+    NonNullable<DefinitionFields["messages"]>
   >();
 });
 
 test("messages takes the bundled catalog the build compiles", () => {
-  expectTypeOf<BundledCatalog>().toExtend<NonNullable<WidgetDefinition["messages"]>>();
+  expectTypeOf<BundledCatalog>().toExtend<NonNullable<DefinitionFields["messages"]>>();
 });
 
 test("messages refuses values that are not text", () => {

@@ -73,6 +73,9 @@ export const SDK_2_TYPES: readonly string[] = [
   "ZonedTime",
 ];
 
+/** The host's reader of a sealed `WidgetDefinition` and the shape it reads: `./host` only. */
+export const HOST_DEFINITION_READER: readonly string[] = ["readDefinition", "DefinitionFields"];
+
 export const SDK_2_REMOVED: readonly string[] = [
   "Badge",
   "Button",

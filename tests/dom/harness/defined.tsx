@@ -3,6 +3,7 @@ import { type JSX } from "@solidjs/web";
 import { flush } from "solid-js";
 import { vi } from "vitest";
 import { defineWidget } from "../../../src/define-widget";
+import { readDefinition } from "../../../src/host";
 import type { SettingsShape } from "../../../src/framework/config/field";
 import { Widget } from "../../../src/framework/core/Widget";
 import { STANDALONE_HOST } from "../../../src/framework/hooks/standalone-host";
@@ -46,22 +47,24 @@ export function mountDefined(options: {
   wrap?: (children: JSX.Element) => JSX.Element;
 }) {
   const probe = hostProbe(options.host);
-  const definition = defineWidget({
-    manifest: {
-      name: "Lamp",
-      icon: "mdi:lamp-outline",
-      minSize: { w: 1, h: 1 },
-      maxSize: { w: 4, h: 4 },
-    },
-    settings: options.settings ?? {},
-    check: options.check,
-    component: () => (
-      <Widget {...options.shell}>
-        {options.backdrop ? <Widget.Backdrop src={options.backdrop} /> : null}
-        {options.head === false ? null : <Widget.Head icon="mdi:lamp" name="Lamp" />}
-      </Widget>
-    ),
-  });
+  const definition = readDefinition(
+    defineWidget({
+      manifest: {
+        name: "Lamp",
+        icon: "mdi:lamp-outline",
+        minSize: { w: 1, h: 1 },
+        maxSize: { w: 4, h: 4 },
+      },
+      settings: options.settings ?? {},
+      check: options.check,
+      component: () => (
+        <Widget {...options.shell}>
+          {options.backdrop ? <Widget.Backdrop src={options.backdrop} /> : null}
+          {options.head === false ? null : <Widget.Head icon="mdi:lamp" name="Lamp" />}
+        </Widget>
+      ),
+    }),
+  );
   const Component = definition.component;
   const config = options.config ?? (() => ({}));
   const wrap = options.wrap ?? ((children: JSX.Element) => children);

@@ -3,6 +3,7 @@ import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineWidget } from "../../src/define-widget";
+import { readDefinition } from "../../src/host";
 import { field } from "../../src/framework/config";
 import { Widget } from "../../src/framework/core/Widget";
 import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
@@ -46,18 +47,20 @@ function mount(
   over: { bundleName?: string; manifestName?: () => string } = { bundleName: "Porch" },
 ) {
   let widget: WidgetHandle | undefined;
-  const definition = defineWidget({
-    manifest: { name: over.bundleName, minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } },
-    settings: settings as never,
-    component: () => {
-      widget = useWidget();
-      return (
-        <Widget empty={empty ? undefined : false}>
-          <Widget.Head />
-        </Widget>
-      );
-    },
-  });
+  const definition = readDefinition(
+    defineWidget({
+      manifest: { name: over.bundleName, minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } },
+      settings: settings as never,
+      component: () => {
+        widget = useWidget();
+        return (
+          <Widget empty={empty ? undefined : false}>
+            <Widget.Head />
+          </Widget>
+        );
+      },
+    }),
+  );
   const Component = definition.component;
   const host: HostWidgetContext = {
     ...STANDALONE_HOST,

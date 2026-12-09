@@ -5,25 +5,27 @@ import { describe, expect, test } from "vitest";
 import { DefinitionContext } from "../../src/framework/definition-context";
 import { defineWidget } from "../../src/define-widget";
 import { field } from "../../src/framework/config";
-import { catalogLookup, resolveStoredConfig } from "../../src/host";
+import { catalogLookup, readDefinition, resolveStoredConfig } from "../../src/host";
 
-const def = defineWidget({
-  manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } },
-  settings: {
-    price: field.entity("sensor"),
-    cheapBelow: field.number({
-      title: "Cheap below",
-      issues: { "needs-price": "Cheap below needs a price sensor." },
-    }),
-    seen: field.toggle({ title: "Seen", default: false }),
-  },
-  migrate: { 2: (c) => ({ ...c, cheapBelow: c.cheap }), 3: (c) => ({ ...c, seen: true }) },
-  check: (c) =>
-    c.cheapBelow !== undefined && c.price.length === 0
-      ? [{ field: "cheapBelow", issue: "needs-price" }]
-      : [],
-  component: () => null,
-});
+const def = readDefinition(
+  defineWidget({
+    manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 4, h: 4 } },
+    settings: {
+      price: field.entity("sensor"),
+      cheapBelow: field.number({
+        title: "Cheap below",
+        issues: { "needs-price": "Cheap below needs a price sensor." },
+      }),
+      seen: field.toggle({ title: "Seen", default: false }),
+    },
+    migrate: { 2: (c) => ({ ...c, cheapBelow: c.cheap }), 3: (c) => ({ ...c, seen: true }) },
+    check: (c) =>
+      c.cheapBelow !== undefined && c.price.length === 0
+        ? [{ field: "cheapBelow", issue: "needs-price" }]
+        : [],
+    component: () => null,
+  }),
+);
 
 describe("defineWidget", () => {
   test("validate reports a check issue with the field's own text", () => {
@@ -59,10 +61,12 @@ describe("defineWidget", () => {
 
   test("configVersion is the highest migrate key, else 1", () => {
     expect(def.configVersion).toBe(3);
-    const plain = defineWidget({
-      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
-      component: () => null,
-    });
+    const plain = readDefinition(
+      defineWidget({
+        manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
+        component: () => null,
+      }),
+    );
     expect(plain.configVersion).toBe(1);
   });
 
@@ -130,15 +134,17 @@ describe("resolveStoredConfig", () => {
 
   test("a step that throws renders the defaults and names the step", () => {
     const error = new Error("bad");
-    const broken = defineWidget({
-      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
-      migrate: {
-        2: () => {
-          throw error;
+    const broken = readDefinition(
+      defineWidget({
+        manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
+        migrate: {
+          2: () => {
+            throw error;
+          },
         },
-      },
-      component: () => null,
-    });
+        component: () => null,
+      }),
+    );
     expect(resolveStoredConfig(broken, {})).toEqual({
       config: {},
       migrated: true,
@@ -156,13 +162,15 @@ describe("resolveStoredConfig", () => {
 
   test("a validate that throws renders the defaults instead of faulting", () => {
     const error = new Error("check blew up");
-    const throwing = defineWidget({
-      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
-      check: () => {
-        throw error;
-      },
-      component: () => null,
-    });
+    const throwing = readDefinition(
+      defineWidget({
+        manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
+        check: () => {
+          throw error;
+        },
+        component: () => null,
+      }),
+    );
     expect(resolveStoredConfig(throwing, {})).toMatchObject({
       failed: true,
       reason: { kind: "threw", error },
@@ -188,11 +196,13 @@ describe("resolveStoredConfig", () => {
   });
 
   test("a stored version above the definition's passes through and is not written back", () => {
-    const flat = defineWidget({
-      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
-      settings: { n: field.number({ title: "N", default: 1 }) },
-      component: () => null,
-    });
+    const flat = readDefinition(
+      defineWidget({
+        manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
+        settings: { n: field.number({ title: "N", default: 1 }) },
+        component: () => null,
+      }),
+    );
     expect(resolveStoredConfig(flat, { n: 4, configVersion: 2 })).toEqual({
       config: { n: 4, configVersion: 2 },
       migrated: false,
@@ -216,17 +226,19 @@ describe("check issue text in the active catalog", () => {
 
   test("a French catalog yields the French issue", () => {
     const lookup = catalogLookup(i18n("fr", "Le seuil nécessite un capteur de prix."));
-    const named = defineWidget({
-      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
-      settings: {
-        cheapBelow: field.number({
-          title: "Cheap below",
-          issues: { "needs-price": "Cheap below needs a price sensor." },
-        }),
-      },
-      check: () => [{ field: "cheapBelow", issue: "needs-price" }],
-      component: () => null,
-    });
+    const named = readDefinition(
+      defineWidget({
+        manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
+        settings: {
+          cheapBelow: field.number({
+            title: "Cheap below",
+            issues: { "needs-price": "Cheap below needs a price sensor." },
+          }),
+        },
+        check: () => [{ field: "cheapBelow", issue: "needs-price" }],
+        component: () => null,
+      }),
+    );
     expect(lookup).toBeDefined();
     expect(named.validate({ cheapBelow: 1 }, lookup)).toEqual({
       ok: false,
@@ -243,15 +255,17 @@ describe("check issue text in the active catalog", () => {
 describe("the definition context", () => {
   test("the widget's tree reads its settings and validate door", () => {
     let seen: { keys: string[]; ok: boolean } | undefined;
-    const widget = defineWidget({
-      manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
-      settings: { n: field.number({ title: "N", default: 2 }) },
-      component: () => {
-        const info = useContext(DefinitionContext);
-        seen = { keys: Object.keys(info?.settings ?? {}), ok: info?.validate({}).ok === true };
-        return null;
-      },
-    });
+    const widget = readDefinition(
+      defineWidget({
+        manifest: { minSize: { w: 1, h: 1 }, maxSize: { w: 1, h: 1 } },
+        settings: { n: field.number({ title: "N", default: 2 }) },
+        component: () => {
+          const info = useContext(DefinitionContext);
+          seen = { keys: Object.keys(info?.settings ?? {}), ok: info?.validate({}).ok === true };
+          return null;
+        },
+      }),
+    );
     const Component = widget.component;
     render(() => Component({ config: { n: 2 } }));
     expect(seen).toEqual({ keys: ["n"], ok: true });

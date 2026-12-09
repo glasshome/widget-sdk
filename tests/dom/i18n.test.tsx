@@ -9,6 +9,7 @@ import { type JSX } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { defineWidget } from "../../src/define-widget";
+import { readDefinition } from "../../src/host";
 import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks";
 import { useTranslation, type WidgetI18n } from "../../src/framework/i18n";
 import { getEntityView, setState } from "@glasshome/sync-layer/guest";
@@ -65,7 +66,7 @@ function mount(component: WidgetComponent, i18n?: Accessor<WidgetI18n | undefine
 }
 
 const probe = (Body: () => JSX.Element) =>
-  defineWidget({ manifest: { ...manifest }, messages, component: () => <Body /> });
+  readDefinition(defineWidget({ manifest: { ...manifest }, messages, component: () => <Body /> }));
 
 describe("a widget's own words", () => {
   it("speaks the member's catalog", () => {
@@ -244,7 +245,9 @@ describe("defineWidget", () => {
     });
     const once = definition.component;
     expect(
-      defineWidget({ manifest: definition.manifest, component: definition.component }).component,
+      readDefinition(
+        defineWidget({ manifest: definition.manifest, component: definition.component }),
+      ).component,
     ).toBe(once);
     render(() => mount(definition.component));
     expect(screen.getByText("Hello Ana")).toBeTruthy();
