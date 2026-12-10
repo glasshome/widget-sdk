@@ -86,14 +86,14 @@
     "lint": "oxlint --type-aware . && oxfmt --check ."
   },
   "dependencies": {
-    "@glasshome/widget-contract": "1.0.0-rc.1",
+    "@glasshome/widget-contract": "1.0.0",
     "clsx": "^2.1.1",
     "hls.js": "^1.6.15",
     "tailwind-merge": "^3.5.0",
     "zod": "^4.1.13"
   },
   "devDependencies": {
-    "@glasshome/ui": "2.0.1-rc.1",
+    "@glasshome/ui": "2.0.1",
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.3",
@@ -114,8 +114,8 @@
     "vitest": "5.1.1"
   },
   "peerDependencies": {
-    "@glasshome/sync-layer": "1.0.0-rc.1",
-    "@glasshome/ui": "2.0.1-rc.1",
+    "@glasshome/sync-layer": "1.0.0",
+    "@glasshome/ui": "2.0.1",
     "@solidjs/web": "^2.0.3",
     "solid-js": "^2.0.3"
   },
