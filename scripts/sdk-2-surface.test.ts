@@ -15,6 +15,10 @@ const history: Record<string, string[]> = JSON.parse(
   readFileSync(resolve(pkgDir, "dist/export-history.json"), "utf-8"),
 );
 const sdk1 = history["1.36.1"] ?? [];
+const { version } = JSON.parse(readFileSync(resolve(pkgDir, "package.json"), "utf-8")) as {
+  version: string;
+};
+const surfaceKey = version.startsWith("2.") ? version : "2.0.0";
 
 function declaredNames(file: string): string[] {
   const code = readFileSync(file, "utf-8")
@@ -56,7 +60,7 @@ test("the removed list is every SDK 1 name the surface drops", () => {
 
 test("the built entry serves exactly the SDK 2 surface", () => {
   expect([...(scanPackage(pkgDir) ?? [])].sort()).toEqual([...SDK_2_SURFACE].sort());
-  expect(history["2.0.0"]).toEqual([...SDK_2_SURFACE].sort());
+  expect(history[surfaceKey]).toEqual([...SDK_2_SURFACE].sort());
 });
 
 test("the built entry declares exactly the SDK 2 surface and types", () => {
