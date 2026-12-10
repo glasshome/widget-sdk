@@ -8560,5 +8560,23 @@
     "widgetFields",
     "z",
     "zonedTime"
+  ],
+  "2.0.0": [
+    "Icon",
+    "Sheet",
+    "Widget",
+    "defineWidget",
+    "field",
+    "imageSrc",
+    "useCalendarEvents",
+    "useEntities",
+    "useEntity",
+    "useEntityCommand",
+    "useForecast",
+    "useHistory",
+    "useHome",
+    "useTranslation",
+    "useWidget",
+    "useWidgetGestures"
   ]
 }
