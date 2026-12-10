@@ -1,9 +1,8 @@
-import { HOLD_GRACE_MS } from "@glasshome/ui/solid";
+import { HOLD_GRACE_MS } from "@glasshome/ui";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
 import { Cell } from "./harness/cell";
 import { mouseOn } from "./harness/press";
 
@@ -11,9 +10,8 @@ describe("a hold's fill", () => {
   it("grows from where the press landed and reaches the farthest corner", async () => {
     useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
     function Tile() {
-      const gestures = useWidgetGestures(() => ({ hold: { action: () => {} } }));
       return (
-        <Widget gestures={gestures}>
+        <Widget hold={() => {}}>
           <span>Lamp</span>
         </Widget>
       );

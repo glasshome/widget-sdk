@@ -1,64 +1,32 @@
 /**
- * The dialog's shell against the real ui modal parts: the panel clips, the Body
- * scrolls, the Footer is pinned, and the tab row is the package Tabs. The draft
- * lifecycle is covered separately against stub primitives.
+ * The dialog's shell against the real ui modal parts, mounted through a real defined widget: the
+ * panel clips, the Body scrolls, the Footer is pinned, and the tab row is the package Tabs. The
+ * draft lifecycle is covered in widget-dialog.test.tsx.
  */
 
-import {
-  Button,
-  ResponsiveDialog,
-  ResponsiveDialogBody,
-  ResponsiveDialogContent,
-  ResponsiveDialogDescription,
-  ResponsiveDialogFooter,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@glasshome/ui/solid";
-import { render, screen } from "@solidjs/testing-library";
+import { screen } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
-import { WidgetDialog, type WidgetDialogProps } from "../../src/framework/dialogs/WidgetDialog";
-import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
+import { field } from "../../src/framework/config";
+import type { WidgetI18n } from "../../src/framework/i18n/context";
+import { loadSdkCatalog } from "../../src/host/sdk-catalog";
+import { mountDefined } from "./harness/defined";
 
-const parts = {
-  ResponsiveDialog,
-  ResponsiveDialogContent,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-  ResponsiveDialogDescription,
-  ResponsiveDialogBody,
-  ResponsiveDialogFooter,
-  Button,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-};
+const settings = { title: field.text({ title: "Title", default: "Lamp" }) };
 
 /** The tab row is Developer Mode's; the shell tests below read it, so they mount as a developer. */
-function mount(extra: Partial<WidgetDialogProps> = {}, developer = true) {
-  const ctx = {
-    updateConfig: () => {},
-    dimensions: () => ({ width: 0, height: 0 }),
-    developer: () => developer,
-  };
-  return render(() => (
-    <WidgetCtx.Provider value={ctx}>
-      <WidgetDialog
-        {...parts}
-        open
-        onOpenChange={() => {}}
-        title="Lamp"
-        activeTab="edit"
-        onSave={() => {}}
-        editContent={<p>edit pane</p>}
-        {...extra}
-      />
-    </WidgetCtx.Provider>
-  ));
+function mount(
+  extra: Parameters<typeof mountDefined>[0] = {},
+  options: { developer?: boolean; tab?: string } = {},
+) {
+  const view = mountDefined({
+    settings,
+    config: () => ({ title: "Lamp" }),
+    host: { developer: () => options.developer ?? true },
+    ...extra,
+  });
+  view.open(options.tab ?? "edit");
+  return view;
 }
 
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot="${name}"]`);
@@ -74,12 +42,12 @@ const scrollersInPanel = () =>
     (el.getAttribute("class") ?? "").includes("overflow-y-auto"),
   );
 
-describe("WidgetDialog shell", () => {
+describe("the dialog shell", () => {
   it("renders the tab row as the package Tabs", () => {
     mount();
 
     const triggers = [...document.querySelectorAll('[data-slot="tabs-trigger"]')];
-    expect(triggers.map((t) => t.textContent)).toEqual(["Edit", "Controls", "Debug"]);
+    expect(triggers.map((t) => t.textContent)).toEqual(["Settings", "Debug"]);
   });
 
   it("puts the tab row in the header action, beside the title", () => {
@@ -90,19 +58,60 @@ describe("WidgetDialog shell", () => {
     expect(slot("responsive-dialog-header-text")?.textContent).toContain("Lamp");
   });
 
-  it("puts the widget's own header actions beside the tab row", () => {
-    mount({ headerActions: <button type="button">Refresh</button> });
+  it("names the settings view through the one head, with the widget's icon", async () => {
+    mount();
 
-    const action = slot("responsive-dialog-header-action");
-    expect(action?.querySelector('[data-slot="tabs-list"]')).toBeTruthy();
-    expect(action?.textContent).toContain("Refresh");
+    const dialog = await screen.findByRole("dialog", { name: "Lamp" });
+    expect(
+      dialog.querySelector('[data-slot="responsive-dialog-header"] .glasshome-sheet-icon'),
+    ).not.toBeNull();
+    expect(slot("dialog-description")).toBeNull();
+  });
+
+  it("a head-less sheet wears the manifest icon", async () => {
+    mount({ head: false, shell: { sheet: () => <p>extras</p> } }, { tab: "controls" });
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.querySelector(".glasshome-sheet-icon")).not.toBeNull();
+  });
+
+  it("the sheet wears the Backdrop picture and the shell's tone", async () => {
+    mount(
+      { backdrop: "/room.png", shell: { tone: "#ff8800", sheet: () => <p>extras</p> } },
+      { tab: "controls" },
+    );
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.querySelector(".glasshome-sheet-band img")?.getAttribute("src")).toBe(
+      "/room.png",
+    );
+    expect((dialog as HTMLElement).style.getPropertyValue("--widget-color")).toBe("#ff8800");
+  });
+
+  it("takes its name from the manifest when the widget draws no head", async () => {
+    mount({ head: false });
+
+    expect(await screen.findByRole("dialog", { name: "Lamp" })).toBeTruthy();
+  });
+
+  it("takes the sheet's name from the host when the widget draws no head", async () => {
+    mount(
+      {
+        head: false,
+        host: { developer: () => true, name: () => "Porch camera" },
+        shell: { sheet: () => <p>extras</p> },
+      },
+      { tab: "controls" },
+    );
+
+    expect(await screen.findByRole("dialog", { name: "Porch camera" })).toBeTruthy();
   });
 
   it("scrolls in the Body and nowhere else inside the panel", () => {
     mount();
 
     expect(scrollersInPanel()).toEqual([slot("responsive-dialog-body")]);
-    expect(slot("responsive-dialog-body")?.textContent).toContain("edit pane");
+    expect(slot("responsive-dialog-body")?.textContent).toContain("Title");
   });
 
   it("leaves the panel padding to the parts", () => {
@@ -121,145 +130,87 @@ describe("WidgetDialog shell", () => {
     expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
   });
 
-  it("drops the footer on a tab that has no action", () => {
-    mount({ activeTab: "controls", controlsContent: <p>controls pane</p> });
+  it("drops the footer on a view that has no action", () => {
+    mount({ settings: {}, config: () => ({}) });
 
     expect(slot("responsive-dialog-footer")).toBeNull();
   });
 
-  it("maps the deprecated 3xl width onto the xl panel size", () => {
-    mount({ maxWidth: "3xl" });
+  it("opens the settings view at the lg size, whatever size the sheet asks for", () => {
+    mount({ shell: { sheetSize: "full", sheet: () => <p>extras</p> } });
 
-    expect(panel().className).toContain("max-w-3xl");
+    expect(panel().className).toContain("max-w-lg");
   });
 
-  it("takes a modal size name straight through", () => {
-    mount({ maxWidth: "sm" });
-
+  it("opens the sheet at the size the widget names, sm by default", () => {
+    mount({ shell: { sheet: () => <p>extras</p> } }, { tab: "controls" });
     expect(panel().className).toContain("max-w-sm");
   });
 
-  // useWidgetDialog opens on "controls", which a widget's own tab ids need not
-  // contain. The tab row falls back to the first tab, so everything keyed on the
-  // active tab must read that same fallback or the footer serves another pane.
-  it("falls back to the first tab when the active id names no tab", () => {
-    render(() => (
-      <WidgetDialog
-        {...parts}
-        open
-        onOpenChange={() => {}}
-        title="Custom"
-        activeTab="controls"
-        onSave={() => {}}
-        onDelete={() => {}}
-        tabs={[
-          { id: "edit", label: "Ex", icon: <span />, content: <p>ex pane</p> },
-          { id: "styles", label: "Why", icon: <span />, content: <p>why pane</p> },
-        ]}
-      />
-    ));
-
-    expect(document.querySelector('[data-slot="tabs-trigger"][data-selected]')?.textContent).toBe(
-      "Ex",
-    );
-    expect(slot("responsive-dialog-body")?.textContent).toContain("ex pane");
-    expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+  it("opens a md sheet at the md panel size", () => {
+    mount({ shell: { sheetSize: "md", sheet: () => <p>extras</p> } }, { tab: "controls" });
+    expect(panel().className).toContain("max-w-md");
   });
 
-  it("honours an active tab id that does name one of the widget's tabs", () => {
-    render(() => (
-      <WidgetDialog
-        {...parts}
-        open
-        onOpenChange={() => {}}
-        title="Custom"
-        onSave={() => {}}
-        activeTab="styles"
-        tabs={[
-          { id: "edit", label: "Ex", icon: <span />, content: <p>ex pane</p> },
-          { id: "styles", label: "Why", icon: <span />, content: <p>why pane</p> },
-        ]}
-      />
-    ));
-
-    expect(slot("responsive-dialog-body")?.textContent).toContain("why pane");
-    expect(slot("responsive-dialog-footer")).toBeNull();
+  it("opens a full sheet at the full panel size", () => {
+    mount({ shell: { sheetSize: "full", sheet: () => <p>extras</p> } }, { tab: "controls" });
+    expect(panel().className).toContain("max-w-5xl");
   });
 
-  it("describes the panel only when the widget supplies a description", () => {
-    mount();
-    expect(slot("dialog-description")).toBeNull();
-  });
+  it("shows Debug only to a developer, with the widget's extras", () => {
+    mount({ shell: { debug: { seen: 3 } } }, { tab: "debug" });
 
-  it("renders a real description when the widget supplies one", () => {
-    mount({ description: "Pick the lamp this card drives." });
-
-    expect(slot("dialog-description")?.textContent).toBe("Pick the lamp this card drives.");
+    expect(screen.getByRole("button", { name: "Copy all" })).toBeTruthy();
   });
 });
 
-describe("WidgetDialog for a homeowner", () => {
+describe("the dialog for a homeowner", () => {
   it("shows no tab row and no Debug outside Developer Mode", () => {
-    mount({}, false);
+    mount({}, { developer: false });
 
     expect(slot("tabs-list")).toBeNull();
     expect(screen.queryByText("Debug")).toBeNull();
-    expect(screen.getByText("edit pane")).toBeTruthy();
+    expect(screen.getByText("Title")).toBeTruthy();
   });
 
   it("lands on the settings when asked for Debug outside Developer Mode", () => {
-    mount({ activeTab: "debug", debugData: { a: 1 } }, false);
+    mount({ shell: { debug: { a: 1 } } }, { developer: false, tab: "debug" });
 
-    expect(screen.getByText("edit pane")).toBeTruthy();
+    expect(screen.getByText("Title")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Copy all" })).toBeNull();
   });
 
   it("opens a held tile's sheet with its title and no tabs", () => {
-    mount({ activeTab: "controls", sheet: () => <div>the extras</div> }, false);
+    mount({ shell: { sheet: () => <div>the extras</div> } }, { developer: false, tab: "controls" });
 
     expect(screen.getByText("the extras")).toBeTruthy();
-    expect(screen.getByText("Lamp")).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Lamp" })).toBeTruthy();
     expect(slot("tabs-list")).toBeNull();
-    expect(screen.queryByText("edit pane")).toBeNull();
+    expect(screen.queryByText("Title")).toBeNull();
   });
 
   it("opens the sheet beside the tile when the host gives the tile's box", () => {
     const tile = document.createElement("div");
     document.body.appendChild(tile);
-    const ctx = {
-      updateConfig: () => {},
-      dimensions: () => ({ width: 0, height: 0 }),
-      anchor: () => tile,
-    };
-    render(() => (
-      <WidgetCtx.Provider value={ctx}>
-        <WidgetDialog
-          {...parts}
-          open
-          onOpenChange={() => {}}
-          title="Lamp"
-          activeTab="controls"
-          sheet={() => <div>the extras</div>}
-        />
-      </WidgetCtx.Provider>
-    ));
+    mount(
+      { shell: { sheet: () => <div>the extras</div> }, host: { anchor: () => tile } },
+      { developer: false, tab: "controls" },
+    );
 
-    const sheet = panel();
-    expect(sheet.textContent).toContain("the extras");
-    expect(sheet.style.left).not.toBe("");
+    expect(panel().textContent).toContain("the extras");
+    expect(panel().style.left).not.toBe("");
   });
 
-  it("lands on the settings when a widget with nothing extra is opened", () => {
-    mount({ activeTab: "controls" }, false);
+  it("lands on the settings when a widget with no sheet is asked for its controls", () => {
+    mount({}, { developer: false, tab: "controls" });
 
-    expect(screen.getByText("edit pane")).toBeTruthy();
+    expect(screen.getByText("Title")).toBeTruthy();
   });
 
   it("opens edit mode on the settings even when the widget has a sheet", () => {
-    mount({ activeTab: "edit", sheet: () => <div>the extras</div> }, false);
+    mount({ shell: { sheet: () => <div>the extras</div> } }, { developer: false, tab: "edit" });
 
-    expect(screen.getByText("edit pane")).toBeTruthy();
+    expect(screen.getByText("Title")).toBeTruthy();
     expect(screen.queryByText("the extras")).toBeNull();
   });
 
@@ -269,15 +220,41 @@ describe("WidgetDialog for a homeowner", () => {
       built++;
       return <div>the panel</div>;
     };
-    mount(
-      {
-        open: false,
-        activeTab: "controls",
-        sheet: () => <Panel />,
-      },
-      false,
-    );
+    mountDefined({ shell: { sheet: () => <Panel /> } });
 
     expect(built).toBe(0);
+  });
+
+  it("hands the sheet the entities of the first entity setting", () => {
+    mount(
+      {
+        settings: { lamps: field.entities("light") },
+        config: () => ({ lamps: [] }),
+        shell: { sheet: (scope) => <p data-count>{scope().length}</p> },
+      },
+      { developer: false, tab: "controls" },
+    );
+
+    expect(document.querySelector("[data-count]")?.textContent).toBe("0");
+  });
+});
+
+describe("the dialog's tab names", () => {
+  it("turn French when the SDK's catalog arrives after the dialog opened", async () => {
+    const [i18n, setI18n] = createSignal<WidgetI18n | undefined>(undefined);
+    mount({ host: { developer: () => true, i18n } });
+    expect(screen.getByRole("tab", { name: "Settings" })).toBeTruthy();
+
+    setI18n({
+      language: "fr",
+      formatting: "fr-FR",
+      catalog: null,
+      sdk: await loadSdkCatalog("fr"),
+      ui: null,
+      states: null,
+    });
+    flush();
+
+    expect(screen.getByRole("tab", { name: "Réglages" })).toBeTruthy();
   });
 });

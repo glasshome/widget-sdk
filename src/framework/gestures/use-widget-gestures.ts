@@ -7,19 +7,35 @@
  */
 
 import { createHold } from "@glasshome/ui/solid";
-import { createMemo, createSignal, useContext } from "solid-js";
+import { createMemo, createRenderEffect, createSignal, onCleanup, useContext } from "solid-js";
 import { WidgetCtx } from "../hooks/use-widget-context";
-import { dialogOpeners } from "../hooks/use-widget-dialog";
-import { widgetRegistry } from "../hooks/widget-registry";
+import { dialogOpeners } from "../hooks/sheet-state";
+import { hostContextOf } from "../hooks/widget-registry";
+import { vouched, withinPress } from "../sheet/press-turn";
+import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
 import type { GestureConfig } from "../types";
 
 type GestureOrientation = "horizontal" | "vertical" | "square";
 import { cursors } from "./cursors";
 import { haptics } from "./haptics";
+import { createWidgetSlide, SLIDE_PACE_MS, type WidgetSlide } from "./widget-slide";
 
 /** A press that starts on a control inside a widget belongs to that control. */
-export const INTERACTIVE =
+const INTERACTIVE =
   'button, a, input, select, textarea, [role="slider"], [role="radio"], [role="switch"]';
+
+/** A press that starts in a field that takes typing is the field's alone, a hold included. */
+const TEXT_ENTRY =
+  'textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"])';
+
+/** The first element a press passes, from its target up to the one handling it, that matches `selector`; open shadow roots included. */
+function ownerOfPress(e: Event, selector: string): Element | null {
+  for (const node of e.composedPath()) {
+    if (node === e.currentTarget) return null;
+    if (node instanceof Element && node.matches(selector)) return node;
+  }
+  return null;
+}
 
 export interface GestureHandlers {
   onPointerDown: (e: PointerEvent) => void;
@@ -36,32 +52,61 @@ export interface GestureHandlers {
   bindElement: (el: HTMLElement) => void;
   /** CSS `touch-action` for the gesture root. */
   touchAction: () => string;
-  /** Cancel any pending hold timer. Call on component unmount via onCleanup. */
-  dispose: () => void;
   /** Where a hold is filling from, relative to the element; `fired` once it opened. */
   hold?: () => HoldFlood | null;
   /** True while a hold opens something; the "nothing more here" answer does not count. */
   holds?: () => boolean;
   /** Keyboard door: Enter or Space taps, the context-menu key or Shift+F10 holds. */
-  onKeyDown?: (e: KeyboardEvent) => void;
+  onKeyDown: (e: KeyboardEvent) => void;
   /** The `data-claim` for the gesture root: what its keys and hold take, read by a sealed widget's host at the event. */
-  claim?: () => string | undefined;
+  claim: () => string | undefined;
   /** Moves the slide by whole scroll wheel notches, up positive; the host calls it. */
   step?: (notches: number) => void;
   /** True while a slide answers the scroll wheel. */
   steps?: () => boolean;
+  /** True while a finger is sliding. */
+  sliding: () => boolean;
 }
 
-// Widgets show the server's value again once their send debounce ends, so a slow notch steps from the last target.
+/** What `<Widget>` hands the bag: a slide may also say what a cancelled press puts back. */
+export type BagConfig = Omit<GestureConfig, "slide"> & {
+  slide?: NonNullable<GestureConfig["slide"]> & { onCancel?: (startValue: number) => void };
+};
+
+// Widgets show the server's value again once the home reports, so a slow notch steps from the last target.
 const STEP_GRACE_MS = 1500;
 const NOTCHES_PER_RANGE = 20;
 
 type SlideConfig = NonNullable<GestureConfig["slide"]>;
 
-const notchSize = (slide: SlideConfig) =>
-  slide.scrollWheelStep ?? ((slide.max ?? 100) - (slide.min ?? 0)) / NOTCHES_PER_RANGE;
+const rangeOf = (slide: SlideConfig) => {
+  const min = slide.range?.min ?? 0;
+  const max = slide.range?.max ?? 100;
+  const step = slide.range?.step ?? 1;
+  return { min, max, step: step > 0 ? step : 1 };
+};
+
+const snap = (slide: SlideConfig, value: number) => {
+  const { min, max, step } = rangeOf(slide);
+  const snapped = Math.round((value - min) / step) * step + min;
+  return Math.round(Math.max(min, Math.min(max, snapped)) * 1e6) / 1e6;
+};
+
+const notchSize = (slide: SlideConfig) => {
+  const { min, max, step } = rangeOf(slide);
+  const twentieth = (max - min) / NOTCHES_PER_RANGE;
+  return slide.scrollWheelStep ?? step * Math.max(1, Math.round(twentieth / step));
+};
 
 const TAP_CLAIM = "self:Enter self:Space";
+const SLIDE_KEYS_CLAIM = "key:ArrowLeft key:ArrowRight key:ArrowUp key:ArrowDown";
+const KEY_STEP = 5;
+const ARROW_DIRECTION: Record<string, 1 | -1 | undefined> = {
+  ArrowRight: 1,
+  ArrowUp: 1,
+  ArrowLeft: -1,
+  ArrowDown: -1,
+};
 const HOLD_CLAIM = "self:ContextMenu press:contextmenu";
 // A fired hold's release: its compat mouse events and click belong to the hold.
 const SPENT_CLAIM = "prevent:touchend prevent:click stop:click";
@@ -87,25 +132,26 @@ interface GestureState {
   element: HTMLElement | null;
   /** The slide value when the press began, restored if a second finger takes the press away. */
   startValue: number | undefined;
+  /** The last value a slide move produced. */
+  lastValue: number | undefined;
 }
 
-export function useWidgetGestures(
-  wired: () => GestureConfig,
+/** What a sheet row asks of the bag beyond a widget: no hold of its own is no hold, and arrow keys move a slide. */
+interface RowOptions {
+  slideKeys?: boolean;
+}
+
+export function useGestureBag(
+  wired: () => BagConfig,
   orientation?: () => GestureOrientation,
+  row?: RowOptions,
 ): GestureHandlers {
-  // Every widget answers a hold: its own, else its sheet, else "nothing more here".
+  // Every widget answers a hold: its own, else its sheet, else its settings. A sheet row answers only its own.
   const ctx = useContext(WidgetCtx);
-  const registry = widgetRegistry(ctx);
-  const config = (): GestureConfig => {
+  const config = (): BagConfig => {
     const c = wired();
-    if (c.hold || !ctx) return c;
-    return {
-      ...c,
-      hold: {
-        action: () =>
-          registry?.hasSheet() ? dialogOpeners.get(ctx)?.() : registry?.setNothingMore(true),
-      },
-    };
+    if (c.hold || !ctx || row) return c;
+    return { ...c, hold: { action: () => dialogOpeners.get(hostContextOf(ctx))?.() } };
   };
   const TAP_THRESHOLD = 10; // px — movement above this means not-a-tap
 
@@ -119,7 +165,9 @@ export function useWidgetGestures(
     holdOnly: false,
     element: null,
     startValue: undefined,
+    lastValue: undefined,
   };
+  const [sliding, setSliding] = createSignal(false);
   const [hold, setHold] = createSignal<HoldFlood | null>(null);
   const [spent, setSpent] = createSignal(false);
 
@@ -185,8 +233,10 @@ export function useWidgetGestures(
       setSpent(true);
       setHold((h) => (h ? { ...h, fired: true } : h));
       haptics.bump();
-      config().hold?.action();
-      ctx?.onHeld?.();
+      const action = config().hold?.action;
+      if (action && ctx) withinPress(ctx, action);
+      else action?.();
+      ctx?.onHeld();
       state.isDown = false; // prevent tap on release
     },
   });
@@ -197,6 +247,8 @@ export function useWidgetGestures(
     state.sliding = false;
     state.holdOnly = false;
     state.startValue = undefined;
+    state.lastValue = undefined;
+    setSliding(false);
   };
 
   const getSlideOrientation = (el?: HTMLElement): "horizontal" | "vertical" => {
@@ -216,12 +268,10 @@ export function useWidgetGestures(
 
   const onPointerDown = (e: PointerEvent) => {
     if (e.pointerType === "touch" && !e.isPrimary) return;
+    if (ownerOfPress(e, TEXT_ENTRY)) return;
+
     const cfg = config();
-    const own =
-      e.target instanceof Element
-        ? e.target.closest(`${INTERACTIVE}, .glasshome-widget-controls`)
-        : null;
-    const holdOnly = own !== null && own !== e.currentTarget;
+    const holdOnly = ownerOfPress(e, `${INTERACTIVE}, .glasshome-widget-controls`) !== null;
     if (holdOnly ? !cfg.hold : !cfg.tap && !cfg.hold && !cfg.slide) return;
 
     state.isDown = true;
@@ -235,8 +285,9 @@ export function useWidgetGestures(
     state.hasMoved = false;
     state.sliding = false;
     state.startValue = cfg.slide?.value;
+    state.lastValue = undefined;
 
-    if (cfg.hold) press.down(e);
+    if (cfg.hold && (!ctx || vouched(ctx, e))) press.down(e);
 
     // Touch pointers are implicitly captured; mouse/pen needs it explicit.
     if (!state.isTouch && cfg.slide && !holdOnly) {
@@ -272,25 +323,19 @@ export function useWidgetGestures(
         if (axis < cross) return;
       }
       state.sliding = true;
+      setSliding(true);
 
-      const min = cfg.slide.min ?? 0;
-      const max = cfg.slide.max ?? 100;
-      const range = max - min;
+      const { min, max } = rangeOf(cfg.slide);
 
       const delta = slideOrientation === "vertical" ? -deltaY : deltaX;
       const rect = cachedRect;
       if (!rect) return;
       const containerSize = slideOrientation === "vertical" ? rect.height : rect.width;
 
-      const percentChange = delta / containerSize;
-      const valueChange = percentChange * range;
-      const newValue = Math.max(min, Math.min(max, cfg.slide.value + valueChange));
-
-      cfg.slide.onChange(Math.round(newValue));
-
-      // Reset start so subsequent moves are incremental.
-      state.startX = e.clientX;
-      state.startY = e.clientY;
+      const from = state.startValue ?? cfg.slide.value;
+      const next = snap(cfg.slide, from + (delta / containerSize) * (max - min));
+      state.lastValue = next;
+      cfg.slide.onChange(next);
 
       e.preventDefault();
     }
@@ -305,6 +350,7 @@ export function useWidgetGestures(
     if (wasDown && cfg.tap && !state.hasMoved && !state.holdOnly) {
       cfg.tap();
     }
+    if (state.sliding && state.lastValue !== undefined) cfg.slide?.onCommit?.(state.lastValue);
 
     try {
       (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
@@ -318,7 +364,10 @@ export function useWidgetGestures(
   const onPointerCancel = (e: PointerEvent) => {
     press.up();
     const slide = config().slide;
-    if (state.sliding && slide && state.startValue !== undefined) slide.onChange(state.startValue);
+    if (state.sliding && slide && state.startValue !== undefined) {
+      if (slide.onCancel) slide.onCancel(state.startValue);
+      else slide.onChange(state.startValue);
+    }
     try {
       (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
     } catch {
@@ -375,19 +424,32 @@ export function useWidgetGestures(
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.target !== e.currentTarget) return;
     const cfg = config();
-    if ((e.key === "Enter" || e.key === " ") && cfg.tap) {
+    const slide = row?.slideKeys ? cfg.slide : undefined;
+    const arrow = slide && ARROW_DIRECTION[e.key];
+    if (slide && arrow) {
+      e.preventDefault();
+      const by = slide.range?.step ?? KEY_STEP;
+      const next = snap(slide, slide.value + arrow * by);
+      slide.onChange(next);
+      slide.onCommit?.(next);
+    } else if ((e.key === "Enter" || e.key === " ") && cfg.tap) {
       e.preventDefault();
       cfg.tap();
     } else if ((e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) && cfg.hold) {
       e.preventDefault();
       cfg.hold.action();
-      ctx?.onHeld?.();
+      ctx?.onHeld();
     }
   };
 
   const claim = () => {
     const cfg = config();
-    const tokens = [cfg.tap && TAP_CLAIM, cfg.hold && HOLD_CLAIM, spent() && SPENT_CLAIM];
+    const tokens = [
+      cfg.tap && TAP_CLAIM,
+      cfg.hold && HOLD_CLAIM,
+      row?.slideKeys && cfg.slide && SLIDE_KEYS_CLAIM,
+      spent() && SPENT_CLAIM,
+    ];
     return tokens.filter(Boolean).join(" ") || undefined;
   };
 
@@ -396,17 +458,30 @@ export function useWidgetGestures(
     return !!slide && notchSize(slide) > 0;
   });
   let lastStep: { target: number; at: number } | undefined;
+  let wheelEnd: TimerHandle | undefined;
   const step = (notches: number) => {
     const slide = wired().slide;
     if (!slide || !steps()) return;
     const now = Date.now();
     const base = lastStep && now - lastStep.at < STEP_GRACE_MS ? lastStep.target : slide.value;
-    const min = slide.min ?? 0;
-    const max = slide.max ?? 100;
-    const target = Math.max(min, Math.min(max, base + notches * notchSize(slide)));
+    const target = snap(slide, base + notches * notchSize(slide));
     lastStep = { target, at: now };
-    if (target !== slide.value) slide.onChange(target);
+    if (target === slide.value) return;
+    slide.onChange(target);
+    systemClock.clearTimeout(wheelEnd);
+    wheelEnd = systemClock.setTimeout(() => slide.onCommit?.(target), SLIDE_PACE_MS);
   };
+  onCleanup(() => {
+    // Up, not cancel: the hold's own action may unmount the widget, and its release stays spent.
+    press.up();
+    systemClock.clearTimeout(wheelEnd);
+    resizeObserver?.disconnect();
+    resizeObserver = null;
+    observedElement = null;
+    cachedRect = null;
+    locator?.disconnect();
+    locator = null;
+  });
 
   return {
     step,
@@ -421,18 +496,72 @@ export function useWidgetGestures(
     bindElement,
     touchAction,
     hold,
-    holds: () => !!wired().hold || !!registry?.hasSheet(),
-    dispose: () => {
-      // Up, not cancel: the hold's own action may unmount the widget, and its release stays spent.
-      press.up();
-      if (resizeObserver) {
-        resizeObserver.disconnect();
-        resizeObserver = null;
-      }
-      observedElement = null;
-      cachedRect = null;
-      locator?.disconnect();
-      locator = null;
-    },
+    sliding,
+    holds: () => !!wired().hold || !!ctx,
   };
+}
+
+/** What an element of the widget's own answers: the same tap, hold and slide `<Widget>` takes. */
+export interface WidgetGestures {
+  tap?: () => void;
+  hold?: () => void;
+  slide?: WidgetSlide;
+}
+
+/** Binds tap, hold and slide gestures to an element and returns the ref that wires them. */
+export function useWidgetGestures(
+  config: () => WidgetGestures,
+  orientation?: () => GestureOrientation,
+): (el: HTMLElement) => void {
+  const slide = createWidgetSlide(() => config().slide);
+  return bindGestures(
+    useGestureBag(() => {
+      const { tap, hold } = config();
+      return { tap, hold: hold && { action: hold }, slide: slide.config() };
+    }, orientation),
+  );
+}
+
+/** The gestures of one sheet row: the same engine as a widget's, with arrow keys on a slide and no fallback hold. */
+export function useRowGestures(config: () => GestureConfig): (el: HTMLElement) => void {
+  return bindGestures(useGestureBag(config, undefined, { slideKeys: true }));
+}
+
+function bindGestures(bag: GestureHandlers): (el: HTMLElement) => void {
+  const listeners: [string, EventListener][] = [
+    ["pointerenter", bag.onPointerEnter as EventListener],
+    ["pointerdown", bag.onPointerDown as EventListener],
+    ["pointermove", bag.onPointerMove as EventListener],
+    ["pointerup", bag.onPointerUp as EventListener],
+    ["pointercancel", bag.onPointerCancel as EventListener],
+    ["keydown", bag.onKeyDown as EventListener],
+  ];
+  const [root, setRoot] = createSignal<HTMLElement>();
+  let bound: HTMLElement | undefined;
+  const detach = () => {
+    if (bound) for (const [type, fn] of listeners) bound.removeEventListener(type, fn);
+    bound = undefined;
+  };
+  const ref = (el: HTMLElement) => {
+    detach();
+    bag.bindElement(el);
+    for (const [type, fn] of listeners) el.addEventListener(type, fn);
+    bound = el;
+    setRoot(el);
+  };
+  createRenderEffect(
+    () => {
+      const el = root();
+      return el && { el, claim: bag.claim(), touchAction: bag.touchAction() };
+    },
+    (view) => {
+      if (!view) return;
+      view.el.tabIndex = 0;
+      if (view.claim) view.el.dataset.claim = view.claim;
+      else delete view.el.dataset.claim;
+      view.el.style.touchAction = view.touchAction;
+    },
+  );
+  onCleanup(detach);
+  return ref;
 }

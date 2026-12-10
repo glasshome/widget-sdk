@@ -6,6 +6,7 @@ import {
   exportNames,
   releasesInChangelog,
 } from "@glasshome/widget-contract/sdk-floor";
+import { buildSdkVersion } from "@glasshome/widget-contract/sdk-version";
 
 export type ExportHistory = Record<string, string[]>;
 
@@ -43,9 +44,16 @@ function nextMinor(version: string): string {
   return `${major}.${minor + 1}.0`;
 }
 
+/** The SDK version this tree builds, which can sit above package.json's last release. */
+export function buildVersion(pkgDir: string): string {
+  const version = buildSdkVersion(JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf-8")));
+  if (!version) throw new Error(`${pkgDir}/package.json has no version`);
+  return version;
+}
+
 /** The committed history plus this build. An export no release had goes under the next minor when the build's version is already out, so a floor never lands on a release that lacks it. */
 export function historyWithBuild(pkgDir: string, committed: ExportHistory): ExportHistory {
-  const { version } = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf-8"));
+  const version = buildVersion(pkgDir);
   const names = scanPackage(pkgDir);
   if (!names) throw new Error(`cannot scan the exports of ${pkgDir} ${version}`);
   if (!releasedVersions(pkgDir).includes(version)) {

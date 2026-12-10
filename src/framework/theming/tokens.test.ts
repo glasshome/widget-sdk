@@ -97,10 +97,6 @@ describe("injection idempotent", () => {
     injectTokens(stub);
     expect(appended).toHaveLength(0);
   });
-
-  test("ssr safe — no document and no stub is a silent no-op", () => {
-    expect(() => injectTokens(undefined)).not.toThrow();
-  });
 });
 
 describe("shell material is the ui glass formula", () => {

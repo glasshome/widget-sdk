@@ -1,45 +1,61 @@
-import { z, type ZodType } from "zod";
+import type { ZodType } from "zod";
+import type { ImagePresetSource } from "./config";
+import { compileShape, type SettingsShape } from "./config/field";
+import { writeFormSchema } from "./form-schema-writer";
+import { type ImagePresets, presetsDeclaredBy } from "./image-presets";
 
-const built = new WeakMap<ZodType, object>();
+const built = new WeakMap<SettingsShape, object>();
+const pictures = new WeakMap<SettingsShape, ImagePresets>();
 
 /**
- * Convert a Zod config schema to JSON Schema with custom metadata injected.
- *
- * Widget field helpers attach metadata via `.meta()` (e.g. `{ domain: "light" }`,
- * `{ formType: "area-picker" }`). The `override` callback reads these from
- * `z.globalRegistry` and merges them into the JSON Schema output so the
- * form renderer can detect custom field types.
- *
- * The conversion runs once per schema object; every caller of the same schema
- * receives the same result, so read it and never change it.
+ * A settings shape as the JSON Schema its form renders, written once per shape object; every caller
+ * of the same shape receives the same result, so read it and never change it.
  */
-export function toFormSchema(schema: ZodType): object {
-  let form = built.get(schema);
+export function toFormSchema(shape: SettingsShape): object {
+  let form = built.get(shape);
   if (!form) {
-    form = buildFormSchema(schema);
-    built.set(schema, form);
+    form = writeFormSchema(shape);
+    built.set(shape, form);
   }
   return form;
 }
 
-function buildFormSchema(schema: ZodType): object {
-  return z.toJSONSchema(schema, {
-    override: (ctx) => {
-      const meta = z.globalRegistry.get(ctx.zodSchema);
-      if (meta && typeof meta === "object" && Object.keys(meta).length > 0) {
-        return { ...ctx.jsonSchema, ...meta };
-      }
-      return ctx.jsonSchema;
-    },
-  });
+type Children = {
+  shape?: Record<string, ZodType>;
+  options?: readonly ZodType[];
+  element?: ZodType;
+  innerType?: ZodType;
+};
+
+function collectPresets(node: ZodType, found: Record<string, ImagePresetSource>): void {
+  const presets = presetsDeclaredBy(node);
+  if (presets) for (const [key, preset] of Object.entries(presets)) found[key] ??= preset;
+  const def = node.def as Children;
+  for (const child of Object.values(def.shape ?? {})) collectPresets(child, found);
+  for (const child of def.options ?? []) collectPresets(child, found);
+  if (def.element) collectPresets(def.element, found);
+  if (def.innerType) collectPresets(def.innerType, found);
+}
+
+/** Every built-in picture a settings schema's `field.image` fields declare; the first of a repeated key wins. */
+export function imagePresetsOf(shape: SettingsShape): ImagePresets {
+  let found = pictures.get(shape);
+  if (!found) {
+    const collected: Record<string, ImagePresetSource> = {};
+    collectPresets(compileShape(shape), collected);
+    found = collected;
+    pictures.set(shape, found);
+  }
+  return found;
 }
 
 /**
- * Extract default config values from a Zod schema.
+ * Extract default config values from a settings shape.
  * Fields with `.default()` get their default value; optional fields without
  * defaults are omitted. Returns empty object on parse failure.
  */
-export function extractDefaults(schema: ZodType): Record<string, unknown> {
+export function extractDefaults(shape: SettingsShape): Record<string, unknown> {
+  const schema = compileShape(shape);
   try {
     return schema.parse({}) as Record<string, unknown>;
   } catch {

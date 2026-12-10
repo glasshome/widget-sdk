@@ -1,56 +1,82 @@
 import { compileCatalogSource } from "@glasshome/widget-contract/catalog-build";
-import { SchemaForm } from "@glasshome/ui/solid";
-import { render, screen } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
-import { describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-import { WidgetDialog } from "../../src/framework/dialogs/WidgetDialog";
-import { WidgetLanguage } from "../../src/testing";
+import { screen } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
+import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
+import { field } from "../../src/framework/config";
+import { i18nOf } from "../../src/testing/tools";
+import { fieldErrorUnder, mountDefined } from "./harness/defined";
 
-const passthrough = (props: { children?: JSX.Element }) => <div>{props.children}</div>;
-
-const stubs = {
-  ResponsiveDialog: passthrough,
-  ResponsiveDialogContent: passthrough,
-  ResponsiveDialogHeader: passthrough,
-  ResponsiveDialogTitle: passthrough,
-  ResponsiveDialogDescription: passthrough,
-  Button: (props: { children?: JSX.Element; onClick?: () => void; disabled?: boolean }) => (
-    <button type="button" onClick={() => props.onClick?.()} disabled={props.disabled}>
-      {props.children}
-    </button>
-  ),
-  SchemaForm,
-};
-
-const configSchema = z.object({ mode: z.string().meta({ title: "Mode" }) });
 const english = compileCatalogSource("{}", "en.json");
 
-function mount(catalog: ReturnType<typeof compileCatalogSource> | null) {
-  render(() => (
-    <WidgetLanguage language="fr" formatting="fr-FR" catalog={catalog} english={english}>
-      <WidgetDialog
-        {...stubs}
-        open
-        activeTab="edit"
-        onOpenChange={() => {}}
-        title="Heater"
-        configSchema={configSchema}
-        config={{ mode: "a" }}
-        onConfigSave={vi.fn()}
-      />
-    </WidgetLanguage>
-  ));
+type Catalog = ReturnType<typeof compileCatalogSource>;
+
+const settings = { mode: field.text({ title: "Mode", default: "a" }) };
+
+function mount(catalog: () => Catalog | null, extra: Parameters<typeof mountDefined>[0] = {}) {
+  const view = mountDefined({
+    settings,
+    config: () => ({ mode: "a" }),
+    host: {
+      i18n: () => i18nOf({ language: "fr", formatting: "fr-FR", catalog: catalog(), english }),
+    },
+    ...extra,
+  });
+  view.open("edit");
+  return view;
 }
 
 describe("the edit tab", () => {
   it("the edit tab shows the French title from the catalog", () => {
-    mount(compileCatalogSource('{ "manifest.config.mode.title": "Mode de chauffe" }', "fr.json"));
+    const french = compileCatalogSource(
+      '{ "manifest.config.mode.title": "Mode de chauffe" }',
+      "fr.json",
+    );
+    mount(() => french);
     expect(screen.getByText("Mode de chauffe")).toBeTruthy();
   });
 
   it("the edit tab shows the schema's English with no catalog", () => {
-    mount(null);
+    mount(() => null);
     expect(screen.getByText("Mode")).toBeTruthy();
+  });
+
+  it("the edit tab turns French when the catalog arrives after it opened", () => {
+    const [catalog, setCatalog] = createSignal<Catalog | null>(null);
+    mount(catalog);
+    expect(screen.getByText("Mode")).toBeTruthy();
+    setCatalog(
+      compileCatalogSource('{ "manifest.config.mode.title": "Mode de chauffe" }', "fr.json"),
+    );
+    flush();
+    expect(screen.getByText("Mode de chauffe")).toBeTruthy();
+  });
+});
+
+describe("a check issue in the settings tab", () => {
+  const checked = {
+    name: field.text({ title: "Name", default: "" }),
+    limit: field.number({ title: "Limit", issues: { "needs-name": "Limit needs a name." } }),
+  };
+
+  it("reads its text from the active catalog", async () => {
+    const french = compileCatalogSource(
+      '{ "manifest.config.limit.issues.needs-name": "La limite demande un nom." }',
+      "fr.json",
+    );
+    const view = mount(() => french, {
+      settings: checked,
+      config: () => ({ name: "" }),
+      check: (config) =>
+        config.limit !== undefined && config.name === ""
+          ? [{ field: "limit", issue: "needs-name" }]
+          : [],
+    });
+
+    await userEvent.fill(screen.getByLabelText("Limit"), "3");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(view.updateConfig).not.toHaveBeenCalled();
+    expect(fieldErrorUnder("Limit")).toBe("La limite demande un nom.");
   });
 });

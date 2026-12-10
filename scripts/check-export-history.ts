@@ -2,14 +2,14 @@
 // Usage: bun scripts/check-export-history.ts. Fails when export-history.json lacks a release npm lists below this version.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type ExportHistory, uncoveredReleases } from "./export-names";
+import { buildVersion, type ExportHistory, uncoveredReleases } from "./export-names";
 import { publishedVersions } from "./published-exports";
 
 const pkgDir = join(import.meta.dir, "..");
 const history: ExportHistory = JSON.parse(
   readFileSync(join(pkgDir, "export-history.json"), "utf-8"),
 );
-const own: string = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf-8")).version;
+const own = buildVersion(pkgDir);
 
 const missing = uncoveredReleases(history, publishedVersions(), own);
 if (missing.length > 0) {

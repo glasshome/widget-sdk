@@ -635,7 +635,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 
+<!-- major-none: history -->
 - `ctx.dimensions` (removed in 2.0.0). Use `useWidgetDimensions()`.
+<!-- major-none: history -->
 - Direct `@glasshome/ui` imports (removed in 2.0.0). Import the same export from
   `@glasshome/widget-sdk`. They keep working but warn at build.
 
@@ -662,7 +664,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 
-- `widgetFields.*` and building a widget's `configSchema` with raw `z.object({...})`
+- `widgetFields.*` and building a widget's `configSchema` with raw `z.object({...})` <!-- major-none: history -->
   are deprecated (removed in 2.0.0). Migrate to `defineConfig` + `field.*`.
   `bun widget build`/`connect` warns on each usage; `bun widget migrate config`
   auto-migrates most cases. Deprecated helpers keep working until 2.0.0.
@@ -681,7 +683,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `widgetFields.singleEntity(domain, options?)` accept an optional
   `{ deviceClass }` to scope the entity picker to a single device class
   (e.g. `widgetFields.entityIds("sensor", { deviceClass: "temperature" })`).
-  Emitted as `deviceClass` in the field metadata; the host's config form
+  Emitted as `deviceClass` in the field metadata; the host's config form <!-- major-none: history -->
   filters the picker accordingly. Backward compatible: the option is
   optional and existing calls are unchanged.
 
@@ -941,6 +943,7 @@ widget-side authoring.
   at type-check time.
 - **Auto-contrast icon glyph.** Removed the `text-foreground` fallback that
   caused incorrect glyph contrast on saturated channel backgrounds.
+<!-- major-none: history -->
 - **EntityView timestamps.** Reverted to `Date` for backward compat after a
   brief Date-to-string detour.
 - **Cached widget rect.** `useWidgetGestures` reads from the ResizeObserver

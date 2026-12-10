@@ -4,7 +4,7 @@ import type {
   FormatEnv,
 } from "@glasshome/widget-contract/i18n-format";
 import type { StateTexts } from "@glasshome/widget-contract/state-texts";
-import { createContext, useContext } from "solid-js";
+import { type Context, createContext, getOwner, useContext } from "solid-js";
 import { WidgetCtx } from "../hooks/use-widget-context";
 
 /** The member's language and the catalogs the host holds for this widget instance. */
@@ -33,10 +33,15 @@ export interface I18nScope {
   messages: CompiledCatalog | null;
 }
 
+/** Solid 2 throws on a read with no owner (an effect's apply step, a handler) in development only; this reads the default there, as production does. */
+function readContext<T>(context: Context<T>): T | undefined {
+  return getOwner() ? useContext(context) : context.defaultValue;
+}
+
 export function i18nScope(name: string): I18nScope {
-  const ctx = useContext(WidgetCtx);
+  const ctx = readContext(WidgetCtx);
   if (!ctx) throw new Error(`${name}() must run inside a widget`);
-  return { i18n: () => ctx.i18n?.(), messages: useContext(BundledMessages) };
+  return { i18n: () => ctx.i18n?.(), messages: readContext(BundledMessages) ?? null };
 }
 
 export const formattingOf = (scope: I18nScope): string => scope.i18n()?.formatting ?? ENGLISH;

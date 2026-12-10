@@ -1,23 +1,24 @@
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { render, screen } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { type ReactiveWidgetContext, WidgetCtx } from "../../src/framework/hooks";
-import { asset } from "../../src/framework/i18n";
+import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks";
+import { useWidget } from "../../src/framework/hooks/use-widget";
 
 const BASE = "/widget-files/hub/ana/fan/1.2.0/files/";
 
 function inWidget(body: () => JSX.Element, assetBase?: () => string | null) {
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
-    dimensions: () => ({ width: 0, height: 0 }),
     assetBase,
   };
-  return render(() => <WidgetCtx.Provider value={ctx}>{body()}</WidgetCtx.Provider>);
+  return render(() => <WidgetCtx value={ctx}>{body()}</WidgetCtx>);
 }
 
 const outcome = (name: string) => {
   try {
-    return String(asset(name));
+    return String(useWidget().asset(name));
   } catch (error) {
     return `threw ${error instanceof Error ? error.name : "?"}`;
   }

@@ -6,39 +6,13 @@
 
 // Context
 export {
-  type ReactiveWidgetContext,
-  type ServiceCallFn,
-  useWidgetContext,
+  type HostWidgetContext,
   WidgetCtx,
   type WidgetDashboard,
   type WidgetMaterial,
-  type WidgetViewer,
-  type WidgetDimensions,
-  type WidgetStateStore,
 } from "./use-widget-context";
-export { useWidgetState } from "./use-widget-state";
+export type { WidgetStateSetter } from "./use-widget-state";
 export type { WidgetStateVerdict } from "@glasshome/widget-contract/state";
-// Dashboard (host-fed; empty fallback outside a host)
-export { useWidgetDashboard } from "./use-widget-dashboard";
-export { useWidgetViewer } from "./use-widget-viewer";
-export { useMaterial } from "./use-material";
-// Dimensions (provided only inside <Widget>)
-export {
-  useWidgetDimensions,
-  type WidgetDimensionsAccessor,
-  WidgetSizeCtx,
-} from "./use-widget-dimensions";
-// Intersection pause
-export { useIntersectionPause } from "./use-intersection-pause";
-// Reduced motion
-export { type Daylight, type DaylightPhase, useDaylight } from "./use-daylight";
-export { useReducedMotion } from "./use-reduced-motion";
-// Dialog
-export { useWidgetDialog, type WidgetDialogReturn } from "./use-widget-dialog";
-// Entity Group
-export {
-  type AggregationPreset,
-  type UseWidgetEntityGroupOptions,
-  type UseWidgetEntityGroupResult,
-  useWidgetEntityGroup,
-} from "./use-widget-entity-group";
+export { useWidget, type WidgetHandle, type WidgetMember } from "./use-widget";
+export type { SheetAction, SheetPage } from "../sheet/page-stack";
+export { type EntityCommand, useEntityCommand } from "./use-entity-command";

@@ -1,60 +1,85 @@
-import { HOLD_MS } from "@glasshome/ui/solid";
-import { render, screen } from "@solidjs/testing-library";
-import { onCleanup } from "solid-js";
-import { describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
+import { HOLD_MS } from "@glasshome/ui";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
+import { flush } from "solid-js";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { Cell } from "./harness/cell";
+import { commandHost } from "./harness/command-host";
 import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
-import { useConfirm } from "../../src/framework/hooks/use-confirm";
+import { type EntityCommand, useEntityCommand } from "../../src/framework/hooks/use-entity-command";
 import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
-import { useWidgetDialog } from "../../src/framework/hooks/use-widget-dialog";
 import { widgetRegistry } from "../../src/framework/hooks/widget-registry";
 import { useFakeTime } from "@glasshome/ui/testing";
 
 const hostCtx = () => ({
+  ...STANDALONE_HOST,
   updateConfig: () => {},
-  dimensions: () => ({ width: 0, height: 0 }),
 });
 
-describe("Widget.Content", () => {
-  it("lays anatomy parts out as a tile and keeps the column for the original slots", () => {
-    render(() => (
-      <>
-        <Widget>
-          <Widget.Content>
-            <Widget.Head name="Lamp" />
-          </Widget.Content>
-        </Widget>
-        <Widget>
-          <Widget.Content>
-            <Widget.Title>Lamp</Widget.Title>
-          </Widget.Content>
-        </Widget>
-      </>
-    ));
-    expect(document.querySelectorAll(".glasshome-widget-grid")).toHaveLength(1);
-    expect(document.querySelectorAll(".glasshome-widget-content")).toHaveLength(1);
+describe("the Widget parts", () => {
+  it("are Widget.X only; Icon, Title, Status, Value, Content and Glyph are gone", () => {
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Icon");
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Title");
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Status");
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Value");
+    expectTypeOf<typeof Widget>().toHaveProperty("SliderFill");
+    expectTypeOf<typeof Widget>().toHaveProperty("Head");
+    expectTypeOf<typeof Widget>().toHaveProperty("Chip");
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Content");
+    expectTypeOf<typeof Widget>().not.toHaveProperty("Glyph");
+    for (const gone of ["Icon", "Title", "Status", "Value", "Content", "Glyph"])
+      expect(Object.hasOwn(Widget, gone), gone).toBe(false);
   });
 });
 
-describe("a confirmed widget", () => {
-  it("turns the head icon and the glyph into a check", () => {
+describe("the shell's layout", () => {
+  it("lays anatomy parts out as a tile and keeps the column for other children", () => {
     render(() => (
-      <Widget confirmed>
-        <Widget.Content>
-          <Widget.Glyph icon="mdi:palette" />
-          <Widget.Head icon="mdi:palette" name="Movie Night" />
-        </Widget.Content>
-      </Widget>
+      <>
+        <Widget>
+          <Widget.Head name="Lamp" />
+        </Widget>
+        <Widget>
+          <span>Lamp</span>
+        </Widget>
+      </>
     ));
-    const icons = [...document.querySelectorAll("[data-icon]")].map((e) =>
-      e.getAttribute("data-icon"),
-    );
+    const grids = [...document.querySelectorAll(".glasshome-widget-grid")];
+    expect(grids).toHaveLength(2);
+    expect(grids.filter((g) => g.querySelector(":scope > [data-part]"))).toHaveLength(1);
+  });
+});
+
+describe("a widget whose press just ran", () => {
+  it("turns the head icon and the glyph into a check for a moment", async () => {
+    useFakeTime();
+    const host = commandHost();
+    let press: EntityCommand<undefined, "press"> | undefined;
+    function Tile() {
+      press = useEntityCommand(() => "scene.evening", "press");
+      return (
+        <Widget>
+          <Widget.Head icon="mdi:palette" name="Movie Night" />
+        </Widget>
+      );
+    }
+    render(() => (
+      <WidgetCtx value={host.ctx}>
+        <Tile />
+      </WidgetCtx>
+    ));
+    const icons = () =>
+      [...document.querySelectorAll("[data-icon]")].map((e) => e.getAttribute("data-icon"));
+    expect(icons()).not.toContain("mdi:check");
+    await press?.run();
+    flush();
     expect(document.querySelector(".glasshome-widget")?.hasAttribute("data-confirmed")).toBe(true);
-    expect(icons.filter((i) => i === "mdi:check")).toHaveLength(2);
-    expect(icons).not.toContain("mdi:palette");
+    expect(icons().filter((i) => i === "mdi:check")).toHaveLength(2);
+    expect(icons()).not.toContain("mdi:palette");
+    await vi.advanceTimersByTimeAsync(1_600);
+    flush();
+    expect(icons()).not.toContain("mdi:check");
   });
 });
 
@@ -65,23 +90,17 @@ describe("Widget.Action", () => {
     function Tile() {
       return (
         <Widget>
-          <Widget.Content>
-            <Widget.Head name="Blind" />
-            <Widget.Controls>
-              <Widget.Action
-                icon="mdi:stop"
-                aria-label="Stop"
-                run={async () => calls.push("stop")}
-              />
-              <Widget.Action
-                icon="mdi:play"
-                aria-label="Fail"
-                run={async () => {
-                  throw new Error("offline");
-                }}
-              />
-            </Widget.Controls>
-          </Widget.Content>
+          <Widget.Head name="Blind" />
+          <Widget.Controls>
+            <Widget.Action icon="mdi:stop" aria-label="Stop" run={async () => calls.push("stop")} />
+            <Widget.Action
+              icon="mdi:play"
+              aria-label="Fail"
+              run={async () => {
+                throw new Error("offline");
+              }}
+            />
+          </Widget.Controls>
         </Widget>
       );
     }
@@ -92,63 +111,34 @@ describe("Widget.Action", () => {
     ));
     const stop = screen.getByLabelText("Stop");
     const fail = screen.getByLabelText("Fail");
-    await userEvent.click(stop);
-    await userEvent.click(fail);
+    fireEvent.click(stop);
+    fireEvent.click(fail);
     await vi.advanceTimersByTimeAsync(0);
     expect(stop.hasAttribute("data-confirmed")).toBe(true);
     expect(fail.hasAttribute("data-confirmed")).toBe(false);
     expect(calls).toEqual(["stop"]);
   });
-
-  it("shares one confirm with the tile", async () => {
-    useFakeTime();
-    let confirm: ReturnType<typeof useConfirm> | undefined;
-    function Tile() {
-      confirm = useConfirm();
-      return (
-        <Widget confirmed={confirm.any()}>
-          <Widget.Content>
-            <Widget.Head name="Scenes" />
-            <Widget.Action icon="mdi:play" confirm={confirm} id="movie" run={() => {}}>
-              Movie
-            </Widget.Action>
-          </Widget.Content>
-        </Widget>
-      );
-    }
-    render(() => (
-      <Cell>
-        <Tile />
-      </Cell>
-    ));
-    await userEvent.click(screen.getByText("Movie"));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(document.querySelector(".glasshome-widget")?.hasAttribute("data-confirmed")).toBe(true);
-    expect(confirm?.has("movie")).toBe(true);
-  });
 });
 
 describe("a widget with a sheet", () => {
-  it("holds to open it without wiring a hold, and not before it has one", async () => {
+  // test-change-ok: R-50 a hold with no sheet opens the settings, so the sheet is a prop and no registry flag
+  // test-change-ok: R-55 the dialog state read goes with useWidgetDialog; the open sheet is observed in the DOM
+  it("holds to open it without wiring a hold", async () => {
     useFakeTime();
     const ctx = hostCtx();
-    let dialog: ReturnType<typeof useWidgetDialog> | undefined;
     function Tile() {
-      dialog = useWidgetDialog();
       return (
-        <Widget>
-          <Widget.Content>
-            <Widget.Head icon="mdi:fan" name="Fan" />
-          </Widget.Content>
+        <Widget sheet={() => <p>fan sheet</p>}>
+          <Widget.Head icon="mdi:fan" name="Fan" />
         </Widget>
       );
     }
     render(() => (
-      <WidgetCtx.Provider value={ctx}>
+      <WidgetCtx value={ctx}>
         <Cell>
           <Tile />
         </Cell>
-      </WidgetCtx.Provider>
+      </WidgetCtx>
     ));
     const shell = document.querySelector<HTMLElement>(".glasshome-widget");
     if (!shell) throw new Error("shell did not render");
@@ -159,66 +149,55 @@ describe("a widget with a sheet", () => {
     };
 
     await hold();
-    expect(dialog?.showDialog()).toBe(false);
-
-    widgetRegistry(ctx)?.setHasSheet(true);
-    await hold();
-    expect(dialog?.showDialog()).toBe(true);
+    expect(screen.getByRole("dialog").textContent).toContain("sheet");
     expect(widgetRegistry(ctx)?.icon()).toBe("mdi:fan");
   });
 
+  // test-change-ok: R-55 the dialog state read goes with useWidgetDialog; the open sheet is observed in the DOM
   it("holds to open it when the widget wires a tap and no hold", async () => {
     useFakeTime();
     const ctx = hostCtx();
     const taps: string[] = [];
-    let dialog: ReturnType<typeof useWidgetDialog> | undefined;
     function Tile() {
-      dialog = useWidgetDialog();
-      const gestures = useWidgetGestures(() => ({ tap: () => taps.push("tap") }));
-      onCleanup(gestures.dispose);
       return (
-        <Widget gestures={gestures}>
-          <Widget.Content>
-            <Widget.Head name="Lamp" />
-          </Widget.Content>
+        <Widget tap={() => taps.push("tap")} sheet={() => <p>lamp sheet</p>}>
+          <Widget.Head name="Lamp" />
         </Widget>
       );
     }
     render(() => (
-      <WidgetCtx.Provider value={ctx}>
+      <WidgetCtx value={ctx}>
         <Cell>
           <Tile />
         </Cell>
-      </WidgetCtx.Provider>
+      </WidgetCtx>
     ));
     const shell = document.querySelector<HTMLElement>(".glasshome-widget");
     if (!shell) throw new Error("shell did not render");
-    widgetRegistry(ctx)?.setHasSheet(true);
     await mouseOn("down", shell);
     await vi.advanceTimersByTimeAsync(HOLD_MS);
     await mouseOn("up", shell);
-    expect(dialog?.showDialog()).toBe(true);
+    expect(screen.getByRole("dialog").textContent).toContain("sheet");
     expect(taps).toEqual([]);
   });
 });
 
 describe("Widget.Head's name", () => {
-  it("marks designed truncation only for a name the home chose", () => {
+  it("marks designed truncation on every name", () => {
     render(() => (
       <>
         <Widget>
-          <Widget.Content>
-            <Widget.Head name="Kitchen Window" homeName />
-          </Widget.Content>
+          <Widget.Head name="Kitchen Window" />
         </Widget>
         <Widget>
-          <Widget.Content>
-            <Widget.Head name="Batterien" />
-          </Widget.Content>
+          <Widget.Head name="Batterien" />
         </Widget>
       </>
     ));
     const names = [...document.querySelectorAll<HTMLElement>(".glasshome-widget-name")];
-    expect(names.map((n) => n.dataset.truncate)).toEqual(["a name the home chose", undefined]);
+    expect(names.map((n) => n.dataset.truncate)).toEqual([
+      "a name the home chose",
+      "a name the home chose",
+    ]);
   });
 });

@@ -25,14 +25,6 @@ export function translator(scope: I18nScope): Translate {
   };
 }
 
-/**
- * The text for `key` in the member's language, else the widget's bundled English, else the key.
- * Reads the widget it runs in, so call it while rendering; an event handler takes `t` from `useTranslation()`.
- */
-export function t(key: string, args?: TranslateArgs): string {
-  return translator(i18nScope("t"))(key, args);
-}
-
 /** Everything here keeps the widget it was taken in, so it also works in handlers, timers and after `await`. */
 export function useTranslation(): Formatters & {
   t: Translate;

@@ -22,6 +22,7 @@ describe("completeHistory", () => {
     const complete = { ...history, "1.26.0": build };
     const code = `import{Widget as a,useThing as b}from"@glasshome/widget-sdk";`;
     expect(deriveFloor({ code, history: complete, buildSdk: "1.26.0", releases })).toEqual({
+      kind: "floor",
       floor: "1.25.0",
       reason: "derived",
     });
@@ -38,6 +39,7 @@ describe("completeHistory", () => {
     const code = `import{useOther as a}from"@glasshome/widget-sdk";`;
     expect(history["1.26.0"]).toEqual(build);
     expect(deriveFloor({ code, history, buildSdk: "1.26.0", releases })).toEqual({
+      kind: "floor",
       floor: "1.26.0",
       reason: "derived",
     });

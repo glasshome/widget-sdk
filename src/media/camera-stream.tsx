@@ -1,5 +1,7 @@
 import { Button, Icon } from "@glasshome/ui/solid";
-import { createEffect, createSignal, type JSX, on, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, onSettled, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import type { EntityView } from "../framework/types";
 import { sdkI18n } from "../framework/i18n/sdk-text";
 import { useCameraSource } from "./camera-source";
 import { startHls } from "./drivers/hls";
@@ -7,7 +9,7 @@ import { reasonOf, type StreamCallbacks, type StreamDriver } from "./drivers/typ
 import { startWebRtc } from "./drivers/webrtc";
 
 export interface CameraStreamProps {
-  entityId: string;
+  entityId: string | undefined;
   /** `image` shows `src`, an MJPEG stream or a snapshot, in the same box and full screen. */
   kind: "webrtc" | "hls" | "image";
   /** The picture an `image` stream shows; a new value replaces it in place. */
@@ -32,6 +34,38 @@ export interface CameraStreamProps {
   onMutedChange?: (muted: boolean) => void;
 }
 
+export interface CameraProps extends Omit<CameraStreamProps, "entityId" | "kind" | "muted"> {
+  entity: EntityView<"camera"> | undefined;
+  /** The transport; by default the live one the camera offers, else `image`. `image` shows `src`, else the camera's MJPEG stream, else its snapshot. */
+  via?: "webrtc" | "hls" | "image";
+  /** `true` by default. */
+  muted?: boolean;
+}
+
+/** A camera's live picture; a stream starts once the camera is in the home. */
+export function Camera(props: CameraProps): JSX.Element {
+  return (
+    <CameraStream
+      entityId={props.entity?.id}
+      kind={props.via ?? props.entity?.stream?.live ?? "image"}
+      src={props.src ?? props.entity?.stream?.mjpeg ?? props.entity?.stream?.snapshot}
+      session={props.session}
+      muted={props.muted ?? true}
+      poster={props.poster}
+      fit={props.fit}
+      fullscreen={props.fullscreen}
+      sound={props.sound}
+      class={props.class}
+      onLive={props.onLive}
+      onAudio={props.onAudio}
+      onError={props.onError}
+      onStale={props.onStale}
+      onStage={props.onStage}
+      onMutedChange={props.onMutedChange}
+    />
+  );
+}
+
 const FILL: JSX.CSSProperties = { position: "absolute", inset: "0", width: "100%", height: "100%" };
 
 /** A camera's live picture, over WebRTC, HLS or an image, from the camera source the host provides. */
@@ -43,55 +77,59 @@ export function CameraStream(props: CameraStreamProps): JSX.Element {
   const [full, setFull] = createSignal(false);
   const canFullscreen = typeof document !== "undefined" && document.fullscreenEnabled;
   const image = () => props.kind === "image";
+  const cameraId = createMemo(() => props.entityId);
+  const transport = createMemo(() => props.kind);
 
-  onMount(() => {
-    createEffect(
-      on([() => props.entityId, () => props.kind, () => props.session], ([entityId, kind]) => {
-        if (kind === "image") return;
-        let current = true;
-        let driver: StreamDriver | undefined;
-        const cb: StreamCallbacks = {
-          onLive: () => current && props.onLive?.(),
-          onAudio: (has) => current && props.onAudio?.(has),
-          onError: (reason) => current && props.onError?.(reason),
-          onStale: (reason) => current && props.onStale?.(reason),
-          onStage: (at) => current && props.onStage?.(at),
-        };
-        if (kind === "webrtc") {
-          try {
-            driver = startWebRtc(video, source.webrtc(entityId), cb);
-          } catch (err) {
-            cb.onError(`webrtc: ${reasonOf(err)}`);
-          }
-        } else {
-          cb.onStage("hls stream request");
-          Promise.resolve()
-            .then(() => source.stream(entityId, "hls"))
-            .then((url) => {
-              if (!current) return;
-              if (!url) return cb.onError("home assistant returned no hls url");
-              cb.onStage("hls playlist");
-              driver = startHls(video, url, cb);
-            })
-            .catch((err: unknown) => cb.onError(`hls stream request: ${reasonOf(err)}`));
+  createEffect(
+    () => [cameraId(), transport(), props.session] as const,
+    ([entityId, kind]) => {
+      if (kind === "image" || !entityId) return;
+      let current = true;
+      let driver: StreamDriver | undefined;
+      const cb: StreamCallbacks = {
+        onLive: () => current && props.onLive?.(),
+        onAudio: (has) => current && props.onAudio?.(has),
+        onError: (reason) => current && props.onError?.(reason),
+        onStale: (reason) => current && props.onStale?.(reason),
+        onStage: (at) => current && props.onStage?.(at),
+      };
+      if (kind === "webrtc") {
+        try {
+          driver = startWebRtc(video, source.webrtc(entityId), cb);
+        } catch (err) {
+          cb.onError(`webrtc: ${reasonOf(err)}`);
         }
-        onCleanup(() => {
-          current = false;
-          driver?.stop();
-          video.removeAttribute("src");
-          // Removing src alone keeps a native HLS stream playing.
-          video.load();
-        });
-      }),
-    );
+      } else {
+        cb.onStage("hls stream request");
+        Promise.resolve()
+          .then(() => source.stream(entityId, "hls"))
+          .then((url) => {
+            if (!current) return;
+            if (!url) return cb.onError("home assistant returned no hls url");
+            cb.onStage("hls playlist");
+            driver = startHls(video, url, cb);
+          })
+          .catch((err: unknown) => cb.onError(`hls stream request: ${reasonOf(err)}`));
+      }
+      return () => {
+        current = false;
+        driver?.stop();
+        video.removeAttribute("src");
+        // Removing src alone keeps a native HLS stream playing.
+        video.load();
+      };
+    },
+  );
+
+  onSettled(() => {
     // document.fullscreenElement names the shadow host when the stage sits in a shadow root.
     const isFull = () => (stage.getRootNode() as Document | ShadowRoot).fullscreenElement === stage;
     const sync = () => setFull(isFull());
     document.addEventListener("fullscreenchange", sync);
-    onCleanup(() => {
+    return () => {
       document.removeEventListener("fullscreenchange", sync);
       if (isFull()) void document.exitFullscreen();
-    });
+    };
   });
 
   const toggle = () => {
@@ -117,7 +155,7 @@ export function CameraStream(props: CameraStreamProps): JSX.Element {
           display: image() ? "none" : undefined,
         }}
       />
-      <Show when={image() && { session: props.session }} keyed>
+      <Show when={image() ? `session:${props.session ?? ""}` : undefined} keyed>
         {(_session) => {
           let current = true;
           let picture!: HTMLImageElement;

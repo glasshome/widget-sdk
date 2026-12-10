@@ -22,6 +22,10 @@ jobs:
     outputs:
       pr: ${{ steps.release.outputs.pr }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Refuse a cut while a planned break is open
+        run: bash scripts/refuse-open-majors.sh
+
       - uses: googleapis/release-please-action@v4
         id: release
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -116,7 +120,10 @@ jobs:
         env:
           EXPORT_HISTORY_COMPLETE: "1"
           EXPORT_HISTORY_REQUIRE_TAGS: "1"
-      - run: npm publish --provenance --access public
+      - run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          npm publish --provenance --access public $(case "$VERSION" in *-*) echo --tag next;; esac)
         if: ${{ steps.gate.outputs.go == 'true' }}
 
   # Every tag carries an export history complete through its own release:

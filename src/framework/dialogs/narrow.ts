@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 /** Below Tailwind's `sm` edge a held tile's sheet comes up from the bottom, as ui's dialogs do. */
 export function createNarrow() {
@@ -6,11 +6,11 @@ export function createNarrow() {
   const [narrow, setNarrow] = createSignal(
     typeof window !== "undefined" && window.matchMedia(query).matches,
   );
-  onMount(() => {
+  onSettled(() => {
     const mql = window.matchMedia(query);
     const onChange = () => setNarrow(mql.matches);
     mql.addEventListener("change", onChange);
-    onCleanup(() => mql.removeEventListener("change", onChange));
+    return () => mql.removeEventListener("change", onChange);
   });
   return narrow;
 }

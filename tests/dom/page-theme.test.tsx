@@ -1,7 +1,9 @@
 import { render, screen } from "@solidjs/testing-library";
 import { createMemo } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
-import { useReducedMotion } from "../../src/framework/hooks/use-reduced-motion";
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
+import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
+import { useWidget } from "../../src/framework/hooks/use-widget";
 import { isDark } from "../../src/theme";
 
 const html = document.documentElement;
@@ -24,10 +26,17 @@ describe("the home's theme from <html>", () => {
     await expect.poll(() => screen.getByTestId("mode").textContent).toBe("light");
   });
 
-  it("useReducedMotion() follows the home's Reduce motion setting", async () => {
+  it("widget.reducedMotion() follows the home's Reduce motion setting", async () => {
     render(() => {
-      const reduced = useReducedMotion();
-      return <span data-testid="reduced">{String(reduced())}</span>;
+      const Probe = () => {
+        const widget = useWidget();
+        return <span data-testid="reduced">{String(widget.reducedMotion())}</span>;
+      };
+      return (
+        <WidgetCtx value={STANDALONE_HOST}>
+          <Probe />
+        </WidgetCtx>
+      );
     });
     expect(screen.getByTestId("reduced").textContent).toBe("false");
     html.classList.add("reduce-motion");

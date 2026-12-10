@@ -16,7 +16,6 @@ export interface TestLanguage {
   catalog: CompiledCatalog | null;
   english: CompiledCatalog | null;
   states?: StateTexts | null;
-  dimensions?: { width: number; height: number };
 }
 
 export function i18nOf(language: TestLanguage): WidgetI18n {
