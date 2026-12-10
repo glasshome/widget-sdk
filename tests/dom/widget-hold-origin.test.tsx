@@ -34,7 +34,16 @@ describe("a hold's fill", () => {
       after.observe(shell);
     });
     await mouseOn("down", shell, { x: 0.25, y: 0.75 });
+    // Made after the press's own locator, so its entry lands after the widget has read the press box.
+    const located = new Promise<void>((done) => {
+      const after = new IntersectionObserver(() => {
+        after.disconnect();
+        done();
+      });
+      after.observe(shell);
+    });
     await sized;
+    await located;
     await vi.advanceTimersByTimeAsync(HOLD_GRACE_MS + 1);
 
     expect(flood.hasAttribute("data-hold")).toBe(true);
