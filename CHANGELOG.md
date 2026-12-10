@@ -5,6 +5,14 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0](https://github.com/glasshome/widget-sdk/compare/v2.0.0-rc.2...v2.0.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** pin the SDK 2 stables ([e6dada7](https://github.com/glasshome/widget-sdk/commit/e6dada70d21c4b35e0dbe7c7c8e7f203948ee4d3))
+* **deps:** pin the SDK 2 stables ([9119937](https://github.com/glasshome/widget-sdk/commit/91199373a2645f8d2ecb2731b6a77342e9ea9bf8))
+
 ## [2.0.0-rc.2](https://github.com/glasshome/widget-sdk/compare/v2.0.0-rc.1...v2.0.0-rc.2) (2026-12-10)
 
 
