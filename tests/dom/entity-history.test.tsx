@@ -11,7 +11,7 @@ const NOW = Date.UTC(2026, 11, 3, 12);
 const HOUR = 3_600_000;
 
 let held: number;
-let removeSource: () => void;
+let removeSource = () => {};
 
 function install(source: Parameters<typeof installDataSource>[0] = {}) {
   removeSource = installDataSource({
@@ -29,7 +29,10 @@ beforeEach(() => {
   held = 0;
 });
 
-afterEach(() => removeSource());
+afterEach(() => {
+  removeSource();
+  removeSource = () => {};
+});
 
 function mountHistory<T>(read: () => T) {
   let result: T | undefined;
