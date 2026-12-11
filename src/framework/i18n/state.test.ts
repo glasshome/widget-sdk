@@ -25,10 +25,11 @@ const states: StateTexts = {
         },
       },
     },
-    binary_sensor: { _: { state: { on: "Activé" } }, door: { state: { on: "Ouverte" } } },
+    cover: { _: { state: { stopped: "Arrêté" } } },
+    binary_sensor: { _: { state: { on: "Activé" } } },
   },
   entity: {
-    acme: { climate: { boiler: { state: { heat_cool: "Mode mixte" } } } },
+    acme: { climate: { boiler: { state: { defrost: "Mode mixte" } } } },
     unifi_access: {
       select: { door_lock_rule: { state: { keep_lock: "Verrouillage permanent" } } },
       sensor: { door_lock_rule: { state: { keep_lock: "Verrouillé" } } },
@@ -40,7 +41,12 @@ const french: WidgetI18n = {
   language: "fr",
   formatting: "fr-FR",
   catalog: null,
-  sdk: { "sdk.state.unavailable": ["Indisponible"] },
+  sdk: {
+    "sdk.state.unavailable": ["Indisponible"],
+    "sdk.state.lock.unlocked": ["Déverrouillé"],
+    "sdk.state.binary_sensor.door.on": ["Ouvert"],
+    "sdk.state.binary_sensor.door.off": ["Fermé"],
+  },
   ui: null,
   states,
 };
@@ -100,9 +106,47 @@ function view(
 const climate = (state: string) => view("climate.hall", state);
 
 describe("translateState", () => {
-  test("reads the domain's text for a state", () => {
+  test("reads the domain's text for a state the SDK table does not list", () => {
+    const shutter = view("cover.shutter", "stopped");
+    expect(inWidget(() => translateState(shutter))).toBe("Arrêté");
+  });
+
+  test("words a state the contract lists from the SDK catalog, not Home Assistant's texts", () => {
     const hall = climate("heat_cool");
-    expect(inWidget(() => translateState(hall))).toBe("Chauffage/climatisation");
+    expect(inWidget(() => translateState(hall))).toBe("Heat/Cool");
+  });
+
+  test("words a lock from the SDK catalog with no Home Assistant texts loaded", () => {
+    const door = view("lock.front", "unlocked");
+    const noTexts: WidgetI18n = { ...french, states: null };
+    expect(inWidget(() => translateState(door), noTexts)).toBe("Déverrouillé");
+    expect(inWidget(() => translateState(door), { ...noTexts, language: "en", sdk: null })).toBe(
+      "Unlocked",
+    );
+  });
+
+  test("words a binary sensor by device class with no Home Assistant texts loaded", () => {
+    const open = view("binary_sensor.door", "on", {}, { device_class: "door" });
+    const shut = view("binary_sensor.door", "off", {}, { device_class: "door" });
+    const english: WidgetI18n = { ...french, language: "en", sdk: null, states: null };
+    expect(inWidget(() => translateState(open), english)).toBe("Open");
+    expect(inWidget(() => translateState(shut), english)).toBe("Closed");
+    expect(inWidget(() => translateState(open), { ...french, states: null })).toBe("Ouvert");
+  });
+
+  test("words a binary sensor with no class as plain On and Off", () => {
+    const plain = view("binary_sensor.flag", "off");
+    expect(inWidget(() => translateState(plain), { ...french, sdk: null, states: null })).toBe(
+      "Off",
+    );
+  });
+
+  test("looks up the value option in the entity kind's table", () => {
+    const door = view("lock.front", "locked");
+    const noTexts: WidgetI18n = { ...french, states: null };
+    expect(inWidget(() => translateState(door, { value: "unlocked" }), noTexts)).toBe(
+      "Déverrouillé",
+    );
   });
 
   test("reads unavailable from the SDK's own words", () => {
@@ -115,15 +159,10 @@ describe("translateState", () => {
     expect(inWidget(() => translateState(hall))).toBe("21.5");
   });
 
-  test("uses the device class when the entity carries no translation key", () => {
-    const door = view("binary_sensor.door", "on", {}, { platform: "zha", device_class: "door" });
-    expect(inWidget(() => translateState(door))).toBe("Ouverte");
-  });
-
   test("prefers the entity's own translation key under its platform", () => {
     const boiler = view(
       "climate.boiler",
-      "heat_cool",
+      "defrost",
       {},
       {
         platform: "acme",
@@ -165,7 +204,7 @@ describe("translateState with no SDK words from the host", () => {
     expect(inWidget(() => translateState(gone), null)).toBe("Unavailable");
     const unread = climate("unknown");
     expect(inWidget(() => translateState(unread), null)).toBe("Unknown");
-    const mixed = climate("heat_cool");
-    expect(inWidget(() => translateState(mixed), null)).toBe("heat_cool");
+    const mixed = climate("defrost");
+    expect(inWidget(() => translateState(mixed), null)).toBe("defrost");
   });
 });

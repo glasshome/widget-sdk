@@ -144,15 +144,15 @@ describe("ui inside a widget", () => {
 });
 
 describe("translateState", () => {
-  it("shows the raw state until the state texts arrive, then the member's words", () => {
+  it("shows the raw state outside the SDK table until the state texts arrive, then the member's words", () => {
     const states: StateTexts = {
-      component: { climate: { _: { state: { heat_cool: "Chauffage/climatisation" } } } },
+      component: { cover: { _: { state: { stopped: "Arrêté" } } } },
       entity: {},
     };
     const [i18n, setI18n] = createSignal<WidgetI18n>(i18nFor("fr", {}));
     const entity = {
-      kind: "climate",
-      state: "heat_cool",
+      kind: "cover",
+      state: "stopped",
       reach: "online",
       deviceClass: null,
     } as const;
@@ -161,10 +161,10 @@ describe("translateState", () => {
       return <p data-testid="state">{translateState(entity)}</p>;
     });
     render(() => mount(widget.component, i18n));
-    expect(screen.getByTestId("state").textContent).toBe("heat_cool");
+    expect(screen.getByTestId("state").textContent).toBe("stopped");
     setI18n(i18nFor("fr", {}, { states }));
     flush();
-    expect(screen.getByTestId("state").textContent).toBe("Chauffage/climatisation");
+    expect(screen.getByTestId("state").textContent).toBe("Arrêté");
   });
 });
 

@@ -64,7 +64,7 @@ describe("the sheet rows", () => {
       lastChanged: new Date("2026-11-20T15:04:00"),
     });
     const row = PANEL_ROWS.binary_sensor;
-    expect(await inGerman(() => row?.state(door))).toBe("Offen · 20. Nov., 15:04");
+    expect(await inGerman(() => row?.state(door))).toBe("Geöffnet · 20. Nov., 15:04");
     expect(typeof row?.icon === "function" ? row.icon(door) : row?.icon).toBe("mdi:door-open");
   });
 
