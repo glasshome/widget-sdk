@@ -1,6 +1,5 @@
 import { rawEntityView } from "@glasshome/sync-layer/guest";
 import { COMMANDS, type Command } from "@glasshome/widget-contract";
-import { type SdkKey } from "../../locales/compiled/en";
 import { sdkI18n } from "../i18n/sdk-text";
 import type { EntityView } from "../types";
 
@@ -146,22 +145,13 @@ export interface PanelRowMeaning {
 }
 
 const pct = (n: unknown) => (typeof n === "number" ? Math.round(n) : undefined);
-const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replaceAll("_", " ");
-
-/** Home Assistant's word for the entity's state in the member's language, else the state title-cased. */
-function stateWord(e: EntityView): string {
-  const word = sdkI18n().translateState(e);
-  return e.state !== null && word === e.state ? titleCase(e.state) : word;
-}
-
-const onOff = (e: EntityView) =>
-  sdkI18n().text(e.state === "on" ? "sdk.binary.on" : "sdk.binary.off");
+/** The entity's state in the member's language. */
+const stateWord = (e: EntityView): string => sdkI18n().translateState(e);
 
 const percentWhenOn = (read: (e: EntityView) => unknown) => (e: EntityView) => {
-  const { text } = sdkI18n();
-  if (e.state !== "on") return text("sdk.binary.off");
+  if (e.state !== "on") return stateWord(e);
   const p = pct(read(e));
-  return p === undefined ? text("sdk.binary.on") : text("sdk.panel.percent", { level: p });
+  return p === undefined ? stateWord(e) : sdkI18n().text("sdk.panel.percent", { level: p });
 };
 
 const openedTo = (e: EntityView) => {
@@ -174,26 +164,11 @@ const openedTo = (e: EntityView) => {
 
 const heatingTo = (e: EntityView) => {
   const { text } = sdkI18n();
-  if (e.state === "off") return text("sdk.binary.off");
+  if (e.state === "off") return stateWord(e);
   const t = e.setpoint;
   return typeof t === "number"
     ? text("sdk.panel.state-temperature", { state: stateWord(e), temperature: t })
     : stateWord(e);
-};
-
-const BINARY_WORDS: Record<string, [SdkKey, SdkKey]> = {
-  door: ["sdk.binary.open", "sdk.binary.closed"],
-  window: ["sdk.binary.open", "sdk.binary.closed"],
-  garage_door: ["sdk.binary.open", "sdk.binary.closed"],
-  opening: ["sdk.binary.open", "sdk.binary.closed"],
-  motion: ["sdk.binary.detected", "sdk.binary.clear"],
-  occupancy: ["sdk.binary.detected", "sdk.binary.clear"],
-  presence: ["sdk.binary.home", "sdk.binary.away"],
-  moisture: ["sdk.binary.wet", "sdk.binary.dry"],
-  smoke: ["sdk.binary.smoke", "sdk.binary.clear"],
-  lock: ["sdk.binary.unlocked", "sdk.binary.locked"],
-  battery: ["sdk.binary.low", "sdk.binary.normal"],
-  connectivity: ["sdk.binary.connected", "sdk.binary.disconnected"],
 };
 
 /** A button's state is when it was last pressed. */
@@ -274,8 +249,8 @@ export const PANEL_ROWS: Readonly<Record<string, PanelRowMeaning>> = {
     tap: "power",
     slide: "level",
   },
-  switch: { icon: TOGGLE_ICON, tone: "var(--tone-info)", state: onOff, tap: "power" },
-  input_boolean: { icon: TOGGLE_ICON, tone: "var(--tone-info)", state: onOff, tap: "power" },
+  switch: { icon: TOGGLE_ICON, tone: "var(--tone-info)", state: stateWord, tap: "power" },
+  input_boolean: { icon: TOGGLE_ICON, tone: "var(--tone-info)", state: stateWord, tap: "power" },
   fan: {
     icon: "mdi:fan",
     tone: "var(--tone-success)",
@@ -339,8 +314,7 @@ export const PANEL_ROWS: Readonly<Record<string, PanelRowMeaning>> = {
     },
     tone: "var(--tone-info)",
     state: (e) => {
-      const words = BINARY_WORDS[e.deviceClass ?? ""] ?? ["sdk.binary.on", "sdk.binary.off"];
-      const word = sdkI18n().text(e.state === "on" ? words[0] : words[1]);
+      const word = stateWord(e);
       const when = changedAt(e);
       return when ? `${word} · ${when}` : word;
     },

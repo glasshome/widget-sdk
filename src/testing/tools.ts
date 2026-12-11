@@ -6,9 +6,15 @@ import {
   resolvedLanguage,
   type WidgetI18n,
 } from "../framework/i18n/context";
+import de from "../locales/compiled/de";
+import enXA from "../locales/compiled/en-XA";
+import es from "../locales/compiled/es";
+import fr from "../locales/compiled/fr";
 import { formattersOf } from "../framework/i18n/format";
 import { stateTranslator } from "../framework/i18n/state";
 import { translator, type TranslationTools } from "../framework/i18n/translate";
+
+const SDK_CATALOGS: Readonly<Record<string, CompiledCatalog>> = { fr, es, de, "en-XA": enXA };
 
 export interface TestLanguage {
   language: string;
@@ -23,7 +29,9 @@ export function i18nOf(language: TestLanguage): WidgetI18n {
     language: language.language,
     formatting: language.formatting,
     catalog: language.catalog,
-    sdk: null,
+    sdk: Object.hasOwn(SDK_CATALOGS, language.language)
+      ? (SDK_CATALOGS[language.language] ?? null)
+      : null,
     ui: null,
     states: language.states ?? null,
   };

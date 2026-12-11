@@ -1,72 +1,4 @@
 {
-  "sdk.binary.away": {
-    "source": "af0babfb98666a85",
-    "value": "71334bbb36d9973f"
-  },
-  "sdk.binary.clear": {
-    "source": "7c69b244844c963a",
-    "value": "3b09eed1e0da430a"
-  },
-  "sdk.binary.closed": {
-    "source": "30a4a31995b63813",
-    "value": "525ac2f6efbb287b"
-  },
-  "sdk.binary.connected": {
-    "source": "9a125970ee16f168",
-    "value": "0338189c985eee9c"
-  },
-  "sdk.binary.detected": {
-    "source": "f364302b8f76f26e",
-    "value": "652dc92d066b2322"
-  },
-  "sdk.binary.disconnected": {
-    "source": "df067099b9f17875",
-    "value": "b0caf73f46403f55"
-  },
-  "sdk.binary.dry": {
-    "source": "0de8646ff5c07e6a",
-    "value": "301e204cb1dd8ed7"
-  },
-  "sdk.binary.home": {
-    "source": "c5b027326a518e86",
-    "value": "6f5c5f0e5a9f2cde"
-  },
-  "sdk.binary.locked": {
-    "source": "b968dfb20a77d964",
-    "value": "944feec4d4cc95a2"
-  },
-  "sdk.binary.low": {
-    "source": "5a2489e9bb72c212",
-    "value": "ee12538381b9ba42"
-  },
-  "sdk.binary.normal": {
-    "source": "3a4e1051e2eaa315",
-    "value": "a7248eeb45eb1ce2"
-  },
-  "sdk.binary.off": {
-    "source": "597ea32f8215307d",
-    "value": "f0ce94502ed90ac3"
-  },
-  "sdk.binary.on": {
-    "source": "875016a04e20fb98",
-    "value": "9f98b7c7f0717145"
-  },
-  "sdk.binary.open": {
-    "source": "9e78fc0bde6eafb2",
-    "value": "64509e1af49cd987"
-  },
-  "sdk.binary.smoke": {
-    "source": "71f283b1b72e2501",
-    "value": "55f7032b1f55aa92"
-  },
-  "sdk.binary.unlocked": {
-    "source": "4102d7caa2e04672",
-    "value": "fe6ecf2ac69cb67f"
-  },
-  "sdk.binary.wet": {
-    "source": "5b8ee481dc2b2b26",
-    "value": "c6302a26766ff1e3"
-  },
   "sdk.camera.exit-full-screen": {
     "source": "4bdd94b1b3481f86",
     "value": "18df2186737859e3"
@@ -256,9 +188,457 @@
     "source": "4e42924934a581fd",
     "value": "212a2dfd9e29191a"
   },
+  "sdk.state.alarm_control_panel.armed_away": {
+    "source": "5c21acced5c78abc",
+    "value": "7f1def7e1cf754f4"
+  },
+  "sdk.state.alarm_control_panel.armed_custom_bypass": {
+    "source": "69b386e50a230f57",
+    "value": "a723de700378b901"
+  },
+  "sdk.state.alarm_control_panel.armed_home": {
+    "source": "9a16cadb004c4678",
+    "value": "054cd1436af82246"
+  },
+  "sdk.state.alarm_control_panel.armed_night": {
+    "source": "a5fc3769ce4e1b62",
+    "value": "05f9ecfe84fc0f5c"
+  },
+  "sdk.state.alarm_control_panel.armed_vacation": {
+    "source": "1b83d4aa4180618b",
+    "value": "62ed8fb11e586853"
+  },
+  "sdk.state.alarm_control_panel.arming": {
+    "source": "f449c2d149bd0d9b",
+    "value": "ca1eca31410015e3"
+  },
+  "sdk.state.alarm_control_panel.disarmed": {
+    "source": "416a9429f075054f",
+    "value": "89fc217b35a43e58"
+  },
+  "sdk.state.alarm_control_panel.disarming": {
+    "source": "8bcdcba21d52aed8",
+    "value": "e88671e5580c53eb"
+  },
+  "sdk.state.alarm_control_panel.pending": {
+    "source": "739a588adccede36",
+    "value": "83cec213643f4ef6"
+  },
+  "sdk.state.alarm_control_panel.triggered": {
+    "source": "b0e0cf65439d1d5c",
+    "value": "5922490566ed9987"
+  },
+  "sdk.state.binary_sensor.battery.off": {
+    "source": "3a4e1051e2eaa315",
+    "value": "a7248eeb45eb1ce2"
+  },
+  "sdk.state.binary_sensor.battery.on": {
+    "source": "5a2489e9bb72c212",
+    "value": "ee12538381b9ba42"
+  },
+  "sdk.state.binary_sensor.battery_charging.off": {
+    "source": "13f9132b4cd32c0e",
+    "value": "bfbacca847583d28"
+  },
+  "sdk.state.binary_sensor.battery_charging.on": {
+    "source": "e4ded03f6a1ccc00",
+    "value": "d0e1f091f141fc9a"
+  },
+  "sdk.state.binary_sensor.carbon_monoxide.off": {
+    "source": "7c69b244844c963a",
+    "value": "3b09eed1e0da430a"
+  },
+  "sdk.state.binary_sensor.carbon_monoxide.on": {
+    "source": "f364302b8f76f26e",
+    "value": "652dc92d066b2322"
+  },
+  "sdk.state.binary_sensor.cold.off": {
+    "source": "3a4e1051e2eaa315",
+    "value": "a7248eeb45eb1ce2"
+  },
+  "sdk.state.binary_sensor.cold.on": {
+    "source": "ed20d4d6798c441f",
+    "value": "94990104e48c4cf5"
+  },
+  "sdk.state.binary_sensor.connectivity.off": {
+    "source": "df067099b9f17875",
+    "value": "b0caf73f46403f55"
+  },
+  "sdk.state.binary_sensor.connectivity.on": {
+    "source": "9a125970ee16f168",
+    "value": "0338189c985eee9c"
+  },
+  "sdk.state.binary_sensor.door.off": {
+    "source": "30a4a31995b63813",
+    "value": "525ac2f6efbb287b"
+  },
+  "sdk.state.binary_sensor.door.on": {
+    "source": "9e78fc0bde6eafb2",
+    "value": "82f0f20a6d6676c8"
+  },
+  "sdk.state.binary_sensor.garage_door.off": {
+    "source": "30a4a31995b63813",
+    "value": "525ac2f6efbb287b"
+  },
+  "sdk.state.binary_sensor.garage_door.on": {
+    "source": "9e78fc0bde6eafb2",
+    "value": "82f0f20a6d6676c8"
+  },
+  "sdk.state.binary_sensor.gas.off": {
+    "source": "7c69b244844c963a",
+    "value": "3b09eed1e0da430a"
+  },
+  "sdk.state.binary_sensor.gas.on": {
+    "source": "f364302b8f76f26e",
+    "value": "652dc92d066b2322"
+  },
+  "sdk.state.binary_sensor.heat.off": {
+    "source": "3a4e1051e2eaa315",
+    "value": "a7248eeb45eb1ce2"
+  },
+  "sdk.state.binary_sensor.heat.on": {
+    "source": "bf4967705fc656b1",
+    "value": "27ee9b79eb64391e"
+  },
+  "sdk.state.binary_sensor.light.off": {
+    "source": "f9d8968a343d39f5",
+    "value": "733386555c50d6ae"
+  },
+  "sdk.state.binary_sensor.light.on": {
+    "source": "d24a9cd17460cb2b",
+    "value": "4e421c6ccf7d6b38"
+  },
+  "sdk.state.binary_sensor.lock.off": {
+    "source": "b968dfb20a77d964",
+    "value": "944feec4d4cc95a2"
+  },
+  "sdk.state.binary_sensor.lock.on": {
+    "source": "4102d7caa2e04672",
+    "value": "fe6ecf2ac69cb67f"
+  },
+  "sdk.state.binary_sensor.moisture.off": {
+    "source": "0de8646ff5c07e6a",
+    "value": "301e204cb1dd8ed7"
+  },
+  "sdk.state.binary_sensor.moisture.on": {
+    "source": "5b8ee481dc2b2b26",
+    "value": "c6302a26766ff1e3"
+  },
+  "sdk.state.binary_sensor.motion.off": {
+    "source": "7c69b244844c963a",
+    "value": "3b09eed1e0da430a"
+  },
+  "sdk.state.binary_sensor.motion.on": {
+    "source": "f364302b8f76f26e",
+    "value": "652dc92d066b2322"
+  },
+  "sdk.state.binary_sensor.moving.off": {
+    "source": "4b9b5f7bf4836b10",
+    "value": "584416f910cca4a7"
+  },
+  "sdk.state.binary_sensor.moving.on": {
+    "source": "035eb4e1bbce2880",
+    "value": "d7297523d0295801"
+  },
+  "sdk.state.binary_sensor.occupancy.off": {
+    "source": "7c69b244844c963a",
+    "value": "3b09eed1e0da430a"
+  },
+  "sdk.state.binary_sensor.occupancy.on": {
+    "source": "f364302b8f76f26e",
+    "value": "652dc92d066b2322"
+  },
+  "sdk.state.binary_sensor.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.binary_sensor.on": {
+    "source": "875016a04e20fb98",
+    "value": "b9a637bc1f1fd273"
+  },
+  "sdk.state.binary_sensor.opening.off": {
+    "source": "30a4a31995b63813",
+    "value": "525ac2f6efbb287b"
+  },
+  "sdk.state.binary_sensor.opening.on": {
+    "source": "9e78fc0bde6eafb2",
+    "value": "82f0f20a6d6676c8"
+  },
+  "sdk.state.binary_sensor.plug.off": {
+    "source": "6f66691699a54003",
+    "value": "48bb13d7ce251fb4"
+  },
+  "sdk.state.binary_sensor.plug.on": {
+    "source": "5834d789d0c179e8",
+    "value": "c3f210a0a53aac10"
+  },
+  "sdk.state.binary_sensor.power.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.binary_sensor.power.on": {
+    "source": "875016a04e20fb98",
+    "value": "b9a637bc1f1fd273"
+  },
+  "sdk.state.binary_sensor.presence.off": {
+    "source": "af0babfb98666a85",
+    "value": "71334bbb36d9973f"
+  },
+  "sdk.state.binary_sensor.presence.on": {
+    "source": "c5b027326a518e86",
+    "value": "6f5c5f0e5a9f2cde"
+  },
+  "sdk.state.binary_sensor.problem.off": {
+    "source": "b5a1090acb1e80c6",
+    "value": "565339bc4d33d728"
+  },
+  "sdk.state.binary_sensor.problem.on": {
+    "source": "e3fa7177c3a867de",
+    "value": "a1c5ae7bcb34bbf4"
+  },
+  "sdk.state.binary_sensor.running.off": {
+    "source": "d5197c886b8a9e4a",
+    "value": "9ee4e852db0ff3a5"
+  },
+  "sdk.state.binary_sensor.running.on": {
+    "source": "c4e2c9e28eaef62b",
+    "value": "75f7a5e53e463bc3"
+  },
+  "sdk.state.binary_sensor.safety.off": {
+    "source": "71fe5a190d23ad56",
+    "value": "df1634d4b936d33b"
+  },
+  "sdk.state.binary_sensor.safety.on": {
+    "source": "0f858685651c2963",
+    "value": "6b859fb7c0630b34"
+  },
+  "sdk.state.binary_sensor.smoke.off": {
+    "source": "7c69b244844c963a",
+    "value": "3b09eed1e0da430a"
+  },
+  "sdk.state.binary_sensor.smoke.on": {
+    "source": "f364302b8f76f26e",
+    "value": "652dc92d066b2322"
+  },
+  "sdk.state.binary_sensor.sound.off": {
+    "source": "7c69b244844c963a",
+    "value": "3b09eed1e0da430a"
+  },
+  "sdk.state.binary_sensor.sound.on": {
+    "source": "f364302b8f76f26e",
+    "value": "652dc92d066b2322"
+  },
+  "sdk.state.binary_sensor.tamper.off": {
+    "source": "7c69b244844c963a",
+    "value": "3b09eed1e0da430a"
+  },
+  "sdk.state.binary_sensor.tamper.on": {
+    "source": "2755bd979b8b48a3",
+    "value": "1320e8ad7ad5fca2"
+  },
+  "sdk.state.binary_sensor.update.off": {
+    "source": "99d3340e3c51589d",
+    "value": "f4d865ae1b772208"
+  },
+  "sdk.state.binary_sensor.update.on": {
+    "source": "97d9c2d4b246167c",
+    "value": "eb19be2c2707bfcf"
+  },
+  "sdk.state.binary_sensor.vibration.off": {
+    "source": "7c69b244844c963a",
+    "value": "3b09eed1e0da430a"
+  },
+  "sdk.state.binary_sensor.vibration.on": {
+    "source": "f364302b8f76f26e",
+    "value": "652dc92d066b2322"
+  },
+  "sdk.state.binary_sensor.window.off": {
+    "source": "30a4a31995b63813",
+    "value": "525ac2f6efbb287b"
+  },
+  "sdk.state.binary_sensor.window.on": {
+    "source": "9e78fc0bde6eafb2",
+    "value": "82f0f20a6d6676c8"
+  },
+  "sdk.state.calendar.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.calendar.on": {
+    "source": "875016a04e20fb98",
+    "value": "b9a637bc1f1fd273"
+  },
+  "sdk.state.camera.idle": {
+    "source": "34e0a423e7764fc3",
+    "value": "e25456260ece2056"
+  },
+  "sdk.state.camera.recording": {
+    "source": "2153101e6c0d1748",
+    "value": "35d100bc88f527f0"
+  },
+  "sdk.state.camera.streaming": {
+    "source": "559a36433452fb45",
+    "value": "8b9155e98674fab2"
+  },
+  "sdk.state.climate.auto": {
+    "source": "f6e7ff76d7c2b254",
+    "value": "0286249762f7c943"
+  },
+  "sdk.state.climate.cool": {
+    "source": "46ab24b63262086b",
+    "value": "402e471997bc0fa1"
+  },
+  "sdk.state.climate.dry": {
+    "source": "0de8646ff5c07e6a",
+    "value": "b1b96b393a5d02fe"
+  },
+  "sdk.state.climate.fan_only": {
+    "source": "70742057028c801a",
+    "value": "3320471a07ba913b"
+  },
+  "sdk.state.climate.heat": {
+    "source": "e4176e91d64aa019",
+    "value": "d8fc560c72901f1a"
+  },
+  "sdk.state.climate.heat_cool": {
+    "source": "6ce3062f1eef5bc1",
+    "value": "28656ed562abeed1"
+  },
+  "sdk.state.climate.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.cover.closed": {
+    "source": "30a4a31995b63813",
+    "value": "525ac2f6efbb287b"
+  },
+  "sdk.state.cover.closing": {
+    "source": "f519d0a46a929a10",
+    "value": "853817bb8978af5a"
+  },
+  "sdk.state.cover.open": {
+    "source": "9e78fc0bde6eafb2",
+    "value": "82f0f20a6d6676c8"
+  },
+  "sdk.state.cover.opening": {
+    "source": "69a7a0e27f01d26c",
+    "value": "ab6cbb5e1c3db4a6"
+  },
+  "sdk.state.fan.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.fan.on": {
+    "source": "875016a04e20fb98",
+    "value": "b9a637bc1f1fd273"
+  },
+  "sdk.state.humidifier.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.humidifier.on": {
+    "source": "875016a04e20fb98",
+    "value": "b9a637bc1f1fd273"
+  },
+  "sdk.state.light.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.light.on": {
+    "source": "875016a04e20fb98",
+    "value": "b9a637bc1f1fd273"
+  },
+  "sdk.state.lock.jammed": {
+    "source": "e439a846f3bd04a3",
+    "value": "a8a72634131833eb"
+  },
+  "sdk.state.lock.locked": {
+    "source": "b968dfb20a77d964",
+    "value": "944feec4d4cc95a2"
+  },
+  "sdk.state.lock.locking": {
+    "source": "b4d860804985a754",
+    "value": "e06222f45acf13fe"
+  },
+  "sdk.state.lock.open": {
+    "source": "9e78fc0bde6eafb2",
+    "value": "82f0f20a6d6676c8"
+  },
+  "sdk.state.lock.opening": {
+    "source": "69a7a0e27f01d26c",
+    "value": "ab6cbb5e1c3db4a6"
+  },
+  "sdk.state.lock.unlocked": {
+    "source": "4102d7caa2e04672",
+    "value": "fe6ecf2ac69cb67f"
+  },
+  "sdk.state.lock.unlocking": {
+    "source": "7612257c4c61d9b8",
+    "value": "5de6b24a3fd23331"
+  },
+  "sdk.state.media_player.buffering": {
+    "source": "4391a04a857d1aeb",
+    "value": "c10d3c005c7a12c5"
+  },
+  "sdk.state.media_player.idle": {
+    "source": "34e0a423e7764fc3",
+    "value": "e25456260ece2056"
+  },
+  "sdk.state.media_player.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.media_player.on": {
+    "source": "875016a04e20fb98",
+    "value": "b9a637bc1f1fd273"
+  },
+  "sdk.state.media_player.paused": {
+    "source": "be8bc94ba356c0f2",
+    "value": "02a733f1648a3126"
+  },
+  "sdk.state.media_player.playing": {
+    "source": "e25e2be61ceef032",
+    "value": "033e8fc05dcaa260"
+  },
+  "sdk.state.media_player.standby": {
+    "source": "b64a4c005a6e0c70",
+    "value": "fcd589c1bc20cd2d"
+  },
   "sdk.state.refused": {
     "source": "0cec470f9e0ce287",
     "value": "3daf51b82991cab5"
+  },
+  "sdk.state.remote.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.remote.on": {
+    "source": "875016a04e20fb98",
+    "value": "b9a637bc1f1fd273"
+  },
+  "sdk.state.siren.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.siren.on": {
+    "source": "875016a04e20fb98",
+    "value": "b9a637bc1f1fd273"
+  },
+  "sdk.state.sun.above_horizon": {
+    "source": "a0e2033b84647c3a",
+    "value": "3a097c89dd96e6cb"
+  },
+  "sdk.state.sun.below_horizon": {
+    "source": "c49b5b7b0f34cba3",
+    "value": "6a6fef5d74061fd8"
+  },
+  "sdk.state.switch.off": {
+    "source": "597ea32f8215307d",
+    "value": "f0ce94502ed90ac3"
+  },
+  "sdk.state.switch.on": {
+    "source": "875016a04e20fb98",
+    "value": "b9a637bc1f1fd273"
   },
   "sdk.state.unavailable": {
     "source": "13c32c656e14af44",
@@ -267,5 +647,105 @@
   "sdk.state.unknown": {
     "source": "825df438f19e5650",
     "value": "276ffa1fb4f97010"
+  },
+  "sdk.state.vacuum.cleaning": {
+    "source": "68c00f937e1e34ff",
+    "value": "c9a8d6c0d0246fb2"
+  },
+  "sdk.state.vacuum.docked": {
+    "source": "af985521be5e1feb",
+    "value": "76d43dacb6aea96e"
+  },
+  "sdk.state.vacuum.error": {
+    "source": "c4df9719c8a5b569",
+    "value": "f6cc01cb7edbf0a8"
+  },
+  "sdk.state.vacuum.idle": {
+    "source": "34e0a423e7764fc3",
+    "value": "e25456260ece2056"
+  },
+  "sdk.state.vacuum.paused": {
+    "source": "be8bc94ba356c0f2",
+    "value": "02a733f1648a3126"
+  },
+  "sdk.state.vacuum.returning": {
+    "source": "0a3b2860c48ca977",
+    "value": "b76772ba3673521f"
+  },
+  "sdk.state.valve.closed": {
+    "source": "30a4a31995b63813",
+    "value": "525ac2f6efbb287b"
+  },
+  "sdk.state.valve.closing": {
+    "source": "f519d0a46a929a10",
+    "value": "853817bb8978af5a"
+  },
+  "sdk.state.valve.open": {
+    "source": "9e78fc0bde6eafb2",
+    "value": "82f0f20a6d6676c8"
+  },
+  "sdk.state.valve.opening": {
+    "source": "69a7a0e27f01d26c",
+    "value": "ab6cbb5e1c3db4a6"
+  },
+  "sdk.state.weather.clear-night": {
+    "source": "7c69b244844c963a",
+    "value": "79aac70a12191826"
+  },
+  "sdk.state.weather.cloudy": {
+    "source": "79526e1f5db592ad",
+    "value": "f7000b2a04a87a6f"
+  },
+  "sdk.state.weather.exceptional": {
+    "source": "2a3427f6423ca824",
+    "value": "e0afbb32ad2129a1"
+  },
+  "sdk.state.weather.fog": {
+    "source": "337e46e8cda746e7",
+    "value": "0d43b079ae70af9c"
+  },
+  "sdk.state.weather.hail": {
+    "source": "46d6d0289003cb56",
+    "value": "5ef205a716ce3279"
+  },
+  "sdk.state.weather.lightning": {
+    "source": "435807fa8475ac30",
+    "value": "97b03e9ce109bf2e"
+  },
+  "sdk.state.weather.lightning-rainy": {
+    "source": "aba6ed2968033b8c",
+    "value": "ea776e4ecfd1e47d"
+  },
+  "sdk.state.weather.partlycloudy": {
+    "source": "ac865d6a458b69e9",
+    "value": "2538cb96913755b4"
+  },
+  "sdk.state.weather.pouring": {
+    "source": "5705576f7f4ce036",
+    "value": "bf505274986897c1"
+  },
+  "sdk.state.weather.rainy": {
+    "source": "31a44a0cf9303a00",
+    "value": "6e10a5d0cff97f77"
+  },
+  "sdk.state.weather.snowy": {
+    "source": "58d3b4da4036dc8b",
+    "value": "5d3e6f51e3bc48d0"
+  },
+  "sdk.state.weather.snowy-rainy": {
+    "source": "9cbf04a6e41cd8f5",
+    "value": "ea1cc1c434894b18"
+  },
+  "sdk.state.weather.sunny": {
+    "source": "63b1df8d11d8f623",
+    "value": "57d057cdd1057c44"
+  },
+  "sdk.state.weather.windy": {
+    "source": "1a78a3b27db885fa",
+    "value": "d58ac459cc6a0793"
+  },
+  "sdk.state.weather.windy-variant": {
+    "source": "eb3bc0d077f14c78",
+    "value": "625b6e42eaeefe80"
   }
 }
