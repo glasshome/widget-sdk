@@ -36,6 +36,14 @@ describe("the language harness", () => {
     expect(tools.formatNumber(20.5)).toBe("20,5");
   });
 
+  it("languageTools words a lock from the SDK's catalog in the test's language", () => {
+    const lock = { kind: "lock", state: "unlocked", reach: "online", deviceClass: null } as const;
+    const tools = (language: string) =>
+      languageTools({ language, formatting: language, catalog: null, english: null });
+    expect(tools("fr").translateState(lock)).toBe("Déverrouillé");
+    expect(tools("en").translateState(lock)).toBe("Unlocked");
+  });
+
   it("the built testing entry feeds the built root entry", async () => {
     const built = await import("../../dist/testing/index.js");
     const root = await import("../../dist/index.js");

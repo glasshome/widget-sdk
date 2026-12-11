@@ -74,7 +74,7 @@ describe("a check issue in the settings tab", () => {
     });
 
     await userEvent.fill(screen.getByLabelText("Limit"), "3");
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(view.updateConfig).not.toHaveBeenCalled();
     expect(fieldErrorUnder("Limit")).toBe("La limite demande un nom.");

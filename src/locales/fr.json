@@ -171,7 +171,7 @@
   "sdk.state.valve.closing": "Fermeture",
   "sdk.state.valve.open": "Ouverte",
   "sdk.state.valve.opening": "Ouverture",
-  "sdk.state.weather.clear-night": "Nuit dégagée",
+  "sdk.state.weather.clear-night": "Dégagé",
   "sdk.state.weather.cloudy": "Nuageux",
   "sdk.state.weather.exceptional": "Exceptionnel",
   "sdk.state.weather.fog": "Brouillard",
@@ -182,7 +182,7 @@
   "sdk.state.weather.pouring": "Averses",
   "sdk.state.weather.rainy": "Pluvieux",
   "sdk.state.weather.snowy": "Neigeux",
-  "sdk.state.weather.snowy-rainy": "Neigeux, pluvieux",
+  "sdk.state.weather.snowy-rainy": "Neige fondue",
   "sdk.state.weather.sunny": "Ensoleillé",
   "sdk.state.weather.windy": "Venteux",
   "sdk.state.weather.windy-variant": "Venteux, nuageux"

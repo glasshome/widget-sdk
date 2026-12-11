@@ -688,8 +688,8 @@
     "value": "b544ab598de27c75"
   },
   "sdk.state.weather.clear-night": {
-    "source": "0da7ba83eb7a02f2",
-    "value": "f67008a3d2b07296"
+    "source": "7c69b244844c963a",
+    "value": "356b15ebeef50bee"
   },
   "sdk.state.weather.cloudy": {
     "source": "79526e1f5db592ad",
@@ -732,8 +732,8 @@
     "value": "2e9c5ef2170a20c7"
   },
   "sdk.state.weather.snowy-rainy": {
-    "source": "ce6f30fc31ef9b29",
-    "value": "f3c39ba97fc19d4a"
+    "source": "9cbf04a6e41cd8f5",
+    "value": "a658d501c1ec30b0"
   },
   "sdk.state.weather.sunny": {
     "source": "63b1df8d11d8f623",

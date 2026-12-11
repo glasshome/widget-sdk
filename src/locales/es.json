@@ -171,7 +171,7 @@
   "sdk.state.valve.closing": "Cerrando",
   "sdk.state.valve.open": "Abierto",
   "sdk.state.valve.opening": "Abriendo",
-  "sdk.state.weather.clear-night": "Despejado, de noche",
+  "sdk.state.weather.clear-night": "Despejado",
   "sdk.state.weather.cloudy": "Nublado",
   "sdk.state.weather.exceptional": "Excepcional",
   "sdk.state.weather.fog": "Niebla",
@@ -182,7 +182,7 @@
   "sdk.state.weather.pouring": "Lluvia torrencial",
   "sdk.state.weather.rainy": "Lluvioso",
   "sdk.state.weather.snowy": "Nevado",
-  "sdk.state.weather.snowy-rainy": "Nevado, lluvioso",
+  "sdk.state.weather.snowy-rainy": "Aguanieve",
   "sdk.state.weather.sunny": "Soleado",
   "sdk.state.weather.windy": "Ventoso",
   "sdk.state.weather.windy-variant": "Ventoso, nublado"

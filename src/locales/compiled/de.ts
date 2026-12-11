@@ -216,7 +216,7 @@ const catalog: CompiledCatalog = {
   "sdk.state.valve.closing": ["Wird geschlossen"],
   "sdk.state.valve.open": ["Geöffnet"],
   "sdk.state.valve.opening": ["Wird geöffnet"],
-  "sdk.state.weather.clear-night": ["Klare Nacht"],
+  "sdk.state.weather.clear-night": ["Klar"],
   "sdk.state.weather.cloudy": ["Bewölkt"],
   "sdk.state.weather.exceptional": ["Außergewöhnlich"],
   "sdk.state.weather.fog": ["Nebel"],
