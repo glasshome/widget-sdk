@@ -167,9 +167,9 @@ export function useGestureBag(
     startValue: undefined,
     lastValue: undefined,
   };
-  const [sliding, setSliding] = createSignal(false);
-  const [hold, setHold] = createSignal<HoldFlood | null>(null);
-  const [spent, setSpent] = createSignal(false);
+  const [sliding, setSliding] = createSignal(false, { ownedWrite: true });
+  const [hold, setHold] = createSignal<HoldFlood | null>(null, { ownedWrite: true });
+  const [spent, setSpent] = createSignal(false, { ownedWrite: true });
 
   // Cached element dimensions — avoids forced layout in slide path.
   let cachedRect: { width: number; height: number } | null = null;

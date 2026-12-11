@@ -111,7 +111,8 @@ function createPace<V>(send: (value: V) => void) {
     last = systemClock.now();
     send(held.value);
   };
-  onCleanup(flush);
+  // A send runs an action, which no disposal may call.
+  onCleanup(() => queueMicrotask(flush));
   return {
     /** True when the value went out at once. */
     push(value: V): boolean {
