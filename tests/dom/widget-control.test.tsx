@@ -64,8 +64,6 @@ describe("Widget.Control over a command", () => {
     fireEvent.click(up);
     fireEvent.click(up);
     unmount();
-    // test-change-ok Solid 2.0.5 forbids an action in disposal, so the unmount send leaves it on a microtask
-    await Promise.resolve();
     expect(route).toHaveBeenLastCalledWith(expect.objectContaining({ value: 24 }));
   });
 
