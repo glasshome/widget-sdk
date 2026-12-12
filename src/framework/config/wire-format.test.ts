@@ -72,7 +72,7 @@ const powerEntities = {
   default: [],
   domain: "sensor",
   deviceClass: "power",
-  title: "Entities",
+  title: "Sensors",
   type: "array",
   items: { type: "string" },
 };

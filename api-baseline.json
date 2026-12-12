@@ -6716,15 +6716,15 @@
       "optional": false
     },
     "@glasshome/widget-sdk#field:ChoiceOpts": {
-      "text": "type ChoiceOpts<T extends string> = Issues & { title: string; description?: string; default?: T; /** Display names for the options; the raw value shows without them. */ labels?: Partial<Record<T, string>>; /** Icon per option (e.g. \"mdi:floor-lamp\"); set, the host shows the options as icon cards. */ icons?: Partial<Record<T, string>>; }",
+      "text": "type ChoiceOpts<T extends string> = Issues & Shown & { title: string; description?: string; default?: T; /** Display names for the options; the raw value shows without them. */ labels?: Partial<Record<T, string>>; /** Icon per option (e.g. \"mdi:floor-lamp\"); set, the host shows the options as icon cards. */ icons?: Partial<Record<T, string>>; }",
       "optional": false
     },
     "@glasshome/widget-sdk#field:ChoicesOpts": {
-      "text": "type ChoicesOpts<T extends string> = Issues & { title: string; description?: string; default?: readonly T[]; labels?: Partial<Record<T, string>>; }",
+      "text": "type ChoicesOpts<T extends string> = Issues & Shown & { title: string; description?: string; default?: readonly T[]; labels?: Partial<Record<T, string>>; }",
       "optional": false
     },
     "@glasshome/widget-sdk#field:EntitiesOpts": {
-      "text": "type EntitiesOpts = Issues & { title?: string; description?: string; deviceClass?: string; }",
+      "text": "type EntitiesOpts = Issues & Shown & { title?: string; description?: string; deviceClass?: string; }",
       "optional": false
     },
     "@glasshome/widget-sdk#field:Field": {
@@ -6744,7 +6744,7 @@
       "optional": false
     },
     "@glasshome/widget-sdk#field:ImageOpts": {
-      "text": "type ImageOpts = Issues & { title?: string; description?: string; /** Built-in pictures the picker offers before the household's uploads. */ presets?: Record<string, ImagePresetSource>; }",
+      "text": "type ImageOpts = Issues & Shown & { title?: string; description?: string; /** Built-in pictures the picker offers before the household's uploads. */ presets?: Record<string, ImagePresetSource>; }",
       "optional": false
     },
     "@glasshome/widget-sdk#field:ImagePresetSource": {
@@ -6776,11 +6776,11 @@
       "optional": true
     },
     "@glasshome/widget-sdk#field:ListOpts": {
-      "text": "type ListOpts = Issues & { title: string; description?: string; min?: number; max: number; addLabel?: string; /** Field name whose value captions the collapsed item row. Must exist in * every item (for variants: in `shared` or common to all variants). A name, * not a function: it has to survive JSON serialization. */ labelField?: string; }",
+      "text": "type ListOpts = Issues & Shown & { title: string; description?: string; min?: number; max: number; addLabel?: string; /** Field name whose value captions the collapsed item row. Must exist in * every item (for variants: in `shared` or common to all variants). A name, * not a function: it has to survive JSON serialization. */ labelField?: string; }",
       "optional": false
     },
     "@glasshome/widget-sdk#field:NumberOpts": {
-      "text": "type NumberOpts = Issues & { title: string; description?: string; min?: number; max?: number; default?: number; }",
+      "text": "type NumberOpts = Issues & Shown & Hint & { title: string; description?: string; min?: number; max?: number; default?: number; }",
       "optional": false
     },
     "@glasshome/widget-sdk#field:OptionalKeys": {
@@ -6808,11 +6808,11 @@
       "optional": false
     },
     "@glasshome/widget-sdk#field:TextOpts": {
-      "text": "type TextOpts = Issues & { title: string; description?: string; default?: string; }",
+      "text": "type TextOpts = Issues & Shown & Hint & { title: string; description?: string; default?: string; }",
       "optional": false
     },
     "@glasshome/widget-sdk#field:ToggleOpts": {
-      "text": "type ToggleOpts = Issues & { title: string; description?: string; default?: boolean; }",
+      "text": "type ToggleOpts = Issues & Shown & { title: string; description?: string; default?: boolean; }",
       "optional": false
     },
     "@glasshome/widget-sdk#field:Unconditioned": {
@@ -6828,7 +6828,7 @@
       "optional": false
     },
     "@glasshome/widget-sdk#field:VariantsOpts": {
-      "text": "type VariantsOpts<V extends VariantShapes, S extends SettingsShape> = Issues & { title: string; description?: string; /** Display names for the discriminator Select, keyed by variant kind. */ labels?: { [K in keyof V]?: string; }; /** Fields merged into every variant (variant-specific fields win on collision). */ shared?: S; }",
+      "text": "type VariantsOpts<V extends VariantShapes, S extends SettingsShape> = Issues & Shown & { title: string; description?: string; /** Display names for the discriminator Select, keyed by variant kind. */ labels?: { [K in keyof V]?: string; }; /** Fields merged into every variant (variant-specific fields win on collision). */ shared?: S; }",
       "optional": false
     },
     "@glasshome/widget-sdk#field:VariantsOutput": {
@@ -6848,7 +6848,7 @@
       "optional": false
     },
     "@glasshome/widget-sdk#field:area": {
-      "text": "function area<const W extends WhenInput = never>(o?: { title?: string; } & Issues & When<W>): Field<string, true, NoInfer<W>>",
+      "text": "function area<const W extends WhenInput = never>(o?: { title?: string; } & Issues & Shown & When<W>): Field<string, true, NoInfer<W>>",
       "optional": false
     },
     "@glasshome/widget-sdk#field:choice": {
@@ -6868,11 +6868,11 @@
       "optional": false
     },
     "@glasshome/widget-sdk#field:group": {
-      "text": "function group<S extends SettingsShape, const W extends WhenInput = never>(shape: S, o?: { title?: string; } & Issues & When<W>): GroupField<Infer<S>, NoInfer<W>, S>",
+      "text": "function group<S extends SettingsShape, const W extends WhenInput = never>(shape: S, o?: { title?: string; } & Issues & Shown & When<W>): GroupField<Infer<S>, NoInfer<W>, S>",
       "optional": false
     },
     "@glasshome/widget-sdk#field:icon": {
-      "text": "function icon<const W extends WhenInput = never>(o: { title?: string; description?: string; default: string; } & Issues & When<W>): Field<string, false, NoInfer<W>> ; function icon<const W extends WhenInput = never>(o?: { title?: string; description?: string; } & Issues & When<W>): Field<string, true, NoInfer<W>>",
+      "text": "function icon<const W extends WhenInput = never>(o: { title?: string; description?: string; default: string; } & Issues & Shown & When<W>): Field<string, false, NoInfer<W>> ; function icon<const W extends WhenInput = never>(o?: { title?: string; description?: string; } & Issues & Shown & When<W>): Field<string, true, NoInfer<W>>",
       "optional": false
     },
     "@glasshome/widget-sdk#field:image": {
@@ -6888,7 +6888,7 @@
       "optional": false
     },
     "@glasshome/widget-sdk#field:stringList": {
-      "text": "function stringList<const W extends WhenInput = never>(o: { title: string; description?: string; } & Issues & When<W>): Field<string[], false, NoInfer<W>>",
+      "text": "function stringList<const W extends WhenInput = never>(o: { title: string; description?: string; } & Issues & Shown & When<W>): Field<string[], false, NoInfer<W>>",
       "optional": false
     },
     "@glasshome/widget-sdk#field:text": {
@@ -7512,7 +7512,7 @@
       "optional": false
     },
     "@glasshome/widget-sdk/hass#hassField:EntitiesOpts": {
-      "text": "type EntitiesOpts = Issues & { title?: string; description?: string; deviceClass?: string; }",
+      "text": "type EntitiesOpts = Issues & Shown & { title?: string; description?: string; deviceClass?: string; }",
       "optional": false
     },
     "@glasshome/widget-sdk/hass#hassField:Field": {
@@ -8248,5 +8248,76 @@
       "optional": false
     }
   },
-  "accepted": []
+  "accepted": [
+    {
+      "key": "@glasshome/widget-sdk#field:ChoiceOpts",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:ChoicesOpts",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:EntitiesOpts",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:ImageOpts",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:ListOpts",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:NumberOpts",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:TextOpts",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:ToggleOpts",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:VariantsOpts",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:area",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:group",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:icon",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#field:stringList",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk/hass#hassField:EntitiesOpts",
+      "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
+      "at": "2026-12-12T20:28:27.668Z"
+    }
+  ]
 }
