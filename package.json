@@ -93,7 +93,7 @@
     "zod": "^4.1.13"
   },
   "devDependencies": {
-    "@glasshome/ui": "2.0.1",
+    "@glasshome/ui": "2.0.2",
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.5",
@@ -115,7 +115,7 @@
   },
   "peerDependencies": {
     "@glasshome/sync-layer": "1.0.0",
-    "@glasshome/ui": "2.0.1",
+    "@glasshome/ui": "2.0.2",
     "@solidjs/web": "^2.0.3",
     "solid-js": "^2.0.3"
   },
