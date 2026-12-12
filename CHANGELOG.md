@@ -5,6 +5,15 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2](https://github.com/glasshome/widget-sdk/compare/v2.0.1...v2.0.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **widget-sdk:** signals cleared on disposal take owned writes; the unmount send leaves disposal ([e5809e3](https://github.com/glasshome/widget-sdk/commit/e5809e308f4229184f1823b305269e53b2ac930e))
+* **widget-sdk:** teardown that writes returns from the effect; solid 2.0.5 ([a5cb3f4](https://github.com/glasshome/widget-sdk/commit/a5cb3f4ddd2883223d5890a50adf48e30ca6c49c))
+* **widget-sdk:** ui 2.0.2, whose teardown writes nothing in an owned scope ([578d153](https://github.com/glasshome/widget-sdk/commit/578d153185fd0977ef4f11448b508352a1a1b379))
+
 ## [2.0.1](https://github.com/glasshome/widget-sdk/compare/v2.0.0...v2.0.1) (2026-12-11)
 
 
