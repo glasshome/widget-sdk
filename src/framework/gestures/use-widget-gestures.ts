@@ -7,7 +7,14 @@
  */
 
 import { createHold } from "@glasshome/ui/solid";
-import { createMemo, createRenderEffect, createSignal, onCleanup, useContext } from "solid-js";
+import {
+  createMemo,
+  createRenderEffect,
+  createSignal,
+  onCleanup,
+  onSettled,
+  useContext,
+} from "solid-js";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { dialogOpeners } from "../hooks/sheet-state";
 import { hostContextOf } from "../hooks/widget-registry";
@@ -167,9 +174,9 @@ export function useGestureBag(
     startValue: undefined,
     lastValue: undefined,
   };
-  const [sliding, setSliding] = createSignal(false, { ownedWrite: true });
-  const [hold, setHold] = createSignal<HoldFlood | null>(null, { ownedWrite: true });
-  const [spent, setSpent] = createSignal(false, { ownedWrite: true });
+  const [sliding, setSliding] = createSignal(false);
+  const [hold, setHold] = createSignal<HoldFlood | null>(null);
+  const [spent, setSpent] = createSignal(false);
 
   // Cached element dimensions — avoids forced layout in slide path.
   let cachedRect: { width: number; height: number } | null = null;
@@ -471,7 +478,7 @@ export function useGestureBag(
     systemClock.clearTimeout(wheelEnd);
     wheelEnd = systemClock.setTimeout(() => slide.onCommit?.(target), SLIDE_PACE_MS);
   };
-  onCleanup(() => {
+  onSettled(() => () => {
     // Up, not cancel: the hold's own action may unmount the widget, and its release stays spent.
     press.up();
     systemClock.clearTimeout(wheelEnd);

@@ -9,7 +9,7 @@ import {
 } from "@glasshome/ui/solid";
 import { type Command, COMMANDS, type ValueOf } from "@glasshome/widget-contract";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
-import { onCleanup, Show, untrack } from "solid-js";
+import { onSettled, Show, untrack } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { CONTROLS, type ControlRow } from "../commands/table";
 import { SLIDE_PACE_MS } from "../gestures/widget-slide";
@@ -111,8 +111,7 @@ function createPace<V>(send: (value: V) => void) {
     last = systemClock.now();
     send(held.value);
   };
-  // A send runs an action, which no disposal may call.
-  onCleanup(() => queueMicrotask(flush));
+  onSettled(() => flush);
   return {
     /** True when the value went out at once. */
     push(value: V): boolean {

@@ -8,6 +8,7 @@ import {
   omit,
   onCleanup,
   Show,
+  untrack,
   useContext,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
@@ -73,13 +74,13 @@ export function WidgetHead(props: {
       registry?.setIcon(iconName);
       registry?.setActive(on);
       registry?.setName(plain);
+      return () => {
+        registry?.setIcon(undefined);
+        registry?.setActive(undefined);
+        if (registry && untrack(registry.name) === plain) registry.setName(undefined);
+      };
     },
   );
-  onCleanup(() => {
-    registry?.setIcon(undefined);
-    registry?.setActive(undefined);
-    if (registry?.name() === name()) registry?.setName(undefined);
-  });
   // Resolved once: reading a JSX prop twice (Show + body) rebuilds its DOM on every change.
   const eyebrow = children(() => props.eyebrow);
   const aside = children(() => props.aside);
@@ -378,9 +379,9 @@ export function WidgetBackdrop(props: {
     () => props.src,
     (src) => {
       registry?.setBackdrop(src);
+      return () => registry?.setBackdrop(undefined);
     },
   );
-  onCleanup(() => registry?.setBackdrop(undefined));
   return (
     <div class={cn("glasshome-widget-backdrop", props.class)} data-part="">
       <Show when={props.src}>{(src) => <img src={src()} alt="" />}</Show>

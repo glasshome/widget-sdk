@@ -51,20 +51,13 @@ export function widgetRegistry(ctx: object | null | undefined): WidgetRegistry |
   const key = hostContextOf(ctx);
   let registry = registries.get(key);
   if (!registry) {
-    const [tone, setTone] = createSignal<string | undefined>(undefined, { ownedWrite: true });
-    const [backdrop, setBackdrop] = createSignal<string | undefined>(undefined, {
-      ownedWrite: true,
-    });
-    const [active, setActive] = createSignal<boolean | undefined>(undefined, { ownedWrite: true });
-    const [icon, setIcon] = createSignal<string | undefined>(undefined, { ownedWrite: true });
-    const [name, setName] = createSignal<string | undefined>(undefined, { ownedWrite: true });
-    const [fieldName, setFieldName] = createSignal<string | undefined>(undefined, {
-      ownedWrite: true,
-    });
-    // A press command joins as its widget sets up, which is a write inside that owner.
-    const [presses, setPresses] = createSignal<readonly (() => boolean)[]>([], {
-      ownedWrite: true,
-    });
+    const [tone, setTone] = createSignal<string | undefined>();
+    const [backdrop, setBackdrop] = createSignal<string | undefined>();
+    const [active, setActive] = createSignal<boolean | undefined>();
+    const [icon, setIcon] = createSignal<string | undefined>();
+    const [name, setName] = createSignal<string | undefined>();
+    const [fieldName, setFieldName] = createSignal<string | undefined>();
+    const [presses, setPresses] = createSignal<readonly (() => boolean)[]>([]);
     const commands = new Set<() => CommandReading>();
     registry = {
       tone,
