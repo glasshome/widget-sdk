@@ -982,6 +982,8 @@
   pointer-events: none;
   scale: 0;
   opacity: 0;
+  /* Its own layer from mount: promoting it at the hold re-rasters the content above it. */
+  will-change: scale, opacity;
   transition:
     scale var(--duration-state, 200ms) var(--ease-contract, ease-in),
     opacity var(--duration-state, 200ms) var(--ease-contract, ease-in);

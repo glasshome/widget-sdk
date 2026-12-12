@@ -338,7 +338,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
     const timer = setTimeout(() => setExited(true), SHEET_EXIT_MS);
     return () => clearTimeout(timer);
   });
-  const mounted = () => isOpen() || !exited();
+  const mounted = () => isOpen() || !exited() || (props.pages?.primed() ?? false);
   onCleanup(() => {
     if (hostKey) warmSheets.drop(hostKey);
   });

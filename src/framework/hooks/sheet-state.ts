@@ -26,6 +26,10 @@ export interface SheetState {
   refused: Accessor<boolean>;
   /** `<Widget>` tells the state whether it has a `sheet` view to open. */
   hasSheet: boolean;
+  /** The own sheet is built, dormant, while a hold that opens it fills. */
+  primed: Accessor<boolean>;
+  prime: () => void;
+  unprime: () => void;
 }
 
 /** Each widget's dialog opener, keyed by its host context, so a hold can open settings or the sheet. */
@@ -37,6 +41,7 @@ function createSheetState(key: object): SheetState {
   const [open, setOpenSignal] = createSignal(false);
   const [tab, setTabSignal] = createSignal(DEFAULT_TAB);
   const [refused, setRefused] = createSignal(false);
+  const [primed, setPrimed] = createSignal(false);
   const stack = createPageStack();
 
   // Reads lag writes until flush, so an open right after a close compares against the last write.
@@ -95,6 +100,15 @@ function createSheetState(key: object): SheetState {
     pop: (entry) => {
       if (!stack.pop(entry)) setOpen(false);
     },
+    primed,
+    prime: () => {
+      if (opened || !state.hasSheet) return;
+      stack.root({ own: true });
+      setTab(DEFAULT_TAB);
+      warmSheets.touch(key);
+      setPrimed(true);
+    },
+    unprime: () => setPrimed(false),
   };
   return state;
 }

@@ -9,7 +9,7 @@
 import { createHold } from "@glasshome/ui/solid";
 import { createMemo, createRenderEffect, createSignal, onCleanup, useContext } from "solid-js";
 import { WidgetCtx } from "../hooks/use-widget-context";
-import { dialogOpeners } from "../hooks/sheet-state";
+import { dialogOpeners, sheetState } from "../hooks/sheet-state";
 import { hostContextOf } from "../hooks/widget-registry";
 import { vouched, withinPress } from "../sheet/press-turn";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
@@ -154,6 +154,10 @@ export function useGestureBag(
     return { ...c, hold: { action: () => dialogOpeners.get(hostContextOf(ctx))?.() } };
   };
   const TAP_THRESHOLD = 10; // px — movement above this means not-a-tap
+  const ownSheet = () =>
+    ctx && !row && !wired().hold && dialogOpeners.has(hostContextOf(ctx))
+      ? sheetState(ctx)
+      : undefined;
 
   const state: GestureState = {
     isDown: false,
@@ -217,6 +221,7 @@ export function useGestureBag(
     },
     slopPx: TAP_THRESHOLD,
     onArm: (at) => {
+      ownSheet()?.prime();
       const box = pressBox;
       const size = box ?? cachedRect;
       if (!size) return;
@@ -226,6 +231,7 @@ export function useGestureBag(
       setHold({ x, y, r, fired: false });
     },
     onDisarm: () => {
+      ownSheet()?.unprime();
       setHold(null);
       setSpent(false);
     },
