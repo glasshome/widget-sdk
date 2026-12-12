@@ -236,7 +236,11 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
   };
   if (command === "press") {
     const registry = widgetRegistry(ctx);
-    if (registry) onSettled(() => registry.addPress(() => done()));
+    if (registry) {
+      onSettled(() => {
+        return registry.addPress(() => done());
+      });
+    }
   }
 
   const runAs = async (value: V | undefined, midDrag: boolean): Promise<void> => {
