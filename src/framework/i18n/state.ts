@@ -5,7 +5,7 @@ import english, { type SdkKey } from "../../locales/compiled/en";
 import { rawEntityView, stateAttribute } from "@glasshome/sync-layer/guest";
 import type { EntityView } from "../types";
 import { ENGLISH, formattingOf, type I18nScope, messageEnv, messageOf } from "./context";
-import { BINARY_SENSOR_CLASS_KEYS, STATE_KEYS } from "./state-words";
+import { stateWordKey } from "./state-words";
 
 export type StateEntity = Pick<EntityView, "kind" | "state" | "reach" | "deviceClass">;
 
@@ -47,25 +47,6 @@ function sdkWord(scope: I18nScope, key: SdkKey): string {
   return formatMessage(own ?? english[key], {}, messageEnv(language, formattingOf(scope)));
 }
 
-function kindWords(kind: Kind): Readonly<Record<string, SdkKey>> | null {
-  return Object.hasOwn(STATE_KEYS, kind) ? STATE_KEYS[kind] : null;
-}
-
-function ownKey(entity: StateEntity, raw: string): SdkKey | undefined {
-  const words = kindWords(entity.kind as Kind);
-  const key = words && Object.hasOwn(words, raw) ? words[raw] : undefined;
-  const device = entity.deviceClass ?? "";
-  if (
-    entity.kind !== "binary_sensor" ||
-    key === undefined ||
-    !Object.hasOwn(BINARY_SENSOR_CLASS_KEYS, device)
-  )
-    return key;
-  return BINARY_SENSOR_CLASS_KEYS[device as keyof typeof BINARY_SENSOR_CLASS_KEYS][
-    raw === "on" ? 0 : 1
-  ];
-}
-
 function homeStateWord(
   states: StateTexts,
   entity: StateEntity,
@@ -93,7 +74,7 @@ export function stateTranslator(scope: I18nScope): TranslateState {
     if (attribute === undefined) {
       if (SDK_STATES.has(raw))
         return sdkWord(scope, `sdk.state.${raw as "unknown" | "unavailable"}`);
-      const key = ownKey(entity, raw);
+      const key = stateWordKey(entity.kind, entity.deviceClass, raw);
       if (key) return sdkWord(scope, key);
     }
     const states = scope.i18n()?.states;
