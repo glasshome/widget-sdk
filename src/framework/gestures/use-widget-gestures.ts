@@ -214,6 +214,7 @@ export function useGestureBag(
     locator.observe(el);
   }
 
+  let priming: TimerHandle | undefined;
   const press = createHold({
     // Read at each press, so a config that changes its delay is honoured.
     get delayMs() {
@@ -221,7 +222,9 @@ export function useGestureBag(
     },
     slopPx: TAP_THRESHOLD,
     onArm: (at) => {
-      ownSheet()?.prime();
+      const sheet = ownSheet();
+      // A task of its own, so the fill reaches the screen before the build takes the thread.
+      if (sheet) priming = systemClock.setTimeout(() => sheet.prime(), 0);
       const box = pressBox;
       const size = box ?? cachedRect;
       if (!size) return;
@@ -231,6 +234,7 @@ export function useGestureBag(
       setHold({ x, y, r, fired: false });
     },
     onDisarm: () => {
+      systemClock.clearTimeout(priming);
       ownSheet()?.unprime();
       setHold(null);
       setSpent(false);
@@ -480,6 +484,7 @@ export function useGestureBag(
   onCleanup(() => {
     // Up, not cancel: the hold's own action may unmount the widget, and its release stays spent.
     press.up();
+    systemClock.clearTimeout(priming);
     systemClock.clearTimeout(wheelEnd);
     resizeObserver?.disconnect();
     resizeObserver = null;

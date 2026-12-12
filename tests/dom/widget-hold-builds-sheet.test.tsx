@@ -39,6 +39,29 @@ describe("a hold that opens the sheet", () => {
     expect(screen.getByRole("dialog").contains(built)).toBe(true);
   });
 
+  it("shows the fill before it builds the sheet", async () => {
+    useFakeTime();
+    mountLamp();
+    let sheetAtFill: boolean | undefined;
+    const watch = new MutationObserver(() => {
+      if (
+        sheetAtFill === undefined &&
+        document.querySelector(".glasshome-widget-hold-flood[data-hold]")
+      )
+        sheetAtFill = document.querySelector("[data-sheet]") !== null;
+    });
+    watch.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["data-hold"],
+    });
+    await mouseOn("down", shell());
+    await vi.advanceTimersByTimeAsync(HOLD_GRACE_MS + 1);
+    watch.disconnect();
+    expect(sheetAtFill).toBe(false);
+    expect(document.querySelector("[data-sheet]")).not.toBeNull();
+  });
+
   it("a hold let go before it fires leaves no sheet built", async () => {
     useFakeTime();
     mountLamp();
