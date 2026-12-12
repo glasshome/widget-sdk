@@ -19,6 +19,7 @@ import {
   createSignal,
   flush,
   onCleanup,
+  onSettled,
   TimeoutError,
   until,
   untrack,
@@ -234,8 +235,12 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
     timer = systemClock.setTimeout(() => setRan(undefined), DONE_MS);
   };
   if (command === "press") {
-    const remove = widgetRegistry(ctx)?.addPress(() => done());
-    if (remove) onCleanup(remove);
+    const registry = widgetRegistry(ctx);
+    if (registry) {
+      onSettled(() => {
+        return registry.addPress(() => done());
+      });
+    }
   }
 
   const runAs = async (value: V | undefined, midDrag: boolean): Promise<void> => {
