@@ -1,6 +1,6 @@
 # GlassHome widgets
 
-Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory and older docs, which may describe SDK 1 on Solid 1. Moving a widget from SDK 1: run `bunx @glasshome/widget-cli@1 upgrade`, then read https://glasshome.app/md/widgets/widget-sdk-2-0.
+Matches the installed `@glasshome/widget-sdk` 2, on Solid 2, and wins over memory and older docs. From SDK 1: run `bunx @glasshome/widget-cli@1 upgrade`, then read https://glasshome.app/md/widgets/widget-sdk-2-0.
 
 ## Loop
 
@@ -8,7 +8,7 @@ Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory an
 2. Preview renders the manifest's `examples` with demo ids from `node_modules/@glasshome/widget-contract/dist/demo-home.mjs`.
 3. `bun widget build`: typecheck, bundle, check. Fix every error.
 4. `bun widget dev --png --name <name> --sizes grid`: every example at common sizes, light and dark, into `preview/sweep/`. First run: `bun add -d playwright && bunx playwright install chromium`. Narrow with `--sizes 150x156`, `--theme`, `--example` (`bun widget --help`).
-5. Repeat 3 and 4 until 1×1, 2×2 and a big size read right in both themes.
+5. Repeat 3 and 4 until 1×1, 2×2 and a big size read right.
 6. Live: `bun widget dev --dash <dashboard-url>`. Ship: `bun widget publish --name <name> --bump patch|minor|major`.
 
 ## Imports and settings
@@ -18,7 +18,7 @@ Matches the installed `@glasshome/widget-sdk` 2, on Solid 2. Wins over memory an
 - Home data only through `useEntity`, `useEntities`, `useEntityCommand`, `useHistory`, `useForecast`, `useCalendarEvents` and `useHome`; words through `useTranslation`; the slot through `useWidget`. The build derives `capabilities`; write one only for a kind picked at runtime or a `callService`. A view `e` has `e.kind`, `e.on`, `e.reach`; `e.state !== null` means a reading.
 - `manifest` in `defineWidget` is the only manifest. The build adds the schema, defaults, `configVersion` and the `sdkVersion` floor.
 - `settings` is a shape of `field.*`. Pass a `field.entity(kind)` whole: `useEntity(() => props.config.lamp)`. `check` reports rules across fields. `migrate` holds one step per config version, keyed by the version it makes.
-- Every `field.*` takes `when` (`eq`, `oneOf`, `range`, `not`, `all`, `any`). A hidden setting keeps its value.
+- Every `field.*` takes `when` (`eq`, `oneOf`, `range`, `not`, `all`, `any`); a hidden setting keeps its value. `advanced: true` folds it under More settings. Text and number take a `placeholder`.
 
 ## Widget
 

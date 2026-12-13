@@ -1,7 +1,8 @@
 import { z, type ZodType } from "zod";
-import type { Kind } from "@glasshome/widget-contract";
 import type { EntityList, EntityRef } from "@glasshome/sync-layer";
+import type { Kind } from "@glasshome/widget-contract";
 import { declareImagePresets } from "../image-presets";
+import { nounOf } from "./kind-nouns";
 import {
   type Field,
   type Flat,
@@ -17,43 +18,45 @@ import type { WhenInput } from "./when";
 
 export { type Field, type Infer, type SettingsShape } from "./field";
 
-/**
- * Widget settings API: a settings shape is a plain object of `field.*` values.
- * zod stays an internal detail: a field is opaque, and a raw zod value placed in a
- * shape fails `check-types` and, at runtime, `defineWidget`.
- *
- * SchemaForm renders a flat object plus the nested shapes declared here:
- * `field.group` (one level), `field.list` (array of items, depth 1), and
- * `field.variants` (discriminated union, legal top-level or inside a list).
- */
-
 /** Hard ceiling for `field.list` max: each item is a rendered subtree and,
  * typically, an entity subscription (same class of reason previews cap examples). */
 const LIST_MAX_ITEMS = 24;
 
 type Issues = { issues?: Readonly<Record<string, string>> };
+/** Folds the field under the form's "More settings", for what few homeowners change. */
+type Shown = { advanced?: boolean };
+/** Shown in the empty box: an example, or what empty means. */
+type Hint = { placeholder?: string };
 /** The setting shows only while this holds; hidden, it keeps its stored value and `check` skips it. */
 type When<W> = { when?: W };
 
-type TextOpts = Issues & { title: string; description?: string; default?: string };
-type NumberOpts = Issues & {
-  title: string;
-  description?: string;
-  min?: number;
-  max?: number;
-  default?: number;
-};
-type ToggleOpts = Issues & { title: string; description?: string; default?: boolean };
-type ChoiceOpts<T extends string> = Issues & {
-  title: string;
-  description?: string;
-  default?: T;
-  /** Display names for the options; the raw value shows without them. */
-  labels?: Partial<Record<T, string>>;
-  /** Icon per option (e.g. "mdi:floor-lamp"); set, the host shows the options as icon cards. */
-  icons?: Partial<Record<T, string>>;
-};
-type EntitiesOpts = Issues & { title?: string; description?: string; deviceClass?: string };
+type TextOpts = Issues & Shown & Hint & { title: string; description?: string; default?: string };
+type NumberOpts = Issues &
+  Shown &
+  Hint & {
+    title: string;
+    description?: string;
+    min?: number;
+    max?: number;
+    default?: number;
+  };
+type ToggleOpts = Issues & Shown & { title: string; description?: string; default?: boolean };
+type ChoiceOpts<T extends string> = Issues &
+  Shown & {
+    title: string;
+    description?: string;
+    default?: T;
+    /** Display names for the options; the raw value shows without them. */
+    labels?: Partial<Record<T, string>>;
+    /** Icon per option (e.g. "mdi:floor-lamp"); set, the host shows the options as icon cards. */
+    icons?: Partial<Record<T, string>>;
+  };
+type EntitiesOpts = Issues & Shown & { title?: string; description?: string; deviceClass?: string };
+
+/** Every field's last keys: its issue wording, its condition and its fold. */
+function shared(o: Issues & Shown & When<WhenInput>) {
+  return { issues: o.issues, when: o.when, advanced: o.advanced };
+}
 
 /** Drop `undefined` values so meta output matches a hand-written `.meta({...})`. */
 function meta(entries: Record<string, unknown>): Record<string, unknown> {
@@ -73,7 +76,14 @@ function text<const W extends WhenInput = never>(
 function text(o: TextOpts & When<WhenInput>): Field<string, boolean, WhenInput> {
   const base = o.default !== undefined ? z.string().default(o.default) : z.string().optional();
   return markField(
-    base.meta(meta({ title: o.title, description: o.description, issues: o.issues, when: o.when })),
+    base.meta(
+      meta({
+        title: o.title,
+        description: o.description,
+        placeholder: o.placeholder,
+        ...shared(o),
+      }),
+    ),
   );
 }
 
@@ -90,7 +100,12 @@ function number(o: NumberOpts & When<WhenInput>): Field<number, boolean, WhenInp
   const withDefault = o.default !== undefined ? base.default(o.default) : base.optional();
   return markField(
     withDefault.meta(
-      meta({ title: o.title, description: o.description, issues: o.issues, when: o.when }),
+      meta({
+        title: o.title,
+        description: o.description,
+        placeholder: o.placeholder,
+        ...shared(o),
+      }),
     ),
   );
 }
@@ -102,7 +117,13 @@ function toggle<const W extends WhenInput = never>(
     z
       .boolean()
       .default(o.default ?? false)
-      .meta(meta({ title: o.title, description: o.description, issues: o.issues, when: o.when })),
+      .meta(
+        meta({
+          title: o.title,
+          description: o.description,
+          ...shared(o),
+        }),
+      ),
   );
 }
 
@@ -128,19 +149,19 @@ function choice<const T extends string>(
         description: o.description,
         labels: o.labels,
         icons: o.icons,
-        issues: o.issues,
-        when: o.when,
+        ...shared(o),
       }),
     ),
   );
 }
 
-type ChoicesOpts<T extends string> = Issues & {
-  title: string;
-  description?: string;
-  default?: readonly T[];
-  labels?: Partial<Record<T, string>>;
-};
+type ChoicesOpts<T extends string> = Issues &
+  Shown & {
+    title: string;
+    description?: string;
+    default?: readonly T[];
+    labels?: Partial<Record<T, string>>;
+  };
 
 function choices<const T extends string, const W extends WhenInput = never>(
   values: readonly T[],
@@ -155,8 +176,7 @@ function choices<const T extends string, const W extends WhenInput = never>(
           title: o.title,
           description: o.description,
           labels: o.labels,
-          issues: o.issues,
-          when: o.when,
+          ...shared(o),
         }),
       ),
   );
@@ -174,12 +194,13 @@ function entityIds(
     .meta(
       meta({
         domain,
-        title: o?.title ?? label,
+        title: o?.title ?? nounOf(domain, single) ?? label,
         description: o?.description,
         deviceClass: o?.deviceClass,
         singleSelect: single ? true : undefined,
         issues: o?.issues,
         when: o?.when,
+        advanced: o?.advanced,
       }),
     );
 }
@@ -201,7 +222,7 @@ export function domainEntity<const W extends WhenInput = never>(
 }
 
 function area<const W extends WhenInput = never>(
-  o?: { title?: string } & Issues & When<W>,
+  o?: { title?: string } & Issues & Shown & When<W>,
 ): Field<string, true, NoInfer<W>> {
   return markField(
     z
@@ -213,6 +234,7 @@ function area<const W extends WhenInput = never>(
           title: o?.title ?? "Area",
           issues: o?.issues,
           when: o?.when,
+          advanced: o?.advanced,
         }),
       ),
   );
@@ -223,13 +245,13 @@ function area<const W extends WhenInput = never>(
  * widget only declares that this field is an icon.
  */
 function icon<const W extends WhenInput = never>(
-  o: { title?: string; description?: string; default: string } & Issues & When<W>,
+  o: { title?: string; description?: string; default: string } & Issues & Shown & When<W>,
 ): Field<string, false, NoInfer<W>>;
 function icon<const W extends WhenInput = never>(
-  o?: { title?: string; description?: string } & Issues & When<W>,
+  o?: { title?: string; description?: string } & Issues & Shown & When<W>,
 ): Field<string, true, NoInfer<W>>;
 function icon(
-  o?: { title?: string; description?: string; default?: string } & Issues & When<WhenInput>,
+  o?: { title?: string; description?: string; default?: string } & Issues & Shown & When<WhenInput>,
 ): Field<string, boolean, WhenInput> {
   const base = z.string().meta(
     meta({
@@ -238,6 +260,7 @@ function icon(
       description: o?.description,
       issues: o?.issues,
       when: o?.when,
+      advanced: o?.advanced,
     }),
   );
   return markField(o?.default !== undefined ? base.default(o.default) : base.optional());
@@ -250,12 +273,13 @@ export interface ImagePresetSource {
   thumb: string;
 }
 
-type ImageOpts = Issues & {
-  title?: string;
-  description?: string;
-  /** Built-in pictures the picker offers before the household's uploads. */
-  presets?: Record<string, ImagePresetSource>;
-};
+type ImageOpts = Issues &
+  Shown & {
+    title?: string;
+    description?: string;
+    /** Built-in pictures the picker offers before the household's uploads. */
+    presets?: Record<string, ImagePresetSource>;
+  };
 
 /**
  * Image id (an opaque handle, not a URL), or a picked preset. The host renders
@@ -283,6 +307,7 @@ function image(
       presets,
       issues: o?.issues,
       when: o?.when,
+      advanced: o?.advanced,
     }),
   );
   if (o?.presets) declareImagePresets(base, o.presets);
@@ -290,19 +315,25 @@ function image(
 }
 
 function stringList<const W extends WhenInput = never>(
-  o: { title: string; description?: string } & Issues & When<W>,
+  o: { title: string; description?: string } & Issues & Shown & When<W>,
 ): Field<string[], false, NoInfer<W>> {
   return markField(
     z
       .array(z.string())
       .default([])
-      .meta(meta({ title: o.title, description: o.description, issues: o.issues, when: o.when })),
+      .meta(
+        meta({
+          title: o.title,
+          description: o.description,
+          ...shared(o),
+        }),
+      ),
   );
 }
 
 function group<S extends SettingsShape, const W extends WhenInput = never>(
   shape: S,
-  o: { title?: string } & Issues & When<W> = {},
+  o: { title?: string } & Issues & Shown & When<W> = {},
 ): GroupField<Infer<S>, NoInfer<W>, S> {
   const obj = z.object(zodShape(shape));
   const defaults = obj.safeParse({});
@@ -310,33 +341,35 @@ function group<S extends SettingsShape, const W extends WhenInput = never>(
   return markGroup(
     base
       .default(defaults.success ? defaults.data : {})
-      .meta(meta({ title: o.title, issues: o.issues, when: o.when })),
+      .meta(meta({ title: o.title, ...shared(o) })),
     shape,
   );
 }
 
-type ListOpts = Issues & {
-  title: string;
-  description?: string;
-  min?: number;
-  max: number;
-  addLabel?: string;
-  /** Field name whose value captions the collapsed item row. Must exist in
-   * every item (for variants: in `shared` or common to all variants). A name,
-   * not a function: it has to survive JSON serialization. */
-  labelField?: string;
-};
+type ListOpts = Issues &
+  Shown & {
+    title: string;
+    description?: string;
+    min?: number;
+    max: number;
+    addLabel?: string;
+    /** Field name whose value captions the collapsed item row. Must exist in
+     * every item (for variants: in `shared` or common to all variants). A name,
+     * not a function: it has to survive JSON serialization. */
+    labelField?: string;
+  };
 
 type VariantShapes = Record<string, SettingsShape>;
 
-type VariantsOpts<V extends VariantShapes, S extends SettingsShape> = Issues & {
-  title: string;
-  description?: string;
-  /** Display names for the discriminator Select, keyed by variant kind. */
-  labels?: { [K in keyof V]?: string };
-  /** Fields merged into every variant (variant-specific fields win on collision). */
-  shared?: S;
-};
+type VariantsOpts<V extends VariantShapes, S extends SettingsShape> = Issues &
+  Shown & {
+    title: string;
+    description?: string;
+    /** Display names for the discriminator Select, keyed by variant kind. */
+    labels?: { [K in keyof V]?: string };
+    /** Fields merged into every variant (variant-specific fields win on collision). */
+    shared?: S;
+  };
 
 type VariantsOutput<D extends string, V extends VariantShapes, S extends SettingsShape> = {
   [K in keyof V & string]: Flat<Infer<S & V[K]> & { [P in D]: K }>;
@@ -457,8 +490,7 @@ function list<T, IW, const W extends WhenInput = never>(
         description: o.description,
         addLabel: o.addLabel,
         labelField: o.labelField,
-        issues: o.issues,
-        when: o.when,
+        ...shared(o),
       }),
     ),
   );
@@ -526,8 +558,7 @@ function variants<
         title: o.title,
         description: o.description,
         labels: o.labels,
-        issues: o.issues,
-        when: o.when,
+        ...shared(o),
       }),
     ),
   );

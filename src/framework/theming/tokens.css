@@ -955,6 +955,11 @@
   backdrop-filter: blur(calc(var(--material-blur, 24px) * 0.6)) saturate(1.6);
   -webkit-backdrop-filter: blur(calc(var(--material-blur, 24px) * 0.6)) saturate(1.6);
 }
+/* A lone fact hugs its reading: a full-width strip with one reading reads as empty. */
+.glasshome-panel-facts:has(> .glasshome-panel-fact:only-child) {
+  width: fit-content;
+  min-width: 160px;
+}
 /* Without blur a see-through strip is just see-through: it takes the card fill. */
 .reduce-blur .glasshome-sheet-facts {
   --glass-base: var(--card);
