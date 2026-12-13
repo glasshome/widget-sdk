@@ -58,6 +58,7 @@ Sizes run 1×1 to 8×8. Under 130px tall or 140px wide `eyebrow` and `sub` hide,
 - Own CSS is layout and bespoke art; Tailwind classes literal.
 - `dark:` and theme vars follow the home; `widget.colorScheme()` for logic.
 - No dot status lamps, thin vertical bars or all-caps. Separator ` · `. One icon per item.
+- No arrows or sparkle icons on action labels, no coloured left borders. State is in words; colour only reinforces it.
 - Lead with the answer and one small line. Never show a value twice.
 - Continuous values keep the full-widget slider, buttons beside it. `scrollWheelStep` `0` where a stray scroll could do harm.
 - Locks never unlock in one tap; doors and gates never join bulk actions.
