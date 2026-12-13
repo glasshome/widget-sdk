@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { EntityList } from "@glasshome/sync-layer";
 import { z } from "zod";
 import { extractDefaults, toFormSchema } from "../to-form-schema";
-import { type Field, field, type Infer } from "./index";
+import { domainEntities, domainEntity, type Field, field, type Infer } from "./index";
 
 /**
  * Parity gate: every `field.*` must produce byte-identical JSON Schema + defaults
@@ -19,18 +19,18 @@ function parity(built: Field<unknown, boolean>, raw: z.ZodType) {
 
 describe("field.* JSON-schema + default parity vs raw zod", () => {
   const rawArea = () => z.string().optional().meta({ formType: "area-picker", title: "Area" });
-  const rawEntities = (domain: string, deviceClass?: string) =>
+  const rawEntities = (domain: string, title: string, deviceClass?: string) =>
     z
       .array(z.string())
       .default([])
-      .meta({ domain, title: "Entities", ...(deviceClass ? { deviceClass } : {}) });
-  const rawEntity = (domain: string, deviceClass?: string) =>
+      .meta({ domain, title, ...(deviceClass ? { deviceClass } : {}) });
+  const rawEntity = (domain: string, title: string, deviceClass?: string) =>
     z
       .array(z.string())
       .default([])
       .meta({
         domain,
-        title: "Entity",
+        title,
         singleSelect: true,
         ...(deviceClass ? { deviceClass } : {}),
       });
@@ -40,13 +40,19 @@ describe("field.* JSON-schema + default parity vs raw zod", () => {
   });
 
   test("entities matches raw zod", () => {
-    parity(field.entities("light"), rawEntities("light"));
-    parity(field.entities("sensor", { deviceClass: "power" }), rawEntities("sensor", "power"));
+    parity(field.entities("light"), rawEntities("light", "Lights"));
+    parity(
+      field.entities("sensor", { deviceClass: "power" }),
+      rawEntities("sensor", "Sensors", "power"),
+    );
   });
 
   test("entity matches raw zod", () => {
-    parity(field.entity("climate"), rawEntity("climate"));
-    parity(field.entity("sensor", { deviceClass: "battery" }), rawEntity("sensor", "battery"));
+    parity(field.entity("climate"), rawEntity("climate", "Thermostat"));
+    parity(
+      field.entity("sensor", { deviceClass: "battery" }),
+      rawEntity("sensor", "Sensor", "battery"),
+    );
   });
 
   test("text (optional) matches raw z.string().optional()", () => {
@@ -177,4 +183,30 @@ type _Assertions = [_AreaMatchesRawZod, _MixedExact, _ChoiceLiteral, _OptionalNu
 test("type-inference assertions compile", () => {
   const asserted: _Assertions = [true, true, true, true];
   expect(asserted.every(Boolean)).toBe(true);
+});
+
+describe("what a field says", () => {
+  const nodeOf = (built: Field<unknown, boolean>) =>
+    (toFormSchema({ x: built }) as { properties: { x: Record<string, unknown> } }).properties.x;
+
+  test("an entity field names the device a homeowner sees", () => {
+    expect(nodeOf(field.entities("cover")).title).toBe("Blinds and doors");
+    expect(nodeOf(field.entity("media_player")).title).toBe("Speaker or TV");
+    expect(nodeOf(field.entities("light", { title: "Lamps" })).title).toBe("Lamps");
+  });
+
+  test("a domain word with no noun keeps the plain title", () => {
+    expect(nodeOf(domainEntities("todo")).title).toBe("Entities");
+    expect(nodeOf(domainEntity("todo")).title).toBe("Entity");
+  });
+
+  test("advanced and placeholder reach the form", () => {
+    const node = nodeOf(field.text({ title: "Time zone", advanced: true, placeholder: "Local" }));
+    expect(node.advanced).toBe(true);
+    expect(node.placeholder).toBe("Local");
+    expect(nodeOf(field.number({ title: "Cheap below", placeholder: "0.15" })).placeholder).toBe(
+      "0.15",
+    );
+    expect(nodeOf(field.toggle({ title: "Seconds" })).advanced).toBeUndefined();
+  });
 });

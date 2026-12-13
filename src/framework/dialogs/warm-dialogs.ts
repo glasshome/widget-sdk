@@ -9,7 +9,7 @@ export interface WarmSet<K> {
 export function createWarmSet<K>(cap: number): WarmSet<K> {
   // Reads lag writes until flush; the plain list answers a has() right after a touch.
   let held: readonly K[] = [];
-  const [version, setVersion] = createSignal(0);
+  const [version, setVersion] = createSignal(0, { ownedWrite: true });
   const hold = (next: readonly K[]) => {
     if (next === held) return;
     held = next;
