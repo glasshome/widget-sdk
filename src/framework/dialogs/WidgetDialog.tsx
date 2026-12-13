@@ -426,7 +426,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
       <ResponsiveDialog
         open={sheetOpen()}
         onOpenChange={handleOpenChange}
-        keep={sheetMode() && !!hostKey && warmSheets.has(hostKey)}
+        keep={sheetMode() && !!hostKey && (warmSheets.has(hostKey) || !!props.pages?.primed())}
       >
         <Show
           when={!sheetMode()}

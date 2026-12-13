@@ -4,6 +4,7 @@ import { useFakeTime } from "@glasshome/ui/testing";
 import { render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
+import { warmSheets } from "../../src/framework/dialogs/warm-dialogs";
 import { WidgetCtx } from "../../src/framework/hooks/use-widget-context";
 import { Cell } from "./harness/cell";
 import { mouseOn } from "./harness/press";
@@ -70,5 +71,22 @@ describe("a hold that opens the sheet", () => {
     await mouseOn("up", shell());
     expect(document.querySelector("[data-sheet]")).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("a hold let go before it fires leaves the warm sheets as they were", async () => {
+    useFakeTime();
+    const ctx = { ...STANDALONE_HOST, updateConfig: () => {} };
+    render(() => (
+      <WidgetCtx value={ctx}>
+        <Cell>
+          <Widget sheet={() => <p data-sheet="">Brightness</p>}>Lamp</Widget>
+        </Cell>
+      </WidgetCtx>
+    ));
+    await mouseOn("down", shell());
+    await vi.advanceTimersByTimeAsync(HOLD_GRACE_MS + 1);
+    expect(document.querySelector("[data-sheet]")).not.toBeNull();
+    await mouseOn("up", shell());
+    expect(warmSheets.has(ctx)).toBe(false);
   });
 });

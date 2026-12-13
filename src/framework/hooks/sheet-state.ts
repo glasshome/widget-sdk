@@ -105,7 +105,6 @@ function createSheetState(key: object): SheetState {
       if (opened || !state.hasSheet) return;
       stack.root({ own: true });
       setTab(DEFAULT_TAB);
-      warmSheets.touch(key);
       setPrimed(true);
     },
     unprime: () => setPrimed(false),
