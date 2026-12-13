@@ -47,26 +47,13 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
     return active() ? slide.fill(false)?.value : undefined;
   };
   const body = () => (
-    <>
-      {fill() !== undefined && (
-        <span
-          class="glasshome-widget-slider-fill glasshome-sheet-row-fill"
-          style={{ "--widget-fill-value": fill() } as JSX.CSSProperties}
-        />
-      )}
-      <span
-        class={[
-          "glasshome-widget-icon glass glasshome-sheet-row-icon",
-          { "glass-tint": active(), "glasshome-sheet-row-icon-off": !active() },
-        ]}
-      >
-        <Icon icon={props.icon} class="glasshome-widget-icon-glyph" />
-      </span>
-      <span class="glasshome-sheet-row-text">
-        <span class="glasshome-sheet-row-name">{props.name}</span>
-        {props.state !== undefined && <span class="glasshome-sheet-row-state">{props.state}</span>}
-      </span>
-    </>
+    <RowBody
+      icon={props.icon}
+      name={props.name}
+      state={props.state}
+      active={active()}
+      fill={fill()}
+    />
   );
   const tone = () =>
     ({ "--widget-color": props.tone ?? "var(--tone-neutral)" }) as JSX.CSSProperties;
@@ -75,6 +62,12 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
     return interactive() ? "button" : "static";
   });
   const glass = buttonVariants({ variant: "outline", size: "none" });
+  const sliderLabel = () => props["aria-label"] ?? props.name;
+  const valueMin = () => sliding()?.range?.min ?? 0;
+  const valueMax = () => sliding()?.range?.max ?? 100;
+  const valueText = () => (typeof props.state === "string" ? props.state : undefined);
+  const buttonClass = () =>
+    props.slide ? "glasshome-sheet-row glasshome-sheet-row-slides" : "glasshome-sheet-row";
   return (
     <div class="glasshome-sheet-row-wrap">
       {mode() === "slider" ? (
@@ -84,11 +77,11 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
           role="slider"
           class={`${glass} glasshome-sheet-row glasshome-sheet-row-slides`}
           style={tone()}
-          aria-label={props["aria-label"] ?? props.name}
-          aria-valuemin={sliding()?.range?.min ?? 0}
-          aria-valuemax={sliding()?.range?.max ?? 100}
+          aria-label={sliderLabel()}
+          aria-valuemin={valueMin()}
+          aria-valuemax={valueMax()}
           aria-valuenow={sliding()?.value}
-          aria-valuetext={typeof props.state === "string" ? props.state : undefined}
+          aria-valuetext={valueText()}
         >
           {body()}
         </div>
@@ -97,9 +90,7 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
           ref={gestures}
           variant="outline"
           size="none"
-          class={
-            props.slide ? "glasshome-sheet-row glasshome-sheet-row-slides" : "glasshome-sheet-row"
-          }
+          class={buttonClass()}
           style={tone()}
           aria-label={props["aria-label"]}
           aria-pressed={active() ? "true" : "false"}
@@ -117,5 +108,36 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
       )}
       {props.aside && <span class="glasshome-sheet-row-aside">{props.aside}</span>}
     </div>
+  );
+}
+
+function RowBody(props: {
+  icon: string;
+  name: string;
+  state?: JSX.Element;
+  active: boolean;
+  fill: number | undefined;
+}): JSX.Element {
+  return (
+    <>
+      {props.fill !== undefined && (
+        <span
+          class="glasshome-widget-slider-fill glasshome-sheet-row-fill"
+          style={{ "--widget-fill-value": props.fill } as JSX.CSSProperties}
+        />
+      )}
+      <span
+        class={[
+          "glasshome-widget-icon glass glasshome-sheet-row-icon",
+          { "glass-tint": props.active, "glasshome-sheet-row-icon-off": !props.active },
+        ]}
+      >
+        <Icon icon={props.icon} class="glasshome-widget-icon-glyph" />
+      </span>
+      <span class="glasshome-sheet-row-text">
+        <span class="glasshome-sheet-row-name">{props.name}</span>
+        {props.state !== undefined && <span class="glasshome-sheet-row-state">{props.state}</span>}
+      </span>
+    </>
   );
 }
