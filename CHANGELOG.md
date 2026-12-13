@@ -5,6 +5,20 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0](https://github.com/glasshome/widget-sdk/compare/v2.0.2...v2.1.0) (2026-12-13)
+
+
+### Features
+
+* **config:** fields take advanced and placeholder, and entity fields name the device ([d1368fa](https://github.com/glasshome/widget-sdk/commit/d1368fa5e27a18624a44d0afc719a19551fcf4f9))
+* **config:** fields take advanced and placeholder, and entity fields name the device ([db76dd3](https://github.com/glasshome/widget-sdk/commit/db76dd3c71994c5fc61608838a1f4e4ced1f24a0))
+* **panel:** a lone fact hugs its reading instead of stretching across the panel ([325868b](https://github.com/glasshome/widget-sdk/commit/325868b6146029a1488a237ffcfdb1cf5549e879))
+
+
+### Bug Fixes
+
+* **deps:** pin ui 2.1.0, whose form folds advanced fields and reads placeholder ([9cfe15f](https://github.com/glasshome/widget-sdk/commit/9cfe15fc626b9e6601aeb084d34527db92175caf))
+
 ## [2.0.2](https://github.com/glasshome/widget-sdk/compare/v2.0.1...v2.0.2) (2026-12-12)
 
 
