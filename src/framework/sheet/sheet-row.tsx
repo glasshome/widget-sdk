@@ -1,6 +1,6 @@
 import { Button, Icon } from "@glasshome/ui/solid";
 import { buttonVariants } from "@glasshome/ui";
-import { createMemo, Match, Show, Switch } from "solid-js";
+import { createMemo } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { useRowGestures } from "../gestures/use-widget-gestures";
 import { createWidgetSlide, type WidgetSlide } from "../gestures/widget-slide";
@@ -48,12 +48,12 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
   };
   const body = () => (
     <>
-      <Show when={fill() !== undefined}>
+      {fill() !== undefined && (
         <span
           class="glasshome-widget-slider-fill glasshome-sheet-row-fill"
           style={{ "--widget-fill-value": fill() } as JSX.CSSProperties}
         />
-      </Show>
+      )}
       <span
         class={[
           "glasshome-widget-icon glass glasshome-sheet-row-icon",
@@ -64,65 +64,58 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
       </span>
       <span class="glasshome-sheet-row-text">
         <span class="glasshome-sheet-row-name">{props.name}</span>
-        <Show when={props.state !== undefined}>
-          <span class="glasshome-sheet-row-state">{props.state}</span>
-        </Show>
+        {props.state !== undefined && <span class="glasshome-sheet-row-state">{props.state}</span>}
       </span>
     </>
   );
   const tone = () =>
     ({ "--widget-color": props.tone ?? "var(--tone-neutral)" }) as JSX.CSSProperties;
+  const mode = createMemo(() => {
+    if (!props.tap && !props.hold && sliding()) return "slider";
+    return interactive() ? "button" : "static";
+  });
   const glass = buttonVariants({ variant: "outline", size: "none" });
   return (
     <div class="glasshome-sheet-row-wrap">
-      <Switch
-        fallback={
-          <div class={`${glass} glasshome-sheet-row glasshome-sheet-row-static`} style={tone()}>
-            {body()}
-          </div>
-        }
-      >
-        <Match when={!props.tap && !props.hold && sliding()}>
-          {(s) => (
-            // Sliding is all this row does, so it is a slider; a row that also taps stays a button.
-            <div
-              ref={gestures}
-              role="slider"
-              class={`${glass} glasshome-sheet-row glasshome-sheet-row-slides`}
-              style={tone()}
-              aria-label={props["aria-label"] ?? props.name}
-              aria-valuemin={s().range?.min ?? 0}
-              aria-valuemax={s().range?.max ?? 100}
-              aria-valuenow={s().value}
-              aria-valuetext={typeof props.state === "string" ? props.state : undefined}
-            >
-              {body()}
-            </div>
-          )}
-        </Match>
-        <Match when={interactive()}>
-          <Button
-            ref={gestures}
-            variant="outline"
-            size="none"
-            class={
-              props.slide ? "glasshome-sheet-row glasshome-sheet-row-slides" : "glasshome-sheet-row"
-            }
-            style={tone()}
-            aria-label={props["aria-label"]}
-            aria-pressed={active() ? "true" : "false"}
-            onClick={(e: MouseEvent) => {
-              // A screen reader activates with a click and no pointer or key event; those reach the bag.
-              if (e.detail === 0) props.tap?.();
-            }}
-          >
-            {body()}
-          </Button>
-        </Match>
-      </Switch>
-      <Show when={props.aside}>
-        <span class="glasshome-sheet-row-aside">{props.aside}</span>
-      </Show>
+      {mode() === "slider" ? (
+        // Sliding is all this row does, so it is a slider; a row that also taps stays a button.
+        <div
+          ref={gestures}
+          role="slider"
+          class={`${glass} glasshome-sheet-row glasshome-sheet-row-slides`}
+          style={tone()}
+          aria-label={props["aria-label"] ?? props.name}
+          aria-valuemin={sliding()?.range?.min ?? 0}
+          aria-valuemax={sliding()?.range?.max ?? 100}
+          aria-valuenow={sliding()?.value}
+          aria-valuetext={typeof props.state === "string" ? props.state : undefined}
+        >
+          {body()}
+        </div>
+      ) : mode() === "button" ? (
+        <Button
+          ref={gestures}
+          variant="outline"
+          size="none"
+          class={
+            props.slide ? "glasshome-sheet-row glasshome-sheet-row-slides" : "glasshome-sheet-row"
+          }
+          style={tone()}
+          aria-label={props["aria-label"]}
+          aria-pressed={active() ? "true" : "false"}
+          onClick={(e: MouseEvent) => {
+            // A screen reader activates with a click and no pointer or key event; those reach the bag.
+            if (e.detail === 0) props.tap?.();
+          }}
+        >
+          {body()}
+        </Button>
+      ) : (
+        <div class={`${glass} glasshome-sheet-row glasshome-sheet-row-static`} style={tone()}>
+          {body()}
+        </div>
+      )}
+      {props.aside && <span class="glasshome-sheet-row-aside">{props.aside}</span>}
     </div>
   );
 }
