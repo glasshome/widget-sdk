@@ -7,8 +7,8 @@ Matches the installed `@glasshome/widget-sdk` 2, on Solid 2, and wins over memor
 1. `bun widget add --name <name>` writes `src/<name>/index.tsx`, a working light widget.
 2. Preview renders the manifest's `examples` with demo ids from `node_modules/@glasshome/widget-contract/dist/demo-home.mjs`.
 3. `bun widget build`: typecheck, bundle, check. Fix every error.
-4. `bun widget dev --png --name <name> --sizes grid`: every example at common sizes, light and dark, into `preview/sweep/`. First run: `bun add -d playwright && bunx playwright install chromium`. Narrow with `--sizes 150x156`, `--theme`, `--example` (`bun widget --help`).
-5. Repeat 3 and 4 until 1×1, 2×2 and a big size read right.
+4. `bun widget dev --png --name <name> --sizes grid`: every example at common sizes, light and dark, into `preview/sweep/`. First run: `bun add -d playwright && bunx playwright install chromium`. Narrow it with flags (`bun widget --help`).
+5. Repeat 3 and 4 until 1×1, 2×2 and big sizes read right.
 6. Live: `bun widget dev --dash <dashboard-url>`. Ship: `bun widget publish --name <name> --bump patch|minor|major`.
 
 ## Imports and settings
@@ -43,7 +43,7 @@ Sizes run 1×1 to 8×8. Under 130px tall or 140px wide `eyebrow` and `sub` hide,
 
 ## Sheet
 
-`<Widget sheet={() => <MySheet />}>`: a hold opens it, as wide as `sheetSize` (`"sm"`, `"md"`, `"full"`). Without `sheet` a hold opens the settings. The sheet holds only what the widget lacks (group members, colours, modes). Build it from `Sheet.Section`, `Sheet.Row`, `Sheet.Facts`, `Sheet.Control`, `Widget.Choice` and `Widget.Action`. It scrolls for you: no own `overflow` or `max-height`.
+`<Widget sheet={() => <MySheet />}>`: a hold opens it, as wide as `sheetSize` (`"sm"`, `"md"`, `"full"`). Without `sheet` a hold opens the settings. It holds only what the widget lacks. Build it from `Sheet.Section`, `Sheet.Row`, `Sheet.Facts`, `Sheet.Control`, `Widget.Choice` and `Widget.Action`. It scrolls for you: no own `overflow` or `max-height`.
 
 `useWidget().openSheet(page?)` opens a page (`title`, `line`, `size`, `actions`, `view`); on an open sheet it stacks with Back.
 
@@ -57,8 +57,8 @@ Sizes run 1×1 to 8×8. Under 130px tall or 140px wide `eyebrow` and `sub` hide,
 - A part you draw follows the home's material through `--material-*` (`--material-face`, `--material-well`, `--material-control-track|fill|knob`) and its colour through `--surface-tone`. Never read `--glass-*` or `--_*`.
 - Own CSS is layout and bespoke art; Tailwind classes literal.
 - `dark:` and theme vars follow the home; `widget.colorScheme()` for logic.
-- No dot status lamps, thin vertical bars or all-caps. Separator ` · `. One icon per item.
-- No arrows or sparkle icons on action labels, no coloured left borders. State is in words; colour only reinforces it.
+- No dot status lamps, thin vertical bars, coloured left borders or all-caps. Separator ` · `. One icon per item; no arrows or sparkle icons on action labels.
+- State is in words; colour only reinforces it.
 - Lead with the answer and one small line. Never show a value twice.
 - Continuous values keep the full-widget slider, buttons beside it. `scrollWheelStep` `0` where a stray scroll could do harm.
 - Locks never unlock in one tap; doors and gates never join bulk actions.
@@ -66,7 +66,7 @@ Sizes run 1×1 to 8×8. Under 130px tall or 140px wide `eyebrow` and `sub` hide,
 
 ## Sealed engine
 
-Every SDK 2 widget runs sealed in QuickJS. `dev --png` renders unsealed; test sealed with `bun widget dev --dash <url>`.
+Every SDK 2 widget runs sealed in QuickJS. `dev --png` renders unsealed; `dev --dash <url>` runs sealed.
 
 - No `fetch`, WebSocket or cookies. `localStorage` is in memory and empty on reload. Keep what must last with `const [value, set] = useWidget().state(key, fallback, accept?)` (8 KB a value, 32 keys).
 - The DOM is mirrored through an allowlist: no `<style>`, `<script>` or `el.click()`; images only `data:image/…`, `blob:` or `/ha-proxy/media`.
@@ -81,4 +81,4 @@ Every SDK 2 widget runs sealed in QuickJS. `dev --png` renders unsealed; test se
 
 ## More
 
-Docs as markdown: https://glasshome.app/llms.txt and `https://glasshome.app/md/widgets/<page>`. Examples: https://github.com/glasshome/widgets (`src/sensor`); this guide wins where they differ.
+Markdown docs: https://glasshome.app/llms.txt and `https://glasshome.app/md/widgets/<page>`. Examples: https://github.com/glasshome/widgets (`src/sensor`).
