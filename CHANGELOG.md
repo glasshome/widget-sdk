@@ -5,6 +5,19 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.3](https://github.com/glasshome/widget-sdk/compare/v2.1.2...v2.1.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* **sheet:** a primed sheet stays out of the warm set until it opens ([2db71b5](https://github.com/glasshome/widget-sdk/commit/2db71b57accc5db8ea621bfbad0f58fc16e64c62))
+
+
+### Performance Improvements
+
+* **sheet:** a hold builds its sheet while it fills ([b92924d](https://github.com/glasshome/widget-sdk/commit/b92924d41659a8c7b44d6d040af5273334b65415))
+* **sheet:** a row picks its element by one memo; anatomy spreads a named rest ([d92aed8](https://github.com/glasshome/widget-sdk/commit/d92aed833d212a07caff75cfd86426c8064b90bb))
+
 ## [2.1.2](https://github.com/glasshome/widget-sdk/compare/v2.1.1...v2.1.2) (2026-12-13)
 
 
