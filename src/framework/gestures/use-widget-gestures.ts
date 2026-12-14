@@ -16,7 +16,7 @@ import {
   useContext,
 } from "solid-js";
 import { WidgetCtx } from "../hooks/use-widget-context";
-import { dialogOpeners } from "../hooks/sheet-state";
+import { dialogOpeners, sheetState } from "../hooks/sheet-state";
 import { hostContextOf } from "../hooks/widget-registry";
 import { vouched, withinPress } from "../sheet/press-turn";
 import { systemClock, type TimerHandle } from "@glasshome/widget-contract/clock";
@@ -161,6 +161,10 @@ export function useGestureBag(
     return { ...c, hold: { action: () => dialogOpeners.get(hostContextOf(ctx))?.() } };
   };
   const TAP_THRESHOLD = 10; // px — movement above this means not-a-tap
+  const ownSheet = () =>
+    ctx && !row && !wired().hold && dialogOpeners.has(hostContextOf(ctx))
+      ? sheetState(ctx)
+      : undefined;
 
   const state: GestureState = {
     isDown: false,
@@ -217,6 +221,7 @@ export function useGestureBag(
     locator.observe(el);
   }
 
+  let priming: TimerHandle | undefined;
   const press = createHold({
     // Read at each press, so a config that changes its delay is honoured.
     get delayMs() {
@@ -224,6 +229,9 @@ export function useGestureBag(
     },
     slopPx: TAP_THRESHOLD,
     onArm: (at) => {
+      const sheet = ownSheet();
+      // A task of its own, so the fill reaches the screen before the build takes the thread.
+      if (sheet) priming = systemClock.setTimeout(() => sheet.prime(), 0);
       const box = pressBox;
       const size = box ?? cachedRect;
       if (!size) return;
@@ -233,6 +241,8 @@ export function useGestureBag(
       setHold({ x, y, r, fired: false });
     },
     onDisarm: () => {
+      systemClock.clearTimeout(priming);
+      ownSheet()?.unprime();
       setHold(null);
       setSpent(false);
     },
@@ -481,6 +491,7 @@ export function useGestureBag(
   onSettled(() => () => {
     // Up, not cancel: the hold's own action may unmount the widget, and its release stays spent.
     press.up();
+    systemClock.clearTimeout(priming);
     systemClock.clearTimeout(wheelEnd);
     resizeObserver?.disconnect();
     resizeObserver = null;

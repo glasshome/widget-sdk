@@ -214,15 +214,21 @@ export function WidgetControls(props: {
 const CHOICE_INLINE_MAX = 6;
 
 // ui's ToggleGroup marks its items aria-pressed; a pick-one is a radio group.
-const RadioGroupBox = (p: ComponentProps<"div">) => <div {...omit(p, "role")} role="radiogroup" />;
-const RadioItem = (p: ComponentProps<"button">) => (
-  <button
-    {...omit(p, "aria-pressed")}
-    type="button"
-    role="radio"
-    aria-checked={p["aria-pressed"] === "true" ? "true" : "false"}
-  />
-);
+const RadioGroupBox = (p: ComponentProps<"div">) => {
+  const rest = omit(p, "role");
+  return <div {...rest} role="radiogroup" />;
+};
+const RadioItem = (p: ComponentProps<"button">) => {
+  const rest = omit(p, "aria-pressed");
+  return (
+    <button
+      {...rest}
+      type="button"
+      role="radio"
+      aria-checked={p["aria-pressed"] === "true" ? "true" : "false"}
+    />
+  );
+};
 
 type ChoiceOption = { value: string; label: string; icon?: string; swatch?: string };
 

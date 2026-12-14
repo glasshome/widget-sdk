@@ -344,7 +344,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
     const timer = setTimeout(() => setExited(true), SHEET_EXIT_MS);
     return () => clearTimeout(timer);
   });
-  const mounted = () => isOpen() || !exited();
+  const mounted = () => isOpen() || !exited() || (props.pages?.primed() ?? false);
   onCleanup(() => {
     if (hostKey) warmSheets.drop(hostKey);
   });
@@ -432,7 +432,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
       <ResponsiveDialog
         open={sheetOpen()}
         onOpenChange={handleOpenChange}
-        keep={sheetMode() && !!hostKey && warmSheets.has(hostKey)}
+        keep={sheetMode() && !!hostKey && (warmSheets.has(hostKey) || !!props.pages?.primed())}
       >
         <Show
           when={!sheetMode()}
