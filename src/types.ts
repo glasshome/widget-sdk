@@ -1,4 +1,4 @@
-import type { CapabilityGrant } from "@glasshome/widget-contract";
+import type { CapabilityGrant, ExampleSetup } from "@glasshome/widget-contract";
 import type { BundledCatalog } from "@glasshome/widget-contract/i18n-format";
 import type { JSX } from "@solidjs/web";
 import type { Checked, Infer, SettingsShape } from "./framework/config/field";
@@ -17,9 +17,12 @@ export interface GridSize {
  * demo-fixture entity ids; the preview harness renders it at `size` and
  * screenshots light + dark. `examples[0]` is the thumbnail.
  *
+ * `at` is the instant the demo home shows (ISO 8601 with offset); `state`
+ * rests demo devices in a named state before the widget mounts, by entity id.
+ *
  * @template C - Widget configuration type
  */
-export interface WidgetExample<C = Record<string, unknown>> {
+export interface WidgetExample<C = Record<string, unknown>> extends ExampleSetup {
   config: C;
   size: GridSize;
   label?: string;
