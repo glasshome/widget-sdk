@@ -1,15 +1,12 @@
 import {
   Accordion,
+  Alert,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
   Badge,
   Button,
   CountPill,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
   FactRow,
   FieldGroup,
   FieldTitle,
@@ -17,48 +14,74 @@ import {
   SectionIcon,
   SectionMeta,
   SectionRow,
+  type CopyState,
+  useCopyText,
 } from "@glasshome/ui/solid";
-import { createMemo, For, type JSX, Show } from "solid-js";
-import type { EntityView } from "../types";
-import { type CopyState, useCopyText } from "../utils/clipboard";
+import { rawEntityView } from "@glasshome/sync-layer/guest";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { type SdkI18n, sdkI18n } from "../i18n/sdk-text";
+import type { CommandReading } from "../hooks/widget-registry";
+import type { EntityView, JsonValue } from "../types";
 
-export interface WidgetDebugEntity {
-  entity_id: string;
+type WidgetDebugEntity = {
+  id: string;
   state: string;
   domain: string;
-  friendly_name?: string;
+  friendly_name: string | null;
   device_class: string | null;
   area_id: string | null;
   last_changed: string;
   last_updated: string;
-  attributes: Record<string, unknown>;
-}
+  attributes: { [key: string]: JsonValue };
+};
 
-export interface WidgetDebugData {
-  widgetConfig: Record<string, unknown>;
+type WidgetDebugCommand = { command: string; value: JsonValue; busy: boolean };
+
+export type WidgetDebugData = {
+  config: { [key: string]: JsonValue };
   entities: WidgetDebugEntity[];
-  [key: string]: unknown;
+  commands: WidgetDebugCommand[];
+  [key: string]: JsonValue;
+};
+
+const FIXED_KEYS = new Set(["config", "entities", "commands"]);
+
+function extrasOf(extras: JsonValue | undefined): { [key: string]: JsonValue } {
+  if (extras === undefined) return {};
+  if (extras !== null && typeof extras === "object" && !Array.isArray(extras)) return extras;
+  return { extra: extras };
 }
 
-export function buildDebugData(
+/** What the debug tab shows: the config, the entities its fields name, each command's value and `busy`, and the widget's extras. */
+export function debugData(
   config: Record<string, unknown>,
-  entities: EntityView[],
-  extra?: Record<string, unknown>,
+  entities: readonly EntityView[],
+  commands: readonly CommandReading[],
+  extras?: JsonValue,
 ): WidgetDebugData {
   return {
-    widgetConfig: config,
-    entities: entities.map((entity) => ({
-      entity_id: entity.id,
-      state: entity.state,
-      domain: entity.domain,
-      friendly_name: entity.friendlyName,
-      device_class: entity.deviceClass ?? null,
-      area_id: entity.areaId,
-      last_changed: entity.lastChanged.toISOString(),
-      last_updated: entity.lastUpdated.toISOString(),
-      attributes: entity.attributes,
+    ...extrasOf(extras),
+    config: config as { [key: string]: JsonValue },
+    entities: entities.map((entity) => {
+      const raw = rawEntityView(entity);
+      return {
+        id: entity.id,
+        state: raw?.state ?? entity.state ?? "",
+        domain: raw?.domain ?? entity.kind,
+        friendly_name: entity.friendlyName ?? null,
+        device_class: entity.deviceClass ?? null,
+        area_id: entity.areaId,
+        last_changed: entity.lastChanged.toISOString(),
+        last_updated: entity.lastUpdated.toISOString(),
+        attributes: (raw?.attributes ?? {}) as { [key: string]: JsonValue },
+      };
+    }),
+    commands: commands.map((c) => ({
+      command: c.command,
+      value: (c.value ?? null) as JsonValue,
+      busy: c.busy,
     })),
-    ...extra,
   };
 }
 
@@ -101,10 +124,13 @@ type Primitive = string | number | boolean | bigint | symbol | null | undefined;
 const isPrimitive = (value: unknown): value is Primitive =>
   value === null || (typeof value !== "object" && typeof value !== "function");
 
-function factText(value: Primitive): string {
-  if (value === null || value === undefined) return "None";
+function factText(value: Primitive, none: string): string {
+  if (value === null || value === undefined) return none;
   return String(value);
 }
+
+const commandText = (value: JsonValue, none: string): string =>
+  value !== null && typeof value === "object" ? JSON.stringify(value) : factText(value, none);
 
 function size(value: unknown): number {
   if (Array.isArray(value)) return value.length;
@@ -112,17 +138,37 @@ function size(value: unknown): number {
   return 0;
 }
 
-function localTime(iso: string): string {
+const TIMESTAMP: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "numeric",
+  minute: "numeric",
+  second: "numeric",
+};
+
+function localTime(iso: string, formatDate: SdkI18n["formatDate"]): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? iso : formatDate(date, TIMESTAMP);
 }
 
+const PAGE_LINES = 200;
+
 function JsonBlock(props: { value: unknown }) {
+  const { text } = sdkI18n();
+  const lines = createMemo(() => toJson(props.value).split("\n"));
+  const [pages, setPages] = createSignal(1);
+  const shown = () => lines().slice(0, pages() * PAGE_LINES);
   return (
     <SectionRow class="overflow-hidden p-0">
       <pre class="text-muted-foreground max-h-64 overflow-auto p-3 font-mono text-xs leading-relaxed">
-        {toJson(props.value)}
+        {shown().join("\n")}
       </pre>
+      <Show when={lines().length > shown().length}>
+        <Button variant="ghost" size="sm" class="w-full" onClick={() => setPages(pages() + 1)}>
+          {text("sdk.debug.show-more")}
+        </Button>
+      </Show>
     </SectionRow>
   );
 }
@@ -156,6 +202,7 @@ function DebugSection(props: {
   source: unknown;
   children: JSX.Element;
 }) {
+  const { text } = sdkI18n();
   return (
     <section class="flex min-w-0 flex-col gap-2">
       <header class="flex items-center gap-3">
@@ -167,7 +214,10 @@ function DebugSection(props: {
           </Show>
         </div>
         {props.badge}
-        <CopyIconButton label={`Copy ${props.title}`} text={() => toJson(props.source)} />
+        <CopyIconButton
+          label={text("sdk.debug.copy-title", { title: props.title })}
+          text={() => toJson(props.source)}
+        />
       </header>
       <div class="flex flex-col gap-2">{props.children}</div>
     </section>
@@ -175,17 +225,23 @@ function DebugSection(props: {
 }
 
 function Facts(props: { record: Record<string, unknown> }) {
+  const { text } = sdkI18n();
   const entries = createMemo(() => Object.entries(props.record));
   const flat = createMemo(() =>
     entries().flatMap(([key, value]) => (isPrimitive(value) ? [[key, value] as const] : [])),
   );
   const nested = createMemo(() => entries().filter(([, value]) => !isPrimitive(value)));
   return (
-    <Show when={entries().length > 0} fallback={<SectionMeta>Nothing set</SectionMeta>}>
+    <Show
+      when={entries().length > 0}
+      fallback={<SectionMeta>{text("sdk.debug.nothing-set")}</SectionMeta>}
+    >
       <Show when={flat().length > 0}>
         <div class="flex flex-col">
           <For each={flat()}>
-            {([key, value]) => <FactRow label={humanize(key)}>{factText(value)}</FactRow>}
+            {([key, value]) => (
+              <FactRow label={humanize(key)}>{factText(value, text("sdk.debug.none"))}</FactRow>
+            )}
           </For>
         </div>
       </Show>
@@ -197,47 +253,84 @@ function Facts(props: { record: Record<string, unknown> }) {
 }
 
 function EntitySection(props: { entity: WidgetDebugEntity }) {
+  const { formatDate, text } = sdkI18n();
   const attributes = () => props.entity.attributes ?? {};
   return (
     <DebugSection
       icon="lucide:activity"
-      title={props.entity.friendly_name ?? props.entity.entity_id}
-      subtitle={props.entity.entity_id}
+      title={props.entity.friendly_name ?? props.entity.id}
+      subtitle={props.entity.id}
       badge={<Badge>{props.entity.state}</Badge>}
       source={props.entity}
     >
       <div class="flex flex-col">
-        <FactRow label="Domain">{props.entity.domain}</FactRow>
+        <FactRow label={text("sdk.debug.domain")}>{props.entity.domain}</FactRow>
         <Show when={props.entity.device_class}>
-          {(deviceClass) => <FactRow label="Device class">{deviceClass()}</FactRow>}
+          {(deviceClass) => (
+            <FactRow label={text("sdk.debug.device-class")}>{deviceClass()}</FactRow>
+          )}
         </Show>
         <Show when={props.entity.area_id}>
-          {(area) => <FactRow label="Area">{area()}</FactRow>}
+          {(area) => <FactRow label={text("sdk.debug.area")}>{area()}</FactRow>}
         </Show>
-        <FactRow label="Changed">{localTime(props.entity.last_changed)}</FactRow>
-        <FactRow label="Updated">{localTime(props.entity.last_updated)}</FactRow>
+        <FactRow label={text("sdk.debug.changed")}>
+          {localTime(props.entity.last_changed, formatDate)}
+        </FactRow>
+        <FactRow label={text("sdk.debug.updated")}>
+          {localTime(props.entity.last_updated, formatDate)}
+        </FactRow>
       </div>
       <Show when={size(attributes()) > 0}>
-        <Disclosure label="Attributes" count={size(attributes())} value={attributes()} />
+        <Disclosure
+          label={text("sdk.debug.attributes")}
+          count={size(attributes())}
+          value={attributes()}
+        />
       </Show>
     </DebugSection>
   );
 }
 
-export function WidgetDebugView(props: { data: WidgetDebugData }) {
-  const extraKeys = createMemo(() =>
-    Object.keys(props.data).filter((key) => key !== "widgetConfig" && key !== "entities"),
-  );
+/** The debug tab a widget gets for free: what the SDK refused, its config, the entities its fields name, its commands and its extras. */
+export function WidgetDebugTab(props: { data: WidgetDebugData; notes?: readonly string[] }) {
+  const { text } = sdkI18n();
+  const extraKeys = createMemo(() => Object.keys(props.data).filter((key) => !FIXED_KEYS.has(key)));
   return (
     <FieldGroup>
+      <For each={props.notes ?? []}>
+        {(note) => (
+          <Alert tone="warning" size="sm">
+            {note}
+          </Alert>
+        )}
+      </For>
       <DebugSection
         icon="lucide:sliders-horizontal"
-        title="Configuration"
-        source={props.data.widgetConfig}
+        title={text("sdk.debug.configuration")}
+        source={props.data.config}
       >
-        <Facts record={props.data.widgetConfig} />
+        <Facts record={props.data.config} />
       </DebugSection>
       <For each={props.data.entities}>{(entity) => <EntitySection entity={entity} />}</For>
+      <Show when={props.data.commands.length > 0}>
+        <DebugSection
+          icon="lucide:terminal"
+          title={text("sdk.debug.commands")}
+          source={props.data.commands}
+        >
+          <div class="flex flex-col">
+            <For each={props.data.commands}>
+              {(c) => (
+                <FactRow label={humanize(c.command)}>
+                  {c.busy
+                    ? `${commandText(c.value, text("sdk.debug.none"))} (${text("sdk.debug.busy")})`
+                    : commandText(c.value, text("sdk.debug.none"))}
+                </FactRow>
+              )}
+            </For>
+          </div>
+        </DebugSection>
+      </Show>
       <For each={extraKeys()}>
         {(key) => (
           <DebugSection icon="lucide:braces" title={humanize(key)} source={props.data[key]}>
@@ -246,49 +339,5 @@ export function WidgetDebugView(props: { data: WidgetDebugData }) {
         )}
       </For>
     </FieldGroup>
-  );
-}
-
-function asDebugData(value: unknown): WidgetDebugData | undefined {
-  if (value === null || typeof value !== "object") return undefined;
-  const record = value as Record<string, unknown>;
-  return Array.isArray(record.entities) && typeof record.widgetConfig === "object"
-    ? (record as unknown as WidgetDebugData)
-    : undefined;
-}
-
-/** The debug tab a widget gets for free: the shaped view when its data came
- *  from buildDebugData, the raw payload otherwise. */
-export function WidgetDebugTab(props: { data?: string | Record<string, unknown> }) {
-  const shaped = createMemo(() => asDebugData(props.data));
-  return (
-    <Show
-      when={props.data !== undefined}
-      fallback={
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>Nothing to inspect</EmptyTitle>
-            <EmptyDescription>This widget publishes no debug information.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      }
-    >
-      <Show
-        when={shaped()}
-        fallback={
-          <DebugSection icon="lucide:braces" title="Debug data" source={props.data}>
-            <Show when={typeof props.data === "string"} fallback={<JsonBlock value={props.data} />}>
-              <SectionRow class="overflow-hidden p-0">
-                <pre class="text-muted-foreground max-h-96 overflow-auto p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-                  {props.data as string}
-                </pre>
-              </SectionRow>
-            </Show>
-          </DebugSection>
-        }
-      >
-        {(data) => <WidgetDebugView data={data()} />}
-      </Show>
-    </Show>
   );
 }

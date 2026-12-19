@@ -11,14 +11,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Release tags feed the export history coverage test.
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
-      - run: bun install
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: bun install --frozen-lockfile
       - run: bun run build
+      - run: bun run check:api
       - run: bun run lint
-      # `bun run test` = logic suite (bun test src) + mount suite (vitest,
-      # tests/dom). Plain `bun test` would collect the JSX files it cannot compile.
+      # `bun run test` = logic suite (bun test src) + mount suite (vitest in
+      # Chromium, tests/dom). Plain `bun test` would collect the JSX files it cannot compile.
+      - run: bunx playwright install --with-deps chromium
       - run: bun run test
+        env:
+          EXPORT_HISTORY_REQUIRE_TAGS: "1"
       # Also runs at publish. Here too, or a type error in a test first appears
       # after release-please has already cut the tag.
       - run: bun run typecheck:test
       - run: bun run check:dead
+      # Reads the committed export-history.json against npm's list of releases, never dist/.
+      - run: bun run check:history

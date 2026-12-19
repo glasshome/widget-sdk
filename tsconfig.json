@@ -5,6 +5,8 @@
     "moduleResolution": "bundler",
     "customConditions": ["@glasshome/source"],
     "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "allowJs": true,
     "strict": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
@@ -17,15 +19,10 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-    "declaration": true,
-    "declarationDir": "dist",
-    "emitDeclarationOnly": true,
-    "outDir": "dist",
-    "rootDir": "src",
+    "jsxImportSource": "@solidjs/web",
     "types": ["node", "bun", "vite/client"],
-    "lib": ["ESNext", "DOM"]
+    "lib": ["ES2024", "ES2025.Collection", "DOM"]
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "src/**/*.test.ts", "src/**/*.test.tsx"]
+  "include": ["**/*"],
+  "exclude": ["node_modules", "dist"]
 }

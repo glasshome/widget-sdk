@@ -1,0 +1,57 @@
+import { hassMediaUrl, type RawEntityView, rawEntityView } from "@glasshome/sync-layer/guest";
+import { useHassConfig } from "@glasshome/sync-layer/solid";
+import {
+  doorFailure,
+  type Kind,
+  serviceCallFailure,
+  type ServiceCallFailureKind,
+} from "@glasshome/widget-contract";
+import { type Accessor, createMemo, useContext } from "solid-js";
+import { serviceCallError } from "../framework/commands/service-call-error";
+import { type ServiceCallFn, WidgetCtx } from "../framework/hooks/use-widget-context";
+import type { EntityView } from "../framework/types";
+
+/** What only Home Assistant keeps of an entity. */
+export type HassView = Readonly<
+  Pick<RawEntityView, "entityCategory" | "translationKey" | "iconSource" | "context"> & {
+    attributes: Readonly<RawEntityView["attributes"]>;
+  }
+>;
+
+function kindOf(cause: unknown): ServiceCallFailureKind {
+  const { kind, code } = (cause ?? {}) as { kind?: unknown; code?: unknown };
+  return serviceCallFailure(typeof kind === "string" ? kind : doorFailure(code));
+}
+
+export interface Hass {
+  callService: ServiceCallFn;
+  version: Accessor<string | null>;
+  raw<K extends Kind>(e: EntityView<K> | undefined): HassView | undefined;
+  mediaUrl(path: string | undefined): string | undefined;
+}
+
+/** Home Assistant's own lane: its services, its version, an entity's raw view and its media paths. */
+export function useHass(): Hass {
+  const routed = useContext(WidgetCtx)?.callService;
+  const config = useHassConfig();
+  const version = createMemo(() => config()?.version ?? null);
+  const callService: ServiceCallFn = async (...args) => {
+    if (!routed) throw serviceCallError("refused");
+    try {
+      return await routed(...args);
+    } catch (cause) {
+      throw serviceCallError(kindOf(cause), cause);
+    }
+  };
+  return {
+    callService,
+    version,
+    raw: (e) => {
+      const raw = e && rawEntityView(e);
+      if (!raw) return undefined;
+      const { attributes, entityCategory, translationKey, iconSource, context } = raw;
+      return { attributes, entityCategory, translationKey, iconSource, context };
+    },
+    mediaUrl: (path) => hassMediaUrl(path),
+  };
+}

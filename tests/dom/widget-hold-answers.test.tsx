@@ -1,21 +1,20 @@
-import { HOLD_MS } from "@glasshome/ui/solid";
-import { fireEvent, render, screen } from "@solidjs/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
+import { HOLD_MS } from "@glasshome/ui";
+import { render, screen } from "@solidjs/testing-library";
+import { describe, expect, it, vi } from "vitest";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
-import {
-  type ReactiveWidgetContext,
-  WidgetCtx,
-} from "../../src/framework/hooks/use-widget-context";
-
-afterEach(() => vi.useRealTimers());
+import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
+import { useFakeTime } from "@glasshome/ui/testing";
+import { Cell } from "./harness/cell";
+import { mouseOn } from "./harness/press";
+import "../../src/framework/theming/tokens.css";
 
 function hostCtx() {
   const reports: boolean[] = [];
   let held = 0;
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
-    dimensions: () => ({ width: 0, height: 0 }),
     onHoldable: (holds) => reports.push(holds),
     onHeld: () => held++,
   };
@@ -28,59 +27,59 @@ const shell = () => {
   return el;
 };
 
-const press = (el: Element) =>
-  fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
-const release = (el: Element) =>
-  fireEvent.pointerUp(el, { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
+const press = (el: Element) => mouseOn("down", el);
+const release = (el: Element) => mouseOn("up", el);
 
 describe("every widget answers a hold", () => {
-  it("fires at the shared hold length, not before", () => {
-    vi.useFakeTimers();
+  it("fires at the shared hold length, not before", async () => {
+    useFakeTime();
     const host = hostCtx();
     function Tile() {
-      const gestures = useWidgetGestures(() => ({ hold: { action: () => {} } }));
-      return <Widget gestures={gestures}>Lamp</Widget>;
+      return <Widget hold={() => {}}>Lamp</Widget>;
     }
     render(() => (
-      <WidgetCtx.Provider value={host.ctx}>
-        <Tile />
-      </WidgetCtx.Provider>
+      <WidgetCtx value={host.ctx}>
+        <Cell>
+          <Tile />
+        </Cell>
+      </WidgetCtx>
     ));
-    press(shell());
-    vi.advanceTimersByTime(HOLD_MS - 1);
+    await press(shell());
+    await vi.advanceTimersByTimeAsync(HOLD_MS - 1);
     expect(host.held()).toBe(0);
-    vi.advanceTimersByTime(1);
+    await vi.advanceTimersByTimeAsync(1);
     expect(host.held()).toBe(1);
+    await release(shell());
   });
 
-  it("a widget with nothing more to open says so, and the tour does not count it", () => {
-    vi.useFakeTimers();
+  // test-change-ok: R-50 a hold with no sheet opens the settings, and the shake is gone
+  it("a widget with no sheet opens its settings when held, and the tour counts it", async () => {
+    useFakeTime();
     const host = hostCtx();
     render(() => (
-      <WidgetCtx.Provider value={host.ctx}>
-        <Widget>Clock</Widget>
-      </WidgetCtx.Provider>
+      <WidgetCtx value={host.ctx}>
+        <Cell>
+          <Widget>Clock</Widget>
+        </Cell>
+      </WidgetCtx>
     ));
-    expect(host.reports.at(-1)).toBe(false);
+    expect(host.reports.at(-1)).toBe(true);
+    const frame = shell().closest<HTMLElement>(".glasshome-widget-frame");
+    if (!frame) throw new Error("frame did not render");
 
-    press(shell());
-    vi.advanceTimersByTime(HOLD_MS);
-    const notice = screen.getByText("No more controls for this widget");
-    expect(notice.hasAttribute("data-closed")).toBe(false);
-    vi.advanceTimersByTime(2000);
-    expect(notice.hasAttribute("data-closed") || !notice.isConnected).toBe(true);
+    await press(shell());
+    await vi.advanceTimersByTimeAsync(HOLD_MS);
+    await release(shell());
+    expect(frame.hasAttribute("data-nothing-more")).toBe(false);
+    expect(screen.getByRole("dialog").textContent).toContain("No edit options available");
   });
 
-  it("holds from a control row, while a short press there stays the control's", () => {
-    vi.useFakeTimers();
+  it("holds from a control row, while a short press there stays the control's", async () => {
+    useFakeTime();
     const counts = { tap: 0, held: 0, button: 0 };
     function Tile() {
-      const gestures = useWidgetGestures(() => ({
-        tap: () => counts.tap++,
-        hold: { action: () => counts.held++ },
-      }));
       return (
-        <Widget gestures={gestures}>
+        <Widget tap={() => counts.tap++} hold={() => counts.held++}>
           <Widget.Controls>
             <button type="button" onClick={() => counts.button++}>
               Press
@@ -89,18 +88,20 @@ describe("every widget answers a hold", () => {
         </Widget>
       );
     }
-    render(() => <Tile />);
+    render(() => (
+      <Cell>
+        <Tile />
+      </Cell>
+    ));
     const button = screen.getByText("Press");
 
-    press(button);
-    release(button);
-    fireEvent.click(button);
+    await press(button);
+    await release(button);
     expect(counts).toEqual({ tap: 0, held: 0, button: 1 });
 
-    press(button);
-    vi.advanceTimersByTime(HOLD_MS);
-    release(button);
-    fireEvent.click(button);
+    await press(button);
+    await vi.advanceTimersByTimeAsync(HOLD_MS);
+    await release(button);
     expect(counts).toEqual({ tap: 0, held: 1, button: 1 });
   });
 });

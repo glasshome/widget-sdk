@@ -1,21 +1,21 @@
-import { fireEvent, render } from "@solidjs/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
+import { HOLD_MS } from "@glasshome/ui";
+import { render } from "@solidjs/testing-library";
+import { describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { Cell } from "./harness/cell";
+import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
-import {
-  type ReactiveWidgetContext,
-  WidgetCtx,
-} from "../../src/framework/hooks/use-widget-context";
-import { PanelRow } from "../../src/framework/panel/panel";
-
-afterEach(() => vi.useRealTimers());
+import { type HostWidgetContext, WidgetCtx } from "../../src/framework/hooks/use-widget-context";
+import { Sheet } from "../../src/framework/sheet/sheet";
+import { useFakeTime } from "@glasshome/ui/testing";
 
 function hostCtx() {
   const reports: boolean[] = [];
   let held = 0;
-  const ctx: ReactiveWidgetContext = {
+  const ctx: HostWidgetContext = {
+    ...STANDALONE_HOST,
     updateConfig: () => {},
-    dimensions: () => ({ width: 0, height: 0 }),
     onHoldable: (holds) => reports.push(holds),
     onHeld: () => held++,
   };
@@ -23,17 +23,17 @@ function hostCtx() {
 }
 
 function HoldTile() {
-  const gestures = useWidgetGestures(() => ({ hold: { action: () => {} } }));
   return (
-    <Widget gestures={gestures}>
-      <Widget>Lamp</Widget>
-    </Widget>
+    <Cell>
+      <Widget hold={() => {}}>
+        <Widget>Lamp</Widget>
+      </Widget>
+    </Cell>
   );
 }
 
 function TapTile() {
-  const gestures = useWidgetGestures(() => ({ tap: () => {} }));
-  return <Widget gestures={gestures}>Clock</Widget>;
+  return <Widget tap={() => {}}>Clock</Widget>;
 }
 
 const shell = () => {
@@ -46,9 +46,9 @@ describe("the host hears about holds", () => {
   it("a widget with a hold reports it can be held, and false once it unmounts", () => {
     const host = hostCtx();
     const { unmount } = render(() => (
-      <WidgetCtx.Provider value={host.ctx}>
+      <WidgetCtx value={host.ctx}>
         <HoldTile />
-      </WidgetCtx.Provider>
+      </WidgetCtx>
     ));
     expect(host.reports.at(-1)).toBe(true);
     unmount();
@@ -58,78 +58,77 @@ describe("the host hears about holds", () => {
   it("a <Widget> nested inside a holding widget does not overwrite its report", () => {
     const host = hostCtx();
     render(() => (
-      <WidgetCtx.Provider value={host.ctx}>
+      <WidgetCtx value={host.ctx}>
         <HoldTile />
-      </WidgetCtx.Provider>
+      </WidgetCtx>
     ));
     expect(host.reports.at(-1)).toBe(true);
   });
 
-  it("a widget that only taps reports it cannot be held", () => {
+  // test-change-ok: R-50 a hold with no sheet opens the settings, so every widget can be held
+  it("a widget that only taps reports it can be held, since a hold opens its settings", () => {
     const host = hostCtx();
     render(() => (
-      <WidgetCtx.Provider value={host.ctx}>
+      <WidgetCtx value={host.ctx}>
         <TapTile />
-      </WidgetCtx.Provider>
+      </WidgetCtx>
     ));
-    expect(host.reports.at(-1)).toBe(false);
+    expect(host.reports.at(-1)).toBe(true);
   });
 
   it("an empty widget reports it cannot be held, though holding opens its settings", () => {
     const host = hostCtx();
     render(() => (
-      <WidgetCtx.Provider value={host.ctx}>
-        <Widget emptyState={{ title: "No light entity", message: "Hold to configure" }} />
-      </WidgetCtx.Provider>
+      <WidgetCtx value={host.ctx}>
+        <Widget empty={{ title: "No light entity", message: "Hold to configure" }} />
+      </WidgetCtx>
     ));
     expect(host.reports.at(-1)).toBe(false);
   });
 
-  it("a fired hold is announced, a short press is not", () => {
-    vi.useFakeTimers();
+  it("a fired hold is announced, a short press is not", async () => {
+    useFakeTime();
     const host = hostCtx();
     render(() => (
-      <WidgetCtx.Provider value={host.ctx}>
+      <WidgetCtx value={host.ctx}>
         <HoldTile />
-      </WidgetCtx.Provider>
+      </WidgetCtx>
     ));
-    fireEvent.pointerDown(shell(), { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
-    vi.advanceTimersByTime(100);
-    fireEvent.pointerUp(shell(), { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
+    await mouseOn("down", shell());
+    await vi.advanceTimersByTimeAsync(100);
+    await mouseOn("up", shell());
     expect(host.held()).toBe(0);
 
-    fireEvent.pointerDown(shell(), { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
-    vi.advanceTimersByTime(600);
+    await mouseOn("down", shell());
+    await vi.advanceTimersByTimeAsync(HOLD_MS);
     expect(host.held()).toBe(1);
+    await mouseOn("up", shell());
   });
 
-  it("the context-menu key is a hold too", () => {
+  it("the context-menu key is a hold too", async () => {
     const host = hostCtx();
     render(() => (
-      <WidgetCtx.Provider value={host.ctx}>
+      <WidgetCtx value={host.ctx}>
         <HoldTile />
-      </WidgetCtx.Provider>
+      </WidgetCtx>
     ));
-    fireEvent.keyDown(shell(), { key: "ContextMenu" });
+    shell().focus();
+    await userEvent.keyboard("{ContextMenu}");
     expect(host.held()).toBe(1);
   });
 
-  it("a held panel row is announced", () => {
-    vi.useFakeTimers();
+  it("a held panel row is announced", async () => {
+    useFakeTime();
     const host = hostCtx();
     let opened = 0;
     const view = render(() => (
-      <WidgetCtx.Provider value={host.ctx}>
-        <PanelRow icon="lucide:lamp" name="Hallway" on={false} onHold={() => opened++} />
-      </WidgetCtx.Provider>
+      <WidgetCtx value={host.ctx}>
+        <Sheet.Row icon="lucide:lamp" name="Hallway" hold={() => opened++} />
+      </WidgetCtx>
     ));
-    fireEvent.pointerDown(view.getByText("Hallway"), {
-      button: 0,
-      pointerId: 1,
-      clientX: 5,
-      clientY: 5,
-    });
-    vi.advanceTimersByTime(600);
+    await mouseOn("down", view.getByText("Hallway"));
+    await vi.advanceTimersByTimeAsync(HOLD_MS);
     expect({ opened, held: host.held() }).toEqual({ opened: 1, held: 1 });
+    await mouseOn("up", view.getByText("Hallway"));
   });
 });

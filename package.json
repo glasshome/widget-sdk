@@ -1,6 +1,6 @@
 {
   "name": "@glasshome/widget-sdk",
-  "version": "1.22.1",
+  "version": "2.2.0",
   "description": "SDK for building GlassHome dashboard widgets with SolidJS",
   "keywords": [
     "dashboard",
@@ -24,8 +24,8 @@
   },
   "files": [
     "dist",
-    "preview",
     "tailwind-sources.css",
+    "tsconfig.base.json",
     "guide"
   ],
   "type": "module",
@@ -38,72 +38,91 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./schemas": {
-      "@glasshome/source": "./src/schemas.ts",
-      "types": "./dist/schemas.d.ts",
-      "import": "./dist/schemas.js"
-    },
     "./deprecations": {
       "@glasshome/source": "./src/deprecations.ts",
       "types": "./dist/deprecations.d.ts",
       "import": "./dist/deprecations.js"
+    },
+    "./hass": {
+      "@glasshome/source": "./src/hass/index.ts",
+      "types": "./dist/hass/index.d.ts",
+      "import": "./dist/hass/index.js"
     },
     "./host": {
       "@glasshome/source": "./src/host/index.ts",
       "types": "./dist/host/index.d.ts",
       "import": "./dist/host/index.js"
     },
-    "./vite": {
-      "@glasshome/source": "./src/vite/index.ts",
-      "types": "./dist/vite/index.d.ts",
-      "import": "./dist/vite/index.js"
+    "./testing": {
+      "@glasshome/source": "./src/testing/index.ts",
+      "types": "./dist/testing/index.d.ts",
+      "import": "./dist/testing/index.js"
     },
+    "./testing/tools": {
+      "@glasshome/source": "./src/testing/tools.ts",
+      "types": "./dist/testing/tools.d.ts",
+      "import": "./dist/testing/tools.js"
+    },
+    "./export-history": "./dist/export-history.json",
     "./tailwind-sources": "./tailwind-sources.css",
+    "./tsconfig": "./tsconfig.base.json",
     "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "vite build && tsc && bun scripts/check-host-singleton.ts",
+    "build": "vite build && tsc -p tsconfig.build.json && bun scripts/check-host-singleton.ts && bun scripts/emit-export-history.ts",
+    "catalogs": "bun scripts/compile-catalogs.ts",
     "dev": "vite build --watch",
-    "test": "bun test src && vitest run",
+    "test": "bun test --isolate --timeout 30000 src scripts; s=$?; vitest run && exit $s",
     "test:dom": "vitest run",
+    "test:production": "WIDGET_SDK_SOLID_DEV=0 vitest run",
     "test:dom:watch": "vitest",
-    "typecheck:test": "tsc --noEmit -p tsconfig.test.json",
+    "typecheck:test": "tsc --noEmit",
+    "check:api": "bun scripts/api-baseline.ts check",
+    "check:history": "bun scripts/check-export-history.ts",
     "check:dead": "fallow dead-code --fail-on-issues",
     "lint": "oxlint --type-aware . && oxfmt --check ."
   },
   "dependencies": {
-    "@glasshome/widget-contract": "0.3.0",
-    "@tailwindcss/vite": "^4.1.13",
+    "@glasshome/widget-contract": "1.1.0",
     "clsx": "^2.1.1",
-    "happy-dom": "^20.0.0",
-    "lightningcss": "^1.33.0",
+    "hls.js": "^1.6.15",
     "tailwind-merge": "^3.5.0",
-    "tailwindcss": "^4.1.13",
     "zod": "^4.1.13"
   },
   "devDependencies": {
-    "@glasshome/ui": "1.28.0",
-    "@solidjs/testing-library": "^0.8.10",
+    "@glasshome/ui": "2.1.0",
+    "@solidjs/testing-library": "1.0.0-rc.2",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@solidjs/web": "2.0.5",
+    "@tailwindcss/vite": "4.3.3",
     "@types/bun": "^1.4.0",
     "@types/node": "^25.2.2",
+    "@vitest/browser-playwright": "5.1.1",
     "fallow": "3.17.0",
+    "oxc-parser": "0.146.0",
     "oxfmt": "0.65.0",
     "oxlint": "1.81.0",
     "oxlint-tsgolint": "7.0.2001",
+    "playwright": "1.63.0",
+    "solid-js": "2.0.5",
+    "tailwindcss": "4.3.3",
     "typescript": "^7.0.2",
-    "vite": "^8.1.0",
-    "vite-plugin-solid": "^2.11.12",
-    "vitest": "^4.1.10"
+    "vite": "^8.2.2",
+    "vitest": "5.1.1"
   },
   "peerDependencies": {
-    "@glasshome/sync-layer": "0.9.1",
-    "@glasshome/ui": "1.28.0",
-    "solid-js": "^1.9.11"
+    "@glasshome/sync-layer": "1.0.0",
+    "@glasshome/ui": "2.1.0",
+    "@solidjs/web": "^2.0.3",
+    "solid-js": "^2.0.3"
   },
   "engines": {
     "node": ">=18"
+  },
+  "glasshome": {
+    "sdkMajor": 2
   }
 }

@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import type { EntityList } from "@glasshome/sync-layer";
 import { extractDefaults } from "../to-form-schema";
-import { defineConfig, field, type Infer } from "./index";
+import { compileShape } from "./field";
+import { field, type Infer } from "./index";
 
 const nodeVariants = () =>
   field.variants(
@@ -116,23 +118,22 @@ describe("variant-aware default extraction", () => {
     // extractDefaults parses {}; without the union-level .default() a
     // discriminated union rejects that (no discriminator). The helper seeds
     // { kind: firstKind } and extracts from that variant's object schema.
-    const config = defineConfig({ node: nodeVariants() });
+    const config = { node: nodeVariants() };
     expect(extractDefaults(config)).toEqual({
       node: { kind: "input", entities: [] },
     });
   });
 
   test("a config with a list extracts to an empty array", () => {
-    const config = defineConfig({
+    const config = {
       nodes: field.list(nodeVariants(), { title: "Nodes", min: 2, max: 12, labelField: "label" }),
-    });
+    };
     expect(extractDefaults(config)).toEqual({ nodes: [] });
   });
 
   test("parsing still enforces min/max and the discriminator", () => {
-    const config = defineConfig({
-      nodes: field.list(nodeVariants(), { title: "Nodes", min: 2, max: 3 }),
-    });
+    const shape = { nodes: field.list(nodeVariants(), { title: "Nodes", min: 2, max: 3 }) };
+    const config = compileShape(shape);
     expect(() => config.parse({ nodes: [{ kind: "input" }] })).toThrow();
     const two = config.parse({ nodes: [{ kind: "input" }, { kind: "output" }] });
     expect(two.nodes).toEqual([
@@ -151,17 +152,17 @@ type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 type Expect<T extends true> = T;
 
-const flowConfig = defineConfig({
+const flowConfig = {
   nodes: field.list(nodeVariants(), { title: "Nodes", min: 2, max: 12, labelField: "label" }),
-});
+};
 
 type FlowNode = Infer<typeof flowConfig>["nodes"][number];
 type ExpectedNode =
-  | { kind: "input"; label?: string | undefined; entities: string[] }
+  | { kind: "input"; label?: string | undefined; entities: EntityList<"sensor"> }
   | {
       kind: "output";
       label?: string | undefined;
-      entities: string[];
+      entities: EntityList<"sensor">;
       remainder: boolean;
     };
 
@@ -173,7 +174,7 @@ type OutputNode = Extract<FlowNode, { kind: "output" }>;
 type _NarrowsToOutput = Expect<Equal<OutputNode["remainder"], boolean>>;
 
 // A top-level variants field is a required key with the union type.
-const topLevel = defineConfig({ node: nodeVariants() });
+const topLevel = { node: nodeVariants() };
 type _TopLevelUnion = Expect<Equal<Infer<typeof topLevel>["node"], ExpectedNode>>;
 
 type _Assertions = [_ListProducesArray, _VariantsProduceUnion, _NarrowsToOutput, _TopLevelUnion];
@@ -185,9 +186,9 @@ test("type-inference assertions compile", () => {
 
 // Runtime narrowing sanity for the union type: the discriminator drives it.
 test("parsed nodes narrow on the discriminator", () => {
-  const parsed = flowConfig.parse({
+  const parsed = compileShape(flowConfig).parse({
     nodes: [{ kind: "input" }, { kind: "output", remainder: true }],
-  });
+  }) as Infer<typeof flowConfig>;
   const remainders = parsed.nodes.filter((n) => n.kind === "output" && n.remainder);
   expect(remainders).toHaveLength(1);
 });

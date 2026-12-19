@@ -19,10 +19,16 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      pr: ${{ steps.release.outputs.pr }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Refuse a cut while a planned break is open
+        run: bash scripts/refuse-open-majors.sh
+
       - uses: googleapis/release-please-action@v4
         id: release
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         with:
           release-type: node
 
@@ -87,10 +93,12 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         if: ${{ steps.gate.outputs.go == 'true' }}
+        with:
+          bun-version: 1.4.4
       - run: |
           set -euo pipefail
           for attempt in 1 2 3; do
-            if bun install; then
+            if bun install --frozen-lockfile; then
               exit 0
             fi
             echo "bun install failed (attempt $attempt)"
@@ -98,11 +106,64 @@ jobs:
           done
           exit 1
         if: ${{ steps.gate.outputs.go == 'true' }}
+      # A published SDK ships no changelog; its dist/export-history.json is complete because of this step.
+      - run: bun scripts/backfill-export-history.ts
+        if: ${{ steps.gate.outputs.go == 'true' }}
       - run: bun run build
         if: ${{ steps.gate.outputs.go == 'true' }}
       - run: bun run typecheck:test
         if: ${{ steps.gate.outputs.go == 'true' }}
+      - run: bunx playwright install --with-deps chromium
+        if: ${{ steps.gate.outputs.go == 'true' }}
       - run: bun run test
         if: ${{ steps.gate.outputs.go == 'true' }}
-      - run: npm publish --provenance --access public
+        env:
+          EXPORT_HISTORY_COMPLETE: "1"
+          EXPORT_HISTORY_REQUIRE_TAGS: "1"
+      - run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          npm publish --provenance --access public $(case "$VERSION" in *-*) echo --tag next;; esac)
         if: ${{ steps.gate.outputs.go == 'true' }}
+
+  # Every tag carries an export history complete through its own release:
+  # the release PR branch gets the backfilled export-history.json. A push made
+  # with GITHUB_TOKEN starts no workflow, so this job cannot trigger itself.
+  history:
+    needs: release
+    if: ${{ needs.release.outputs.pr != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - id: pr
+        env:
+          PR: ${{ needs.release.outputs.pr }}
+        run: echo "branch=$(jq -r '.headBranchName // empty' <<<"$PR")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: ${{ steps.pr.outputs.branch != '' }}
+        with:
+          ref: ${{ steps.pr.outputs.branch }}
+      - uses: oven-sh/setup-bun@v2
+        if: ${{ steps.pr.outputs.branch != '' }}
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+        if: ${{ steps.pr.outputs.branch != '' }}
+      - run: bun run build
+        if: ${{ steps.pr.outputs.branch != '' }}
+      - run: bun scripts/backfill-export-history.ts --own
+        if: ${{ steps.pr.outputs.branch != '' }}
+      - name: Commit the history to the release PR branch
+        if: ${{ steps.pr.outputs.branch != '' }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- export-history.json; then
+            echo "export-history.json already complete"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add export-history.json
+          git commit -m "chore: complete the export history through this release" -- export-history.json
+          git push

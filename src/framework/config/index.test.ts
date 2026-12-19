@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import type { EntityList } from "@glasshome/sync-layer";
 import { z } from "zod";
 import { extractDefaults, toFormSchema } from "../to-form-schema";
-import { widgetFields } from "../fields";
-import { defineConfig, field, type Infer } from "./index";
+import { domainEntities, domainEntity, type Field, field, type Infer } from "./index";
 
 /**
  * Parity gate: every `field.*` must produce byte-identical JSON Schema + defaults
@@ -11,33 +11,47 @@ import { defineConfig, field, type Infer } from "./index";
  * the two pipeline outputs SchemaForm/defineWidget actually consume.
  */
 
-function parity(built: z.ZodType, raw: z.ZodType) {
-  expect(toFormSchema(built)).toEqual(toFormSchema(raw));
-  expect(extractDefaults(z.object({ x: built }))).toEqual(extractDefaults(z.object({ x: raw })));
+function parity(built: Field<unknown, boolean>, raw: z.ZodType) {
+  const rawObject = z.object({ x: raw });
+  expect(toFormSchema({ x: built })).toEqual(z.toJSONSchema(rawObject, { unrepresentable: "any" }));
+  expect(extractDefaults({ x: built })).toEqual(rawObject.parse({}));
 }
 
 describe("field.* JSON-schema + default parity vs raw zod", () => {
-  test("title matches widgetFields.title", () => {
-    parity(field.title(), widgetFields.title());
+  const rawArea = () => z.string().optional().meta({ formType: "area-picker", title: "Area" });
+  const rawEntities = (domain: string, title: string, deviceClass?: string) =>
+    z
+      .array(z.string())
+      .default([])
+      .meta({ domain, title, ...(deviceClass ? { deviceClass } : {}) });
+  const rawEntity = (domain: string, title: string, deviceClass?: string) =>
+    z
+      .array(z.string())
+      .default([])
+      .meta({
+        domain,
+        title,
+        singleSelect: true,
+        ...(deviceClass ? { deviceClass } : {}),
+      });
+
+  test("area matches raw zod", () => {
+    parity(field.area(), rawArea());
   });
 
-  test("area matches widgetFields.areaId", () => {
-    parity(field.area(), widgetFields.areaId());
-  });
-
-  test("entities matches widgetFields.entityIds", () => {
-    parity(field.entities("light"), widgetFields.entityIds("light"));
+  test("entities matches raw zod", () => {
+    parity(field.entities("light"), rawEntities("light", "Lights"));
     parity(
       field.entities("sensor", { deviceClass: "power" }),
-      widgetFields.entityIds("sensor", { deviceClass: "power" }),
+      rawEntities("sensor", "Sensors", "power"),
     );
   });
 
-  test("entity matches widgetFields.singleEntity", () => {
-    parity(field.entity("climate"), widgetFields.singleEntity("climate"));
+  test("entity matches raw zod", () => {
+    parity(field.entity("climate"), rawEntity("climate", "Thermostat"));
     parity(
       field.entity("sensor", { deviceClass: "battery" }),
-      widgetFields.singleEntity("sensor", { deviceClass: "battery" }),
+      rawEntity("sensor", "Sensor", "battery"),
     );
   });
 
@@ -109,12 +123,15 @@ describe("field.* JSON-schema + default parity vs raw zod", () => {
   });
 });
 
-describe("defineConfig whole-schema parity", () => {
-  test("area widget schema (title + area)", () => {
-    const built = defineConfig({ title: field.title(), areaId: field.area() });
-    const raw = z.object({ title: widgetFields.title(), areaId: widgetFields.areaId() });
-    expect(toFormSchema(built)).toEqual(toFormSchema(raw));
-    expect(extractDefaults(built)).toEqual(extractDefaults(raw));
+describe("settings shape whole-schema parity", () => {
+  test("area widget schema (name + area)", () => {
+    const built = { name: field.text({ title: "Name" }), areaId: field.area() };
+    const raw = z.object({
+      name: z.string().optional().meta({ title: "Name" }),
+      areaId: z.string().optional().meta({ formType: "area-picker", title: "Area" }),
+    });
+    expect(toFormSchema(built)).toEqual(z.toJSONSchema(raw, { unrepresentable: "any" }));
+    expect(extractDefaults(built)).toEqual(raw.parse({}));
   });
 });
 
@@ -126,26 +143,18 @@ type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 type Expect<T extends true> = T;
 
-const areaSchema = defineConfig({ title: field.title(), areaId: field.area() });
+const areaSchema = { name: field.text({ title: "Name" }), areaId: field.area() };
 type _AreaMatchesRawZod = Expect<
-  Equal<
-    Infer<typeof areaSchema>,
-    z.infer<
-      z.ZodObject<{
-        title: ReturnType<typeof widgetFields.title>;
-        areaId: ReturnType<typeof widgetFields.areaId>;
-      }>
-    >
-  >
+  Equal<Infer<typeof areaSchema>, { name?: string | undefined; areaId?: string | undefined }>
 >;
 
-const mixedSchema = defineConfig({
+const mixedSchema = {
   name: field.text({ title: "Name" }),
   count: field.number({ title: "Count", default: 3 }),
   enabled: field.toggle({ title: "On" }),
   style: field.choice(["a", "b", "c"], { title: "Style", default: "a" }),
   ids: field.entities("light"),
-});
+};
 type _MixedExact = Expect<
   Equal<
     Infer<typeof mixedSchema>,
@@ -154,7 +163,7 @@ type _MixedExact = Expect<
       count: number;
       enabled: boolean;
       style: "a" | "b" | "c";
-      ids: string[];
+      ids: EntityList<"light">;
     }
   >
 >;
@@ -163,7 +172,7 @@ type _MixedExact = Expect<
 type _ChoiceLiteral = Expect<Equal<Infer<typeof mixedSchema>["style"], "a" | "b" | "c">>;
 
 // number without a default is optional; with a default it is required
-const optNum = defineConfig({ n: field.number({ title: "N" }) });
+const optNum = { n: field.number({ title: "N" }) };
 type _OptionalNumber = Expect<Equal<Infer<typeof optNum>["n"], number | undefined>>;
 
 // Each `type _X = Expect<Equal<...>>` above is `true` only when inference matches;
@@ -174,4 +183,30 @@ type _Assertions = [_AreaMatchesRawZod, _MixedExact, _ChoiceLiteral, _OptionalNu
 test("type-inference assertions compile", () => {
   const asserted: _Assertions = [true, true, true, true];
   expect(asserted.every(Boolean)).toBe(true);
+});
+
+describe("what a field says", () => {
+  const nodeOf = (built: Field<unknown, boolean>) =>
+    (toFormSchema({ x: built }) as { properties: { x: Record<string, unknown> } }).properties.x;
+
+  test("an entity field names the device a homeowner sees", () => {
+    expect(nodeOf(field.entities("cover")).title).toBe("Blinds and doors");
+    expect(nodeOf(field.entity("media_player")).title).toBe("Speaker or TV");
+    expect(nodeOf(field.entities("light", { title: "Lamps" })).title).toBe("Lamps");
+  });
+
+  test("a domain word with no noun keeps the plain title", () => {
+    expect(nodeOf(domainEntities("todo")).title).toBe("Entities");
+    expect(nodeOf(domainEntity("todo")).title).toBe("Entity");
+  });
+
+  test("advanced and placeholder reach the form", () => {
+    const node = nodeOf(field.text({ title: "Time zone", advanced: true, placeholder: "Local" }));
+    expect(node.advanced).toBe(true);
+    expect(node.placeholder).toBe("Local");
+    expect(nodeOf(field.number({ title: "Cheap below", placeholder: "0.15" })).placeholder).toBe(
+      "0.15",
+    );
+    expect(nodeOf(field.toggle({ title: "Seconds" })).advanced).toBeUndefined();
+  });
 });

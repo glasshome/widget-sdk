@@ -2,10 +2,7 @@
 /// <reference path="./tokens.css.d.ts" />
 import tokensCss from "./tokens.css?raw";
 
-/**
- * Minimal document-shape needed for token injection. Allows tests to pass
- * a stub without a full DOM implementation.
- */
+/** Minimal document shape token injection needs, so a test passes a stub. */
 export interface InjectTokensRoot {
   head: {
     appendChild: (node: unknown) => void;
@@ -42,13 +39,12 @@ function getConstructedSheet(): CSSStyleSheet {
  * ShadowRoot: adopts a shared constructed CSSStyleSheet (one instance for
  * all widget shadow roots), idempotent per root via WeakSet.
  *
- * Document (or no argument, legacy): appends a <style> to <head>.
+ * Document: appends a <style> to <head>.
  * Idempotent across:
  *  - Repeated calls within the same module instance (boolean sentinel).
  *  - Multiple SDK module instances (DOM sentinel data-glasshome-tokens).
- *  - SSR / non-browser environments (no-op when document is undefined).
  */
-export function injectTokens(root?: Document | ShadowRoot): void {
+export function injectTokens(root: Document | ShadowRoot): void {
   if (typeof ShadowRoot !== "undefined" && root instanceof ShadowRoot) {
     if (adoptedRoots.has(root)) return;
     const sheet = getConstructedSheet();
@@ -60,10 +56,7 @@ export function injectTokens(root?: Document | ShadowRoot): void {
   }
 
   if (injected) return;
-  const doc =
-    (root as unknown as InjectTokensRoot | undefined) ??
-    (typeof document === "undefined" ? undefined : (document as unknown as InjectTokensRoot));
-  if (!doc) return;
+  const doc = root as unknown as InjectTokensRoot;
   if (doc.head.querySelector?.("style[data-glasshome-tokens]")) {
     injected = true;
     return;

@@ -1,35 +1,39 @@
-import { fireEvent, render, screen } from "@solidjs/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { HOLD_MS } from "@glasshome/ui";
+import { render, screen } from "@solidjs/testing-library";
+import { describe, expect, it, vi } from "vitest";
+import { Cell } from "./harness/cell";
+import { mouseOn } from "./harness/press";
 import { Widget } from "../../src/framework/core/Widget";
-import { useWidgetGestures } from "../../src/framework/gestures/use-widget-gestures";
-
-afterEach(() => vi.useRealTimers());
+import { useFakeTime } from "@glasshome/ui/testing";
 
 describe("a held tile", () => {
-  it("keeps the release click from the chip under the finger, and lets the next tap through", () => {
-    vi.useFakeTimers();
+  it("keeps the release click from the chip under the finger, and lets the next tap through", async () => {
+    useFakeTime();
     const counts = { held: 0, chip: 0 };
     function Tile() {
-      const gestures = useWidgetGestures(() => ({ hold: { action: () => counts.held++ } }));
       return (
-        <Widget gestures={gestures}>
+        <Widget hold={() => counts.held++}>
           <button type="button" onClick={() => counts.chip++}>
             Scene
           </button>
         </Widget>
       );
     }
-    render(() => <Tile />);
+    render(() => (
+      <Cell>
+        <Tile />
+      </Cell>
+    ));
     const chip = screen.getByText("Scene");
 
-    fireEvent.pointerDown(chip, { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
-    vi.advanceTimersByTime(600);
-    fireEvent.pointerUp(chip, { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
-    fireEvent.click(chip);
+    await mouseOn("down", chip);
+    await vi.advanceTimersByTimeAsync(HOLD_MS);
+    await mouseOn("up", chip);
     expect(counts).toEqual({ held: 1, chip: 0 });
 
-    vi.runAllTimers();
-    fireEvent.click(chip);
+    await vi.runAllTimersAsync();
+    await mouseOn("down", chip);
+    await mouseOn("up", chip);
     expect(counts).toEqual({ held: 1, chip: 1 });
   });
 });

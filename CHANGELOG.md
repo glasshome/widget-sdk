@@ -5,6 +5,545 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0](https://github.com/glasshome/widget-sdk/compare/v2.1.3...v2.2.0) (2026-12-19)
+
+
+### Features
+
+* **types:** an example sets the time and device states of its preview ([69fa7b2](https://github.com/glasshome/widget-sdk/commit/69fa7b23bdd3cec16eaf1a24fa863eba03f8a2e3))
+* **types:** an example sets the time and device states of its preview ([0ffa9e1](https://github.com/glasshome/widget-sdk/commit/0ffa9e1f62901e559afb0447f2c37d46a34900e4))
+
+
+### Bug Fixes
+
+* **deps:** pin widget-contract 1.1.0, which carries ExampleSetup ([6bc199e](https://github.com/glasshome/widget-sdk/commit/6bc199e9f858f9ad19bcc7d9f06fabf27c660cfe))
+
+## [2.1.3](https://github.com/glasshome/widget-sdk/compare/v2.1.2...v2.1.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* **sheet:** a primed sheet stays out of the warm set until it opens ([2db71b5](https://github.com/glasshome/widget-sdk/commit/2db71b57accc5db8ea621bfbad0f58fc16e64c62))
+
+
+### Performance Improvements
+
+* **sheet:** a hold builds its sheet while it fills ([b92924d](https://github.com/glasshome/widget-sdk/commit/b92924d41659a8c7b44d6d040af5273334b65415))
+* **sheet:** a row picks its element by one memo; anatomy spreads a named rest ([d92aed8](https://github.com/glasshome/widget-sdk/commit/d92aed833d212a07caff75cfd86426c8064b90bb))
+
+## [2.1.2](https://github.com/glasshome/widget-sdk/compare/v2.1.1...v2.1.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **guide:** the installed guide stays under its word budget ([4bc4671](https://github.com/glasshome/widget-sdk/commit/4bc46711da0b669fbfecd9f19954e3ea5ab7fea1))
+* **guide:** the installed guide stays under its word budget ([e0624d0](https://github.com/glasshome/widget-sdk/commit/e0624d016eacaf79469cc2370ccf55434b955d75))
+
+## [2.1.1](https://github.com/glasshome/widget-sdk/compare/v2.1.0...v2.1.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **dialog:** settings typed after a save survive that save coming back from the host ([723cc40](https://github.com/glasshome/widget-sdk/commit/723cc4079b9fabe2f37e56e7465d95f63ce486bb))
+* **dialog:** settings typed after a save survive that save coming back from the host ([3ba9819](https://github.com/glasshome/widget-sdk/commit/3ba981944199e47e4236c5266984bc9a84bf30c0))
+
+## [2.1.0](https://github.com/glasshome/widget-sdk/compare/v2.0.2...v2.1.0) (2026-12-13)
+
+
+### Features
+
+* **config:** fields take advanced and placeholder, and entity fields name the device ([d1368fa](https://github.com/glasshome/widget-sdk/commit/d1368fa5e27a18624a44d0afc719a19551fcf4f9))
+* **config:** fields take advanced and placeholder, and entity fields name the device ([db76dd3](https://github.com/glasshome/widget-sdk/commit/db76dd3c71994c5fc61608838a1f4e4ced1f24a0))
+* **panel:** a lone fact hugs its reading instead of stretching across the panel ([325868b](https://github.com/glasshome/widget-sdk/commit/325868b6146029a1488a237ffcfdb1cf5549e879))
+
+
+### Bug Fixes
+
+* **deps:** pin ui 2.1.0, whose form folds advanced fields and reads placeholder ([9cfe15f](https://github.com/glasshome/widget-sdk/commit/9cfe15fc626b9e6601aeb084d34527db92175caf))
+
+## [2.0.2](https://github.com/glasshome/widget-sdk/compare/v2.0.1...v2.0.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **widget-sdk:** signals cleared on disposal take owned writes; the unmount send leaves disposal ([e5809e3](https://github.com/glasshome/widget-sdk/commit/e5809e308f4229184f1823b305269e53b2ac930e))
+* **widget-sdk:** teardown that writes returns from the effect; solid 2.0.5 ([a5cb3f4](https://github.com/glasshome/widget-sdk/commit/a5cb3f4ddd2883223d5890a50adf48e30ca6c49c))
+* **widget-sdk:** ui 2.0.2, whose teardown writes nothing in an owned scope ([578d153](https://github.com/glasshome/widget-sdk/commit/578d153185fd0977ef4f11448b508352a1a1b379))
+
+## [2.0.1](https://github.com/glasshome/widget-sdk/compare/v2.0.0...v2.0.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **i18n:** the SDK words every state the contract defines ([#110](https://github.com/glasshome/widget-sdk/issues/110)) ([32aff44](https://github.com/glasshome/widget-sdk/commit/32aff44ad886ff6247f9802926f193f8da9eed98))
+
+## [2.0.0](https://github.com/glasshome/widget-sdk/compare/v2.0.0-rc.2...v2.0.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** pin the SDK 2 stables ([e6dada7](https://github.com/glasshome/widget-sdk/commit/e6dada70d21c4b35e0dbe7c7c8e7f203948ee4d3))
+* **deps:** pin the SDK 2 stables ([9119937](https://github.com/glasshome/widget-sdk/commit/91199373a2645f8d2ecb2731b6a77342e9ea9bf8))
+
+## [2.0.0-rc.2](https://github.com/glasshome/widget-sdk/compare/v2.0.0-rc.1...v2.0.0-rc.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* the SDK 2 surface test reads the history under the build's own version ([1ce8b3d](https://github.com/glasshome/widget-sdk/commit/1ce8b3d35eabb5fa46c7d6a66e38a78fdfec0442))
+* the SDK 2 surface test reads the history under the build's own version ([eeba8c5](https://github.com/glasshome/widget-sdk/commit/eeba8c590385ade6ca974e57d7021dfaab5438c8))
+
+## [2.0.0-rc.1](https://github.com/glasshome/widget-sdk/compare/v1.36.1...v2.0.0-rc.1) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* ServiceCallFn, WidgetViewer, WidgetDimensions, WidgetStateStore, CameraSource and WebRtcSignal leave the entry. ServiceCallFn, WidgetViewer and CameraSource are on @glasshome/widget-sdk/host; a widget reads WidgetMember from useWidget().member(), useWidget().size() for its size and useWidget().state() for kept values. WidgetDimensions is deleted.
+* the ./media/camera-stream subpath and the CameraStream name leave; migrate rules C-camera-stream-path, C-camera
+* ./vite, glasshomeWidget, glasshomeWidgets and the dev preview are gone; bun widget build builds; migrate rule P-vite
+* src/<w>/manifest.json and .schema-hash are no longer read; migrate rules P-manifest, C-migrate-steps
+* useWidgetState and z leave the entry; migrate rules C-zod, C-use-widget-state
+* the 24 ui controls and Widget.Stepper leave; migrate rules C-control, C-input, C-label, C-slides, C-chip, C-meter, C-stepper, C-own-control
+* field.title and homeName leave; Widget.Head reads the host name; migrate rules C-head-facts, C-title-field
+* PanelSection, PanelRows, PanelRow, PanelFacts and PanelEntityRow leave; Sheet.Facts takes items; part class names leave the contract; migrate rules C-sheet-parts, C-section-rows, C-choice, C-action, C-widget-css
+* useWidgetEntityGroup, buildDebugData and emptyState leave; debug carries extras; sheet receives the scope accessor; migrate rules C-empty-state, C-debug-extras, C-group-rows
+* useWidgetDialog leaves the entry for useWidget().openSheet(page?) and closeSheet(); migrate rules C-use-widget-dialog, C-dialog-open
+* debugData becomes debug, typed JsonValue; migrate rule C-debug-data
+* colorTo on Widget becomes toneTo; Widget.Content, Widget.Glyph, <Widget color>, accent and WidgetDialog tile stay gone; migrate rules C-head-facts, C-glyph, C-active, C-content, C-tone, C-tile
+* Widget.Content, Widget.Glyph, <Widget color>, accent and WidgetDialog tile leave; tone takes a tone name or a CSS colour; migrate rules C-head-facts, C-glyph, C-active, C-content, C-tone, C-tile
+* sheet, sheetSize and debug move onto <Widget>; WidgetDialog goes internal; ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogBody and ResponsiveDialogFooter leave the entry; a hold with no sheet opens the settings; migrate rules C-dialog-bag, C-dialog-size, C-dialog-settings, C-dialog-content, C-widget-sheet, C-sheet-absent, C-own-dialog, C-widget-wrap
+* configSchema is now settings; manifest sdkVersion, schema, defaultConfig, cssUrl and configVersion are gone from defineWidget; migrate takes keyed steps in place of a function; component returns JSX.Element; a type argument to defineWidget names a settings shape, not a config. Migrate rules: C-config-fold, C-inline-sdk, C-config-check, C-widget-props, C-migrate-steps, C-manifest-derived, C-component-return.
+* a field's ids are readonly (migrate rule C-readonly-ids); ConfigShape is renamed SettingsShape (C-config-shape-type); Field takes Field<T, Optional> and is no zod schema (C-field-type); defineConfig is removed (C-config-fold); useEntity(() => config.X[0]) becomes useEntity(() => config.X) (C-entity-one).
+* defineConfig is removed; configSchema takes a shape of fields, not a zod value; Field and Infer take new type parameters; ConfigShape is replaced by SettingsShape; field.entity is typed as one id (EntityRef) and field.entities as EntityList. Migrate rule C-config-fold.
+* the plain slide's fill option leaves; <Widget slideFill={false}> turns the shell's slide fill off for every slide form
+* the gestures prop and activationDelay leave; min and max become range; a slide draws its fill unless fill: false; migrate rules C-widget-gestures, C-slide-fill, C-slide-pace
+* the hook returns a ref function; GestureHandlers and dispose leave; migrate rule C-gestures-ref
+* Widget.Icon, Widget.Title, Widget.Status, Widget.Value and the flat Widget* part exports are gone; migrate rules C-widget-x, C-status-value
+* Widget no longer takes variant, onDelete or isEditMode; migrate rules C-variant, C-dead-props
+* the 13 ui re-exports, imageUrl, imagePreset, presetValue and monotoneCubicPath leave the entry; imageSrc takes one argument; migrate rules C-ui-doors, C-schema-form, C-image-src, SDK-spline
+* t, formatDate, formatDateParts, formatNumber, formatRelative, formatTemperature, translateState, copyText, useCopyText, CopyState, useCamera and useSheetDormant leave the entry; translateState takes a field word; migrate rules C-language, C-copy, C-sheet-dormant, C-translate-field
+* useWidgetContext, useMaterial, useWidgetDashboard, useWidgetViewer, useWidgetDimensions, WidgetSizeCtx, useIntersectionPause, useReducedMotion, isDark and asset leave the entry; migrate rules C-use-widget-context, C-context, C-material-terms, C-use-widget-dimensions, C-use-widget-intersection, C-use-widget-reduced-motion, C-use-widget-is-dark, C-developer, C-use-widget-asset
+* WidgetDebugTab, WidgetDebugView, isPanelControllable, calculateLightGroup, calculateSensorGroup, svgColors, ToneSchema, WidgetManifestSchema, formatSchemaError, deprecations, formatDeprecation, the SvgColorKey, LightGroupResult, SensorGroupResult and SensorGroupType types and the ./schemas subpath are gone; migrate rule C-host-exports
+* WidgetCtx, injectTokens, SDK_VERSION and five more leave the entry for ./host; ./host/sdk-catalog folds into ./host; migrate rules C-host-exports, C-context-type
+* useService, useConfirm, useTurnOn, useTurnOff, useToggle, the useEntityCommand options form, <Widget confirmed> and Widget.Action confirm leave; migrate rules C-command, C-service-shortcuts, C-entity-command-options, C-confirm
+* byDomain and useTemperatureUnit leave the entry; migrate rules C-entity-field-by-kind, C-temperature-unit
+* isEntityActive, getEntityAttribute and countActiveEntities leave the entry; migrate rules C-entity-field-live, C-entity-field-reach, C-view-kind, C-entity-field-on, C-attribute-read
+* hassMediaUrl leaves the entry for useHass().mediaUrl; field.entity takes a Kind; migrate rules C-hass-raw, C-hass-field, C-view-fields, C-registry-fields, C-picture, C-opaque-ids, C-supported-features, C-call-service
+* useHassConfig, useCurrency, useUnitSystem, useConnection, useDaylight, zonedTime, useArea and mediaUrl leave the entry; migrate rules C-hass-units, C-media-url, C-hass-config-keys, C-home-connection, C-home-daylight, C-daylight-fields, C-home-zoned-time, C-home-area, C-home-areas
+* trackEntityHistory, untrackEntityHistory, getForecasts, useEntityHistory and useEntityStatistics leave the entry; migrate rules C-history, C-forecasts
+* state and useStore leave the entry; migrate rule C-store
+* **ui:** ColorWheel, ColorSlider, parseColor and Color leave
+* **ui:** mediaUrl leaves
+* **ui:** CarouselNext and CarouselPrevious leave
+* **ui:** CarouselApi leaves
+* **ui:** Select parts leave
+* **dialog:** WidgetDialog renders ResponsiveDialogHead; the head parts leave the bag
+* useWidgetState answers a { kind } verdict
+
+### Features
+
+* ./tsconfig base for widget projects ([57c814c](https://github.com/glasshome/widget-sdk/commit/57c814caae62505328d5f22e3d20188d01d87a67))
+* a command slide may turn its fill off; a notch is at least one step ([3c0839d](https://github.com/glasshome/widget-sdk/commit/3c0839d5be55ac3b518ce27ca97e3fba94cc7f9f))
+* a stored config's failure carries its reason; check issues read the active catalog; defineWidget provides its definition ([967243a](https://github.com/glasshome/widget-sdk/commit/967243abe44f565ff9d639a3c4f03ed6a2f8b3a8))
+* a widget build refuses an import of widget-sdk/host ([7b70298](https://github.com/glasshome/widget-sdk/commit/7b70298086437e220e9841411b2dba50653238ac))
+* **anatomy:** parts take the widget's own class, and the control row takes wide and keep ([ac5de32](https://github.com/glasshome/widget-sdk/commit/ac5de32a2197c5790a7d47de4130339088e7ac13))
+* camera-stream leaves the subpath list; CameraStream becomes Widget.Camera ([e05ef96](https://github.com/glasshome/widget-sdk/commit/e05ef968c37a4d741de19d6499321d5a893f76e1))
+* debug is JSON; a dismiss always closes ([af98b2a](https://github.com/glasshome/widget-sdk/commit/af98b2a4235337d3ef7ae00f91b6b16bfda49388))
+* defineWidget takes settings and check; one stored-config door ([ef8c740](https://github.com/glasshome/widget-sdk/commit/ef8c740b46fd88bb77d1441b68295492d3aec009))
+* **dialog:** WidgetDialog renders ResponsiveDialogHead; the head parts leave the bag ([ffa596e](https://github.com/glasshome/widget-sdk/commit/ffa596e50898002f8ddd1d7bfa159d7de7be1c34))
+* drop the raw store from the widget entry ([47f57a6](https://github.com/glasshome/widget-sdk/commit/47f57a69ce60fb35184e9ad4df93c2172d2407e0))
+* entity facts are view fields; the entity helpers leave ([66ae522](https://github.com/glasshome/widget-sdk/commit/66ae522da58e275ff249d424630d4cd6fa193753))
+* every field takes when, the condition on other settings that shows it ([cb68c74](https://github.com/glasshome/widget-sdk/commit/cb68c744de3c47eea3f0c691ee5233ed5af6a1d8))
+* Head takes its icon from the manifest; Content, Glyph, color, accent and tile leave ([ecc55ba](https://github.com/glasshome/widget-sdk/commit/ecc55ba1146dd75f90fb3a588d691524422e4f70))
+* history and forecasts through self-tracking hooks; useHistory ([74f792f](https://github.com/glasshome/widget-sdk/commit/74f792f12067f940a23516c8e4e9cf3693b23798))
+* Home Assistant names move to widget-sdk/hass ([13e7eee](https://github.com/glasshome/widget-sdk/commit/13e7eee5b762921c7425cd50994235aaadef3e30))
+* host names move to ./host ([d17c5dc](https://github.com/glasshome/widget-sdk/commit/d17c5dcb22f9a8bb992e436b8961f64976adf440))
+* internal names leave the entry; ./schemas gone ([8dc134f](https://github.com/glasshome/widget-sdk/commit/8dc134f7ccf9ad3f172db3be43879c62d4bf468d))
+* language helpers only through useTranslation; copy and camera duplicates gone ([d7c66ba](https://github.com/glasshome/widget-sdk/commit/d7c66ba47bb1822f5e6097f22d7cd6fedae48a2e))
+* one frosted shell; variant, onDelete and isEditMode gone; Widget nested ([e479288](https://github.com/glasshome/widget-sdk/commit/e4792881f8424c9d15f2f7797db2b354b81a0fc8))
+* settings are a shape of opaque fields; defineConfig gone ([215c66d](https://github.com/glasshome/widget-sdk/commit/215c66d7821ea4ac22acc703870cc0727b878789))
+* sheet pages stack, actions draw the footer, and a sheet opens only from a press ([fd7a8cf](https://github.com/glasshome/widget-sdk/commit/fd7a8cfc72bad7849b4225320737919cf1e40d37))
+* Sheet.Section, Sheet.Row and Sheet.Facts replace the panel parts ([f8a3a85](https://github.com/glasshome/widget-sdk/commit/f8a3a858cc03942838cd012b6faefe36eeb09e2a))
+* **sheet:** a sheet action can take the danger tone ([504c34f](https://github.com/glasshome/widget-sdk/commit/504c34f5ee36e1183419afef472f735bf7ea09ba))
+* slide fill is one slideFill prop; a thermostat wheel steps its own step ([55a8a4a](https://github.com/glasshome/widget-sdk/commit/55a8a4af9e76bedcc7b52da9a0667589bd6e77a4))
+* tap, hold and slide are Widget props; a slide draws its fill and owns its pace ([03580c0](https://github.com/glasshome/widget-sdk/commit/03580c0fe7cb806bd2a650f36125163f70708069))
+* testing entry serves readDefinition and DefinitionFields, api baseline adds them ([70951bd](https://github.com/glasshome/widget-sdk/commit/70951bd9e7472694ff5ce712c37a62b760c0d43b))
+* the build moves to widget-cli ([fb07aad](https://github.com/glasshome/widget-sdk/commit/fb07aadd0165a62cd7eaac086570379bd9cdd0e6))
+* the build writes the published manifest; widgets are src/&lt;w&gt;/index.tsx ([abef39a](https://github.com/glasshome/widget-sdk/commit/abef39a67b9d7ce1b4b719598417456052e9a28a))
+* the entry's type names are pinned; host types move to ./host ([885cae7](https://github.com/glasshome/widget-sdk/commit/885cae749aae4e75a4d34472c90f523f205752c5))
+* the SDK draws the empty state, the debug view and group rows ([7a65ff4](https://github.com/glasshome/widget-sdk/commit/7a65ff48469b96dad5554326409c4047c727ac2b))
+* the widget name comes from the host; field.title and homeName leave ([7234e9e](https://github.com/glasshome/widget-sdk/commit/7234e9e63fe797414304f57bf92fe567d9612c34))
+* the widget owns its sheet; the dialog names leave the entry ([a2ab4a4](https://github.com/glasshome/widget-sdk/commit/a2ab4a4b0df1ce362d717e8b78969c362fd7916c))
+* ui re-exports match the SDK 2 surface; imageSrc resolves presets ([de513fe](https://github.com/glasshome/widget-sdk/commit/de513fe0ae030afd165b8f1f06c42b2c7c49b82d))
+* **ui:** CarouselApi leaves ([2be78d5](https://github.com/glasshome/widget-sdk/commit/2be78d5f00ddedc9534b98a207cf0de2cda61da7))
+* **ui:** CarouselNext and CarouselPrevious leave ([71595ca](https://github.com/glasshome/widget-sdk/commit/71595ca03767ebf511e78a2466e2919771b8d9a7))
+* **ui:** ColorWheel, ColorSlider, parseColor and Color leave ([fb4c728](https://github.com/glasshome/widget-sdk/commit/fb4c7280c3b8cd2f47c6320be1f151cb7756ff7c))
+* **ui:** mediaUrl leaves ([b647d66](https://github.com/glasshome/widget-sdk/commit/b647d6664df6c925620c34b21dd8a339a015f1de))
+* **ui:** Select parts leave ([c43370c](https://github.com/glasshome/widget-sdk/commit/c43370c79de7f364806e92da5f0fd7fa0621be51))
+* useEntities takes a kind query; byDomain and useTemperatureUnit leave ([0d58ad2](https://github.com/glasshome/widget-sdk/commit/0d58ad2ba1090908d38c8b7635fe9304a82753b5))
+* useEntityCommand(target, command) is the one command door ([6336b06](https://github.com/glasshome/widget-sdk/commit/6336b06c84a694a885d8bb362606d2cff92c9f84))
+* useHome holds the home's facts; one EntityView ([2de05ed](https://github.com/glasshome/widget-sdk/commit/2de05edf2d2318952f325e413c53d15716e6d6fe))
+* useWidget is the one widget door ([9da27ae](https://github.com/glasshome/widget-sdk/commit/9da27ae4f0eb4248adbef744d34ad6fa81f25e2e))
+* useWidget opens and closes the sheet; useWidgetDialog leaves ([9ca905b](https://github.com/glasshome/widget-sdk/commit/9ca905ba76b31cddd04bd81e92dfb55e99836709))
+* useWidget().state takes a fallback and an accept guard; useWidgetState and z leave the entry ([4924964](https://github.com/glasshome/widget-sdk/commit/49249648db11dfbd77ef0dd8b59b4a49002febf1))
+* useWidgetGestures returns one ref ([007f52b](https://github.com/glasshome/widget-sdk/commit/007f52b6feecd4bf157fa5a6d4cac6a387d99e50))
+* useWidgetState answers a { kind } verdict ([33de5c7](https://github.com/glasshome/widget-sdk/commit/33de5c7fac94479cced0f2c656c6b617a75491d9))
+* Widget parts only as Widget.X; Icon, Title, Status, Value gone ([a5dc1c8](https://github.com/glasshome/widget-sdk/commit/a5dc1c819bf1777a89c541cf0cfd6619dda751d1))
+* Widget.Control, Sheet.Control, Meter, Input and Slides; the ui controls leave the entry ([d2ee0ba](https://github.com/glasshome/widget-sdk/commit/d2ee0babc308827b7df9b59bd815dca38e0011c4))
+* WidgetDefinition is sealed; the host reads it through readDefinition on ./host ([2994510](https://github.com/glasshome/widget-sdk/commit/2994510a504557624a2549bc6fd0e6dbf8622f93))
+
+
+### Bug Fixes
+
+* a camera entity update keeps its live session open ([8aee7a2](https://github.com/glasshome/widget-sdk/commit/8aee7a23eb3351dc4e4ba2e319836541c9ad264e))
+* a confirm page's head draws the widget icon at the sheet head's size ([ec36a93](https://github.com/glasshome/widget-sdk/commit/ec36a9372f6c451b01943ff65fde3659abbbeb72))
+* a definition fits WidgetDefinition&lt;C&gt; again ([1ca4ad9](https://github.com/glasshome/widget-sdk/commit/1ca4ad9973e7194eda4501446417f9350b1f1e81))
+* a held finger opens a sheet only through the hold's own action or an action's run ([f862ca9](https://github.com/glasshome/widget-sdk/commit/f862ca9b8a759fe3eb35c8a3f02efc462808ddee))
+* a local registry entry keeps the manifest's version ([f4d68fd](https://github.com/glasshome/widget-sdk/commit/f4d68fd2c923282b12318ffdb91986623912a4db))
+* a ranged control spans every target only where each clamps for itself ([d43de24](https://github.com/glasshome/widget-sdk/commit/d43de2488c1c37ccb0ee65ef1388ad1cfe69c849))
+* a reading already within tolerance confirms a command only once it changes ([2eb5175](https://github.com/glasshome/widget-sdk/commit/2eb517522376891efc3d658ab70985da1995a02d))
+* a sensor row formats only numeric states, and unresolved ids are empty once the home connects ([d5a950d](https://github.com/glasshome/widget-sdk/commit/d5a950d202cb1892e004588204985e78fd8cb59d))
+* a sheet opens only from a press the host vouches for, and a pushed page keeps the size beneath it ([ded3939](https://github.com/glasshome/widget-sdk/commit/ded39394df1a8a654973db9c70c1e11361e93f6f))
+* a sheet's body stays mounted through the panel's exit; the bare format helpers go ([e19f9c9](https://github.com/glasshome/widget-sdk/commit/e19f9c918c128ea98bb5df0a54f8393999e6217f))
+* a tap is a button and only a toggle is pressed; colorTo becomes toneTo; the fill reaches the edges ([93a6c80](https://github.com/glasshome/widget-sdk/commit/93a6c80d54a2de8d32edb7e2db8de534245ce199))
+* a throwing accept guard refuses the read or write and notes it in the Debug tab, and a guard that accepts null reads it back ([93816dc](https://github.com/glasshome/widget-sdk/commit/93816dc81eaa2288d6801c1a4847738ef489ff3d))
+* a validate that returns a malformed result renders the defaults like one that throws ([d10a2b7](https://github.com/glasshome/widget-sdk/commit/d10a2b7b9e772b47469e32983bb88aac1b4f65e2))
+* a when never stops a widget loading; the build refuses it instead ([f8d1111](https://github.com/glasshome/widget-sdk/commit/f8d111163f9ed7b2f77d883fc54abcd18c77ad66))
+* an action ticks only for awaited work; ranges span every target; seek has no control row ([9241286](https://github.com/glasshome/widget-sdk/commit/92412863bd80efdc2dd2daf38935d8683e934fb5))
+* an unnamed widget wears its area, then its one entity, then its manifest name ([e66c036](https://github.com/glasshome/widget-sdk/commit/e66c036005868c2553db910f151c6e2e37dd7e75))
+* **api-baseline:** follow owned re-exports, split a const's own type, resolve a module reached twice ([60bb427](https://github.com/glasshome/widget-sdk/commit/60bb4278bf9cd03ffef5f6494a55137f78ed8169))
+* check issues sit under their field; a head-less widget names its sheet; the settings tab reads Settings ([158e6d1](https://github.com/glasshome/widget-sdk/commit/158e6d1fb0000da2f747758f13018db2f1949b65))
+* **commands:** a nudge a device ignores, a group already at the value, an empty target ([f7d48ed](https://github.com/glasshome/widget-sdk/commit/f7d48ede90e7f3d1eddb9e1d74a0384bd4334cb8))
+* defineWidget parses every when, and check reads only shown settings ([f52c093](https://github.com/glasshome/widget-sdk/commit/f52c093894f33eba36ecd8ff3a6ae55dd0ccd7e7))
+* **deprecations:** notices link the SDK 2 upgrade page's ui import and icon rules ([adc9787](https://github.com/glasshome/widget-sdk/commit/adc978770ae0e649e2fb218d234ce81576eadaa9))
+* **deps:** pin the SDK 2 release candidates ([802aafa](https://github.com/glasshome/widget-sdk/commit/802aafacf0cfcac20114110d8b499471e58332ad))
+* group rows carry what the tile cannot, and emptiness has one owner ([c61dc70](https://github.com/glasshome/widget-sdk/commit/c61dc701024b9984affb3d47660ea05ca2be4cd3))
+* **hass:** hass.raw carries no uniqueId ([fd40edf](https://github.com/glasshome/widget-sdk/commit/fd40edfb6fd7b388b5ffdc116c372d401a07938f))
+* **hass:** service failures read the door's codes; panel rows read e.on; a destructured daylight needs the sun ([60207b3](https://github.com/glasshome/widget-sdk/commit/60207b31b62bc640b0abb1bc578fa31d1933c50b))
+* Head active is the icon's look; only a tap on an on/off entity reports aria-pressed ([56e0874](https://github.com/glasshome/widget-sdk/commit/56e08741079c293760065e850341a106c1160546))
+* in a realm, only a hold or an action the host's press started counts toward opening a sheet ([56639b4](https://github.com/glasshome/widget-sdk/commit/56639b408476cd25c1bb3529b53b261cafc835f1))
+* member() keeps one object while the name is unchanged ([2bb314b](https://github.com/glasshome/widget-sdk/commit/2bb314b5ca1a90febb5980d3e281e739b61d36d9))
+* **name:** a widget falls back to its published manifest's name the host holds ([ccff94a](https://github.com/glasshome/widget-sdk/commit/ccff94abf3d09143689e8bae1b296c18b90d97e2))
+* one slide and hold shape on every gesture door, typed command runs, host catalogs off the entry ([4428bda](https://github.com/glasshome/widget-sdk/commit/4428bda6211ee20ebc2bce0079cacd876682b7c0))
+* read entity views and media urls through sync-layer's guest entry ([3c86617](https://github.com/glasshome/widget-sdk/commit/3c86617cb68de67f401ae25fe0d0f69c8d5a0aba))
+* SDK 1 shims retire with SDK 1 ([b47de33](https://github.com/glasshome/widget-sdk/commit/b47de33026d9d7ebaf66baa0cd6aaffc3a659374))
+* sdk parts use the ui md size step ([861ebba](https://github.com/glasshome/widget-sdk/commit/861ebbae8eaae9eecad47233db052672955c68f0))
+* **sdk:** control forms pick from a table, a radio reads aria-checked as a string, props frozen by contract read untracked ([86f0feb](https://github.com/glasshome/widget-sdk/commit/86f0feba7627bb3c9e8c5fb327855e08816a3e34))
+* sheet rows answer a screen reader's click and trim their own area's name; a toggle action never ticks; a tile's pick-one mounts no label ([d0b86f0](https://github.com/glasshome/widget-sdk/commit/d0b86f0108bd1f082f1d8f829e74897fd7c42ddf))
+* **sheet:** only the primary danger action draws red ([845d224](https://github.com/glasshome/widget-sdk/commit/845d22469aa60734f70d0efad3521c78b2c46389))
+* slides keep their turn time when items are rebuilt; the entity row reads its area through useHome ([4d559e2](https://github.com/glasshome/widget-sdk/commit/4d559e2dcc9d873768f29f8604cd1f874046cce7))
+* the camera image keys on a primitive; group rows share one useHome ([95d3c6b](https://github.com/glasshome/widget-sdk/commit/95d3c6b21320d45f8de0fe5979098651a8bb3724))
+* the empty state draws its set-up cue and a tap opens settings; a page swap re-reads the view ([bed28b6](https://github.com/glasshome/widget-sdk/commit/bed28b668830ef26a338c37b1c8e7ae11ca18387))
+* the empty-state cue reads Tap to set up (sdk.empty.setup) ([ddda8d8](https://github.com/glasshome/widget-sdk/commit/ddda8d8aca7ed843f4e66fa701de48f9776fb632))
+* the press gate reads a realm's press authority, never a widget context, and the refused note covers any open ([73784c0](https://github.com/glasshome/widget-sdk/commit/73784c0e74afa963e22b8bc7d304aa860ae15dd4))
+* the sheet and settings open through one press-gated door, and a hold arms only on a press the host vouches for ([b6702cb](https://github.com/glasshome/widget-sdk/commit/b6702cbfb622775f70c788fa3366ae19010eb941))
+* the shell's fill and loading overlay share one insert point, keeping the realm node budget ([b5d4e89](https://github.com/glasshome/widget-sdk/commit/b5d4e89a021dcc66aefbca85c169452cfc142c40))
+* unresolved ids are empty once the store's first load resolves; only decimal states format ([9fa6592](https://github.com/glasshome/widget-sdk/commit/9fa659258d965aabccfa5b98fb5bcb64c993dbe1))
+* Widget reads nested once at mount ([916300c](https://github.com/glasshome/widget-sdk/commit/916300c3de34806d184399f3fbd3a85c95ca311c))
+* Widget.Camera with no via plays the live transport the camera offers, else its picture ([ba8ce17](https://github.com/glasshome/widget-sdk/commit/ba8ce17512dbb05e21b101bbc8e1a468a764b531))
+
+
+### Performance Improvements
+
+* the form schema writer and the tokens each ship in their own file, which a sealed engine swaps ([cd45739](https://github.com/glasshome/widget-sdk/commit/cd45739619fdf32f999e1b0e66fcf4166f3c62e5))
+
+
+### Code Refactoring
+
+* field.group takes a shape alone; every nested node must be a field ([80fc110](https://github.com/glasshome/widget-sdk/commit/80fc1100975fd753408f6ad2c18058440d72de7d))
+
+## [1.36.1](https://github.com/glasshome/widget-sdk/compare/v1.36.0...v1.36.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* the published export history files 1.36.0's exports under 1.36.0 ([029fa89](https://github.com/glasshome/widget-sdk/commit/029fa8953f1002172a34d336058f6c2f5c6890dd))
+* the published export history files 1.36.0's exports under 1.36.0, so a widget that imports useTranslation floors at ^1.36.0 ([c3b22d2](https://github.com/glasshome/widget-sdk/commit/c3b22d23ee1e94c4196da5cd7497f44abb32623f))
+
+## [1.36.0](https://github.com/glasshome/widget-sdk/compare/v1.35.1...v1.36.0) (2026-12-01)
+
+
+### Features
+
+* widgets speak the member's language ([7e09f2f](https://github.com/glasshome/widget-sdk/commit/7e09f2fc64ef5ce1458f6601c83f94fb9d45ee89))
+
+
+### Bug Fixes
+
+* **deps:** pin ui 1.47.0, whose LocaleProvider takes a catalog in hand ([aca81b7](https://github.com/glasshome/widget-sdk/commit/aca81b7a9e8c9105700206581752418c483bca70))
+
+## [1.35.1](https://github.com/glasshome/widget-sdk/compare/v1.35.0...v1.35.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **guide:** a slide steps with a plain scroll wheel notch ([5aaa277](https://github.com/glasshome/widget-sdk/commit/5aaa27704745cc9fc3e62d5eac0442c49e7e9b27))
+* **guide:** a slide steps with a plain scroll wheel notch ([0d16c0f](https://github.com/glasshome/widget-sdk/commit/0d16c0f0687aea6748650faf308c99f7be929ced))
+
+## [1.35.0](https://github.com/glasshome/widget-sdk/compare/v1.34.2...v1.35.0) (2026-11-29)
+
+
+### Features
+
+* **gestures:** a slide answers the scroll wheel ([5b575f1](https://github.com/glasshome/widget-sdk/commit/5b575f1ef8727b8d8894d880940cc638049fea32))
+* **gestures:** a slide answers the scroll wheel, one notch at a time ([67e680b](https://github.com/glasshome/widget-sdk/commit/67e680b998ca24f584b107fb0cb637d5e9f8de91))
+
+## [1.34.2](https://github.com/glasshome/widget-sdk/compare/v1.34.1...v1.34.2) (2026-11-27)
+
+
+### Bug Fixes
+
+* **vite:** release the vite plugin split into modules ([338b0a9](https://github.com/glasshome/widget-sdk/commit/338b0a9cb2a907e5f099c3786f4401b8c306dad1))
+* **vite:** release the vite plugin split into modules ([c49582d](https://github.com/glasshome/widget-sdk/commit/c49582d642090f1339b00ec06588b8e0663b8ecb))
+
+## [1.34.1](https://github.com/glasshome/widget-sdk/compare/v1.34.0...v1.34.1) (2026-11-24)
+
+
+### Bug Fixes
+
+* **deps:** pin @glasshome/widget-contract 0.9.0 ([c9eb63a](https://github.com/glasshome/widget-sdk/commit/c9eb63a04ef3d0e5a468aa79aef5b1de6a6d48f3))
+* **deps:** pin @glasshome/widget-contract 0.9.0 ([e9071a9](https://github.com/glasshome/widget-sdk/commit/e9071a96ee08cf23e5bf341b8ac9938341a12ad1))
+
+## [1.34.0](https://github.com/glasshome/widget-sdk/compare/v1.33.1...v1.34.0) (2026-11-24)
+
+
+### Features
+
+* widget root, gestures and panel rows declare their claims ([dc69114](https://github.com/glasshome/widget-sdk/commit/dc691147dc2ede1a9cc6978a8209c2baaacb1416))
+* widget root, gestures and panel rows declare their claims ([15c3d3b](https://github.com/glasshome/widget-sdk/commit/15c3d3b99c4f005b18a36eee943b45bdbf4b3b59))
+
+
+### Bug Fixes
+
+* **test:** browser suites allow the gate results directory, so failure screenshots save ([3816c80](https://github.com/glasshome/widget-sdk/commit/3816c80b13c139b7b80903d94abcb9d3fbf016c8))
+* **test:** failure attachments go to the gate results directory, never the package ([cd6e9c9](https://github.com/glasshome/widget-sdk/commit/cd6e9c98e14720e4dedd2e3befacdb4c6383eb8f))
+
+## [1.33.1](https://github.com/glasshome/widget-sdk/compare/v1.33.0...v1.33.1) (2026-11-21)
+
+
+### Bug Fixes
+
+* **anatomy:** keep WidgetChoice buttons across option changes ([3db71b4](https://github.com/glasshome/widget-sdk/commit/3db71b44fa67ac796d159dd3509750629b816abf))
+* **anatomy:** keep WidgetChoice buttons across option changes ([5517098](https://github.com/glasshome/widget-sdk/commit/5517098a718af8dd3aedd9f1aed1e3f9d09a7400))
+
+## [1.33.0](https://github.com/glasshome/widget-sdk/compare/v1.32.4...v1.33.0) (2026-11-19)
+
+
+### Features
+
+* **dialogs:** a held tile's sheet stays warm for its next open ([df587f4](https://github.com/glasshome/widget-sdk/commit/df587f4270e383f7f1f2b71ae7b3872d82f8a4be))
+* **dialogs:** a held tile's sheet stays warm for its next open ([df81559](https://github.com/glasshome/widget-sdk/commit/df81559c12316bb94b646fea42b5e1d50113195a))
+* **dialogs:** a warm set remembers the last three sheets a widget opened ([2f2454c](https://github.com/glasshome/widget-sdk/commit/2f2454c3979061a6571c27d1156008947649297e))
+* **dialogs:** a warm set remembers the last three sheets a widget opened ([9c6c200](https://github.com/glasshome/widget-sdk/commit/9c6c200cca0ea637f87d5267e9d4a3f86077a767))
+
+
+### Bug Fixes
+
+* **deps:** widget-contract 0.8.0, whose deriveFloor requires the releases it covers ([75bf435](https://github.com/glasshome/widget-sdk/commit/75bf43530b76f4a0086fdc7d10f11a5217258bcf))
+* **dialogs:** useWidgetDialog drops its context from the warm set when it unmounts ([e6cdf41](https://github.com/glasshome/widget-sdk/commit/e6cdf41d020db1304004bbbfc9941846003cc6b9))
+* **export-history:** the build completes the history from every released version ([68f4c30](https://github.com/glasshome/widget-sdk/commit/68f4c30df04e32c686be23606a31a6b569ea6759))
+* **export-history:** the build writes dist only; a release PR step and a registry check keep the committed file complete ([6485a7c](https://github.com/glasshome/widget-sdk/commit/6485a7cf25116ef455a903f7f4fa9394ec129da4))
+* **export-history:** the committed history is complete, and the release PR keeps it so ([d58c82a](https://github.com/glasshome/widget-sdk/commit/d58c82a41ae2d083cfc4ab8ca8e67d8f44fa0b78))
+* **gestures:** a hold's origin and a slide's size read no layout ([48021b6](https://github.com/glasshome/widget-sdk/commit/48021b60961cb1fe6d9f0862bf37e5be2ae3a943))
+* **gestures:** a hold's origin and a slide's size read no layout ([8c490ac](https://github.com/glasshome/widget-sdk/commit/8c490acd6b0e23e7ba4a7220695fb4f80a3b8acd))
+* **panel:** only a row that slides keeps a sideways finger ([81573e9](https://github.com/glasshome/widget-sdk/commit/81573e91657ad90ffa027e5d0709531e71e9d754))
+
+
+### Performance Improvements
+
+* **vite:** widgets whose hosts all style ui build without ui's CSS ([c0674ae](https://github.com/glasshome/widget-sdk/commit/c0674aec3f423c0527ea2580b86376837bdbcefa))
+* **vite:** widgets whose hosts all style ui build without ui's CSS ([4a396b4](https://github.com/glasshome/widget-sdk/commit/4a396b47844ef33d8884f1917bcb0cab34a439df))
+
+## [1.32.4](https://github.com/glasshome/widget-sdk/compare/v1.32.3...v1.32.4) (2026-11-16)
+
+
+### Performance Improvements
+
+* **form:** build each config schema's form schema once ([#69](https://github.com/glasshome/widget-sdk/issues/69)) ([fa46107](https://github.com/glasshome/widget-sdk/commit/fa461070545118ddaacc48adcb7dfb720dc7c7c0))
+
+## [1.32.3](https://github.com/glasshome/widget-sdk/compare/v1.32.2...v1.32.3) (2026-11-15)
+
+
+### Bug Fixes
+
+* **theming:** a widget photo backdrop dims under a dark scrim with light words in light mode ([b4c9941](https://github.com/glasshome/widget-sdk/commit/b4c99411c6995c2c0fc3e6bdbcda399f8fbab6a5))
+* **theming:** a widget photo backdrop dims under a dark scrim with light words in light mode ([535feea](https://github.com/glasshome/widget-sdk/commit/535feea43703246ffa56e2c598099a9820f0ff62))
+
+## [1.32.2](https://github.com/glasshome/widget-sdk/compare/v1.32.1...v1.32.2) (2026-11-15)
+
+
+### Bug Fixes
+
+* **light:** on/off-only lights read 100% when on, not 0% ([4a6a141](https://github.com/glasshome/widget-sdk/commit/4a6a141f5f96837c4fbbc094151786f2d08a0998))
+* **light:** on/off-only lights read 100% when on, not 0% ([d978360](https://github.com/glasshome/widget-sdk/commit/d978360fb1298458e6dfae4ec8634f0e3e09f0e1))
+* **widget:** a hold with nothing more to open shakes the widget instead of opening a popover ([54aeda9](https://github.com/glasshome/widget-sdk/commit/54aeda9aced50220b701e5465a0618aaf1d906c9))
+
+
+### Performance Improvements
+
+* **widget:** the nothing-more shake listens for its end only while it plays ([81d0cd8](https://github.com/glasshome/widget-sdk/commit/81d0cd82978ed59d6dadefcb7ec28be00a3c57a1))
+
+## [1.32.1](https://github.com/glasshome/widget-sdk/compare/v1.32.0...v1.32.1) (2026-11-06)
+
+
+### Bug Fixes
+
+* **camera-stream:** full screen inside a shadow root shows its exit and sound controls ([#59](https://github.com/glasshome/widget-sdk/issues/59)) ([c4a9d5f](https://github.com/glasshome/widget-sdk/commit/c4a9d5f494e746bcdf9cab82b12b524ebdf67d3d))
+
+## [1.32.0](https://github.com/glasshome/widget-sdk/compare/v1.31.1...v1.32.0) (2026-11-06)
+
+
+### Features
+
+* **camera-stream:** image cameras, in-place restarts, sound in full screen and the stream's stage ([#57](https://github.com/glasshome/widget-sdk/issues/57)) ([d5e28f5](https://github.com/glasshome/widget-sdk/commit/d5e28f5ff5f9133ee10b8dd36d6c4bacfba22a7c))
+
+## [1.31.1](https://github.com/glasshome/widget-sdk/compare/v1.31.0...v1.31.1) (2026-11-06)
+
+
+### Bug Fixes
+
+* **gestures:** widget and panel holds use the ui hold door, which spends the release ([#55](https://github.com/glasshome/widget-sdk/issues/55)) ([f1e6b28](https://github.com/glasshome/widget-sdk/commit/f1e6b2874be240337fcf8d17366c14aaad05817d))
+* loading the SDK reads none of the deprecated camera stream helpers ([#53](https://github.com/glasshome/widget-sdk/issues/53)) ([087a740](https://github.com/glasshome/widget-sdk/commit/087a74010021a8bff35c2dd5b402409e2a1c35c9))
+
+## [1.31.0](https://github.com/glasshome/widget-sdk/compare/v1.30.0...v1.31.0) (2026-11-06)
+
+
+### Features
+
+* CameraStream renders WebRTC and HLS camera video; stream helpers deprecated ([#51](https://github.com/glasshome/widget-sdk/issues/51)) ([b572182](https://github.com/glasshome/widget-sdk/commit/b5721824bbff77f8506a1ec23ecb62a318affaee))
+
+## [1.30.0](https://github.com/glasshome/widget-sdk/compare/v1.29.0...v1.30.0) (2026-11-05)
+
+
+### Features
+
+* **host:** deprecate instantiateWidget; homes and previews mount sealed ([#48](https://github.com/glasshome/widget-sdk/issues/48)) ([28a894f](https://github.com/glasshome/widget-sdk/commit/28a894f5491ae659ddb4224cb443b37717ad12d8))
+
+
+### Bug Fixes
+
+* **host:** instantiateWidget is deprecated since 1.30.0, the release that carries it ([#50](https://github.com/glasshome/widget-sdk/issues/50)) ([b04c441](https://github.com/glasshome/widget-sdk/commit/b04c4410284642e8d4e7dd4db7a6a0f6717a15ce))
+
+## [1.29.0](https://github.com/glasshome/widget-sdk/compare/v1.28.0...v1.29.0) (2026-11-05)
+
+
+### Features
+
+* **panel:** rows slide in device steps, cover four more domains, and draw no control the grant refuses ([1d7659c](https://github.com/glasshome/widget-sdk/commit/1d7659ce3b31bfa376626f076f875e3af7575943))
+* **panel:** rows slide in the device's steps, cover climate, humidifier, water heater and valve, and draw no control the grant refuses ([2cae377](https://github.com/glasshome/widget-sdk/commit/2cae377561ee69f82e6ef098f6cb941acf64805c))
+
+
+### Bug Fixes
+
+* **panel:** a cancelled row slide puts its value back, and the grant is asked once per entity change ([765e85f](https://github.com/glasshome/widget-sdk/commit/765e85fd4b532956f6a15be0cc751fd6d09e4fc0))
+
+## [1.28.0](https://github.com/glasshome/widget-sdk/compare/v1.27.1...v1.28.0) (2026-11-05)
+
+
+### Features
+
+* **state:** useWidgetState, small values a widget keeps across reloads ([#44](https://github.com/glasshome/widget-sdk/issues/44)) ([256d8bd](https://github.com/glasshome/widget-sdk/commit/256d8bd95dd659104783845130741bc1de743cc1))
+
+## [1.27.1](https://github.com/glasshome/widget-sdk/compare/v1.27.0...v1.27.1) (2026-11-03)
+
+
+### Bug Fixes
+
+* **deps:** pin @glasshome/widget-contract 0.6.1 ([136ac71](https://github.com/glasshome/widget-sdk/commit/136ac710ca5c41b9e3e79606c439b53605fdb191))
+* **gestures:** a cancelled slide puts the value back, and a second finger never starts a widget gesture ([cc66413](https://github.com/glasshome/widget-sdk/commit/cc66413640b42934e1a272c060837dbb5742226c))
+* **gestures:** a cancelled slide puts the value back, and a second finger never starts a widget gesture ([a0c175d](https://github.com/glasshome/widget-sdk/commit/a0c175d7eb167c23e5b477062d2cde12380acad1))
+
+## [1.27.0](https://github.com/glasshome/widget-sdk/compare/v1.26.0...v1.27.0) (2026-11-01)
+
+
+### Features
+
+* **theme:** isDark() and useReducedMotion() follow the home live ([f0d0c04](https://github.com/glasshome/widget-sdk/commit/f0d0c04a0211d0fe6a8966244187524ee59dc157))
+* **theme:** isDark() and useReducedMotion() follow the home live ([781d4cc](https://github.com/glasshome/widget-sdk/commit/781d4cccb88a53665c818d6c55c83f09660a882d))
+* **types:** deprecate WidgetContext, which no host provides ([3df41b9](https://github.com/glasshome/widget-sdk/commit/3df41b9d5193cf048ee333115966e8979c31882a))
+
+## [1.26.0](https://github.com/glasshome/widget-sdk/compare/v1.25.2...v1.26.0) (2026-11-01)
+
+
+### Features
+
+* **widget:** the outer Widget reports its shell and tone through onShell, so a host that clips it can draw the outer glow and shadow ([1dc6c7e](https://github.com/glasshome/widget-sdk/commit/1dc6c7eff56294dfe7851499373c1fc99c041586))
+
+
+### Bug Fixes
+
+* **widget:** a widget whose host draws its halo draws none of its own, so the host's clip leaves no hard-edged shadow at its corners ([57fcd10](https://github.com/glasshome/widget-sdk/commit/57fcd108d6d520d25c0c98db695811b1eeaff4c4))
+* **widget:** the outer Widget reports its variant's lift and tone with its shell, so a host that draws its halo matches a minimal or custom variant ([4c699ef](https://github.com/glasshome/widget-sdk/commit/4c699ef30a81ef0f36d3510f84aee244502e57f8))
+
+## [1.25.2](https://github.com/glasshome/widget-sdk/compare/v1.25.1...v1.25.2) (2026-10-23)
+
+
+### Bug Fixes
+
+* **deps:** pin @glasshome/widget-contract 0.6.0 ([545c4f4](https://github.com/glasshome/widget-sdk/commit/545c4f4219dfdb68f548a0369571da827ece442d))
+
+## [1.25.1](https://github.com/glasshome/widget-sdk/compare/v1.25.0...v1.25.1) (2026-10-22)
+
+
+### Bug Fixes
+
+* **deps:** pin @glasshome/widget-contract 0.5.1 ([dd6d3ac](https://github.com/glasshome/widget-sdk/commit/dd6d3ac7b52bd8206fc458fe824a2062922ab09e))
+
+## [1.25.0](https://github.com/glasshome/widget-sdk/compare/v1.24.0...v1.25.0) (2026-10-22)
+
+
+### Features
+
+* **sdk:** ship the export history of every release ([5b0c16d](https://github.com/glasshome/widget-sdk/commit/5b0c16d51ff1be391488512b4419d08861c932fe))
+* ship the export history of every release ([f4f05aa](https://github.com/glasshome/widget-sdk/commit/f4f05aa2ec66a663e25416e929523e8b25f31017))
+
+
+### Bug Fixes
+
+* **deps:** widget-contract 0.5.0 ([312476b](https://github.com/glasshome/widget-sdk/commit/312476ba8339456a26196200837c7f73169858c2))
+* **host:** delegateInside's unpin listens passively, so a widget root holds up no touch scroll ([5831a20](https://github.com/glasshome/widget-sdk/commit/5831a2048ab22976ce6df872ce3ea2e7e6c14a72))
+* **sdk:** keep the contract's sdk-floor entry external ([744e032](https://github.com/glasshome/widget-sdk/commit/744e0320c4231bacccfb695e38411c085580df99))
+* **sdk:** publish backfills the export history and CI checks it against release tags ([c3d577e](https://github.com/glasshome/widget-sdk/commit/c3d577ec328e1f31999f69d96460ed80528e3d38))
+
+## [1.24.0](https://github.com/glasshome/widget-sdk/compare/v1.23.1...v1.24.0) (2026-10-20)
+
+
+### Features
+
+* **host:** export delegateInside, with event types to listen to passively ([3840525](https://github.com/glasshome/widget-sdk/commit/3840525852492741c4db63e26c138dfc9b8443ce))
+
+## [1.23.1](https://github.com/glasshome/widget-sdk/compare/v1.23.0...v1.23.1) (2026-10-14)
+
+
+### Bug Fixes
+
+* **deps:** widget-contract 0.4.1 ([8f3f965](https://github.com/glasshome/widget-sdk/commit/8f3f9652a68633703ca0de4c696df9ccbd1ffdfb))
+* **preview:** the preview header names the widget without the removed type and size fields ([ce31d3a](https://github.com/glasshome/widget-sdk/commit/ce31d3a64a6d5037f844e507faddca9fb94db0c9))
+
+## [1.23.0](https://github.com/glasshome/widget-sdk/compare/v1.22.2...v1.23.0) (2026-10-11)
+
+
+### Features
+
+* **vite:** introspect session takes a clock and a worker transport, introspectOnce takes timeoutMs ([152a4ad](https://github.com/glasshome/widget-sdk/commit/152a4adca9a28148a4d564e7a1aa77da788e01e3))
+
+
+### Bug Fixes
+
+* **deps:** widget-contract 0.4.0 and ui 1.33.0, for the clock and the test doors ([d82f404](https://github.com/glasshome/widget-sdk/commit/d82f404c8f030c6f42bdffab9679032153ac2dde))
+
+
+### Performance Improvements
+
+* **vite:** schema and example guards take an introspector, one real subprocess test remains ([bd74d01](https://github.com/glasshome/widget-sdk/commit/bd74d010730f8e8017c110f9eb88e8b76f509b49))
+
+## [1.22.2](https://github.com/glasshome/widget-sdk/compare/v1.22.1...v1.22.2) (2026-10-10)
+
+
+### Bug Fixes
+
+* copyText and useCopyText come from @glasshome/ui, one clipboard implementation for host and widgets ([#29](https://github.com/glasshome/widget-sdk/issues/29)) ([cc77609](https://github.com/glasshome/widget-sdk/commit/cc7760917820d5d9e590e98db79a96fb96175609))
+
 ## [1.22.1](https://github.com/glasshome/widget-sdk/compare/v1.22.0...v1.22.1) (2026-10-07)
 
 
@@ -343,7 +882,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 
+<!-- major-none: history -->
 - `ctx.dimensions` (removed in 2.0.0). Use `useWidgetDimensions()`.
+<!-- major-none: history -->
 - Direct `@glasshome/ui` imports (removed in 2.0.0). Import the same export from
   `@glasshome/widget-sdk`. They keep working but warn at build.
 
@@ -370,7 +911,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 
-- `widgetFields.*` and building a widget's `configSchema` with raw `z.object({...})`
+- `widgetFields.*` and building a widget's `configSchema` with raw `z.object({...})` <!-- major-none: history -->
   are deprecated (removed in 2.0.0). Migrate to `defineConfig` + `field.*`.
   `bun widget build`/`connect` warns on each usage; `bun widget migrate config`
   auto-migrates most cases. Deprecated helpers keep working until 2.0.0.
@@ -389,7 +930,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `widgetFields.singleEntity(domain, options?)` accept an optional
   `{ deviceClass }` to scope the entity picker to a single device class
   (e.g. `widgetFields.entityIds("sensor", { deviceClass: "temperature" })`).
-  Emitted as `deviceClass` in the field metadata; the host's config form
+  Emitted as `deviceClass` in the field metadata; the host's config form <!-- major-none: history -->
   filters the picker accordingly. Backward compatible: the option is
   optional and existing calls are unchanged.
 
@@ -649,6 +1190,7 @@ widget-side authoring.
   at type-check time.
 - **Auto-contrast icon glyph.** Removed the `text-foreground` fallback that
   caused incorrect glyph contrast on saturated channel backgrounds.
+<!-- major-none: history -->
 - **EntityView timestamps.** Reverted to `Date` for backward compat after a
   brief Date-to-string detour.
 - **Cached widget rect.** `useWidgetGestures` reads from the ResizeObserver

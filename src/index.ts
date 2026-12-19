@@ -6,26 +6,18 @@ export * from "./data";
 // Framework (widget composition API)
 // Re-exports framework components, hooks, design tokens, theming, and types
 export * from "./framework";
-// Shared chart helpers
-export { monotoneCubicPath } from "./shared/spline";
 // Host UI primitives (re-exported from @glasshome/ui/solid, gated by sdkVersion)
 export * from "./ui";
-// Runtime validation schemas (legacy re-exports; prefer "@glasshome/widget-sdk/schemas")
-export { formatSchemaError, WidgetManifestSchema } from "./schemas";
-// Theme utilities (framework-agnostic)
-export { isDark } from "./theme";
-// v1.0 Types (original SDK API)
+// What a widget material reads
+export type { MaterialTerms } from "@glasshome/ui/tokens";
+export type { BundledCatalog } from "@glasshome/widget-contract/i18n-format";
+export type { Kind } from "@glasshome/widget-contract";
 export type {
+  CheckIssue,
   GridSize,
-  WidgetContext,
+  MigrateStep,
   WidgetDefinition,
   WidgetExample,
   WidgetManifest,
+  WidgetProps,
 } from "./types";
-// Version constant
-export { SDK_VERSION } from "./version";
-// Deprecation registry (single source of truth for warn-once, CLI lint, docs table)
-export { type DeprecationEntry, deprecations, formatDeprecation } from "./deprecations";
-// Advanced escape hatch: raw zod, deduped via the external SDK vendor chunk.
-// Prefer the SDK config API; only reach for `z` for refinements/unions it can't express.
-export { z } from "zod";
