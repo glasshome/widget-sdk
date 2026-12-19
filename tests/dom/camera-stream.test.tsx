@@ -282,10 +282,7 @@ describe("CameraStream", () => {
   it("inside a shadow root, full screen offers its exit and its sound control, and unmounting leaves it", async () => {
     const host = document.createElement("div");
     document.body.append(host);
-    onTestFinished(async () => {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      host.remove();
-    });
+    onTestFinished(() => host.remove());
     const shadow = host.attachShadow({ mode: "open" });
     const sheet = document.createElement("style");
     sheet.textContent = ".box { display: block; width: 240px; height: 160px }";
@@ -316,8 +313,12 @@ describe("CameraStream", () => {
 
     await userEvent.click(view.getByRole("button", { name: "Full screen" }));
     await expect.poll(() => document.fullscreenElement).toBe(host);
+    const left = new Promise((done) =>
+      document.addEventListener("fullscreenchange", done, { once: true }),
+    );
     view.unmount();
-    await expect.poll(() => document.fullscreenElement).toBeNull();
+    await left;
+    expect(document.fullscreenElement).toBeNull();
   });
 
   it("shows the full screen control only when asked", () => {

@@ -8,6 +8,7 @@ import {
   omit,
   onCleanup,
   Show,
+  untrack,
   useContext,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
@@ -73,13 +74,13 @@ export function WidgetHead(props: {
       registry?.setIcon(iconName);
       registry?.setActive(on);
       registry?.setName(plain);
+      return () => {
+        registry?.setIcon(undefined);
+        registry?.setActive(undefined);
+        if (registry && untrack(registry.name) === plain) registry.setName(undefined);
+      };
     },
   );
-  onCleanup(() => {
-    registry?.setIcon(undefined);
-    registry?.setActive(undefined);
-    if (registry?.name() === name()) registry?.setName(undefined);
-  });
   // Resolved once: reading a JSX prop twice (Show + body) rebuilds its DOM on every change.
   const eyebrow = children(() => props.eyebrow);
   const aside = children(() => props.aside);
@@ -213,15 +214,21 @@ export function WidgetControls(props: {
 const CHOICE_INLINE_MAX = 6;
 
 // ui's ToggleGroup marks its items aria-pressed; a pick-one is a radio group.
-const RadioGroupBox = (p: ComponentProps<"div">) => <div {...omit(p, "role")} role="radiogroup" />;
-const RadioItem = (p: ComponentProps<"button">) => (
-  <button
-    {...omit(p, "aria-pressed")}
-    type="button"
-    role="radio"
-    aria-checked={p["aria-pressed"] === "true" ? "true" : "false"}
-  />
-);
+const RadioGroupBox = (p: ComponentProps<"div">) => {
+  const rest = omit(p, "role");
+  return <div {...rest} role="radiogroup" />;
+};
+const RadioItem = (p: ComponentProps<"button">) => {
+  const rest = omit(p, "aria-pressed");
+  return (
+    <button
+      {...rest}
+      type="button"
+      role="radio"
+      aria-checked={p["aria-pressed"] === "true" ? "true" : "false"}
+    />
+  );
+};
 
 type ChoiceOption = { value: string; label: string; icon?: string; swatch?: string };
 
@@ -378,9 +385,9 @@ export function WidgetBackdrop(props: {
     () => props.src,
     (src) => {
       registry?.setBackdrop(src);
+      return () => registry?.setBackdrop(undefined);
     },
   );
-  onCleanup(() => registry?.setBackdrop(undefined));
   return (
     <div class={cn("glasshome-widget-backdrop", props.class)} data-part="">
       <Show when={props.src}>{(src) => <img src={src()} alt="" />}</Show>

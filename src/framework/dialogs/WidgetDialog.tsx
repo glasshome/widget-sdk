@@ -255,8 +255,21 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
   // A widget with no settings has an empty shape, which is still truthy.
   const schemaMode = () => Object.keys(shape() ?? {}).length > 0;
+  const [dismissed, setDismissed] = createSignal(false);
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (open) setDismissed(false);
+    },
+  );
+  const isOpen = () => props.open && !dismissed();
+
+  // The host hands back what this dialog saved; that echo must not wipe what the homeowner typed since.
+  let savedEcho: string | undefined;
   const [draftConfig, setDraftConfig] = createSignal<Record<string, unknown>>((prev) => {
     const config = definition?.config();
+    const echo = config !== undefined && JSON.stringify(config) === savedEcho;
+    if (echo && prev !== undefined && untrack(isOpen)) return prev;
     return config ? untrack(() => ({ ...config })) : (prev ?? {});
   });
   const formSchema = createMemo(() => {
@@ -274,15 +287,6 @@ export function WidgetDialog(props: WidgetDialogProps) {
 
   const schemaDirty = () =>
     schemaMode() && JSON.stringify(draftConfig()) !== JSON.stringify(definition?.config());
-
-  const [dismissed, setDismissed] = createSignal(false);
-  createEffect(
-    () => props.open,
-    (open) => {
-      if (open) setDismissed(false);
-    },
-  );
-  const isOpen = () => props.open && !dismissed();
 
   const handleOpenChange = (open: boolean) => {
     const config = definition?.config();
@@ -315,10 +319,12 @@ export function WidgetDialog(props: WidgetDialogProps) {
     }
     clearErrors();
     const stored = definition.config().configVersion;
-    ctx?.updateConfig({
+    const saved = {
       ...(result.config as Record<string, unknown>),
       configVersion: Math.max(typeof stored === "number" ? stored : 1, definition.configVersion),
-    });
+    };
+    savedEcho = JSON.stringify(saved);
+    ctx?.updateConfig(saved);
     setDismissed(true);
     props.onOpenChange(false);
   };
@@ -338,7 +344,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
     const timer = setTimeout(() => setExited(true), SHEET_EXIT_MS);
     return () => clearTimeout(timer);
   });
-  const mounted = () => isOpen() || !exited();
+  const mounted = () => isOpen() || !exited() || (props.pages?.primed() ?? false);
   onCleanup(() => {
     if (hostKey) warmSheets.drop(hostKey);
   });
@@ -426,7 +432,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
       <ResponsiveDialog
         open={sheetOpen()}
         onOpenChange={handleOpenChange}
-        keep={sheetMode() && !!hostKey && warmSheets.has(hostKey)}
+        keep={sheetMode() && !!hostKey && (warmSheets.has(hostKey) || !!props.pages?.primed())}
       >
         <Show
           when={!sheetMode()}

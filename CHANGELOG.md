@@ -5,6 +5,71 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0](https://github.com/glasshome/widget-sdk/compare/v2.1.3...v2.2.0) (2026-12-19)
+
+
+### Features
+
+* **types:** an example sets the time and device states of its preview ([69fa7b2](https://github.com/glasshome/widget-sdk/commit/69fa7b23bdd3cec16eaf1a24fa863eba03f8a2e3))
+* **types:** an example sets the time and device states of its preview ([0ffa9e1](https://github.com/glasshome/widget-sdk/commit/0ffa9e1f62901e559afb0447f2c37d46a34900e4))
+
+
+### Bug Fixes
+
+* **deps:** pin widget-contract 1.1.0, which carries ExampleSetup ([6bc199e](https://github.com/glasshome/widget-sdk/commit/6bc199e9f858f9ad19bcc7d9f06fabf27c660cfe))
+
+## [2.1.3](https://github.com/glasshome/widget-sdk/compare/v2.1.2...v2.1.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* **sheet:** a primed sheet stays out of the warm set until it opens ([2db71b5](https://github.com/glasshome/widget-sdk/commit/2db71b57accc5db8ea621bfbad0f58fc16e64c62))
+
+
+### Performance Improvements
+
+* **sheet:** a hold builds its sheet while it fills ([b92924d](https://github.com/glasshome/widget-sdk/commit/b92924d41659a8c7b44d6d040af5273334b65415))
+* **sheet:** a row picks its element by one memo; anatomy spreads a named rest ([d92aed8](https://github.com/glasshome/widget-sdk/commit/d92aed833d212a07caff75cfd86426c8064b90bb))
+
+## [2.1.2](https://github.com/glasshome/widget-sdk/compare/v2.1.1...v2.1.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **guide:** the installed guide stays under its word budget ([4bc4671](https://github.com/glasshome/widget-sdk/commit/4bc46711da0b669fbfecd9f19954e3ea5ab7fea1))
+* **guide:** the installed guide stays under its word budget ([e0624d0](https://github.com/glasshome/widget-sdk/commit/e0624d016eacaf79469cc2370ccf55434b955d75))
+
+## [2.1.1](https://github.com/glasshome/widget-sdk/compare/v2.1.0...v2.1.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **dialog:** settings typed after a save survive that save coming back from the host ([723cc40](https://github.com/glasshome/widget-sdk/commit/723cc4079b9fabe2f37e56e7465d95f63ce486bb))
+* **dialog:** settings typed after a save survive that save coming back from the host ([3ba9819](https://github.com/glasshome/widget-sdk/commit/3ba981944199e47e4236c5266984bc9a84bf30c0))
+
+## [2.1.0](https://github.com/glasshome/widget-sdk/compare/v2.0.2...v2.1.0) (2026-12-13)
+
+
+### Features
+
+* **config:** fields take advanced and placeholder, and entity fields name the device ([d1368fa](https://github.com/glasshome/widget-sdk/commit/d1368fa5e27a18624a44d0afc719a19551fcf4f9))
+* **config:** fields take advanced and placeholder, and entity fields name the device ([db76dd3](https://github.com/glasshome/widget-sdk/commit/db76dd3c71994c5fc61608838a1f4e4ced1f24a0))
+* **panel:** a lone fact hugs its reading instead of stretching across the panel ([325868b](https://github.com/glasshome/widget-sdk/commit/325868b6146029a1488a237ffcfdb1cf5549e879))
+
+
+### Bug Fixes
+
+* **deps:** pin ui 2.1.0, whose form folds advanced fields and reads placeholder ([9cfe15f](https://github.com/glasshome/widget-sdk/commit/9cfe15fc626b9e6601aeb084d34527db92175caf))
+
+## [2.0.2](https://github.com/glasshome/widget-sdk/compare/v2.0.1...v2.0.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **widget-sdk:** signals cleared on disposal take owned writes; the unmount send leaves disposal ([e5809e3](https://github.com/glasshome/widget-sdk/commit/e5809e308f4229184f1823b305269e53b2ac930e))
+* **widget-sdk:** teardown that writes returns from the effect; solid 2.0.5 ([a5cb3f4](https://github.com/glasshome/widget-sdk/commit/a5cb3f4ddd2883223d5890a50adf48e30ca6c49c))
+* **widget-sdk:** ui 2.0.2, whose teardown writes nothing in an owned scope ([578d153](https://github.com/glasshome/widget-sdk/commit/578d153185fd0977ef4f11448b508352a1a1b379))
+
 ## [2.0.1](https://github.com/glasshome/widget-sdk/compare/v2.0.0...v2.0.1) (2026-12-11)
 
 
