@@ -6016,7 +6016,7 @@
       "optional": false
     },
     "@glasshome/widget-sdk#WidgetExample": {
-      "text": "interface WidgetExample<C = Record<string, unknown>>",
+      "text": "interface WidgetExample<C = Record<string, unknown>> extends ExampleSetup",
       "optional": false
     },
     "@glasshome/widget-sdk#WidgetExample.config": {
@@ -6260,7 +6260,7 @@
       "optional": false
     },
     "@glasshome/widget-sdk#WidgetManifest:WidgetExample": {
-      "text": "interface WidgetExample<C = Record<string, unknown>>",
+      "text": "interface WidgetExample<C = Record<string, unknown>> extends ExampleSetup",
       "optional": false
     },
     "@glasshome/widget-sdk#WidgetManifest:WidgetExample.config": {
@@ -6596,7 +6596,7 @@
       "optional": true
     },
     "@glasshome/widget-sdk#defineWidget:WidgetExample": {
-      "text": "interface WidgetExample<C = Record<string, unknown>>",
+      "text": "interface WidgetExample<C = Record<string, unknown>> extends ExampleSetup",
       "optional": false
     },
     "@glasshome/widget-sdk#defineWidget:WidgetExample.config": {
@@ -7684,7 +7684,7 @@
       "optional": false
     },
     "@glasshome/widget-sdk/testing#DefinitionFields:WidgetExample": {
-      "text": "interface WidgetExample<C = Record<string, unknown>>",
+      "text": "interface WidgetExample<C = Record<string, unknown>> extends ExampleSetup",
       "optional": false
     },
     "@glasshome/widget-sdk/testing#DefinitionFields:WidgetExample.config": {
@@ -7996,7 +7996,7 @@
       "optional": false
     },
     "@glasshome/widget-sdk/testing#readDefinition:WidgetExample": {
-      "text": "interface WidgetExample<C = Record<string, unknown>>",
+      "text": "interface WidgetExample<C = Record<string, unknown>> extends ExampleSetup",
       "optional": false
     },
     "@glasshome/widget-sdk/testing#readDefinition:WidgetExample.config": {
@@ -8318,6 +8318,31 @@
       "key": "@glasshome/widget-sdk/hass#hassField:EntitiesOpts",
       "reason": "every field takes an optional advanced flag, and text and number take an optional placeholder; both are additions to option objects",
       "at": "2026-12-12T20:28:27.668Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#WidgetExample",
+      "reason": "WidgetExample gains optional at and state from ExampleSetup; additive",
+      "at": "2026-12-18T23:57:24.929Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#WidgetManifest:WidgetExample",
+      "reason": "WidgetExample gains optional at and state from ExampleSetup; additive",
+      "at": "2026-12-18T23:57:24.929Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk#defineWidget:WidgetExample",
+      "reason": "WidgetExample gains optional at and state from ExampleSetup; additive",
+      "at": "2026-12-18T23:57:24.929Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk/testing#DefinitionFields:WidgetExample",
+      "reason": "WidgetExample gains optional at and state from ExampleSetup; additive",
+      "at": "2026-12-18T23:57:24.929Z"
+    },
+    {
+      "key": "@glasshome/widget-sdk/testing#readDefinition:WidgetExample",
+      "reason": "WidgetExample gains optional at and state from ExampleSetup; additive",
+      "at": "2026-12-18T23:57:24.929Z"
     }
   ]
 }
