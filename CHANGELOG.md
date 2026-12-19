@@ -5,6 +5,19 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0](https://github.com/glasshome/widget-sdk/compare/v2.1.3...v2.2.0) (2026-12-19)
+
+
+### Features
+
+* **types:** an example sets the time and device states of its preview ([69fa7b2](https://github.com/glasshome/widget-sdk/commit/69fa7b23bdd3cec16eaf1a24fa863eba03f8a2e3))
+* **types:** an example sets the time and device states of its preview ([0ffa9e1](https://github.com/glasshome/widget-sdk/commit/0ffa9e1f62901e559afb0447f2c37d46a34900e4))
+
+
+### Bug Fixes
+
+* **deps:** pin widget-contract 1.1.0, which carries ExampleSetup ([6bc199e](https://github.com/glasshome/widget-sdk/commit/6bc199e9f858f9ad19bcc7d9f06fabf27c660cfe))
+
 ## [2.1.3](https://github.com/glasshome/widget-sdk/compare/v2.1.2...v2.1.3) (2026-12-14)
 
 
