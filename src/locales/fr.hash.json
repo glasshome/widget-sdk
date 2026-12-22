@@ -176,7 +176,8 @@
   },
   "sdk.sheet.group": {
     "source": "4c6e4bd74d5c1d5e",
-    "value": "ab0da6c5780895f4"
+    "value": "e01caf6a4694b560",
+    "pinned": true
   },
   "sdk.sheet.refused": {
     "source": "c664ef9e77e29340",

@@ -42,7 +42,7 @@
   "sdk.panel.tap-to-run": "Touche pour lancer",
   "sdk.sheet.back": "Retour",
   "sdk.sheet.failed": "Ça n’a pas marché. Réessaie.",
-  "sdk.sheet.group": "Maintiens pour le régler seul",
+  "sdk.sheet.group": "Maintiens-en un pour le régler seul",
   "sdk.sheet.refused": "Ce widget a essayé d’ouvrir sa fiche ou ses réglages en dehors d’un appui, donc rien ne s’est ouvert.",
   "sdk.slider.lower": "Baisser",
   "sdk.slider.raise": "Augmenter",

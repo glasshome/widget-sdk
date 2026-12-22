@@ -68,5 +68,6 @@
   "sdk.state.weather.lightning": "Orage",
   "sdk.state.weather.lightning-rainy": "Orage / Pluie",
   "sdk.state.weather.partlycloudy": "Éclaircies",
-  "sdk.state.weather.pouring": "Averses"
+  "sdk.state.weather.pouring": "Averses",
+  "sdk.sheet.group": "Maintiens-en un pour le régler seul"
 }
