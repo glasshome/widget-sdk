@@ -911,18 +911,19 @@
   min-width: 0;
 }
 .glasshome-sheet-row-name,
-.glasshome-sheet-row-state,
 .glasshome-sheet-fact-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 /* A reading may take a second line rather than lose its end ("3 Moderate"). */
+.glasshome-sheet-row-state,
 .glasshome-sheet-fact-value {
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  text-wrap: balance;
 }
 .glasshome-sheet-row-name,
 .glasshome-sheet-fact-value {
