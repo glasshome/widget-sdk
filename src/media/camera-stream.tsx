@@ -67,6 +67,8 @@ export function Camera(props: CameraProps): JSX.Element {
 }
 
 const FILL: JSX.CSSProperties = { position: "absolute", inset: "0", width: "100%", height: "100%" };
+/** A dark see-through fill, set inline: a control on no surface otherwise takes the solid card floor. */
+const ON_PICTURE: JSX.CSSProperties = { "--glass-base": "oklch(0.15 0 0 / 0.55)", color: "white" };
 
 /** A camera's live picture, over WebRTC, HLS or an image, from the camera source the host provides. */
 export function CameraStream(props: CameraStreamProps): JSX.Element {
@@ -189,6 +191,7 @@ export function CameraStream(props: CameraStreamProps): JSX.Element {
           <Button
             variant="outline"
             size="icon"
+            style={ON_PICTURE}
             aria-label={text(full() ? "sdk.camera.exit-full-screen" : "sdk.camera.full-screen")}
             onClick={toggle}
           >
@@ -198,6 +201,7 @@ export function CameraStream(props: CameraStreamProps): JSX.Element {
             <Button
               variant={props.muted ? "outline" : "default"}
               size="icon"
+              style={props.muted ? ON_PICTURE : undefined}
               aria-label={text(props.muted ? "sdk.camera.sound-on" : "sdk.camera.sound-off")}
               onClick={() => props.onMutedChange?.(!props.muted)}
             >
