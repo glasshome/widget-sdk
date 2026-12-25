@@ -5,6 +5,14 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.4](https://github.com/glasshome/widget-sdk/compare/v2.2.3...v2.2.4) (2026-12-25)
+
+
+### Bug Fixes
+
+* **camera:** the full-screen and muted buttons let the picture show through ([c3a06cf](https://github.com/glasshome/widget-sdk/commit/c3a06cf83952fe5693398b4bcb61adbbc11f489a))
+* **camera:** the full-screen and muted buttons let the picture show through ([6bb9b80](https://github.com/glasshome/widget-sdk/commit/6bb9b80b3a776149210c2c1245e59e0deb409cd1))
+
 ## [2.2.3](https://github.com/glasshome/widget-sdk/compare/v2.2.2...v2.2.3) (2026-12-23)
 
 
