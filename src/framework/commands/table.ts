@@ -45,6 +45,8 @@ export const CONTROLS = {
   colorTemp: { face: "stepper", sheet: "kelvin" },
   color: { face: null, sheet: "disc" },
   playing: { face: "action", sheet: "play" },
+  // Who plays together is a list the widget draws, one row per player.
+  members: null,
   arm: null,
 } as const satisfies Readonly<Record<Command, ControlRow | null>>;
 
@@ -73,6 +75,7 @@ export const REPORTED = {
   shuffle: (e) => e.shuffle,
   repeat: (e) => e.repeat,
   soundMode: (e) => e.soundMode,
+  members: (e) => e.members,
   setpoint: (e) => e.setpoint,
   value: (e) => e.value,
   color: (e) => e.color,
@@ -103,9 +106,24 @@ const TRANSIT: {
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
+/** Lists name the same entities in any order: the home puts a group's leader first. */
+const sameMembers = (a: readonly unknown[], b: readonly unknown[]) =>
+  a.every((id) => b.includes(id)) && b.every((id) => a.includes(id));
+
+/** Everyone the list takes in is there and everyone it lets go has gone; who else came or went is the home's doing. */
+function regrouped(reported: unknown, sent: readonly unknown[], before: unknown): boolean {
+  if (!Array.isArray(reported)) return false;
+  const were: readonly unknown[] = Array.isArray(before) ? before : [];
+  return (
+    sent.every((id) => were.includes(id) || reported.includes(id)) &&
+    were.every((id) => sent.includes(id) || !reported.includes(id))
+  );
+}
+
 export function near(reported: unknown, sent: unknown, tolerance: number): boolean {
   if (typeof sent === "number")
     return typeof reported === "number" && Math.abs(reported - sent) <= tolerance;
+  if (Array.isArray(sent)) return Array.isArray(reported) && sameMembers(reported, sent);
   if (isRecord(sent))
     return (
       isRecord(reported) &&
@@ -124,6 +142,7 @@ export const within = (command: Command, e: EntityView, sent: unknown): boolean 
 /** Whether the entity reports the value sent, within the word's tolerance, or is on its way to it. */
 export function arrived(command: Command, e: EntityView, sent: unknown, before: unknown): boolean {
   const reported = REPORTED[command](e);
+  if (Array.isArray(sent)) return regrouped(reported, sent, before);
   // A reading already within tolerance before the send confirms nothing until it changes.
   const confirms = !near(reported, before, 0) || near(before, sent, 0);
   if (confirms && within(command, e, sent)) return true;
