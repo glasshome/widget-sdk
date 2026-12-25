@@ -1,7 +1,7 @@
 import { setState } from "@glasshome/sync-layer/guest";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
-import { flush } from "solid-js";
+import { createSignal, flush, Show } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import "../../src/framework/theming/tokens.css";
@@ -14,6 +14,19 @@ import { commandHost } from "./harness/command-host";
 import { mouseOn } from "./harness/press";
 
 const iconOf = (el: HTMLElement) => el.querySelector("[data-icon]")?.getAttribute("data-icon");
+
+const rowNamed = (name: string) =>
+  screen.getByText(name).closest<HTMLElement>(".glasshome-sheet-row");
+
+const rowFill = () => {
+  const fill = document.querySelector<HTMLElement>(".glasshome-sheet-row-fill");
+  if (!fill) throw new Error("expected a row with a fill");
+  return fill;
+};
+
+/** What of an element is on its way to a new look; asking also draws the look it leaves from. */
+const onTheMove = (el: Element) =>
+  el.getAnimations().map((a) => (a instanceof CSSTransition ? a.transitionProperty : a.id));
 
 describe("Sheet.Section", () => {
   it("draws a row for each entity in rows, 160 px wide cells, under its label", () => {
@@ -45,6 +58,30 @@ describe("Sheet.Section", () => {
   });
 });
 
+describe("an entity's row that leaves right after an arrow key", () => {
+  it("still sends the level it showed", async () => {
+    useFakeTime();
+    const host = commandHost();
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <WidgetCtx value={host.ctx}>
+        <Show when={open()}>
+          <Sheet.Section rows={["light.a"]} />
+        </Show>
+      </WidgetCtx>
+    ));
+    screen.getByRole("button").focus();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
+    expect(rowFill().style.getPropertyValue("--widget-fill-value")).toBe("53");
+    setOpen(false);
+    flush();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.route).toHaveBeenLastCalledWith(
+      expect.objectContaining({ command: "level", entityIds: ["light.a"], value: 53 }),
+    );
+  });
+});
+
 describe("a member row's name", () => {
   it("drops the place its own area names, whatever the widget is called", () => {
     const host = commandHost();
@@ -65,6 +102,35 @@ describe("a member row's name", () => {
     setState((s) => {
       delete s.areas.living;
       delete s.entityRegistry["light.a"];
+    });
+  });
+});
+
+describe("rows from several rooms", () => {
+  it("keep the room in their names, since it tells them apart", () => {
+    const host = commandHost();
+    const place = (id: string, area: string, name: string) =>
+      setState((s) => {
+        const lamp = s.entities[id];
+        if (lamp) lamp.attributes.friendly_name = `${name} Lamp`;
+        s.areas[area] = { name } as never;
+        s.entityRegistry[id] = { entity_id: id, area_id: area } as never;
+      });
+    place("light.a", "living", "Living Room");
+    place("light.b", "kitchen", "Kitchen");
+    render(() => (
+      <WidgetCtx value={host.ctx}>
+        <Sheet.Section rows={["light.a", "light.b"]} />
+      </WidgetCtx>
+    ));
+    flush();
+    expect(screen.getByRole("button", { name: /Living Room Lamp/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Kitchen Lamp/ })).toBeTruthy();
+    setState((s) => {
+      delete s.areas.living;
+      delete s.areas.kitchen;
+      delete s.entityRegistry["light.a"];
+      delete s.entityRegistry["light.b"];
     });
   });
 });
@@ -103,6 +169,102 @@ describe("Sheet.Row", () => {
   it("shows its aside at the row's end", () => {
     render(() => <Sheet.Row icon="mdi:lock" name="Door" tap={() => {}} aside={<b>Unlock</b>} />);
     expect(screen.getByText("Unlock")).toBeTruthy();
+  });
+
+  it("builds what sits at its end once", () => {
+    const built = vi.fn();
+    function Key() {
+      built();
+      return <b>Unlock</b>;
+    }
+    render(() => <Sheet.Row icon="mdi:lock" name="Door" aside={<Key />} />);
+    expect(screen.getByText("Unlock")).toBeTruthy();
+    expect(built).toHaveBeenCalledOnce();
+  });
+
+  it("cuts a long name before what sits at its end", () => {
+    render(() => (
+      <div style={{ width: "240px" }}>
+        <Sheet.Row
+          icon="mdi:speaker"
+          name="Living Room Bookshelf Speakers"
+          tap={() => {}}
+          aside={<b>Unlock</b>}
+        />
+      </div>
+    ));
+    const name = screen.getByText("Living Room Bookshelf Speakers").getBoundingClientRect();
+    const end = screen.getByText("Unlock").getBoundingClientRect();
+    expect(name.width).toBeGreaterThan(60);
+    expect(name.right).toBeLessThanOrEqual(end.left);
+  });
+
+  it("stays the same row while it gains a slide and loses it again", () => {
+    const [level, setLevel] = createSignal<number>();
+    const slide = () => {
+      const value = level();
+      return value === undefined ? undefined : { value, onChange: setLevel };
+    };
+    render(() => <Sheet.Row icon="mdi:speaker" name="Kitchen" slide={slide()} />);
+    const row = rowNamed("Kitchen");
+    setLevel(40);
+    flush();
+    const slider = screen.getByRole("slider", { name: "Kitchen" });
+    expect(slider).toBe(row);
+    expect(slider.getAttribute("aria-valuenow")).toBe("40");
+    setLevel(undefined);
+    flush();
+    expect(rowNamed("Kitchen")).toBe(row);
+    expect(screen.queryByRole("slider")).toBeNull();
+  });
+
+  it("takes no focus while there is nothing to press", async () => {
+    render(() => (
+      <>
+        <Sheet.Row icon="mdi:speaker" name="Hall" />
+        <Sheet.Row icon="mdi:speaker" name="Kitchen" slide={{ value: 40, onChange: () => {} }} />
+      </>
+    ));
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole("slider", { name: "Kitchen" }));
+  });
+
+  it("fills up from nothing when it switches on", () => {
+    const [on, setOn] = createSignal(false);
+    render(() => (
+      <Sheet.Row
+        icon="mdi:lamp"
+        name="Lamp"
+        active={on()}
+        slide={{ value: 40, onChange: () => {} }}
+      />
+    ));
+    expect(onTheMove(rowFill())).toEqual([]);
+    setOn(true);
+    flush();
+    expect(onTheMove(rowFill())).toEqual(["clip-path"]);
+  });
+
+  it("follows the finger that slides it, with nothing in between", async () => {
+    const [level, setLevel] = createSignal(40);
+    render(() => (
+      <div style={{ width: "300px" }}>
+        <Sheet.Row
+          icon="mdi:lamp"
+          name="Lamp"
+          active
+          slide={{ value: level(), onChange: setLevel }}
+        />
+      </div>
+    ));
+    const row = screen.getByRole("slider", { name: "Lamp" });
+    await mouseOn("move", row, { x: 0.4, y: 0.5 });
+    await mouseOn("down", row, { x: 0.4, y: 0.5 });
+    await mouseOn("move", row, { x: 0.7, y: 0.5 });
+    flush();
+    expect(level()).toBe(70);
+    expect(onTheMove(rowFill())).toEqual([]);
+    await mouseOn("up", row, { x: 0.7, y: 0.5 });
   });
 });
 

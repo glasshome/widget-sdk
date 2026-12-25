@@ -1,6 +1,6 @@
 import { Button, Icon } from "@glasshome/ui/solid";
 import { buttonVariants } from "@glasshome/ui";
-import { createMemo } from "solid-js";
+import { children, createMemo } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { useRowGestures } from "../gestures/use-widget-gestures";
 import { createWidgetSlide, type WidgetSlide } from "../gestures/widget-slide";
@@ -31,9 +31,11 @@ export interface SheetRowProps {
  */
 export function SheetRow(props: SheetRowProps): JSX.Element {
   const active = () => props.active ?? false;
-  const interactive = () => !!(props.tap || props.slide || props.hold);
+  const presses = createMemo(() => !!(props.tap || props.hold));
   const slide = createWidgetSlide(() => props.slide);
   const sliding = createMemo(() => slide.config());
+  const state = createMemo(() => props.state);
+  const aside = children(() => props.aside);
   const gestures = useRowGestures(() => {
     const config = sliding();
     return {
@@ -44,50 +46,38 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
   });
   const fill = () => {
     if (props.fill !== undefined) return props.fill;
-    return active() ? slide.fill(false)?.value : undefined;
+    const level = slide.fill(false)?.value;
+    return level === undefined || active() ? level : 0;
   };
   const body = () => (
     <RowBody
       icon={props.icon}
       name={props.name}
-      state={props.state}
+      state={state()}
       active={active()}
       fill={fill()}
+      held={gestures.sliding()}
     />
   );
   const tone = () =>
     ({ "--widget-color": props.tone ?? "var(--tone-neutral)" }) as JSX.CSSProperties;
-  const mode = createMemo(() => {
-    if (!props.tap && !props.hold && sliding()) return "slider";
-    return interactive() ? "button" : "static";
-  });
   const glass = buttonVariants({ variant: "outline", size: "none" });
-  const sliderLabel = () => props["aria-label"] ?? props.name;
-  const valueMin = () => sliding()?.range?.min ?? 0;
-  const valueMax = () => sliding()?.range?.max ?? 100;
-  const valueText = () => (typeof props.state === "string" ? props.state : undefined);
+  const sliderLabel = () => sliding() && (props["aria-label"] ?? props.name);
+  const valueMin = () => sliding() && (sliding()?.range?.min ?? 0);
+  const valueMax = () => sliding() && (sliding()?.range?.max ?? 100);
+  const valueText = () => {
+    const words = state();
+    return sliding() && typeof words === "string" ? words : undefined;
+  };
   const buttonClass = () =>
     props.slide ? "glasshome-sheet-row glasshome-sheet-row-slides" : "glasshome-sheet-row";
+  const plainClass = () =>
+    `${glass} glasshome-sheet-row ${sliding() ? "glasshome-sheet-row-slides" : "glasshome-sheet-row-static"}`;
   return (
     <div class="glasshome-sheet-row-wrap">
-      {mode() === "slider" ? (
-        // Sliding is all this row does, so it is a slider; a row that also taps stays a button.
-        <div
-          ref={gestures}
-          role="slider"
-          class={`${glass} glasshome-sheet-row glasshome-sheet-row-slides`}
-          style={tone()}
-          aria-label={sliderLabel()}
-          aria-valuemin={valueMin()}
-          aria-valuemax={valueMax()}
-          aria-valuenow={sliding()?.value}
-          aria-valuetext={valueText()}
-        >
-          {body()}
-        </div>
-      ) : mode() === "button" ? (
+      {presses() ? (
         <Button
-          ref={gestures}
+          ref={gestures.ref}
           variant="outline"
           size="none"
           class={buttonClass()}
@@ -102,11 +92,22 @@ export function SheetRow(props: SheetRowProps): JSX.Element {
           {body()}
         </Button>
       ) : (
-        <div class={`${glass} glasshome-sheet-row glasshome-sheet-row-static`} style={tone()}>
+        // One element whether it slides or only reads, so its colours fade when that changes.
+        <div
+          ref={gestures.ref}
+          role={sliding() && "slider"}
+          class={plainClass()}
+          style={tone()}
+          aria-label={sliderLabel()}
+          aria-valuemin={valueMin()}
+          aria-valuemax={valueMax()}
+          aria-valuenow={sliding()?.value}
+          aria-valuetext={valueText()}
+        >
           {body()}
         </div>
       )}
-      {props.aside && <span class="glasshome-sheet-row-aside">{props.aside}</span>}
+      {aside() && <span class="glasshome-sheet-row-aside">{aside()}</span>}
     </div>
   );
 }
@@ -117,12 +118,14 @@ function RowBody(props: {
   state?: JSX.Element;
   active: boolean;
   fill: number | undefined;
+  held: boolean;
 }): JSX.Element {
   return (
     <>
       {props.fill !== undefined && (
         <span
           class="glasshome-widget-slider-fill glasshome-sheet-row-fill"
+          data-held={props.held ? "" : undefined}
           style={{ "--widget-fill-value": props.fill } as JSX.CSSProperties}
         />
       )}
