@@ -70,7 +70,7 @@ Every SDK 2 widget runs sealed in QuickJS. `dev --png` renders unsealed; `dev --
 
 - No `fetch`, WebSocket or cookies. `localStorage` is in memory and empty on reload. Keep what must last with `const [value, set] = useWidget().state(key, fallback, accept?)` (8 KB a value, 32 keys).
 - The DOM is mirrored through an allowlist: no `<style>`, `<script>` or `el.click()`; images only `data:image/…`, `blob:` or `/ha-proxy/media`.
-- Limits on CPU, memory, elements and timers stop a widget. Settings > Sealed widgets (Developer Mode) lists each refusal with its code. Page: https://glasshome.app/md/widgets/widget-sealed-engine.
+- CPU, memory, element and timer limits stop a widget. In Developer mode, Settings, About, Sealed widgets inspector lists each refusal's code. Page: https://glasshome.app/md/widgets/widget-sealed-engine.
 
 ## Translations
 
