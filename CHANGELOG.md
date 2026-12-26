@@ -5,6 +5,22 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0](https://github.com/glasshome/widget-sdk/compare/v2.2.4...v2.3.0) (2026-12-26)
+
+
+### Features
+
+* **commands:** the members word links players, and settles on who joined and who left ([824f739](https://github.com/glasshome/widget-sdk/commit/824f739bb3dc16712732f4ea63f7bec2148eb0e1))
+* the members word, plain keys, and presses that follow one finger ([22a1bec](https://github.com/glasshome/widget-sdk/commit/22a1bec930be33f8f08f85fdc1aea6b2d0f077d7))
+* **widget:** plain keys, and a part builds the elements it is handed once ([7b7feb4](https://github.com/glasshome/widget-sdk/commit/7b7feb49a799b5e3a36a645be8320764ac9f1656))
+
+
+### Bug Fixes
+
+* **deps:** pin widget-contract 1.2.0 and sync-layer 1.2.0, which carry the members command ([c634a8b](https://github.com/glasshome/widget-sdk/commit/c634a8b536346a43231323f805b158bfd76249bf))
+* **gestures:** a right click is no tap, a press follows the finger that made it, and arrow keys keep their last step ([23a357e](https://github.com/glasshome/widget-sdk/commit/23a357ee824ab68f71e3f85e1ab19cb3054ba68b))
+* **sheet:** a row stays the same row when it gains a slide, its words stop before what stands at its end, and rows from several rooms name the room ([5e05cb7](https://github.com/glasshome/widget-sdk/commit/5e05cb7f2ce93aee3f17993573b764a243f9432f))
+
 ## [2.2.4](https://github.com/glasshome/widget-sdk/compare/v2.2.3...v2.2.4) (2026-12-25)
 
 
