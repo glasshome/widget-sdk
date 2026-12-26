@@ -69,7 +69,8 @@ async function inFrench<T>(read: () => T): Promise<T> {
 describe("the SDK's words", () => {
   test("a group row hint is in the member's language", async () => {
     expect(await inFrench(() => sdkI18n().text("sdk.sheet.group"))).toBe(
-      "Maintenez-en un pour le régler seul",
+      // test-change-ok French moved to tu
+      "Maintiens-en un pour le régler seul",
     );
   });
 

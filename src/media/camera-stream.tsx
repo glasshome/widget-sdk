@@ -67,10 +67,11 @@ export function Camera(props: CameraProps): JSX.Element {
 }
 
 const FILL: JSX.CSSProperties = { position: "absolute", inset: "0", width: "100%", height: "100%" };
+/** A dark see-through fill, set inline: a control on no surface otherwise takes the solid card floor. */
+const ON_PICTURE: JSX.CSSProperties = { "--glass-base": "oklch(0.15 0 0 / 0.55)", color: "white" };
 
 /** A camera's live picture, over WebRTC, HLS or an image, from the camera source the host provides. */
 export function CameraStream(props: CameraStreamProps): JSX.Element {
-  const { text } = sdkI18n();
   const source = useCameraSource();
   let stage!: HTMLDivElement;
   let video!: HTMLVideoElement;
@@ -177,34 +178,54 @@ export function CameraStream(props: CameraStreamProps): JSX.Element {
         }}
       </Show>
       <Show when={props.fullscreen && canFullscreen}>
-        <div
-          style={{
-            position: "absolute",
-            left: "0.75rem",
-            bottom: "0.75rem",
-            display: "flex",
-            gap: "0.5rem",
-          }}
+        <PictureControls
+          full={full()}
+          toggle={toggle}
+          sound={props.sound}
+          muted={props.muted}
+          onMutedChange={props.onMutedChange}
+        />
+      </Show>
+    </div>
+  );
+}
+
+function PictureControls(
+  props: Pick<CameraStreamProps, "sound" | "muted" | "onMutedChange"> & {
+    full: boolean;
+    toggle: () => void;
+  },
+): JSX.Element {
+  const { text } = sdkI18n();
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: "0.75rem",
+        bottom: "0.75rem",
+        display: "flex",
+        gap: "0.5rem",
+      }}
+    >
+      <Button
+        variant="outline"
+        size="icon"
+        style={ON_PICTURE}
+        aria-label={text(props.full ? "sdk.camera.exit-full-screen" : "sdk.camera.full-screen")}
+        onClick={props.toggle}
+      >
+        <Icon icon={props.full ? "mdi:fullscreen-exit" : "mdi:fullscreen"} width={18} />
+      </Button>
+      <Show when={props.full && props.sound}>
+        <Button
+          variant={props.muted ? "outline" : "default"}
+          size="icon"
+          style={props.muted ? ON_PICTURE : undefined}
+          aria-label={text(props.muted ? "sdk.camera.sound-on" : "sdk.camera.sound-off")}
+          onClick={() => props.onMutedChange?.(!props.muted)}
         >
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={text(full() ? "sdk.camera.exit-full-screen" : "sdk.camera.full-screen")}
-            onClick={toggle}
-          >
-            <Icon icon={full() ? "mdi:fullscreen-exit" : "mdi:fullscreen"} width={18} />
-          </Button>
-          <Show when={full() && props.sound}>
-            <Button
-              variant={props.muted ? "outline" : "default"}
-              size="icon"
-              aria-label={text(props.muted ? "sdk.camera.sound-on" : "sdk.camera.sound-off")}
-              onClick={() => props.onMutedChange?.(!props.muted)}
-            >
-              <Icon icon={props.muted ? "mdi:volume-off" : "mdi:volume-high"} width={18} />
-            </Button>
-          </Show>
-        </div>
+          <Icon icon={props.muted ? "mdi:volume-off" : "mdi:volume-high"} width={18} />
+        </Button>
       </Show>
     </div>
   );

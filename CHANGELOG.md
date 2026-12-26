@@ -5,6 +5,31 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.4](https://github.com/glasshome/widget-sdk/compare/v2.2.3...v2.2.4) (2026-12-25)
+
+
+### Bug Fixes
+
+* **camera:** the full-screen and muted buttons let the picture show through ([c3a06cf](https://github.com/glasshome/widget-sdk/commit/c3a06cf83952fe5693398b4bcb61adbbc11f489a))
+* **camera:** the full-screen and muted buttons let the picture show through ([6bb9b80](https://github.com/glasshome/widget-sdk/commit/6bb9b80b3a776149210c2c1245e59e0deb409cd1))
+
+## [2.2.3](https://github.com/glasshome/widget-sdk/compare/v2.2.2...v2.2.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **sheet:** a row's reading takes a second line instead of losing its end ([9a6e80b](https://github.com/glasshome/widget-sdk/commit/9a6e80ba555ebfe8dd1579ad2e18dc7eb1beafb7))
+
+## [2.2.2](https://github.com/glasshome/widget-sdk/compare/v2.2.1...v2.2.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **i18n:** French device states keep Home Assistant's words ([ac5f1eb](https://github.com/glasshome/widget-sdk/commit/ac5f1eb49b8666edeedd330fb1c3ddae12cea6fb))
+* **i18n:** French group row hint says hold one ([a10f357](https://github.com/glasshome/widget-sdk/commit/a10f3576b6bb31a5635c6a434cba3dffb7975f8b))
+* **i18n:** French talks to you as tu and says dashboard ([08dbe0c](https://github.com/glasshome/widget-sdk/commit/08dbe0c925b5d343184c72c3a39dc932767b18bf))
+* **i18n:** French talks to you as tu and says dashboard ([1ff632b](https://github.com/glasshome/widget-sdk/commit/1ff632bffc4f97367861e6ad14721a8482fba3d2))
+
 ## [2.2.1](https://github.com/glasshome/widget-sdk/compare/v2.2.0...v2.2.1) (2026-12-19)
 
 
