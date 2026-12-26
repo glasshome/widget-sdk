@@ -1,4 +1,4 @@
-import { useHome } from "@glasshome/sync-layer/solid";
+import { useEntities, useHome } from "@glasshome/sync-layer/solid";
 import { Icon } from "@glasshome/ui/solid";
 import { createMemo, For, Show, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
@@ -7,7 +7,7 @@ import { widgetRegistry } from "../hooks/widget-registry";
 import type { EntityView } from "../types";
 import { SheetControl } from "../components/control";
 import { InSheet } from "./in-sheet";
-import { SheetEntityRow } from "./entity-row";
+import { inSeveralPlaces, SheetEntityRow } from "./entity-row";
 import { SheetRow } from "./sheet-row";
 
 const sameIds = (a: readonly string[], b: readonly string[]) =>
@@ -25,13 +25,17 @@ function SheetSection(props: {
     () => (props.rows ?? []).map((row) => (typeof row === "string" ? row : row.id)),
     { equals: sameIds },
   );
+  const entities = useEntities(ids);
+  const mixed = createMemo(() => inSeveralPlaces(entities()));
   return (
     <section class="glasshome-sheet-section">
       <Show when={props.label}>
         <h3 class="glasshome-sheet-label">{props.label}</h3>
       </Show>
       <For keyed={false} each={ids()}>
-        {(id) => <SheetEntityRow entityId={id()} within={registry?.name()} home={home} />}
+        {(id) => (
+          <SheetEntityRow entityId={id()} within={registry?.name()} mixed={mixed()} home={home} />
+        )}
       </For>
       <InSheet value={true}>{props.children}</InSheet>
     </section>

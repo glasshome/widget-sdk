@@ -1,5 +1,5 @@
 /**
- * Widget Gestures Hook — tap, hold, and slide on every pointer type.
+ * Widget Gestures Hook — tap, hold and slide on every pointer type.
  *
  * Touch slide vs page scroll is split per axis: `touch-action` cedes the
  * cross axis to the browser, and a press only commits to sliding when
@@ -7,14 +7,7 @@
  */
 
 import { createHold } from "@glasshome/ui/solid";
-import {
-  createMemo,
-  createRenderEffect,
-  createSignal,
-  onCleanup,
-  onSettled,
-  useContext,
-} from "solid-js";
+import { createRenderEffect, createSignal, onCleanup, onSettled, useContext } from "solid-js";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { dialogOpeners, sheetState } from "../hooks/sheet-state";
 import { hostContextOf } from "../hooks/widget-registry";
@@ -24,8 +17,11 @@ import type { GestureConfig } from "../types";
 
 type GestureOrientation = "horizontal" | "vertical" | "square";
 import { cursors } from "./cursors";
+import { createElementBox } from "./element-box";
 import { haptics } from "./haptics";
-import { createWidgetSlide, SLIDE_PACE_MS, type WidgetSlide } from "./widget-slide";
+import { rangeOf, snap } from "./slide-range";
+import { createSlideSteps } from "./slide-steps";
+import { createWidgetSlide, type WidgetSlide } from "./widget-slide";
 
 /** A press that starts on a control inside a widget belongs to that control. */
 const INTERACTIVE =
@@ -42,6 +38,14 @@ function ownerOfPress(e: Event, selector: string): Element | null {
     if (node instanceof Element && node.matches(selector)) return node;
   }
   return null;
+}
+
+/** What of a press is the element's: all of it, the hold alone when a control was pressed, or nothing. */
+function takenBy(cfg: BagConfig, e: PointerEvent): "all" | "hold" | undefined {
+  if (e.pointerType === "touch" && !e.isPrimary) return;
+  if (e.button !== 0 || ownerOfPress(e, TEXT_ENTRY)) return;
+  if (ownerOfPress(e, `${INTERACTIVE}, .glasshome-widget-controls`)) return cfg.hold && "hold";
+  if (cfg.tap || cfg.hold || cfg.slide) return "all";
 }
 
 export interface GestureHandlers {
@@ -80,40 +84,11 @@ export type BagConfig = Omit<GestureConfig, "slide"> & {
   slide?: NonNullable<GestureConfig["slide"]> & { onCancel?: (startValue: number) => void };
 };
 
-// Widgets show the server's value again once the home reports, so a slow notch steps from the last target.
-const STEP_GRACE_MS = 1500;
-const NOTCHES_PER_RANGE = 20;
-
-type SlideConfig = NonNullable<GestureConfig["slide"]>;
-
-const rangeOf = (slide: SlideConfig) => {
-  const min = slide.range?.min ?? 0;
-  const max = slide.range?.max ?? 100;
-  const step = slide.range?.step ?? 1;
-  return { min, max, step: step > 0 ? step : 1 };
-};
-
-const snap = (slide: SlideConfig, value: number) => {
-  const { min, max, step } = rangeOf(slide);
-  const snapped = Math.round((value - min) / step) * step + min;
-  return Math.round(Math.max(min, Math.min(max, snapped)) * 1e6) / 1e6;
-};
-
-const notchSize = (slide: SlideConfig) => {
-  const { min, max, step } = rangeOf(slide);
-  const twentieth = (max - min) / NOTCHES_PER_RANGE;
-  return slide.scrollWheelStep ?? step * Math.max(1, Math.round(twentieth / step));
-};
+// Movement past this is no tap.
+const TAP_SLOP_PX = 10;
 
 const TAP_CLAIM = "self:Enter self:Space";
-const SLIDE_KEYS_CLAIM = "key:ArrowLeft key:ArrowRight key:ArrowUp key:ArrowDown";
-const KEY_STEP = 5;
-const ARROW_DIRECTION: Record<string, 1 | -1 | undefined> = {
-  ArrowRight: 1,
-  ArrowUp: 1,
-  ArrowLeft: -1,
-  ArrowDown: -1,
-};
+const SLIDE_KEYS_CLAIM = "self:ArrowLeft self:ArrowRight self:ArrowUp self:ArrowDown";
 const HOLD_CLAIM = "self:ContextMenu press:contextmenu";
 // A fired hold's release: its compat mouse events and click belong to the hold.
 const SPENT_CLAIM = "prevent:touchend prevent:click stop:click";
@@ -128,6 +103,8 @@ interface HoldFlood {
 
 interface GestureState {
   isDown: boolean;
+  /** The pointer that pressed. Another finger's moves and lift are no part of the press. */
+  pointerId: number | undefined;
   isTouch: boolean;
   startX: number;
   startY: number;
@@ -136,90 +113,56 @@ interface GestureState {
   sliding: boolean;
   /** Pressed on a control: the control keeps taps and drags, the widget only holds. */
   holdOnly: boolean;
-  element: HTMLElement | null;
   /** The slide value when the press began, restored if a second finger takes the press away. */
   startValue: number | undefined;
   /** The last value a slide move produced. */
   lastValue: number | undefined;
 }
 
-/** What a sheet row asks of the bag beyond a widget: no hold of its own is no hold, and arrow keys move a slide. */
-interface RowOptions {
+const AT_REST: GestureState = {
+  isDown: false,
+  pointerId: undefined,
+  isTouch: false,
+  startX: 0,
+  startY: 0,
+  hasMoved: false,
+  sliding: false,
+  holdOnly: false,
+  startValue: undefined,
+  lastValue: undefined,
+};
+
+/** What an element other than `<Widget>` asks of the bag. */
+interface BagOptions {
+  /** Arrow keys move the slide. */
   slideKeys?: boolean;
+  /** No hold of its own is no hold: the widget's sheet does not stand in. */
+  ownHold?: boolean;
 }
 
 export function useGestureBag(
   wired: () => BagConfig,
   orientation?: () => GestureOrientation,
-  row?: RowOptions,
+  { slideKeys, ownHold }: BagOptions = {},
 ): GestureHandlers {
   // Every widget answers a hold: its own, else its sheet, else its settings. A sheet row answers only its own.
   const ctx = useContext(WidgetCtx);
   const config = (): BagConfig => {
     const c = wired();
-    if (c.hold || !ctx || row) return c;
+    if (c.hold || !ctx || ownHold) return c;
     return { ...c, hold: { action: () => dialogOpeners.get(hostContextOf(ctx))?.() } };
   };
-  const TAP_THRESHOLD = 10; // px — movement above this means not-a-tap
   const ownSheet = () =>
-    ctx && !row && !wired().hold && dialogOpeners.has(hostContextOf(ctx))
+    ctx && !ownHold && !wired().hold && dialogOpeners.has(hostContextOf(ctx))
       ? sheetState(ctx)
       : undefined;
 
-  const state: GestureState = {
-    isDown: false,
-    isTouch: false,
-    startX: 0,
-    startY: 0,
-    hasMoved: false,
-    sliding: false,
-    holdOnly: false,
-    element: null,
-    startValue: undefined,
-    lastValue: undefined,
-  };
+  const state: GestureState = { ...AT_REST };
+  const box = createElementBox();
   const [sliding, setSliding] = createSignal(false);
+  const stepper = createSlideSteps(() => wired().slide);
   const [hold, setHold] = createSignal<HoldFlood | null>(null);
   const [spent, setSpent] = createSignal(false);
-
-  // Cached element dimensions — avoids forced layout in slide path.
-  let cachedRect: { width: number; height: number } | null = null;
-  let observedElement: HTMLElement | null = null;
-  let resizeObserver: ResizeObserver | null = null;
-  const [measuredVertical, setMeasuredVertical] = createSignal<boolean | null>(null);
-
-  function observeElement(el: HTMLElement): void {
-    if (el === observedElement) return;
-    if (resizeObserver) resizeObserver.disconnect();
-    resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (entry) {
-        const box = entry.borderBoxSize?.[0];
-        if (box) {
-          cachedRect = { width: box.inlineSize, height: box.blockSize };
-        } else {
-          cachedRect = { width: entry.contentRect.width, height: entry.contentRect.height };
-        }
-        setMeasuredVertical(cachedRect.height > cachedRect.width);
-      }
-    });
-    observedElement = el;
-    resizeObserver.observe(el);
-  }
-
-  // Where the pressed element sits, from an IntersectionObserver entry: the hold arms a grace period later.
-  let pressBox: DOMRectReadOnly | null = null;
-  let locator: IntersectionObserver | null = null;
-  function locate(el: HTMLElement): void {
-    pressBox = null;
-    locator ??= new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target === state.element) pressBox = entry.boundingClientRect;
-        locator?.unobserve(entry.target);
-      }
-    });
-    locator.observe(el);
-  }
 
   let priming: TimerHandle | undefined;
   const press = createHold({
@@ -227,16 +170,16 @@ export function useGestureBag(
     get delayMs() {
       return config().hold?.delay;
     },
-    slopPx: TAP_THRESHOLD,
+    slopPx: TAP_SLOP_PX,
     onArm: (at) => {
       const sheet = ownSheet();
       // A task of its own, so the fill reaches the screen before the build takes the thread.
       if (sheet) priming = systemClock.setTimeout(() => sheet.prime(), 0);
-      const box = pressBox;
-      const size = box ?? cachedRect;
+      const place = box.place();
+      const size = place ?? box.size();
       if (!size) return;
-      const x = box ? at.x - box.left : size.width / 2;
-      const y = box ? at.y - box.top : size.height / 2;
+      const x = place ? at.x - place.left : size.width / 2;
+      const y = place ? at.y - place.top : size.height / 2;
       const r = Math.hypot(Math.max(x, size.width - x), Math.max(y, size.height - y));
       setHold({ x, y, r, fired: false });
     },
@@ -258,123 +201,98 @@ export function useGestureBag(
     },
   });
 
-  const resetState = () => {
-    state.isDown = false;
-    state.hasMoved = false;
-    state.sliding = false;
-    state.holdOnly = false;
-    state.startValue = undefined;
-    state.lastValue = undefined;
-    setSliding(false);
-  };
-
-  const getSlideOrientation = (el?: HTMLElement): "horizontal" | "vertical" => {
-    const cfg = config();
-    const slide = cfg.slide;
-    if (slide?.orientation === "horizontal") return "horizontal";
-    if (slide?.orientation === "vertical") return "vertical";
-    if (el) {
-      if (!cachedRect) observeElement(el);
-      if (cachedRect) {
-        return cachedRect.height > cachedRect.width ? "vertical" : "horizontal";
-      }
-    }
-    const orient = orientation?.() ?? "horizontal";
-    return orient === "horizontal" ? "horizontal" : "vertical";
+  /** The way the slide runs: as it asks, else along the element's longer side. */
+  const slideAxis = (cfg: BagConfig): "horizontal" | "vertical" => {
+    const asked = cfg.slide?.orientation;
+    if (asked === "horizontal" || asked === "vertical") return asked;
+    const tall = box.tall() ?? (orientation?.() ?? "horizontal") !== "horizontal";
+    return tall ? "vertical" : "horizontal";
   };
 
   const onPointerDown = (e: PointerEvent) => {
-    if (e.pointerType === "touch" && !e.isPrimary) return;
-    if (ownerOfPress(e, TEXT_ENTRY)) return;
-
     const cfg = config();
-    const holdOnly = ownerOfPress(e, `${INTERACTIVE}, .glasshome-widget-controls`) !== null;
-    if (holdOnly ? !cfg.hold : !cfg.tap && !cfg.hold && !cfg.slide) return;
-
-    state.isDown = true;
-    state.holdOnly = holdOnly;
-    state.isTouch = e.pointerType === "touch";
-    state.element = e.currentTarget as HTMLElement;
-    observeElement(state.element);
-    if (cfg.hold) locate(state.element);
-    state.startX = e.clientX;
-    state.startY = e.clientY;
-    state.hasMoved = false;
-    state.sliding = false;
-    state.startValue = cfg.slide?.value;
-    state.lastValue = undefined;
+    const taken = takenBy(cfg, e);
+    if (!taken) return;
+    const el = e.currentTarget as HTMLElement;
+    box.watch(el);
+    if (cfg.hold) box.locate(el);
+    if (taken === "all") stepper.settle();
+    Object.assign(state, AT_REST, {
+      isDown: true,
+      pointerId: e.pointerId,
+      holdOnly: taken === "hold",
+      isTouch: e.pointerType === "touch",
+      startX: e.clientX,
+      startY: e.clientY,
+      startValue: cfg.slide?.value,
+    });
 
     if (cfg.hold && (!ctx || vouched(ctx, e))) press.down(e);
 
     // Touch pointers are implicitly captured; mouse/pen needs it explicit.
-    if (!state.isTouch && cfg.slide && !holdOnly) {
+    if (!state.isTouch && cfg.slide && taken === "all") {
       try {
-        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        el.setPointerCapture(e.pointerId);
       } catch {
         // ignore
       }
     }
   };
 
+  /** Moves the slide by the way a press has come along its axis. */
+  const slideBy = (e: PointerEvent, cfg: BagConfig, dx: number, dy: number) => {
+    const { slide } = cfg;
+    if (!slide) return;
+    const vertical = slideAxis(cfg) === "vertical";
+    const along = vertical ? -dy : dx;
+    const across = vertical ? dx : dy;
+    // Cross-axis touch swipes belong to the browser (page scroll).
+    if (state.isTouch && !state.sliding && Math.abs(along) < Math.abs(across)) return;
+    state.sliding = true;
+    setSliding(true);
+    const size = box.size();
+    if (!size) return;
+    const { min, max } = rangeOf(slide);
+    const share = along / (vertical ? size.height : size.width);
+    const next = snap(slide, (state.startValue ?? slide.value) + share * (max - min));
+    state.lastValue = next;
+    slide.onChange(next);
+    e.preventDefault();
+  };
+
   const onPointerMove = (e: PointerEvent) => {
-    if (!state.isDown) return;
-
-    const cfg = config();
-    const deltaX = e.clientX - state.startX;
-    const deltaY = e.clientY - state.startY;
-    const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-
-    if (distance > TAP_THRESHOLD) {
+    if (!state.isDown || e.pointerId !== state.pointerId) return;
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+    if (Math.hypot(dx, dy) > TAP_SLOP_PX) {
       press.up();
       state.hasMoved = true;
     }
+    if (!state.hasMoved || state.holdOnly) return;
 
-    if (cfg.slide && state.hasMoved && !state.holdOnly) {
-      const el = e.currentTarget as HTMLElement;
-      const slideOrientation = getSlideOrientation(el);
-
-      // Cross-axis touch swipes belong to the browser (page scroll).
-      if (state.isTouch && !state.sliding) {
-        const axis = Math.abs(slideOrientation === "vertical" ? deltaY : deltaX);
-        const cross = Math.abs(slideOrientation === "vertical" ? deltaX : deltaY);
-        if (axis < cross) return;
-      }
-      state.sliding = true;
-      setSliding(true);
-
-      const { min, max } = rangeOf(cfg.slide);
-
-      const delta = slideOrientation === "vertical" ? -deltaY : deltaX;
-      const rect = cachedRect;
-      if (!rect) return;
-      const containerSize = slideOrientation === "vertical" ? rect.height : rect.width;
-
-      const from = state.startValue ?? cfg.slide.value;
-      const next = snap(cfg.slide, from + (delta / containerSize) * (max - min));
-      state.lastValue = next;
-      cfg.slide.onChange(next);
-
-      e.preventDefault();
-    }
+    slideBy(e, config(), dx, dy);
   };
 
-  const onPointerUp = (e: PointerEvent) => {
-    const cfg = config();
-    const wasDown = state.isDown;
-    press.up();
-
-    // Tap: still down (hold didn't fire), no real movement. Same rule on touch and mouse.
-    if (wasDown && cfg.tap && !state.hasMoved && !state.holdOnly) {
-      cfg.tap();
-    }
-    if (state.sliding && state.lastValue !== undefined) cfg.slide?.onCommit?.(state.lastValue);
-
+  const endPress = (e: PointerEvent) => {
     try {
       (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
     } catch {
       // never captured on touch path — fine
     }
-    resetState();
+    Object.assign(state, AT_REST);
+    setSliding(false);
+  };
+
+  const onPointerUp = (e: PointerEvent) => {
+    if (e.pointerId !== state.pointerId) return;
+    const cfg = config();
+    const wasDown = state.isDown;
+    press.up();
+
+    // Tap: still down (hold didn't fire), no real movement. Same rule on touch and mouse.
+    if (wasDown && !state.hasMoved && !state.holdOnly) cfg.tap?.();
+    if (state.sliding && state.lastValue !== undefined) cfg.slide?.onCommit?.(state.lastValue);
+    endPress(e);
   };
 
   // The browser or the page took the press (a scroll, a second finger), so the slide never happened.
@@ -385,55 +303,25 @@ export function useGestureBag(
       if (slide.onCancel) slide.onCancel(state.startValue);
       else slide.onChange(state.startValue);
     }
-    try {
-      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-    } catch {
-      // ignore
-    }
-    resetState();
+    endPress(e);
   };
 
-  const getCursorForElement = (el: HTMLElement): string => {
-    const cfg = config();
-    if (cfg.slide) {
-      const orient = cfg.slide.orientation;
-      if (orient === "horizontal") return cursors.slideHorizontal.css;
-      if (orient === "vertical") return cursors.slideVertical.css;
-      if (!cachedRect) observeElement(el);
-      if (cachedRect) {
-        return cachedRect.height > cachedRect.width
-          ? cursors.slideVertical.css
-          : cursors.slideHorizontal.css;
-      }
-      return cursors.slideHorizontal.css;
-    }
-    if (cfg.tap) return cursors.tap.css;
-    if (cfg.hold) return cursors.hold.css;
-    return "";
+  const cursorFor = (cfg: BagConfig) => {
+    if (cfg.slide)
+      return slideAxis(cfg) === "vertical" ? cursors.slideVertical : cursors.slideHorizontal;
+    if (cfg.tap) return cursors.tap;
+    return cfg.hold && cursors.hold;
   };
 
   const onPointerEnter = (e: PointerEvent) => {
     const el = e.currentTarget as HTMLElement;
-    state.element = el;
-    el.style.cursor = getCursorForElement(el);
-  };
-
-  const bindElement = (el: HTMLElement) => {
-    if (!el) return;
-    state.element = el;
-    observeElement(el);
+    box.watch(el);
+    el.style.cursor = cursorFor(config())?.css ?? "";
   };
 
   const touchAction = (): string => {
     const cfg = config();
-    if (cfg.slide) {
-      const o = cfg.slide.orientation;
-      const vertical =
-        o === "vertical" ||
-        (o !== "horizontal" &&
-          (measuredVertical() ?? (orientation?.() ?? "horizontal") !== "horizontal"));
-      return vertical ? "pan-x" : "pan-y";
-    }
+    if (cfg.slide) return slideAxis(cfg) === "vertical" ? "pan-x" : "pan-y";
     if (cfg.tap || cfg.hold) return "manipulation";
     return "auto";
   };
@@ -441,14 +329,8 @@ export function useGestureBag(
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.target !== e.currentTarget) return;
     const cfg = config();
-    const slide = row?.slideKeys ? cfg.slide : undefined;
-    const arrow = slide && ARROW_DIRECTION[e.key];
-    if (slide && arrow) {
+    if (slideKeys && stepper.press(e.key)) {
       e.preventDefault();
-      const by = slide.range?.step ?? KEY_STEP;
-      const next = snap(slide, slide.value + arrow * by);
-      slide.onChange(next);
-      slide.onCommit?.(next);
     } else if ((e.key === "Enter" || e.key === " ") && cfg.tap) {
       e.preventDefault();
       cfg.tap();
@@ -464,46 +346,23 @@ export function useGestureBag(
     const tokens = [
       cfg.tap && TAP_CLAIM,
       cfg.hold && HOLD_CLAIM,
-      row?.slideKeys && cfg.slide && SLIDE_KEYS_CLAIM,
+      slideKeys && cfg.slide && SLIDE_KEYS_CLAIM,
       spent() && SPENT_CLAIM,
     ];
     return tokens.filter(Boolean).join(" ") || undefined;
   };
 
-  const steps = createMemo(() => {
-    const slide = wired().slide;
-    return !!slide && notchSize(slide) > 0;
-  });
-  let lastStep: { target: number; at: number } | undefined;
-  let wheelEnd: TimerHandle | undefined;
-  const step = (notches: number) => {
-    const slide = wired().slide;
-    if (!slide || !steps()) return;
-    const now = Date.now();
-    const base = lastStep && now - lastStep.at < STEP_GRACE_MS ? lastStep.target : slide.value;
-    const target = snap(slide, base + notches * notchSize(slide));
-    lastStep = { target, at: now };
-    if (target === slide.value) return;
-    slide.onChange(target);
-    systemClock.clearTimeout(wheelEnd);
-    wheelEnd = systemClock.setTimeout(() => slide.onCommit?.(target), SLIDE_PACE_MS);
-  };
   onSettled(() => () => {
     // Up, not cancel: the hold's own action may unmount the widget, and its release stays spent.
     press.up();
     systemClock.clearTimeout(priming);
-    systemClock.clearTimeout(wheelEnd);
-    resizeObserver?.disconnect();
-    resizeObserver = null;
-    observedElement = null;
-    cachedRect = null;
-    locator?.disconnect();
-    locator = null;
+    box.drop();
+    stepper.settle();
   });
 
   return {
-    step,
-    steps,
+    step: stepper.step,
+    steps: stepper.steps,
     onKeyDown,
     claim,
     onPointerDown,
@@ -511,7 +370,7 @@ export function useGestureBag(
     onPointerUp,
     onPointerCancel,
     onPointerEnter,
-    bindElement,
+    bindElement: box.watch,
     touchAction,
     hold,
     sliding,
@@ -526,23 +385,23 @@ export interface WidgetGestures {
   slide?: WidgetSlide;
 }
 
-/** Binds tap, hold and slide gestures to an element and returns the ref that wires them. */
+/** Binds tap, hold and slide gestures to an element, arrow keys on the slide included, and returns the ref that wires them. */
 export function useWidgetGestures(
   config: () => WidgetGestures,
   orientation?: () => GestureOrientation,
 ): (el: HTMLElement) => void {
   const slide = createWidgetSlide(() => config().slide);
-  return bindGestures(
-    useGestureBag(() => {
-      const { tap, hold } = config();
-      return { tap, hold: hold && { action: hold }, slide: slide.config() };
-    }, orientation),
-  );
+  const wired = () => {
+    const { tap, hold } = config();
+    return { tap, hold: hold && { action: hold }, slide: slide.config() };
+  };
+  return bindGestures(useGestureBag(wired, orientation, { slideKeys: true }));
 }
 
 /** The gestures of one sheet row: the same engine as a widget's, with arrow keys on a slide and no fallback hold. */
-export function useRowGestures(config: () => GestureConfig): (el: HTMLElement) => void {
-  return bindGestures(useGestureBag(config, undefined, { slideKeys: true }));
+export function useRowGestures(config: () => GestureConfig) {
+  const bag = useGestureBag(config, undefined, { slideKeys: true, ownHold: true });
+  return { ref: bindGestures(bag), sliding: bag.sliding };
 }
 
 function bindGestures(bag: GestureHandlers): (el: HTMLElement) => void {
@@ -572,11 +431,15 @@ function bindGestures(bag: GestureHandlers): (el: HTMLElement) => void {
       const el = root();
       return el && { el, claim: bag.claim(), touchAction: bag.touchAction() };
     },
-    (view) => {
+    (view, before) => {
       if (!view) return;
-      view.el.tabIndex = 0;
-      if (view.claim) view.el.dataset.claim = view.claim;
-      else delete view.el.dataset.claim;
+      if (view.claim) {
+        view.el.tabIndex = 0;
+        view.el.dataset.claim = view.claim;
+      } else if (before?.el === view.el && before.claim) {
+        view.el.removeAttribute("tabindex");
+        delete view.el.dataset.claim;
+      }
       view.el.style.touchAction = view.touchAction;
     },
   );

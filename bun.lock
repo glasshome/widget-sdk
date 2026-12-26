@@ -5,7 +5,7 @@
     "": {
       "name": "@glasshome/widget-sdk",
       "dependencies": {
-        "@glasshome/widget-contract": "1.1.0",
+        "@glasshome/widget-contract": "1.2.0",
         "clsx": "^2.1.1",
         "hls.js": "^1.6.15",
         "tailwind-merge": "^3.5.0",
@@ -33,7 +33,7 @@
         "vitest": "5.1.1",
       },
       "peerDependencies": {
-        "@glasshome/sync-layer": "1.0.0",
+        "@glasshome/sync-layer": "1.2.0",
         "@glasshome/ui": "2.1.0",
         "@solidjs/web": "^2.0.3",
         "solid-js": "^2.0.3",
@@ -79,13 +79,13 @@
 
     "@formatjs/icu-skeleton-parser": ["@formatjs/icu-skeleton-parser@2.1.12", "", {}, "sha512-ca7tZMLpfHX3sUD7hP6gE/qr6Iq89EDd3ZLeRhbsB7r0UD55DGJq+tmFLzrGrnx5StahUevQmQQVtbDRHsfDHA=="],
 
-    "@glasshome/ha-types": ["@glasshome/ha-types@0.2.0", "", {}, "sha512-HaN3op9lV/OZsnWbv4yW6MDzZxhjthqSXtFrUm86x12D1y4n0yz1C2j0b45KRs+4xMQrXMYuWvtOmecHlsmrlw=="],
+    "@glasshome/ha-types": ["@glasshome/ha-types@0.3.0", "", {}, "sha512-p2I/68R4L90UdZpqetRBC9/ru3sap3boalmj9lry3NszR9TDrdk2aIv1v1yRGQh1XeWQYcRfS6Pp+Xbg/a34Lg=="],
 
-    "@glasshome/sync-layer": ["@glasshome/sync-layer@1.0.0", "", { "dependencies": { "@glasshome/widget-contract": "1.0.0", "home-assistant-js-websocket": "^9.6.0", "zod": "^4.4.3" }, "peerDependencies": { "@glasshome/ha-types": "0.2.0", "solid-js": "^2.0.3" } }, "sha512-w4BbO7rdqdliB+sDn2Rt7rx7/4h3ill5L/5xvNsBOM4EujY9FsCT4LKPTqXxFIKNO/xl13KeNmBkcqiu+DSQag=="],
+    "@glasshome/sync-layer": ["@glasshome/sync-layer@1.2.0", "", { "dependencies": { "@glasshome/widget-contract": "1.2.0", "home-assistant-js-websocket": "^9.6.0", "zod": "^4.4.3" }, "peerDependencies": { "@glasshome/ha-types": "0.3.0", "solid-js": "^2.0.3" } }, "sha512-dlLHSpePscIVAGZNzvrD9PsObhDdQURLaWQtUWG0TQ7Xu9XOaIsAzG+HJC1QjWbfuUP8wFOEufNevkGLuBsaUw=="],
 
     "@glasshome/ui": ["@glasshome/ui@2.1.0", "", { "dependencies": { "@glasshome/widget-contract": "1.0.0", "@iconify/types": "^2.0.0", "@iconify/utils": "^3.1.4", "@types/json-schema": "^7.0.15", "clsx": "^2.1.1", "cva": "1.0.0-beta.9", "solid-sonner": "1.0.0", "tailwind-merge": "^3.4.0" }, "peerDependencies": { "@solidjs/web": "^2.0.3", "solid-js": "^2.0.3", "tailwindcss": "^4.1.13", "tw-animate-css": "^1.4.0", "vitest": "^4.1.10 || ^5.0.0" }, "optionalPeers": ["vitest"] }, "sha512-eI7yEQdgLyWtNqTHdzZVO/gFnZBDL2uJ/Lq5X/JseiHC+vLzwWn2Wbo3WOpVDurN3CuUKuk6y5NeuCZFw5jDAw=="],
 
-    "@glasshome/widget-contract": ["@glasshome/widget-contract@1.1.0", "", { "dependencies": { "@formatjs/icu-messageformat-parser": "3.5.22", "es-module-lexer": "^2.3.2", "semver": "^7.7.0", "zod": "^4.4.3" } }, "sha512-OBZkdvSD+xhlAhdf/wevx4/5btgEvMncvEdfl22WwPJJ0VP8GWvYvbdrXGhwRArlCIGH1VJvuxMebJydkvo/eQ=="],
+    "@glasshome/widget-contract": ["@glasshome/widget-contract@1.2.0", "", { "dependencies": { "@formatjs/icu-messageformat-parser": "3.5.22", "es-module-lexer": "^2.3.2", "semver": "^7.7.0", "zod": "^4.4.3" } }, "sha512-zA2UYY8PCdKDmWOxln/F8mCqPeFxYxLQsQNNMibS3hOofVvdewfK6wjnr7+H+4EW0IiIMEF/aL1AUF8n6DpUkQ=="],
 
     "@iconify/types": ["@iconify/types@2.0.0", "", {}, "sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg=="],
 
@@ -568,8 +568,6 @@
     "ws": ["ws@8.23.0", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ=="],
 
     "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
-
-    "@glasshome/sync-layer/@glasshome/widget-contract": ["@glasshome/widget-contract@1.0.0", "", { "dependencies": { "@formatjs/icu-messageformat-parser": "3.5.22", "es-module-lexer": "^2.3.2", "semver": "^7.7.0", "zod": "^4.4.3" } }, "sha512-pjVvfm8Ixw/l4pqAh/HqvWQbJUfNtLBvEVVoGFBBDJOa/zU2QHhyren6V+njTCejbddBI6ee71jg0XJuWcSEzQ=="],
 
     "@glasshome/ui/@glasshome/widget-contract": ["@glasshome/widget-contract@1.0.0", "", { "dependencies": { "@formatjs/icu-messageformat-parser": "3.5.22", "es-module-lexer": "^2.3.2", "semver": "^7.7.0", "zod": "^4.4.3" } }, "sha512-pjVvfm8Ixw/l4pqAh/HqvWQbJUfNtLBvEVVoGFBBDJOa/zU2QHhyren6V+njTCejbddBI6ee71jg0XJuWcSEzQ=="],
 

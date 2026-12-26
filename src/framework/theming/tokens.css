@@ -894,6 +894,9 @@
   inset: 0;
   pointer-events: none;
 }
+.glasshome-sheet-row-fill:not([data-held]) {
+  transition: clip-path var(--duration-morph) var(--ease-morph);
+}
 .glasshome-sheet-row-icon {
   position: relative;
   display: flex;
@@ -937,11 +940,21 @@
   font-weight: 400;
   color: var(--muted-foreground);
 }
+/* What sits at a row's end has a column of its own, so the words stop before it. */
+.glasshome-sheet-row-wrap:has(> .glasshome-sheet-row-aside) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+.glasshome-sheet-row-wrap > .glasshome-sheet-row:has(+ .glasshome-sheet-row-aside) {
+  display: grid;
+  grid-area: 1 / 1 / auto / -1;
+  grid-template-columns: subgrid;
+}
 .glasshome-sheet-row-aside {
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  translate: 0 -50%;
+  position: relative;
+  grid-area: 1 / 3;
+  margin: 0 10px 0 5px;
 }
 .glasshome-sheet-facts {
   margin: 0;
@@ -1055,15 +1068,32 @@
   opacity: 0.5;
   cursor: default;
 }
-.glasshome-widget-controls > [data-action] + [data-action] {
+.glasshome-widget-controls > [data-action]:not([data-plain]) + [data-action]:not([data-plain]) {
   margin-inline-start: -8px;
   border-inline-start-width: 0;
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
-.glasshome-widget-controls > [data-action]:has(+ [data-action]) {
+.glasshome-widget-controls
+  > [data-action]:not([data-plain]):has(+ [data-action]:not([data-plain])) {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
+}
+/* A plain key is its icon alone, so the icon is larger, and the key's round face shows only under a press. */
+[data-action][data-plain] {
+  border-radius: calc(var(--radius) * 9);
+}
+[data-action][data-plain]:is([aria-pressed="true"], [data-confirmed]) {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+@media (hover: hover) {
+  [data-action][data-plain]:not([aria-pressed="true"]):hover {
+    color: inherit;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+}
+.glasshome-widget-grid [data-action][data-plain] :is(iconify-icon, svg) {
+  font-size: calc(var(--widget-control-h) * 0.62);
 }
 /* A sheet control: a labelled switch reads as one row; a slider spans the cell. */
 .glasshome-sheet-control {

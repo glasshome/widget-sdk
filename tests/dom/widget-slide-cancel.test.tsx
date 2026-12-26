@@ -32,6 +32,16 @@ describe("a slider widget under a finger", () => {
     await expect.poll(value).toBeGreaterThan(50);
   });
 
+  it("a second finger moves nothing", async () => {
+    const { value, tile } = mountSlider();
+    const first = { x: 0.3, y: 0.5 };
+    await touchOn("touchStart", tile, [first]);
+    await touchOn("touchStart", tile, [first, { x: 0.9, y: 0.5 }]);
+    await touchOn("touchMove", tile, [first, { x: 0.7, y: 0.5 }]);
+    await touchOn("touchEnd", tile, []);
+    expect(value()).toBe(50);
+  });
+
   it("a cancelled slide puts the value back", async () => {
     const { value, tile } = mountSlider();
     await touchOn("touchStart", tile, [{ x: 0.3, y: 0.5 }]);
