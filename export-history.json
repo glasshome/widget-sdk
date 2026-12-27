@@ -8794,5 +8794,23 @@
     "useTranslation",
     "useWidget",
     "useWidgetGestures"
+  ],
+  "2.3.1": [
+    "Icon",
+    "Sheet",
+    "Widget",
+    "defineWidget",
+    "field",
+    "imageSrc",
+    "useCalendarEvents",
+    "useEntities",
+    "useEntity",
+    "useEntityCommand",
+    "useForecast",
+    "useHistory",
+    "useHome",
+    "useTranslation",
+    "useWidget",
+    "useWidgetGestures"
   ]
 }
