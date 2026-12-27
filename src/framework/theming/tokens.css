@@ -380,6 +380,8 @@
   font-variant-numeric: tabular-nums;
   color: var(--foreground);
   white-space: nowrap;
+  /* At rest too: a transform that appears and goes with the rise lays the widget out twice more. */
+  transform: translateY(0);
 }
 /* Alternating names restart the rise on each change without rebuilding the text. */
 .glasshome-widget-reading-value[data-turn="a"] {
@@ -999,7 +1001,18 @@
 /* === Hold flood: the dock's hold fill (ui HOLD_MOTION), grown from the finger === */
 .glasshome-widget-hold-flood {
   position: absolute;
-  translate: -50% -50%;
+  /* A press is measured from the outside of the widget's border, this box from its inside. */
+  top: calc(-1 * var(--_material-edge-width, 1px));
+  left: calc(-1 * var(--_material-edge-width, 1px));
+  /* Reaches from any point to any corner; a hold only moves and scales it, so it lays nothing out. */
+  width: calc(
+    2 *
+      hypot(
+        100cqw + 2 * var(--_material-edge-width, 1px),
+        100cqh + 2 * var(--_material-edge-width, 1px)
+      )
+  );
+  aspect-ratio: 1;
   border-radius: 9999px;
   background: color-mix(in oklch, var(--primary) 45%, transparent);
   pointer-events: none;
@@ -1012,13 +1025,13 @@
     opacity var(--duration-state, 200ms) var(--ease-contract, ease-in);
 }
 .glasshome-widget-hold-flood[data-hold] {
-  scale: 1;
+  scale: var(--flood-reach);
   opacity: 1;
   transition-duration: var(--duration-hold, 250ms);
   transition-timing-function: linear;
 }
 .glasshome-widget-hold-flood[data-fired] {
-  scale: 1;
+  scale: var(--flood-reach);
   opacity: 0;
 }
 /* A row of ui buttons in a sheet (scenes, one-tap actions). */

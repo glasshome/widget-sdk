@@ -326,14 +326,12 @@ function WidgetBase(props: WidgetProps): JSX.Element {
 
   const flood = () => gestures()?.hold?.() ?? null;
   // The drain plays where the fill grew, so the point outlives the hold.
-  const floodPoint = { x: 0, y: 0, r: 0 };
-  const holdFloodStyle = (h: { x: number; y: number; r: number } | null): JSX.CSSProperties => {
-    if (h) Object.assign(floodPoint, { x: h.x, y: h.y, r: h.r });
+  const floodPoint = { x: 0, y: 0, reach: 1 };
+  const holdFloodStyle = (h: typeof floodPoint | null): JSX.CSSProperties => {
+    if (h) Object.assign(floodPoint, { x: h.x, y: h.y, reach: h.reach });
     return {
-      left: `${floodPoint.x}px`,
-      top: `${floodPoint.y}px`,
-      width: `${floodPoint.r * 2}px`,
-      height: `${floodPoint.r * 2}px`,
+      translate: `calc(${floodPoint.x}px - 50%) calc(${floodPoint.y}px - 50%)`,
+      "--flood-reach": floodPoint.reach,
       "z-index": WIDGET_Z.BACKGROUND,
     };
   };

@@ -96,8 +96,8 @@ const SPENT_CLAIM = "prevent:touchend prevent:click stop:click";
 interface HoldFlood {
   x: number;
   y: number;
-  /** Radius that reaches the farthest corner, so the fill ends as the hold fires. */
-  r: number;
+  /** Radius that reaches the farthest corner, so the fill ends as the hold fires, as a share of the element's diagonal. */
+  reach: number;
   fired: boolean;
 }
 
@@ -181,7 +181,7 @@ export function useGestureBag(
       const x = place ? at.x - place.left : size.width / 2;
       const y = place ? at.y - place.top : size.height / 2;
       const r = Math.hypot(Math.max(x, size.width - x), Math.max(y, size.height - y));
-      setHold({ x, y, r, fired: false });
+      setHold({ x, y, reach: r / Math.hypot(size.width, size.height), fired: false });
     },
     onDisarm: () => {
       systemClock.clearTimeout(priming);

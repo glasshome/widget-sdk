@@ -47,11 +47,14 @@ describe("a hold's fill", () => {
     await vi.advanceTimersByTimeAsync(HOLD_GRACE_MS + 1);
 
     expect(flood.hasAttribute("data-hold")).toBe(true);
-    const x = parseFloat(flood.style.left);
-    const y = parseFloat(flood.style.top);
+    for (const growing of flood.getAnimations()) growing.finish();
+    const box = shell.getBoundingClientRect();
+    const fill = flood.getBoundingClientRect();
+    const x = fill.left + fill.width / 2 - box.left;
+    const y = fill.top + fill.height / 2 - box.top;
     expect(x).toBeCloseTo(302 * 0.25, 0);
     expect(y).toBeCloseTo(242 * 0.75, 0);
-    expect(parseFloat(flood.style.width) / 2).toBeCloseTo(Math.hypot(302 - x, y), 0);
+    expect(fill.width / 2).toBeCloseTo(Math.hypot(302 - x, y), 0);
     await mouseOn("up", shell, { x: 0.25, y: 0.75 });
   });
 });
