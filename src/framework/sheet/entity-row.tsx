@@ -3,6 +3,7 @@ import { type Command, COMMANDS, isKind, type ValueOf } from "@glasshome/widget-
 import { type Accessor, createMemo, Show, untrack, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { rowOf } from "../commands/table";
+import type { EntityView } from "../types";
 import { type EntityCommand, holdCommand, useEntityCommand } from "../hooks/use-entity-command";
 import { WidgetCtx } from "../hooks/use-widget-context";
 import { SheetRow } from "./sheet-row";
@@ -26,6 +27,10 @@ function trimPlace(name: string, place: string | undefined): string {
   return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : name;
 }
 
+/** Rows from several places keep the place in their names: it tells them apart. */
+export const inSeveralPlaces = (entities: readonly EntityView[]) =>
+  new Set(entities.flatMap((e) => e.areaId ?? [])).size > 1;
+
 const ignore = () => {};
 
 /** A boolean word flips what the entity reports; a word with no value presses. */
@@ -44,6 +49,8 @@ export function SheetEntityRow(props: {
   entityId: string;
   /** A place the sheet names when the entity has no area of its own; dropped from the front of the entity's name. */
   within?: string;
+  /** The rows beside it stand in other places, so its name stays whole. */
+  mixed?: boolean;
   /** The home the caller already reads, so a section builds it once for all its rows. */
   home?: Accessor<HomeFacts>;
   onHold?: () => void;
@@ -108,7 +115,7 @@ export function SheetEntityRow(props: {
                 e().icon ?? COVER_ICON[e().kind === "cover" ? (e().deviceClass ?? "") : ""] ?? own
               );
             })()}
-            name={trimPlace(e().friendlyName ?? e().id, place())}
+            name={trimPlace(e().friendlyName ?? e().id, props.mixed ? undefined : place())}
             state={row.state(e())}
             tone={(() => {
               const t = row.tone;

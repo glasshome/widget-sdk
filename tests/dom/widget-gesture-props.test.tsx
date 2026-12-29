@@ -263,6 +263,22 @@ describe("hold and tap props", () => {
     expect(screen.getByText("Nothing here")).toBeTruthy();
   });
 
+  it("takes only the main mouse button for a tap", async () => {
+    useFakeTime();
+    const tap = vi.fn();
+    render(() => (
+      <Cell>
+        <Widget tap={tap}>
+          <span>Lamp</span>
+        </Widget>
+      </Cell>
+    ));
+    await mouseOn("rightClick", shell());
+    expect(tap).not.toHaveBeenCalled();
+    await mouseOn("click", shell());
+    expect(tap).toHaveBeenCalledTimes(1);
+  });
+
   it("no longer takes a gestures prop", () => {
     // @ts-expect-error gestures left <Widget>
     const attempt = () => <Widget gestures={() => {}} />;

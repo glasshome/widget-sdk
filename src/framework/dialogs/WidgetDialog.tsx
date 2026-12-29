@@ -46,7 +46,7 @@ import { DefinitionContext } from "../definition-context";
 import { catalogLookup } from "../i18n/lookup";
 import { sdkI18n } from "../i18n/sdk-text";
 import type { EntityView, JsonValue } from "../types";
-import { SheetEntityRow } from "../sheet/entity-row";
+import { inSeveralPlaces, SheetEntityRow } from "../sheet/entity-row";
 import { Sheet } from "../sheet/sheet";
 import { debugData, WidgetDebugTab } from "./debug-view";
 import { groupIssues } from "./validate-config";
@@ -154,6 +154,7 @@ function SheetBody(props: {
   const sheet = untrack(() => props.sheet);
   const narrows = sheet !== undefined;
   const home = useHome();
+  const mixed = createMemo(() => inSeveralPlaces(all()));
   return (
     <>
       <Show when={props.rows}>
@@ -167,6 +168,7 @@ function SheetBody(props: {
                     <SheetEntityRow
                       entityId={e().id}
                       within={props.name}
+                      mixed={mixed()}
                       home={home}
                       onHold={() => props.onFocus(e().id)}
                     />

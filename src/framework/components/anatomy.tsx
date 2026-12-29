@@ -54,7 +54,8 @@ export function WidgetHead(props: {
     ? useEntities(() => (definition?.config()[entityKey] as readonly string[] | undefined) ?? [])
     : undefined;
   const ctx = useContext(WidgetCtx);
-  const name = (): JSX.Element => props.name ?? widgetNameOf(ctx, definition);
+  // Resolved once: each read of a JSX prop builds it again.
+  const name = createMemo((): JSX.Element => props.name ?? widgetNameOf(ctx, definition));
   const icon = () => props.icon ?? definition?.icon;
   const active = () => props.active ?? entities?.().some((e) => e.on) ?? false;
   // `active` is the icon's look; the shell reports pressed only for a tap on an entity with an on/off meaning.
@@ -81,7 +82,6 @@ export function WidgetHead(props: {
       };
     },
   );
-  // Resolved once: reading a JSX prop twice (Show + body) rebuilds its DOM on every change.
   const eyebrow = children(() => props.eyebrow);
   const aside = children(() => props.aside);
   const repeatsName = () => {
@@ -139,16 +139,20 @@ export function WidgetHero(props: {
   /** A class on the value's text, for a widget that sets its own type (a phrase that wraps, say). */
   valueClass?: string;
 }): JSX.Element {
+  const value = createMemo(() => props.value);
   const sub = children(() => props.sub);
   const art = children(() => props.art);
   // A new state ("Locked" to "Unlocked", "Off" to "80%") rises in; a reading whose digits tick does not.
-  const wording = createMemo(() =>
-    typeof props.value === "string" ? props.value.replace(/[\d\s.,:/%°+\-−]/g, "") : undefined,
-  );
-  const length = () =>
-    typeof props.value === "string" || typeof props.value === "number"
-      ? String(props.value).length + (props.unit ? 0.5 : 0)
+  const wording = createMemo(() => {
+    const words = value();
+    return typeof words === "string" ? words.replace(/[\d\s.,:/%°+\-−]/g, "") : undefined;
+  });
+  const length = () => {
+    const words = value();
+    return typeof words === "string" || typeof words === "number"
+      ? String(words).length + (props.unit ? 0.5 : 0)
       : undefined;
+  };
   const [turn, setTurn] = createSignal<"a" | "b" | undefined>();
   createEffect(
     wording,
@@ -162,7 +166,7 @@ export function WidgetHero(props: {
       class={cn("glasshome-widget-hero", props.class)}
       data-part=""
       data-art={art() ? "" : undefined}
-      data-empty={props.value === "" && !sub() ? "" : undefined}
+      data-empty={value() === "" && !sub() ? "" : undefined}
     >
       <div class="glasshome-widget-reading">
         <Show when={sub()}>
@@ -173,7 +177,7 @@ export function WidgetHero(props: {
           data-turn={turn()}
           style={{ "--value-len": length() }}
         >
-          {props.value}
+          {value()}
           <Show when={props.unit}>
             <span class="glasshome-widget-unit" data-degree={props.unit === "°" || undefined}>
               {props.unit}
@@ -304,6 +308,8 @@ export function WidgetAction(props: {
   active?: boolean;
   /** Presses do nothing; the control keeps focus. */
   disabled?: boolean;
+  /** Only the icon, no glass behind it: for keys that stand on a picture. */
+  plain?: boolean;
   /** A function, or a command with no value (`press`, `stop`): a command shows its own busy and done; a function's check shows once the promise it returns resolves, and never for a plain function. */
   run: (() => unknown) | EntityCommand<undefined>;
   class?: string;
@@ -311,6 +317,7 @@ export function WidgetAction(props: {
   const [ticked, setTicked] = createSignal(false);
   let timer: TimerHandle | undefined;
   onCleanup(() => systemClock.clearTimeout(timer));
+  const held = createMemo(() => props.children);
   const command = () => (typeof props.run === "function" ? undefined : props.run);
   const done = () => ticked() || (command()?.done() ?? false);
   const press = async () => {
@@ -331,22 +338,20 @@ export function WidgetAction(props: {
   };
   return (
     <Button
-      variant="outline"
-      size={props.children ? "md" : "icon"}
+      variant={props.plain ? "ghost" : "outline"}
+      size={held() ? "md" : "icon"}
       aria-label={props["aria-label"]}
       aria-pressed={props.active === undefined ? undefined : props.active ? "true" : "false"}
       aria-disabled={props.disabled ? "true" : undefined}
       busy={command()?.busy() ?? false}
-      class={cn(
-        props.children ? "glasshome-widget-control-wide" : "glasshome-widget-control",
-        props.class,
-      )}
+      class={cn(held() ? "glasshome-widget-control-wide" : "glasshome-widget-control", props.class)}
       data-action=""
+      data-plain={props.plain ? "" : undefined}
       data-confirmed={done() || undefined}
       onClick={() => void press()}
     >
       {props.icon ? <Icon icon={done() ? CHECK : props.icon} /> : null}
-      {props.children}
+      {held()}
     </Button>
   );
 }

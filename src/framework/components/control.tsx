@@ -35,7 +35,7 @@ type Option = { value: string; label: string; icon?: string; swatch?: string };
 export type FaceWord = {
   [C in Command]: (typeof CONTROLS)[C] extends { face: string } ? C : never;
 }[Command];
-/** The words with a row: every word but `arm`. */
+/** The words a sheet draws by itself. */
 export type SheetWord = {
   [C in Command]: (typeof CONTROLS)[C] extends ControlRow ? C : never;
 }[Command];

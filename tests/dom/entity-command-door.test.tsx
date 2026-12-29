@@ -1,11 +1,11 @@
 import { STANDALONE_HOST } from "../../src/framework/hooks/standalone-host";
 import { useFakeTime } from "@glasshome/ui/testing";
 import { COMMANDS } from "@glasshome/widget-contract";
-import { createRoot, flush, onCleanup } from "solid-js";
+import { createEffect, createRoot, createSignal, flush, onCleanup } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { commandHost, HARNESS_DEADLINE_MS, inWidget } from "./harness/command-host";
 import { useEntities } from "../../src/data";
-import { useEntityCommand } from "../../src/framework/hooks/use-entity-command";
+import { holdCommand, useEntityCommand } from "../../src/framework/hooks/use-entity-command";
 
 describe("useEntityCommand(target, command)", () => {
   it("sends one command per kind, in target order, to the routed door", async () => {
@@ -210,5 +210,240 @@ describe("useEntityCommand(target, command)", () => {
         return useEntityCommand(() => "light.a", "power");
       }),
     ).toThrow("useEntityCommand must be used within a Widget component");
+  });
+});
+
+describe("a drag that ends", () => {
+  it("is on its way from the moment the finger lets go until the home answers", async () => {
+    useFakeTime();
+    const host = commandHost();
+    const moves: boolean[] = [];
+    const dim = inWidget(host.ctx, () => {
+      const level = useEntityCommand(() => "light.a", "level");
+      createEffect(
+        () => level.dragging() || level.busy(),
+        (now, before) => {
+          if (now !== before) moves.push(now);
+        },
+      );
+      return level;
+    });
+    holdCommand(dim, 40);
+    flush();
+    const sent = dim.run(40);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(moves).toEqual([false, true]);
+
+    host.report("light.a", { level: 40 });
+    await sent;
+    flush();
+    expect(moves).toEqual([false, true, false]);
+  });
+
+  it("on a device that has gone shows nothing and waits for nothing", async () => {
+    const host = commandHost();
+    const [id, setId] = createSignal<string[]>(["light.a"]);
+    const dim = inWidget(host.ctx, () => useEntityCommand(id, "level"));
+    holdCommand(dim, 40);
+    setId([]);
+    flush();
+    await dim.run(40);
+    flush();
+    expect([dim.value(), dim.busy(), dim.dragging()]).toEqual([undefined, false, false]);
+  });
+});
+
+describe("the members word", () => {
+  const DEN = "media_player.den";
+  const BATH = "media_player.bath";
+  const HALL = "media_player.hall";
+
+  function mount() {
+    useFakeTime();
+    const host = commandHost();
+    return { host, link: inWidget(host.ctx, () => useEntityCommand(() => DEN, "members")) };
+  }
+
+  it("shows the players sent and settles once the home reports them, in any order", async () => {
+    const { host, link } = mount();
+    const linked = link.run([DEN, BATH]);
+    flush();
+    expect(link.value()).toEqual([DEN, BATH]);
+    await vi.advanceTimersByTimeAsync(0);
+    host.report(DEN, { members: [BATH, DEN] });
+    await linked;
+    flush();
+    expect(link.busy()).toBe(false);
+    expect(link.value()).toEqual([BATH, DEN]);
+  });
+
+  it("waits until everyone named plays along", async () => {
+    const { host, link } = mount();
+    const linked = link.run([DEN, BATH, HALL]);
+    await vi.advanceTimersByTimeAsync(0);
+    host.report(DEN, { members: [DEN, BATH] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(link.busy()).toBe(true);
+    host.report(DEN, { members: [DEN, BATH, HALL] });
+    await linked;
+    expect(link.busy()).toBe(false);
+  });
+
+  it("waits until everyone left out has gone", async () => {
+    const { host, link } = mount();
+    host.report(DEN, { members: [DEN, BATH, HALL] });
+    const linked = link.run([DEN, HALL]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(link.busy()).toBe(true);
+    host.report(DEN, { members: [DEN, HALL] });
+    await linked;
+    expect(link.busy()).toBe(false);
+  });
+
+  it("names the target too when the list leaves it out", async () => {
+    const { host, link } = mount();
+    const linked = link.run([BATH]);
+    flush();
+    expect(link.value()).toEqual([DEN, BATH]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.route).toHaveBeenCalledWith({
+      kind: "media_player",
+      command: "members",
+      entityIds: [DEN],
+      value: [DEN, BATH],
+    });
+    host.report(DEN, { members: [DEN, BATH] });
+    await linked;
+  });
+
+  it("an empty list takes the player out of its group", async () => {
+    const { host, link } = mount();
+    host.report(DEN, { members: [BATH, DEN] });
+    const left = link.run([]);
+    flush();
+    expect(link.value()).toEqual([DEN]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.route).toHaveBeenLastCalledWith({
+      kind: "media_player",
+      command: "members",
+      entityIds: [DEN],
+      value: [],
+    });
+    expect(link.busy()).toBe(true);
+    host.report(DEN, { members: [DEN] });
+    await left;
+    expect(link.busy()).toBe(false);
+  });
+
+  it("a second change waits for the first, and shows at once", async () => {
+    const { host, link } = mount();
+    const added = link.run([DEN, BATH]);
+    await vi.advanceTimersByTimeAsync(0);
+    const undone = link.run([DEN]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.route).toHaveBeenCalledTimes(1);
+    expect(link.value()).toEqual([DEN]);
+
+    host.report(DEN, { members: [DEN, BATH] });
+    await added;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(link.value()).toEqual([DEN]);
+    expect(link.busy()).toBe(true);
+    expect(host.route).toHaveBeenCalledTimes(2);
+    expect(host.route).toHaveBeenLastCalledWith(expect.objectContaining({ value: [DEN] }));
+
+    host.report(DEN, { members: [DEN] });
+    await undone;
+    expect(link.busy()).toBe(false);
+  });
+
+  it("shows the newest change while the older ones go out", async () => {
+    const { host, link } = mount();
+    const first = link.run([DEN, BATH]);
+    const second = link.run([DEN]);
+    const third = link.run([DEN, HALL]);
+    await vi.advanceTimersByTimeAsync(0);
+    for (const [members, settled] of [
+      [[DEN, BATH], first],
+      [[DEN], second],
+    ] as const) {
+      host.report(DEN, { members: [...members] });
+      await settled;
+      await vi.advanceTimersByTimeAsync(0);
+      expect(link.value()).toEqual([DEN, HALL]);
+    }
+    host.report(DEN, { members: [DEN, HALL] });
+    await third;
+    expect(host.route.mock.calls.map(([rpc]) => rpc.value)).toEqual([
+      [DEN, BATH],
+      [DEN],
+      [DEN, HALL],
+    ]);
+  });
+
+  it("a change goes out after one that failed", async () => {
+    const { host, link } = mount();
+    host.failNext();
+    const failed = link.run([DEN, BATH]).catch((error: unknown) => error);
+    const linked = link.run([DEN, HALL]);
+    expect(await failed).toMatchObject({ kind: "failed" });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(link.value()).toEqual([DEN, HALL]);
+    host.report(DEN, { members: [DEN, HALL] });
+    await linked;
+    expect(host.route).toHaveBeenCalledTimes(2);
+  });
+
+  it("settles at once when nobody joins or leaves", async () => {
+    const { host, link } = mount();
+    host.report(DEN, { members: [DEN, BATH] });
+    await link.run([BATH, DEN]);
+    expect(link.busy()).toBe(false);
+  });
+
+  it("settles, and shows what is left, when the group ends with the player taken out", async () => {
+    const { host, link } = mount();
+    host.report(DEN, { members: [HALL, DEN, BATH] });
+    const linked = link.run([DEN, BATH]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(link.busy()).toBe(true);
+    host.report(DEN, { members: [DEN] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(link.busy()).toBe(false);
+    expect(link.value()).toEqual([DEN]);
+    await linked;
+  });
+
+  it("settles on the players it moved, whoever else came or went meanwhile", async () => {
+    const { host, link } = mount();
+    const LOFT = "media_player.loft";
+    host.report(DEN, { members: [DEN, HALL] });
+    const linked = link.run([DEN, HALL, BATH]);
+    await vi.advanceTimersByTimeAsync(0);
+    host.report(DEN, { members: [DEN, LOFT] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(link.busy()).toBe(true);
+    host.report(DEN, { members: [DEN, LOFT, BATH] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(link.busy()).toBe(false);
+    expect(link.value()).toEqual([DEN, LOFT, BATH]);
+    await linked;
+  });
+
+  it("an empty list takes each of several players out by itself", async () => {
+    useFakeTime();
+    const host = commandHost();
+    host.report(DEN, { members: [DEN] });
+    host.report(HALL, { members: [HALL, BATH] });
+    const both = inWidget(host.ctx, () => useEntityCommand(() => [DEN, HALL], "members"));
+    const left = both.run([]);
+    flush();
+    expect(both.value()).toEqual([DEN]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(both.busy()).toBe(true);
+    host.report(HALL, { members: [HALL] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(both.busy()).toBe(false);
+    await left;
   });
 });

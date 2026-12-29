@@ -58,9 +58,10 @@ function write(id: string, seed: Seed) {
 /** The host's command door over a seeded home: `route` sees each command, `failNext` fails the next one, `report` is the home answering. */
 export function commandHost() {
   for (const [id, seed] of Object.entries(SEEDS)) write(id, seed);
+  const reported = new Set(Object.keys(SEEDS));
   onTestFinished(() => {
     setState((s) => {
-      for (const id of Object.keys(SEEDS)) delete s.entities[id];
+      for (const id of reported) delete s.entities[id];
     });
     flush();
   });
@@ -79,11 +80,13 @@ export function commandHost() {
     failNext: () => {
       failing = true;
     },
-    report(id: string, fields: { level?: number; state?: string }) {
+    report(id: string, fields: { level?: number; state?: string; members?: string[] }) {
+      reported.add(id);
       const seed = SEEDS[id] ?? { state: "on" };
       const attributes = { ...seed.attributes };
       if (fields.level !== undefined)
         attributes.brightness = (fields.level / 100) * BRIGHTNESS_FULL;
+      if (fields.members) attributes.group_members = fields.members;
       write(id, { state: fields.state ?? seed.state, attributes });
     },
   };

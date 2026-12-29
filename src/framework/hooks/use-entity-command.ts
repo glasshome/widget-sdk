@@ -101,6 +101,8 @@ const asArray = (t: CommandTarget): readonly (EntityView | string)[] =>
 
 const idOf = (item: EntityView | string) => (typeof item === "string" ? item : item.id);
 
+const listsEntities = (command: Command): boolean => COMMANDS[command].value === "entities";
+
 const viewOf = (item: EntityView | string | undefined): EntityView | undefined =>
   typeof item === "string" ? (getEntityView(item) as EntityView | undefined) : item;
 
@@ -130,6 +132,24 @@ function byKind(
   return groups;
 }
 
+interface Wording<V> {
+  sends: V;
+  /** What a target reports once the command has arrived. */
+  shows: (item: EntityView | string | undefined) => V;
+}
+
+/** A list always holds the targets, and an empty one leaves each of them alone. */
+function wording<V>(
+  command: Command,
+  items: readonly (EntityView | string)[],
+  value: V,
+): Wording<V> {
+  if (!listsEntities(command) || !Array.isArray(value)) return { sends: value, shows: () => value };
+  if (value.length === 0) return { sends: value, shows: (item) => asArray(item).map(idOf) as V };
+  const all = [...new Set([...items.map(idOf), ...value])] as V;
+  return { sends: all, shows: () => all };
+}
+
 // A command's own refusal of a word is `refused`; the door's unsupported answer is a failed call.
 function failureOf(cause: unknown): string {
   if (cause instanceof TimeoutError) return "timeout";
@@ -137,15 +157,25 @@ function failureOf(cause: unknown): string {
   return kind === "unsupported" ? "failed" : kind;
 }
 
-/** The target a group's arrival is judged on: the first whose reading differs from the value sent. */
+/** Runs one after another, each once the one before has settled. */
+function createTurns() {
+  let last: Promise<unknown> = Promise.resolve();
+  return (run: () => Promise<void>): Promise<void> => {
+    const mine = last.then(run);
+    last = mine.catch(() => {});
+    return mine;
+  };
+}
+
+/** The target a group's arrival is judged on: the first whose reading differs from what it is to show. */
 function judgeOf(
   command: Command,
   items: readonly (EntityView | string)[],
-  value: unknown,
+  shows: Wording<unknown>["shows"],
 ): EntityView | string | undefined {
   const moves = items.find((item) => {
     const view = viewOf(item);
-    return view !== undefined && !near(REPORTED[command](view), value, 0);
+    return view !== undefined && !near(REPORTED[command](view), shows(item), 0);
   });
   return moves ?? items[0];
 }
@@ -185,27 +215,36 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
     return e ? (REPORTED[command](e) as V | undefined) : undefined;
   };
   const [sent, setSent] = createOptimistic<V | undefined>(reported);
-  const [busy, setBusy] = createOptimistic(false);
-  const [held, setHeld] = createSignal<{ value: V }>();
+  const [sending, setSending] = createOptimistic(false);
+  const [held, setHeld] = createSignal<{ value: V | undefined }>();
   const [dragging, setDragging] = createSignal(false);
+  // A value let go of, or waiting its turn, is on its way before it is sent.
+  const busy = () => sending() || (held() !== undefined && !dragging());
   const [ran, setRan] = createSignal<ReadonlySet<string>>();
-  let drags = 0;
+  let holding = 0;
+  const hold = (value: V | undefined) => {
+    holding++;
+    setHeld({ value });
+  };
+  const inTurn = createTurns();
   let timer: TimerHandle | undefined;
   onCleanup(() => systemClock.clearTimeout(timer));
 
   const send = action(function* (
     door: NonNullable<typeof ctx.runCommand>,
-    value: V | undefined,
+    { sends, shows }: Wording<V | undefined>,
     groups: Map<Kind, string[]>,
-    judged: EntityView | string | undefined,
+    items: readonly (EntityView | string)[],
   ) {
-    setSent(() => value);
-    setBusy(true);
+    setSent(() => shows(items[0]));
+    setSending(true);
+    const judged = judgeOf(command, items, shows);
+    const wanted = shows(judged);
     const judge = () => liveView(judged);
     const start = judge();
     const before = start ? REPORTED[command](start) : undefined;
     const answers: unknown[] = yield Promise.all(
-      [...groups].map(([kind, entityIds]) => door({ kind, command, entityIds, value })),
+      [...groups].map(([kind, entityIds]) => door({ kind, command, entityIds, value: sends })),
     );
     const deadline = deadlineOf(answers);
     if (settlesOnAccept(command) || deadline === undefined) return;
@@ -213,14 +252,14 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
       yield until(
         () => {
           const e = judge();
-          return e === undefined || arrived(command, e, value, before);
+          return e === undefined || arrived(command, e, wanted, before);
         },
         { timeout: deadline },
       );
     } catch (error) {
       // A device that rounds or ignores a nudge reports no change; within tolerance is an answer.
       const e = judge();
-      if (error instanceof TimeoutError && e !== undefined && within(command, e, value)) return;
+      if (error instanceof TimeoutError && e !== undefined && within(command, e, wanted)) return;
       throw error;
     }
   });
@@ -247,22 +286,30 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
     // An action holds the writes its caller made in the same tick, so the drag ends before it starts.
     if (!midDrag) setDragging(false);
     flush();
-    const mine = drags;
     const items = asArray(untrack(target));
-    if (items.length === 0) return;
+    if (items.length === 0) {
+      setHeld(undefined);
+      return;
+    }
+    const wanted = wording(command, items, value);
+    // Who joins and who leaves is worked out from the group as the home reports it, so a change to it waits its turn.
+    const waits = listsEntities(command);
+    if (waits) hold(wanted.shows(items[0]));
+    const mine = holding;
     const groups = byKind(command, items);
     const door = ctx.runCommand;
     if (!groups || !door) {
-      if (mine === drags) setHeld(undefined);
+      if (mine === holding) setHeld(undefined);
       throw serviceCallError("refused");
     }
     try {
-      await send(door, value, groups, judgeOf(command, items, value));
+      const go = () => send(door, wanted, groups, items);
+      await (waits ? inTurn(go) : go());
       if (COMMANDS[command].value === "none") markDone(items.map(idOf));
     } catch (cause) {
       throw serviceCallError(failureOf(cause), cause);
     } finally {
-      if (mine === drags) setHeld(undefined);
+      if (mine === holding) setHeld(undefined);
     }
   };
 
@@ -288,8 +335,7 @@ export function useEntityCommand<T extends CommandTarget, C extends CommandFor<T
   allViews.set(result, every);
   sendsHeld.set(result, (value) => runAs(value as V, true));
   holds.set(result, (value) => {
-    drags++;
-    setHeld({ value: value as V });
+    hold(value as V);
     setDragging(true);
   });
   return result;
