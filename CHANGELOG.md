@@ -5,6 +5,14 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.2](https://github.com/glasshome/widget-sdk/compare/v2.3.1...v2.3.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **choice:** the picked colour shows its focus ring ([3c57783](https://github.com/glasshome/widget-sdk/commit/3c57783fcae90d2d2dafa3c52118b71ab0a780be))
+* **choice:** the picked colour shows its focus ring ([0d030db](https://github.com/glasshome/widget-sdk/commit/0d030db719d5895864d7e1f7f2e3309664080750))
+
 ## [2.3.1](https://github.com/glasshome/widget-sdk/compare/v2.3.0...v2.3.1) (2026-12-27)
 
 
