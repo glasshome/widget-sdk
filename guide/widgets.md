@@ -70,7 +70,7 @@ SDK 2 widgets run sealed in QuickJS.
 
 - No `fetch`, WebSocket or cookies. `localStorage` is in memory, empty on reload. Lasting values: `const [value, set] = useWidget().state(key, fallback, accept?)` (8 KB a value, 32 keys).
 - An allowlist mirrors the DOM: no `<style>`, `<script>` or `el.click()`; images only `data:image/…`, `blob:` or `/ha-proxy/media`.
-- CPU, memory, element and timer limits stop a widget. Settings > Sealed widgets (Developer Mode) lists each refusal's code. Page: `widget-sealed-engine`.
+- CPU, memory, element and timer limits stop a widget. Settings > About > Sealed widgets inspector (Developer mode) lists each refusal's code. Page: `widget-sealed-engine`.
 
 ## Translations
 

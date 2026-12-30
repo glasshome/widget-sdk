@@ -727,7 +727,9 @@
   display: none;
 }
 .glasshome-widget-choice-item[data-kind="swatch"][data-pressed] {
+  /* The focus ring first: this rule is outside the layers and would hide it. */
   box-shadow:
+    var(--tw-ring-shadow, 0 0 #0000),
     0 0 0 2px var(--background),
     0 0 0 4px var(--foreground);
 }
