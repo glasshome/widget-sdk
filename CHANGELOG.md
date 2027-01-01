@@ -5,6 +5,14 @@ All notable changes to `@glasshome/widget-sdk` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.3](https://github.com/glasshome/widget-sdk/compare/v2.3.2...v2.3.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **sheet:** the title over a sheet's photo keeps 4.5:1 on any photo ([1c0cb6c](https://github.com/glasshome/widget-sdk/commit/1c0cb6c9ff0c0c97012f7f0878f3b56c53fe26cb))
+* **sheet:** the title over a sheet's photo keeps 4.5:1 on any photo ([0ab266f](https://github.com/glasshome/widget-sdk/commit/0ab266f1a0d13d74d1d7c2cea2300e158af2be56))
+
 ## [2.3.2](https://github.com/glasshome/widget-sdk/compare/v2.3.1...v2.3.2) (2026-12-30)
 
 
