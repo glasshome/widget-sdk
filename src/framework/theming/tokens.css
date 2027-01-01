@@ -15,6 +15,10 @@
   --tone-accent: oklch(0.74 0.18 60);
 
   --widget-glow-default: 0.4;
+
+  /* The title over a sheet's photo keeps 4.5:1 on an all-black photo in light and an all-white one in dark. */
+  --_sheet-photo-opacity: 0.45;
+  --_sheet-photo-brightness: 1;
 }
 
 .dark {
@@ -26,6 +30,9 @@
   --tone-accent: oklch(0.78 0.18 60);
 
   --widget-glow-default: 0.5;
+
+  --_sheet-photo-opacity: 0.55;
+  --_sheet-photo-brightness: 0.7;
 }
 
 @property --widget-color {
@@ -1060,7 +1067,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.55;
+  opacity: var(--_sheet-photo-opacity);
+  filter: brightness(var(--_sheet-photo-brightness));
 }
 .glasshome-sheet-surface > [data-slot$="-header"],
 .glasshome-sheet-surface > [data-slot$="-body"],
