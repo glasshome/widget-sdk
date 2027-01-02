@@ -346,7 +346,21 @@ export function WidgetDialog(props: WidgetDialogProps) {
     const timer = setTimeout(() => setExited(true), SHEET_EXIT_MS);
     return () => clearTimeout(timer);
   });
-  const mounted = () => isOpen() || !exited() || (props.pages?.primed() ?? false);
+  const wanted = () => isOpen() || (props.pages?.primed() ?? false);
+  const mounted = () => wanted() || !exited();
+  // The body mounts in the job after its shell: one pass through both overflows an iPhone Worker's stack.
+  const [bodyReady, setBodyReady] = createSignal(false);
+  createEffect(wanted, (on) => {
+    if (!on) return;
+    let live = true;
+    void Promise.resolve().then(() => live && setBodyReady(true));
+    return () => {
+      live = false;
+    };
+  });
+  createEffect(mounted, (on) => {
+    if (!on) setBodyReady(false);
+  });
   onCleanup(() => {
     if (hostKey) warmSheets.drop(hostKey);
   });
@@ -476,7 +490,7 @@ export function WidgetDialog(props: WidgetDialogProps) {
               />
               <ResponsiveDialogBody>
                 <div ref={setStackEl}>
-                  <Show when={mounted()}>
+                  <Show when={bodyReady()}>
                     <Show when={hasOwn() && hasSheetView()}>
                       <StackedPage shown={ownShown()}>
                         <SheetBody

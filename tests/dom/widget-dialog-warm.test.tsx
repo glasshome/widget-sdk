@@ -126,6 +126,11 @@ function mountSheet(name: string) {
   return { ctx, dialog, open: () => ctx.opener?.("controls"), unmount: view.unmount };
 }
 
+const bodyTurn = async () => {
+  await Promise.resolve();
+  flush();
+};
+
 const sheetOf = (name: string) => document.querySelector<HTMLElement>(`[data-sheet="${name}"]`);
 
 const layerOf = (name: string) =>
@@ -138,6 +143,7 @@ describe("a warm sheet", () => {
     const a = mountSheet("a");
     a.open();
     flush();
+    await bodyTurn();
     const layer = layerOf("a");
     expect(layer).not.toBeNull();
     a.dialog.closeSheet();
@@ -146,6 +152,7 @@ describe("a warm sheet", () => {
     expect(layer?.isConnected).toBe(true);
     a.open();
     flush();
+    await bodyTurn();
     expect(layerOf("a")).toBe(layer);
     await expect.poll(() => layer?.hasAttribute("data-dormant")).toBe(false);
   });
@@ -156,6 +163,7 @@ describe("a warm sheet", () => {
     for (const [index, widget] of widgets.slice(0, 3).entries()) {
       widget.open();
       flush();
+      await bodyTurn();
       kept[index] = layerOf(["a", "b", "c"][index] ?? "");
       widget.dialog.closeSheet();
       flush();
@@ -183,6 +191,7 @@ describe("a warm sheet", () => {
     const a = mountSheet("a");
     a.open();
     flush();
+    await bodyTurn();
     const layer = layerOf("a");
     a.dialog.closeSheet();
     flush();
@@ -198,6 +207,7 @@ describe("a warm sheet", () => {
     const a = mountSheet("a");
     a.open();
     flush();
+    await bodyTurn();
     expect(sheetOf("a")).not.toBeNull();
     a.dialog.closeSheet();
     flush();
@@ -208,6 +218,7 @@ describe("a warm sheet", () => {
     expect(sheetOf("a")).toBeNull();
     a.open();
     flush();
+    await bodyTurn();
     expect(sheetOf("a")).not.toBeNull();
   });
 });
